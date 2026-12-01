@@ -201,6 +201,7 @@ fn a_live_query_reports_the_rows_it_adds_updates_and_removes() {
                 RrdLiveOpenRequest {
                     stream: RrdLiveStream::Query {
                         query: query.into(),
+                        parameters: BTreeMap::new(),
                     },
                     after_cursor: None,
                     result_identity_version: None,
@@ -230,6 +231,7 @@ fn a_live_query_reports_the_rows_it_adds_updates_and_removes() {
                     RrdLiveOpenRequest {
                         stream: RrdLiveStream::Query {
                             query: query.into(),
+                            parameters: BTreeMap::new(),
                         },
                         after_cursor: Some(cursor),
                         result_identity_version: supplied,
@@ -243,12 +245,44 @@ fn a_live_query_reports_the_rows_it_adds_updates_and_removes() {
             .close_live(&live.handle)
             .await
             .expect("close initial query");
+
+        // A live query's parameters reach the engine: the same read, its
+        // valid time passed as `$at`, returns the same first result.
+        let (sink, _) = listener();
+        let bound = client
+            .open_live(
+                RrdLiveOpenRequest {
+                    stream: RrdLiveStream::Query {
+                        query: "FROM record:document AT VALID $at KNOWN HEAD PROJECT id, title"
+                            .into(),
+                        parameters: BTreeMap::from([("at".into(), QueryValue::Unsigned(100))]),
+                    },
+                    after_cursor: None,
+                    result_identity_version: None,
+                },
+                sink,
+            )
+            .await
+            .expect("open a live query with a parameter");
+        assert_eq!(
+            bound
+                .first
+                .as_ref()
+                .expect("the first result")
+                .returned_rows,
+            DOCUMENTS as u64
+        );
+        client
+            .close_live(&bound.handle)
+            .await
+            .expect("close the bound query");
         let (sink, resumed_events) = listener();
         let resumed = client
             .open_live(
                 RrdLiveOpenRequest {
                     stream: RrdLiveStream::Query {
                         query: query.into(),
+                        parameters: BTreeMap::new(),
                     },
                     after_cursor: Some(live.after_cursor),
                     result_identity_version: Some(version),
@@ -438,6 +472,7 @@ fn live_subscriptions_are_bounded_and_refusals_end_them() {
         // because it runs once first.
         let invalid = || RrdLiveStream::Query {
             query: "FROM record:document PROJECT".into(),
+            parameters: BTreeMap::new(),
         };
         let (sink, _) = listener();
         client

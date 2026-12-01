@@ -3,9 +3,23 @@
  * bound, and what running that plan read.
  */
 
+/**
+ * One value as the engine typed it. Integers arrive as decimal text, because a
+ * JSON number is a double here and an engine integer can be wider.
+ */
+export type RrdQueryValue =
+	| { type: "null" }
+	| { type: "bool"; value: boolean }
+	| { type: "integer" | "unsigned" | "decimal" | "string" | "digest"; value: string }
+	| { type: "list"; value: RrdQueryValue[] }
+	| { type: "map"; value: Record<string, RrdQueryValue> };
+
 export interface RrdQueryRowView {
 	identity: string;
+	/** Each value as display text, cut at 2,048 bytes by the native client. */
 	values: Record<string, string>;
+	/** Each value as the engine typed it, whole. */
+	typed: Record<string, RrdQueryValue>;
 }
 
 export interface RrdQueryView {
