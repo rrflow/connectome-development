@@ -33,15 +33,24 @@ moves, as in Slice D0.
       drop writes, table type), Permissions, Changefeed, Fields, Indexes,
       Events, each collapsible.
 
-### Result graph — `query-result-graph-…`, `query-graph-traversal` → Query lens (D4)
+### Result graph — `query-result-graph-…`, `query-graph-traversal` → Query view, Labs › Query lab
 
-- [ ] Force-directed layout of the result's records and the relations between
+Shown on 2026-12-01 in `baseline/query/c6e719a1/``<theme>/query-result-graph.webp` and
+`query-graph-traversal.webp`, against a seeded engram.
+
+- [x] Force-directed layout of the result's records and the relations between
       them; curved directed edges with arrowheads.
-- [ ] Node colour by table, with a legend of tables and edge types.
-- [ ] Statistics: record count, edge count, stray record count.
-- [ ] Controls: zoom in, zoom out, fit, reset, pause/resume the layout.
-- [ ] Result selector and mode switch in the results header.
-- [ ] Improvement target: node labels or hover cards (the baseline shows none).
+- [x] Node colour by table, with a legend of tables and edge types. (By record
+      kind, with the canvas legend; the sidebar lists each relation kind with its
+      count and hides it.)
+- [x] Statistics: record count, edge count, stray record count.
+- [ ] Controls: zoom in, zoom out, fit, reset, pause/resume the layout. (Zoom in,
+      zoom out, fit and "Reset to the result" are there. There is no pause: the
+      shared canvas lays the graph out once, so nothing moves. For the owner to
+      judge whether that meets the item.)
+- [x] Result selector and mode switch in the results header.
+- [x] Improvement target: node labels or hover cards (the baseline shows none).
+      (Both: labels from a configurable property per kind, and a hover card.)
 
 ### Record relations — `inspector-relations` → Records lens (D5)
 
@@ -53,14 +62,14 @@ moves, as in Slice D0.
 
 | Baseline capture | Visual elements and interactions to keep | RRFlow lens |
 |---|---|---|
-| `query-starter-*` | Starter tabs with commented example scripts; tab list with count, new tab, saved and history entries | Query lens starter tabs in rrflowQL (D4) |
-| `query-seed-combined`, `query-result-combined-…` | Editor with line numbers and syntax colour; results header with response count, language badge, mode switch, run button; collapsible per-statement result blocks | Query lens (D4) |
-| `query-result-individual-…` | One result at a time with a result selector | Query lens (D4) |
-| `query-result-table-…` | Result table with record links, typed cells (dates, geometry, arrays), CSV export, pagination | Query lens (D4) |
-| `query-result-live-…` | Live message stream with its empty state | Query lens live results over `/v1/ws` (D4) |
-| `query-result-mode-menu` | Mode menu with an icon, name and one-line description per mode | Query lens (D4) |
-| `query-variables` | Variables pane beside the editor | Query lens variables, which also absorb the Parameters view (D4) |
-| `query-saved`, `query-history` | Saved queries and history drawers with search, timestamps and highlighted query previews | Query lens (D4) |
+| `query-starter-*` | Starter tabs with commented example scripts; tab list with count, new tab, saved and history entries | Query view: three read-only rrflowQL scripts with notes, written from the project's schema (`baseline/query/c6e719a1/``query-starter-*`) |
+| `query-seed-combined`, `query-result-combined-…` | Editor with line numbers and syntax colour; results header with response count, language badge, mode switch, run button; collapsible per-statement result blocks | Query view: script with notes, a header per query, Empty results (show, hide, collapse); the language badge goes with the format menu, JSON being the one format (`baseline/query/c6e719a1/``query-seed-combined`, `query-result-combined`) |
+| `query-result-individual-…` | One result at a time with a result selector | Query view, with the run's rows, round trip and canonical query (`baseline/query/c6e719a1/``query-result-individual`) |
+| `query-result-table-…` | Result table with record links, typed cells (dates, geometry, arrays), CSV export, pagination | Query view: typed cells, record links, sortable columns, pages, CSV and Parquet; no geometry link yet (`baseline/query/c6e719a1/``query-result-table`) |
+| `query-result-live-…` | Live message stream with its empty state | Query view, following each query over the engine's subscriptions (`baseline/query/c6e719a1/``query-result-live`) |
+| `query-result-mode-menu` | Mode menu with an icon, name and one-line description per mode | Query view, six modes with Plan (`baseline/query/c6e719a1/``query-result-mode-menu`, `query-result-plan`) |
+| `query-variables` | Variables pane beside the editor | Query view, typed by the contract (`baseline/query/c6e719a1/``query-variables`); the Parameters view converts separately |
+| `query-saved`, `query-history` | Saved queries and history drawers with search, timestamps and highlighted query previews | Query view (`baseline/query/c6e719a1/``query-saved`, `query-history`) |
 | `explorer`, `explorer-person`, `explorer-relation-table` | Table list with search; record table with selection, typed and linked cells, geometry in degrees, relation `in`/`out` links, row count, refresh, filter, pagination; empty-state guide | Records lens (D5) |
 | `inspector-open`, `inspector-content` | Record inspector drawer: record id, content editor, Content/Relations tabs, revert, apply and save, delete and refresh | Records lens (D5) |
 | `explorer-record-creator` | Record creator drawer: table, id, contents editor, create | Records lens with preview, then commit (D5) |

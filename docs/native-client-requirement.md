@@ -84,7 +84,7 @@ Conditions 3 and 4 come first, row by row. A file or dependency under conditions
 | Inherited capabilities not yet native | 270 of 348 |
 | Inherited files not read for capabilities | 85 |
 | Missed capabilities without a row | 26 |
-| Visual items not yet shown equal or better | 66 of 66 |
+| Visual items not yet shown equal or better | 61 of 66 |
 
 Of the 270: 46 are partly native, 117 have an engine operation and no native screen, 8 are missing on both sides, and 99 need something the engine cannot do yet. Those 99 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
 

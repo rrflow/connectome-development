@@ -1,0 +1,223 @@
+{
+	"revision": "c6e719a1",
+	"viewport": [1440, 900],
+	"application": "Connectome desktop preview, debug build (VITE_CONNECTOME_PREVIEW=true pnpm tauri build --debug --no-bundle), WebView2 driven over its remote debugging port",
+	"engine": "rrflow built from rrflow-development main 9a7b4c487",
+	"seed": "a fresh engram installed through the application's own installation preview, seeded by the native test seed_served_engram_for_visual_capture",
+	"capture": "node tests/visual/capture-native.mjs --root . --exe src-tauri/target/debug/connectome.exe --engine-dir <dir> --out <dir> --theme <theme> --window 1440x900 --only query",
+	"masks": "the characters that change between runs are painted magenta: instance identity, times, durations and the valid time a starter reads at",
+	"comparedWith": "baseline/inherited/38142b7 (the inherited Query view's 14 states per theme), item by item against tests/visual/PARITY.md",
+	"format": "lossless WebP converted from the PNG capture",
+	"images": [
+		{
+			"theme": "dark",
+			"state": "query-graph-traversal",
+			"file": "dark/query-graph-traversal.webp",
+			"bytes": 103064,
+			"sha256": "f3f24f91899bc7f9a24c386d2a1d45159cd24da57ca8ab8520490e6af3cadf62"
+		},
+		{
+			"theme": "dark",
+			"state": "query-history",
+			"file": "dark/query-history.webp",
+			"bytes": 68430,
+			"sha256": "65c3f688c922e72f215a93bfa6d88c9923df7366b762463ecac88917c4812285"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-combined",
+			"file": "dark/query-result-combined.webp",
+			"bytes": 105140,
+			"sha256": "e4d4fd76bea75acce702a485f4b35ca53587be4f10f078575cfa0f44e4b2d137"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-graph",
+			"file": "dark/query-result-graph.webp",
+			"bytes": 147972,
+			"sha256": "63bef6f606ab4ee6f329492e705f4841c6f23c7aef9bbbd242d11c98e542fde3"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-individual",
+			"file": "dark/query-result-individual.webp",
+			"bytes": 115172,
+			"sha256": "6f455f7c18ad449aecb0a3ef293d202f9b7c87c2922ddf70b8305fa014832651"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-live",
+			"file": "dark/query-result-live.webp",
+			"bytes": 135210,
+			"sha256": "5a973d5beaa47ae09fcb64949db7d5857dbf736584a23c48402f85f8deb76049"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-mode-menu",
+			"file": "dark/query-result-mode-menu.webp",
+			"bytes": 152230,
+			"sha256": "aa8de8fe06751616772ebc12a8ba055ce8fbc543062c102042fb9b6e34b49813"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-plan",
+			"file": "dark/query-result-plan.webp",
+			"bytes": 172746,
+			"sha256": "cffa59222985a6d5ca6abc62ce68649acb8afd92ac6ec6c153597d90c73b2ed5"
+		},
+		{
+			"theme": "dark",
+			"state": "query-result-table",
+			"file": "dark/query-result-table.webp",
+			"bytes": 163310,
+			"sha256": "5abdbae0131282aba6c8185baa06cfd510e95523d2640cf638fad1ed62a37518"
+		},
+		{
+			"theme": "dark",
+			"state": "query-saved",
+			"file": "dark/query-saved.webp",
+			"bytes": 53974,
+			"sha256": "70ceecd071a11c9a060f934b438d5f9787456d8d6bcda697161bd25997ec512d"
+		},
+		{
+			"theme": "dark",
+			"state": "query-seed-combined",
+			"file": "dark/query-seed-combined.webp",
+			"bytes": 104690,
+			"sha256": "8d4e9a5b2dfba27afaa5c88bc0239277f806e0ca8db68dc2800239d678c65968"
+		},
+		{
+			"theme": "dark",
+			"state": "query-starter-graph-queries",
+			"file": "dark/query-starter-graph-queries.webp",
+			"bytes": 117594,
+			"sha256": "5bfcf46b5f31672fe122fa8814cffc5c63ac8d34fb2c37957c6635c9f591c5b0"
+		},
+		{
+			"theme": "dark",
+			"state": "query-starter-rrflowql-basics",
+			"file": "dark/query-starter-rrflowql-basics.webp",
+			"bytes": 129234,
+			"sha256": "c2988bf84ca63b6eabdfe4d5acfffe2f11bfeb380d240c3b8b321fec3ed8fb4d"
+		},
+		{
+			"theme": "dark",
+			"state": "query-starter-search-queries",
+			"file": "dark/query-starter-search-queries.webp",
+			"bytes": 114252,
+			"sha256": "2649be345d9ec6d628c856bb4fdf27c9bd8f69e9466a5873b9bba11828d07ae6"
+		},
+		{
+			"theme": "dark",
+			"state": "query-variables",
+			"file": "dark/query-variables.webp",
+			"bytes": 134994,
+			"sha256": "433d8db419f52e5ea4d710ec30a7418ab1cb9703b6eb6072a71e4a21e6e63ada"
+		},
+		{
+			"theme": "light",
+			"state": "query-graph-traversal",
+			"file": "light/query-graph-traversal.webp",
+			"bytes": 95906,
+			"sha256": "e95b03dd686b5690a1c39b1a77043ca3e92440876dbc8d0b75c7e4e1eabdbbe9"
+		},
+		{
+			"theme": "light",
+			"state": "query-history",
+			"file": "light/query-history.webp",
+			"bytes": 68592,
+			"sha256": "24bfafe21b025d41ac1a4ea35617dd77221cd8c1648067e5f152fe3585009d43"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-combined",
+			"file": "light/query-result-combined.webp",
+			"bytes": 99676,
+			"sha256": "c3fffba9a3ae398abf868c0ff75084e99604574eb63d62fe5029c42971e5ae42"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-graph",
+			"file": "light/query-result-graph.webp",
+			"bytes": 143716,
+			"sha256": "e43c322e1b218313ac6b07a9a807188d5f95d92b64672e7c4628711fc7b53360"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-individual",
+			"file": "light/query-result-individual.webp",
+			"bytes": 109562,
+			"sha256": "b62264fd74369943b3759a10149afe53bf6770d373014bfa8239b54645af0fda"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-live",
+			"file": "light/query-result-live.webp",
+			"bytes": 100608,
+			"sha256": "ace1b8771ae0ec391fce8e07d202ac2b05ace660eb27d9982c50775fc6802651"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-mode-menu",
+			"file": "light/query-result-mode-menu.webp",
+			"bytes": 149426,
+			"sha256": "f1c89fb577cde415e6c616cf73c3e73e312b86d707ddb729b9df7414a1b2c6b2"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-plan",
+			"file": "light/query-result-plan.webp",
+			"bytes": 129490,
+			"sha256": "1f3737bacf7b0ac97a4a567279ad81be05396f9cc257440a279240c91c4fc309"
+		},
+		{
+			"theme": "light",
+			"state": "query-result-table",
+			"file": "light/query-result-table.webp",
+			"bytes": 123880,
+			"sha256": "86719301b85aaadcf8b1870b2261ca3a0ac2f56c59ce962cae7ee79a047e080c"
+		},
+		{
+			"theme": "light",
+			"state": "query-saved",
+			"file": "light/query-saved.webp",
+			"bytes": 51126,
+			"sha256": "147da11f16bd079a1a2a9d716b590f0b39082b2dad3855ea6e71e112105da616"
+		},
+		{
+			"theme": "light",
+			"state": "query-seed-combined",
+			"file": "light/query-seed-combined.webp",
+			"bytes": 99176,
+			"sha256": "93949ea7af4bfaaba5ac45f27351bf59d0df96ee1ab4fbe543862d7247039296"
+		},
+		{
+			"theme": "light",
+			"state": "query-starter-graph-queries",
+			"file": "light/query-starter-graph-queries.webp",
+			"bytes": 92112,
+			"sha256": "b3bef8544ddc2b56a2f02c477fb7643e2b5cd300331dc97a24389ef9bcea1d06"
+		},
+		{
+			"theme": "light",
+			"state": "query-starter-rrflowql-basics",
+			"file": "light/query-starter-rrflowql-basics.webp",
+			"bytes": 96832,
+			"sha256": "6edf8a9d856e4fb10910f2ea1c55836143fa6eda578f351a186d8e2dafa65151"
+		},
+		{
+			"theme": "light",
+			"state": "query-starter-search-queries",
+			"file": "light/query-starter-search-queries.webp",
+			"bytes": 91740,
+			"sha256": "48c9ee652c1a4a33ba0da81ef8c88df9d40a71ff720bd1107f36c97f65702296"
+		},
+		{
+			"theme": "light",
+			"state": "query-variables",
+			"file": "light/query-variables.webp",
+			"bytes": 108442,
+			"sha256": "1f0a545aa909aa5d9881bb7cbe45dddc37df5f0b05672a30b30ed07ccca9d3a0"
+		}
+	]
+}
