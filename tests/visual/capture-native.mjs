@@ -255,7 +255,19 @@ const note = async (name) => {
 	);
 	log.steps.push({ name, url: page.url(), buttons: buttons.slice(-40) });
 };
+// `--only <group>` runs the setup steps and then only the steps whose names
+// start with the group, such as `--only query` for the Query view's states.
+const SETUP = new Set([
+	"set-light-theme",
+	"overview",
+	"project-engines",
+	"installation-preview",
+	"install-and-serve",
+	"seed",
+	"workbench",
+]);
 const step = async (name, fn) => {
+	if (args.only && !SETUP.has(name) && !name.startsWith(args.only)) return;
 	try {
 		await fn();
 		await note(name);
@@ -418,6 +430,104 @@ try {
 			.first()
 			.click();
 	};
+	// The Query view (Labs > Query lab) in the states the inherited view was
+	// captured in (tests/visual/baseline/inherited/38142b7), over the seeded engram.
+	const queryView = async () => {
+		await page.goto(`${workbench.replace(/\/$/, "")}/workbench/query`, {
+			waitUntil: "domcontentloaded",
+		});
+		await wait(5000);
+	};
+	const queryTab = async (name) => {
+		await page.locator("#tabs").getByText(name, { exact: true }).click();
+		await wait(1200);
+	};
+	const runScript = async () => {
+		await page.getByRole("button", { name: "Run query", exact: true }).first().click();
+		await wait(4000);
+	};
+	const resultMode = async (mode) => {
+		await page.getByRole("button", { name: "Change result mode", exact: true }).click();
+		await wait(400);
+		await page.getByRole("menuitem", { name: new RegExp(`^${mode}`) }).click();
+		await wait(2500);
+	};
+	await step("query-starters", async () => {
+		await queryView();
+		for (const [name, state] of [
+			["rrflowQL basics", "rrflowql-basics"],
+			["Graph queries", "graph-queries"],
+			["Search queries", "search-queries"],
+		]) {
+			await queryTab(name);
+			await shot(`query-starter-${state}`);
+		}
+	});
+	await step("query-results", async () => {
+		await queryView();
+		await queryTab("rrflowQL basics");
+		await runScript();
+		await shot("query-seed-combined");
+		await page.getByRole("button", { name: "Change result mode", exact: true }).click();
+		await wait(600);
+		await shot("query-result-mode-menu");
+		await page.keyboard.press("Escape");
+		for (const [mode, state] of [
+			["Individual", "individual"],
+			["Table", "table"],
+			["Plan", "plan"],
+			["Combined", "combined"],
+		]) {
+			await resultMode(mode);
+			await shot(`query-result-${state}`);
+		}
+	});
+	await step("query-graph", async () => {
+		await queryView();
+		await queryTab("Graph queries");
+		await runScript();
+		await shot("query-graph-traversal");
+		await resultMode("Graph");
+		await wait(3000);
+		await shot("query-result-graph");
+		await resultMode("Combined");
+	});
+	await step("query-live", async () => {
+		await queryView();
+		await queryTab("rrflowQL basics");
+		await resultMode("Live");
+		await runScript();
+		await shot("query-result-live");
+		const stop = page.getByRole("button", { name: "Stop listening" });
+		if (await stop.isVisible()) await stop.click();
+		await resultMode("Combined");
+	});
+	await step("query-variables", async () => {
+		await queryView();
+		await queryTab("rrflowQL basics");
+		await page.getByRole("button", { name: "Show variables", exact: true }).click();
+		await wait(1500);
+		await shot("query-variables");
+		await page.getByRole("button", { name: "Hide variables", exact: true }).click();
+	});
+	await step("query-saved-history", async () => {
+		await queryView();
+		await queryTab("rrflowQL basics");
+		await page.getByRole("button", { name: "Save query", exact: true }).click();
+		await wait(800);
+		await page.getByLabel("Name").fill("Every document");
+		await page.getByRole("button", { name: "Save", exact: true }).click();
+		await wait(800);
+		await page.getByText("Saved queries", { exact: true }).click();
+		await wait(1500);
+		await shot("query-saved");
+		await page.keyboard.press("Escape");
+		await wait(600);
+		await page.getByText("Query history", { exact: true }).click();
+		await wait(1500);
+		await shot("query-history");
+		await page.keyboard.press("Escape");
+	});
 	for (const [name, label] of [
 		["knowledge", "Runtime graph"],
 		["tasks", "Tasks"],

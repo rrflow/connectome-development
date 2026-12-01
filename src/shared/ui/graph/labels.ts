@@ -33,6 +33,20 @@ export interface ScreenBox {
 	bottom: number;
 }
 
+/** The area an overlay covers, in the coordinates of the canvas it sits on. */
+export function coverage(element: HTMLElement | null): ScreenBox[] {
+	return element
+		? [
+				{
+					left: element.offsetLeft,
+					top: element.offsetTop,
+					right: element.offsetLeft + element.offsetWidth,
+					bottom: element.offsetTop + element.offsetHeight,
+				},
+			]
+		: [];
+}
+
 function overlaps(a: ScreenBox, b: ScreenBox) {
 	return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 }

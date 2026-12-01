@@ -38,6 +38,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 	const showStray = useWorkspaceConnection((c) => c?.graphShowStray ?? false);
 	const [extra, setExtra] = useState<RrdQueryRowView[]>([]);
 	const [hiddenKinds, toggleKind, setHiddenKinds] = useToggleList<string>();
+	const [hiddenRelations, toggleRelation, setHiddenRelations] = useToggleList<string>();
 	const [hiddenNodes, setHiddenNodes] = useState<Set<string>>(new Set());
 	const [chosen, setChosen] = useState<string | null>(null);
 	const [expanding, setExpanding] = useState(false);
@@ -45,6 +46,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 	const reset = useStable(() => {
 		setExtra([]);
 		setHiddenKinds([]);
+		setHiddenRelations([]);
 		setHiddenNodes(new Set());
 		setChosen(null);
 	});
@@ -101,9 +103,18 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 				(showStray || !graph.stray.has(node.id)),
 		);
 		const ids = new Set(nodes.map((node) => node.id));
-		const edges = graph.view.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to));
+		const edges = graph.view.edges.filter(
+			(edge) =>
+				ids.has(edge.from) && ids.has(edge.to) && !hiddenRelations.includes(edge.kind),
+		);
 		return { nodes, edges };
-	}, [graph, hiddenKinds, hiddenNodes, showStray]);
+	}, [graph, hiddenKinds, hiddenRelations, hiddenNodes, showStray]);
+	const relationKinds = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const edge of graph.view.edges)
+			counts.set(edge.kind, (counts.get(edge.kind) ?? 0) + 1);
+		return [...counts].map(([kind, count]) => ({ kind, count }));
+	}, [graph]);
 
 	const chosenNode = graph.view.nodes.find((node) => node.id === chosen) ?? null;
 
@@ -189,6 +200,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 						nodes={shown.nodes.map(({ id, label }) => ({ id, label }))}
 						edges={shown.edges}
 						directed
+						curved
 						groupOf={groupOf}
 						groups={groups}
 						legendTitle="Color: Kind"
@@ -237,6 +249,9 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 						kinds={groups}
 						hiddenKinds={hiddenKinds}
 						onToggleKind={toggleKind}
+						relationKinds={relationKinds}
+						hiddenRelations={hiddenRelations}
+						onToggleRelation={toggleRelation}
 						showStray={showStray}
 						onShowStray={(show) =>
 							useConfigStore

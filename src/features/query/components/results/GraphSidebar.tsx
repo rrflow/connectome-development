@@ -25,6 +25,10 @@ export interface GraphSidebarProps {
 	kinds: ColorGroup[];
 	hiddenKinds: string[];
 	onToggleKind: (kind: string) => void;
+	/** The relation kinds drawn, with how many edges each has. */
+	relationKinds: { kind: string; count: number }[];
+	hiddenRelations: string[];
+	onToggleRelation: (kind: string) => void;
 	showStray: boolean;
 	onShowStray: (show: boolean) => void;
 	onConfigureLabels: () => void;
@@ -108,6 +112,37 @@ export function GraphSidebar(props: GraphSidebarProps) {
 						/>
 					);
 				})}
+				{props.relationKinds.length > 0 && <Divider label="Relations" />}
+				{props.relationKinds.map(({ kind, count }) => (
+					<Checkbox
+						key={kind}
+						checked={!props.hiddenRelations.includes(kind)}
+						onChange={() => props.onToggleRelation(kind)}
+						label={
+							<Group
+								gap={6}
+								wrap="nowrap"
+							>
+								<Icon
+									path={iconRelation}
+									size="sm"
+								/>
+								<Text
+									fz="sm"
+									truncate
+								>
+									{kind}
+								</Text>
+								<Text
+									fz="xs"
+									c="slate"
+								>
+									{count}
+								</Text>
+							</Group>
+						}
+					/>
+				))}
 				<Button
 					size="xs"
 					variant="light"
