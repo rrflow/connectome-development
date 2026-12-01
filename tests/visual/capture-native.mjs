@@ -528,6 +528,93 @@ try {
 		await shot("query-history");
 		await page.keyboard.press("Escape");
 	});
+	// The Explorer (Knowledge > Tables) in the states the inherited Explorer,
+	// record inspector, record creator and geography drawer were captured in
+	// (tests/visual/baseline/inherited/38142b7), over the seeded engram. Writes
+	// stop at the engine's preview and are discarded, so the engram is unchanged.
+	const explorerView = async () => {
+		await page.goto(`${workbench.replace(/\/$/, "")}/knowledge/tables`, {
+			waitUntil: "domcontentloaded",
+		});
+		await wait(4000);
+	};
+	const chooseTable = async (table) => {
+		await page.getByText(table, { exact: true }).first().click();
+		await wait(2500);
+	};
+	const detailsColumn = () => page.getByRole("complementary", { name: "Details" });
+	await step("explorer-tables", async () => {
+		await explorerView();
+		await shot("explorer");
+		await chooseTable("document");
+		await shot("explorer-table");
+		await chooseTable("links_to");
+		await shot("explorer-relation-table");
+	});
+	await step("explorer-inspector", async () => {
+		await explorerView();
+		await chooseTable("document");
+		await page.getByRole("row").nth(1).click();
+		await wait(2500);
+		await shot("inspector-open");
+		await detailsColumn().getByText("Details", { exact: true }).click();
+		await wait(800);
+		await shot("inspector-details");
+		await detailsColumn().evaluate((aside) => {
+			aside.scrollTop = aside.scrollHeight;
+		});
+		await wait(800);
+		await shot("inspector-relations");
+		await detailsColumn().getByRole("button", { name: "Edit record" }).click();
+		await wait(2500);
+		await shot("inspector-content");
+		await page.keyboard.press("Escape");
+		await wait(600);
+	});
+	await step("explorer-creator", async () => {
+		await explorerView();
+		await chooseTable("document");
+		await page.getByRole("button", { name: "Create record" }).first().click();
+		await wait(1500);
+		await shot("explorer-record-creator");
+		await page
+			.locator(".mantine-Drawer-body")
+			.getByLabel("Id", { exact: true })
+			.fill("capture-note");
+		await page.locator(".mantine-Drawer-body .cm-content").first().click();
+		await page.keyboard.press("ControlOrMeta+a");
+		await page.keyboard.insertText('{ "title": "Capture note", "group": "one" }');
+		await page.getByRole("button", { name: "Preview record", exact: true }).click();
+		await wait(3000);
+		await shot("explorer-record-preview");
+		await page.keyboard.press("Escape");
+		await wait(600);
+	});
+	await step("explorer-geography", async () => {
+		await explorerView();
+		await chooseTable("location");
+		await shot("explorer-geo-table");
+		await page
+			.getByText(/° \d\d' [\d.]+" [NS], /)
+			.first()
+			.click();
+		await wait(3000);
+		await shot("geography-drawer");
+		await page.keyboard.press("Escape");
+		await wait(600);
+	});
+	await step("explorer-retire", async () => {
+		await explorerView();
+		await chooseTable("document");
+		await page.getByRole("row").nth(1).click({ button: "right" });
+		await wait(800);
+		await shot("explorer-row-menu");
+		await page.getByText("Retire record", { exact: true }).click();
+		await wait(3000);
+		await shot("explorer-retire-preview");
+		await page.getByRole("button", { name: "Discard", exact: true }).click();
+		await wait(600);
+	});
 	for (const [name, label] of [
 		["knowledge", "Runtime graph"],
 		["tasks", "Tasks"],
