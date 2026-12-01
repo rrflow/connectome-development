@@ -1,7 +1,7 @@
 import { Badge, Group, Paper, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { RrdQueryAnalysisView, RrdQueryView } from "~/rrflow/session";
+import { Section } from "~/shared/components/Section";
 import { plural } from "~/shared/util/text/helpers";
-import { Section } from "../components/Section";
 import { Stat } from "../components/stat";
 import { PolicyAdmission } from "../policies/admission";
 import { formatCount, formatSize, shortDigest } from "../utils/format";

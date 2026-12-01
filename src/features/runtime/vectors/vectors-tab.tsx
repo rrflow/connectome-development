@@ -21,7 +21,6 @@ import { skipToken, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
-import { Section } from "~/features/runtime/components/Section";
 import type {
 	RrdMapPointView,
 	RrdNodeView,
@@ -35,11 +34,12 @@ import {
 	iconRefresh,
 	iconRelation,
 } from "~/shared/assets/icons";
+import { Section } from "~/shared/components/Section";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/graph/GraphCanvas";
+import { type ColorGroup, colorOptions, grouping } from "~/shared/graph/groups";
 import { databaseQuery, quantizationsQuery } from "../api/queries";
 import { Term } from "../components/glossary";
 import { InspectorObject, InspectorPanel } from "../components/inspector";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "../graph/graph";
-import { type ColorGroup, colorOptions, grouping } from "../graph/groups";
 import classes from "../style.module.scss";
 import type { RecordFocusProps, RuntimeLensProps } from "../types";
 import { formatCount, formatTime } from "../utils/format";

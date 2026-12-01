@@ -22,7 +22,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
-import { Section } from "~/features/runtime/components/Section";
 import { useStable } from "~/hooks/state/stable";
 import { queryRefusal, type RrdEdgeView, type RrdNodeView } from "~/rrflow/session";
 import {
@@ -36,6 +35,9 @@ import {
 	iconSearch,
 	iconTarget,
 } from "~/shared/assets/icons";
+import { Section } from "~/shared/components/Section";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/graph/GraphCanvas";
+import { colorOptions, degrees, grouping } from "~/shared/graph/groups";
 import { plural } from "~/shared/util/text/helpers";
 import { databaseQuery } from "../api/queries";
 import { Term } from "../components/glossary";
@@ -43,8 +45,6 @@ import { InspectorObject, InspectorPanel } from "../components/inspector";
 import { ReadNotice } from "../components/notice";
 import { QueryEditor } from "../components/query-editor";
 import { clusterMembers, clusterOverview, groupAnchor, groupOfRecord } from "../graph/drill";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "../graph/graph";
-import { colorOptions, degrees, grouping } from "../graph/groups";
 import { type GraphDirection, type GraphScope, kinds, selectSubgraph } from "../graph/subgraph";
 import { graphTotals } from "../graph/totals";
 import { useGuideSignal, useGuideState } from "../guides/engine";

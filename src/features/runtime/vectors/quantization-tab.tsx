@@ -25,7 +25,6 @@ import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Section } from "~/features/runtime/components/Section";
 import type { TurboQuantBits, VectorQuantizationMethod } from "~/rrflow/model";
 import {
 	isRetryable,
@@ -49,6 +48,7 @@ import {
 	iconPlus,
 	iconRefresh,
 } from "~/shared/assets/icons";
+import { Section } from "~/shared/components/Section";
 import { quantizationsQuery } from "../api/queries";
 import { Term } from "../components/glossary";
 import { Stat } from "../components/stat";

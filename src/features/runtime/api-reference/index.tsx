@@ -16,7 +16,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
 import { Label } from "~/components/Label";
-import { Section } from "~/features/runtime/components/Section";
 import { useSetting } from "~/hooks/app/config";
 import {
 	describeRrdError,
@@ -24,6 +23,7 @@ import {
 	type RrdOperationFamily,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
+import { Section } from "~/shared/components/Section";
 import type { CodeLang } from "~/shared/types";
 import classes from "../style.module.scss";
 import { EXAMPLE_LANGUAGES, exampleLanguage, operationExamples } from "./examples";
