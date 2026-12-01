@@ -2,8 +2,8 @@ import { Badge, Box, Group, Paper, Progress, SimpleGrid, Stack, Table, Text } fr
 import { useEffect, useMemo, useRef } from "react";
 import { Label } from "~/components/Label";
 import type { RrdMetricView, RrdPhysicalStorageView } from "~/rrflow/session";
-import classes from "../style.module.scss";
-import { formatCount, formatSize } from "../utils/format";
+import { formatCount, formatSize } from "~/shared/lib/format";
+import statClasses from "~/shared/ui/Stat.module.scss";
 
 const COLD_TIER_GROUP = "rrflow_cld";
 
@@ -68,7 +68,7 @@ function HeadlineGauge({ metric }: { metric: RrdMetricView }) {
 	return (
 		<Paper
 			p="md"
-			className={classes.stat}
+			className={statClasses.stat}
 		>
 			<Text
 				fz="xs"

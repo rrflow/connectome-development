@@ -4,11 +4,11 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
+import { formatTime } from "~/shared/lib/format";
+import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { busyRetry } from "../api/queries";
-import { ReadNotice } from "../components/notice";
 import { useProject } from "../project/context";
 import { ColdTier, PhysicalStorage } from "../storage/physical";
-import { formatTime } from "../utils/format";
 
 /** The engine layer follows the live engine while its view is open. */
 const REFRESH_MS = 5_000;

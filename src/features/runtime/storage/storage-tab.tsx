@@ -21,13 +21,13 @@ import {
 	iconErrorCircle,
 	iconRefresh,
 } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
+import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
+import { ReadNotice } from "~/shared/ui/ReadNotice";
+import { Section } from "~/shared/ui/Section";
+import { Stat } from "~/shared/ui/Stat";
 import { busyRetry } from "../api/queries";
-import { Term } from "../components/glossary";
-import { ReadNotice } from "../components/notice";
-import { Stat } from "../components/stat";
 import type { RuntimeLensProps } from "../types";
-import { formatCount, formatSize, formatTime, shortDigest } from "../utils/format";
 import { ColdTier, PhysicalStorage } from "./physical";
 import { StoragePipeline } from "./pipeline";
 

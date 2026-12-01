@@ -48,12 +48,12 @@ import {
 	iconPlus,
 	iconRefresh,
 } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
+import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
+import { Section } from "~/shared/ui/Section";
+import { Stat } from "~/shared/ui/Stat";
 import { quantizationsQuery } from "../api/queries";
-import { Term } from "../components/glossary";
-import { Stat } from "../components/stat";
 import classes from "../style.module.scss";
-import { formatCount, formatSize, formatTime, shortDigest } from "../utils/format";
 
 /** The bit widths TurboQuant offers, with the packed-vector ratio each gives. */
 const TURBOQUANT_BITS: { value: TurboQuantBits; label: string; ratio: number }[] = [

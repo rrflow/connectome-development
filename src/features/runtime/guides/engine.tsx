@@ -11,11 +11,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useStable } from "~/hooks/state/stable";
+import {
+	type GuideSignal,
+	GuideSignalContext,
+	type GuideSignals,
+} from "~/shared/ui/guides/useGuideSignals";
 import classes from "../style.module.scss";
 import exploreGraph from "./explore-graph.v1.json";
-
-/** What a step can wait for. `scripts/check-guides.mjs` holds guides to these. */
-export type GuideSignal = "record-selected" | "depth-details" | "scope-around";
 
 export type GuideRequirement = "session" | "records";
 
@@ -42,11 +44,8 @@ export interface Guide {
 
 export const GUIDES = [exploreGraph] as Guide[];
 
-interface GuideHost {
+interface GuideHost extends GuideSignals {
 	start: (guide: Guide) => void;
-	signal: (name: GuideSignal) => void;
-	/** What the current step is waiting for. */
-	waiting: GuideSignal | null;
 }
 
 const GuideContext = createContext<GuideHost | null>(null);
@@ -54,25 +53,6 @@ const GuideContext = createContext<GuideHost | null>(null);
 /** Starts guides; `null` outside the workspace. */
 export function useGuides() {
 	return useContext(GuideContext);
-}
-
-/** Tells a running guide that the person really did something. */
-export function useGuideSignal() {
-	return useContext(GuideContext)?.signal;
-}
-
-/**
- * Ends a step on a state, not an event. The person can reach that state before the
- * step begins, and then no control could produce the event the step waits for.
- */
-export function useGuideState(name: GuideSignal, holds: boolean) {
-	const host = useContext(GuideContext);
-	const waiting = host?.waiting === name;
-	const signal = host?.signal;
-
-	useEffect(() => {
-		if (waiting && holds) signal?.(name);
-	}, [waiting, holds, signal, name]);
 }
 
 export interface GuideProviderProps {
@@ -112,7 +92,7 @@ export function GuideProvider({ route, onOpen, children }: GuideProviderProps) {
 
 	return (
 		<GuideContext.Provider value={host}>
-			{children}
+			<GuideSignalContext.Provider value={host}>{children}</GuideSignalContext.Provider>
 			{running &&
 				step &&
 				createPortal(

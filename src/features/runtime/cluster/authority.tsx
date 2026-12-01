@@ -3,7 +3,7 @@ import type {
 	RrdEngramAuthorityReceiptView,
 	RrdEngramAuthorityResourceView,
 } from "~/rrflow/session";
-import { formatCount, formatTime } from "../utils/format";
+import { formatCount, formatTime } from "~/shared/lib/format";
 import { Digest, Line, stateColor } from "./instances";
 
 /** A list of ids, or the plain fact that the engine listed none. */

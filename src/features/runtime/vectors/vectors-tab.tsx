@@ -21,12 +21,7 @@ import { skipToken, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack
 import { useMemo, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
-import type {
-	RrdMapPointView,
-	RrdNodeView,
-	RrdReference,
-	RrdVectorMapProgressView,
-} from "~/rrflow/session";
+import type { RrdNodeView, RrdReference } from "~/rrflow/session";
 import {
 	iconChevronDown,
 	iconChevronUp,
@@ -34,15 +29,18 @@ import {
 	iconRefresh,
 	iconRelation,
 } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/graph/GraphCanvas";
-import { type ColorGroup, colorOptions, grouping } from "~/shared/graph/groups";
+import { formatCount, formatTime } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
+import { type ColorGroup, colorOptions, grouping } from "~/shared/ui/graph/groups";
+import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
+import { Section } from "~/shared/ui/Section";
 import { databaseQuery, quantizationsQuery } from "../api/queries";
-import { Term } from "../components/glossary";
-import { InspectorObject, InspectorPanel } from "../components/inspector";
 import classes from "../style.module.scss";
 import type { RecordFocusProps, RuntimeLensProps } from "../types";
-import { formatCount, formatTime } from "../utils/format";
+import { MapBuildProgress } from "./MapBuildProgress";
+import { advance, type MapBuild, percent } from "./map-build";
 import { activeGenerations, methodLabel, SearchGenerations } from "./quantization-tab";
 
 /** Points requested per page while browsing; the contract bounds the maximum natively. */
@@ -62,90 +60,6 @@ function formatScore(score: number) {
 
 function formatDuration(ms: number) {
 	return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
-}
-
-/** Searches finished before the remaining time is estimated from their pace. */
-const MIN_SEARCHES_FOR_ESTIMATE = 8;
-
-/**
- * A similarity-map build in progress. It lives in the query cache rather than
- * component state, so switching lenses mid-build keeps the progress.
- */
-interface MapBuild extends Omit<RrdVectorMapProgressView, "points"> {
-	/** The drawn points, known as soon as the searches start. */
-	points: RrdMapPointView[];
-	/** When the searches started, on this window's clock. */
-	startedAt: number;
-}
-
-/** The next build state after one progress message. */
-function advance(previous: MapBuild | null | undefined, message: RrdVectorMapProgressView) {
-	const { points, ...progress } = message;
-	// The first message arrives as the searches start, with the points.
-	if (points) return { ...progress, points, startedAt: Date.now() };
-	return previous ? { ...previous, ...progress } : null;
-}
-
-function percent(build: MapBuild) {
-	return build.total === 0 ? 100 : (build.searched / build.total) * 100;
-}
-
-/** Remaining time at the pace of the searches so far, once there is a pace. */
-function remaining(build: MapBuild) {
-	if (build.searched < MIN_SEARCHES_FOR_ESTIMATE || build.searched >= build.total) return null;
-	const perSearch = (Date.now() - build.startedAt) / build.searched;
-	const seconds = Math.ceil((perSearch * (build.total - build.searched)) / 1000);
-	return seconds < 60 ? `about ${seconds} s left` : `about ${Math.ceil(seconds / 60)} min left`;
-}
-
-function MapBuildProgress({ build }: { build: MapBuild | null }) {
-	if (!build) {
-		return (
-			<Stack
-				h="100%"
-				justify="center"
-				align="center"
-				gap="xs"
-			>
-				<Loader />
-				<Text c="slate">Reading the collection's vectors…</Text>
-			</Stack>
-		);
-	}
-	const estimate = remaining(build);
-	return (
-		<Stack
-			h="100%"
-			justify="center"
-			align="center"
-			gap="sm"
-			px="xl"
-		>
-			<Text
-				fw={600}
-				c="bright"
-			>
-				Finding each record's nearest neighbours
-			</Text>
-			<Progress
-				w="100%"
-				maw={420}
-				color="violet"
-				value={percent(build)}
-				animated
-			/>
-			<Text
-				fz="sm"
-				c="slate"
-				ta="center"
-				maw={520}
-			>
-				{formatCount(build.searched)} of {formatCount(build.total)} searches done
-				{estimate ? ` · ${estimate}` : ""}. The engine runs one exact search per record, so
-				the map takes longer as the collection grows. Other lenses keep working meanwhile.
-			</Text>
-		</Stack>
-	);
 }
 
 export function VectorsTab({

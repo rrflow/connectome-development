@@ -2,9 +2,10 @@ import { Badge, Box, Group, Paper, Progress, Stack, Text } from "@mantine/core";
 import { Icon } from "~/components/Icon";
 import type { RrdMetricView, RrdPhysicalStorageView } from "~/rrflow/session";
 import { iconChevronRight } from "~/shared/assets/icons";
-import { type GlossaryTerm, Term } from "../components/glossary";
-import classes from "../style.module.scss";
-import { formatCount } from "../utils/format";
+import { formatCount } from "~/shared/lib/format";
+import type { GlossaryTerm } from "~/shared/ui/glossary/glossary";
+import { Term } from "~/shared/ui/glossary/Term";
+import statClasses from "~/shared/ui/Stat.module.scss";
 import { fill, fillColor, formatMetric } from "./physical";
 
 /*
@@ -49,7 +50,7 @@ function Stage({ step, term, title, purpose, reading, gauge, details }: StagePro
 			p="md"
 			flex={1}
 			miw={0}
-			className={classes.stat}
+			className={statClasses.stat}
 		>
 			<Stack
 				gap={6}

@@ -1,10 +1,10 @@
 import { Badge, Group, Paper, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { RrdQueryAnalysisView, RrdQueryView } from "~/rrflow/session";
-import { Section } from "~/shared/components/Section";
+import { formatCount, formatSize, shortDigest } from "~/shared/lib/format";
+import { Section } from "~/shared/ui/Section";
+import { Stat } from "~/shared/ui/Stat";
 import { plural } from "~/shared/util/text/helpers";
-import { Stat } from "../components/stat";
 import { PolicyAdmission } from "../policies/admission";
-import { formatCount, formatSize, shortDigest } from "../utils/format";
 
 function Candidates({ result }: { result: RrdQueryView }) {
 	const { candidates } = result.plan;

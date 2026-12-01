@@ -18,11 +18,11 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
+import { shortDigest } from "~/shared/lib/format";
+import { Section } from "~/shared/ui/Section";
+import { Stat } from "~/shared/ui/Stat";
 import { busyRetry } from "../api/queries";
-import { Stat } from "../components/stat";
 import { useProject } from "../project/context";
-import { shortDigest } from "../utils/format";
 import { LastProposal } from "./last-proposal";
 
 /** Where the engine would send model work, read from its endpoint configuration. */

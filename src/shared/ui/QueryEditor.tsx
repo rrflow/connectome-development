@@ -14,7 +14,7 @@ import {
 import { useSetting } from "~/hooks/app/config";
 import { useStable } from "~/hooks/state/stable";
 import { queryRefusal } from "~/rrflow/session";
-import classes from "../style.module.scss";
+import classes from "./QueryEditor.module.scss";
 
 export interface QueryEditorProps {
 	query: string;

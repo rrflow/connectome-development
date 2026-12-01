@@ -1,6 +1,6 @@
 import { Badge, Paper, ScrollArea, Stack, Table, Text } from "@mantine/core";
 import type { RrdEngramOperationView } from "~/rrflow/session";
-import { formatCount, formatTime } from "../utils/format";
+import { formatCount, formatTime } from "~/shared/lib/format";
 import { Digest, Line, stateColor } from "./instances";
 
 /** Newest first by creation, then by last update; the engine's order breaks ties. */

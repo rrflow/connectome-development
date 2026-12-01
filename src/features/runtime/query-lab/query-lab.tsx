@@ -20,9 +20,9 @@ import {
 	iconText,
 	iconVariable,
 } from "~/shared/assets/icons";
+import { Term } from "~/shared/ui/glossary/Term";
+import { formatQuery, QueryEditor } from "~/shared/ui/QueryEditor";
 import { databaseQuery } from "../api/queries";
-import { Term } from "../components/glossary";
-import { formatQuery, QueryEditor } from "../components/query-editor";
 import { useProject } from "../project/context";
 import { QueryAnswer } from "./query-answer";
 import { QueryRows } from "./query-rows";

@@ -5,14 +5,14 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconBook, iconMemory, iconRelation, iconTarget } from "~/shared/assets/icons";
+import { formatCount } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
 import { databaseQuery } from "../api/queries";
-import { Term } from "../components/glossary";
 import { graphTotals } from "../graph/totals";
 import { GuideCards } from "../guides/cards";
 import { useProject } from "../project/context";
 import { ProjectOverview } from "../shell/workspace";
 import classes from "../style.module.scss";
-import { formatCount } from "../utils/format";
 
 interface LensCardProps {
 	icon: string;

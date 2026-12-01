@@ -23,8 +23,8 @@ import {
 	type RrdOperationFamily,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
-import { Section } from "~/shared/components/Section";
 import type { CodeLang } from "~/shared/types";
+import { Section } from "~/shared/ui/Section";
 import classes from "../style.module.scss";
 import { EXAMPLE_LANGUAGES, exampleLanguage, operationExamples } from "./examples";
 
