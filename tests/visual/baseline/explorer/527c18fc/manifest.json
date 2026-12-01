@@ -1,0 +1,195 @@
+{
+	"revision": "527c18fc",
+	"viewport": [1440, 900],
+	"application": "Connectome desktop preview, debug build (VITE_CONNECTOME_PREVIEW=true pnpm tauri build --debug --no-bundle), WebView2 driven over its remote debugging port",
+	"engine": "rrflow built from rrflow-development main 9a7b4c487; engine main has changed only records since",
+	"seed": "a fresh engram installed through the application's own installation preview, seeded by the native test seed_served_engram_for_visual_capture",
+	"capture": "node tests/visual/capture-native.mjs --root . --exe src-tauri/target/debug/connectome.exe --engine-dir <dir> --out <dir> --theme <theme> --window 1440x900 --only explorer",
+	"masks": "the characters that change between runs are painted magenta: instance identity, times and the valid time a read is pinned to",
+	"comparedWith": "baseline/inherited/38142b7 (the inherited Explorer, inspector, record creator and geography drawer: 8 states per theme), item by item against tests/visual/PARITY.md",
+	"format": "lossless WebP converted from the PNG capture",
+	"images": [
+		{
+			"theme": "dark",
+			"state": "explorer",
+			"file": "dark/explorer.webp",
+			"bytes": 97010,
+			"sha256": "6f051a5d70b5c20cec24b0b1d9a0b3dbdb5d96f734a26ad70f24e1050c35ad2b"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-geo-table",
+			"file": "dark/explorer-geo-table.webp",
+			"bytes": 91706,
+			"sha256": "ada67943916d68718f37e98264fb08cc36f4d036d36b04f3c038f6faa617c657"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-record-creator",
+			"file": "dark/explorer-record-creator.webp",
+			"bytes": 82768,
+			"sha256": "3530a00ba944280f459478bf364bbc9614f596ca0aaf612e5390ff689ce7a5c1"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-record-preview",
+			"file": "dark/explorer-record-preview.webp",
+			"bytes": 96432,
+			"sha256": "0d0949735d73e6366787b058a7afccc10065ec7b5cff07928859dc0d29278ff5"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-relation-table",
+			"file": "dark/explorer-relation-table.webp",
+			"bytes": 108332,
+			"sha256": "60914a8bc13058baec3b1732efd71c591e9f774e799054b33275e7201d490ea9"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-retire-preview",
+			"file": "dark/explorer-retire-preview.webp",
+			"bytes": 97944,
+			"sha256": "27d6e0233e00fb7f120515251c0dcfb915c0e78dfcef714077ba41790d1d8f2e"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-row-menu",
+			"file": "dark/explorer-row-menu.webp",
+			"bytes": 109982,
+			"sha256": "ba5c8c7d5c223b21d24a77fef298d2c4499c2fc66855812a72545e9bdf646cf0"
+		},
+		{
+			"theme": "dark",
+			"state": "explorer-table",
+			"file": "dark/explorer-table.webp",
+			"bytes": 104574,
+			"sha256": "01c72d7954fa2f9991f7add367e05cbfc793cf3ed7b47eda7357345775947274"
+		},
+		{
+			"theme": "dark",
+			"state": "geography-drawer",
+			"file": "dark/geography-drawer.webp",
+			"bytes": 73758,
+			"sha256": "68ddab88c7571b57bb4c0beeff5702965c60eb8d112737c7ac670dc77767b971"
+		},
+		{
+			"theme": "dark",
+			"state": "inspector-content",
+			"file": "dark/inspector-content.webp",
+			"bytes": 90772,
+			"sha256": "318075566083007186f462ef5d41897e3dc29e337e0e6f51de86cce6d862ad1f"
+		},
+		{
+			"theme": "dark",
+			"state": "inspector-details",
+			"file": "dark/inspector-details.webp",
+			"bytes": 127802,
+			"sha256": "5d47710df494ac72018e8d5a6c0ee817cf55a73b6697e020342f1cdaf2a07e91"
+		},
+		{
+			"theme": "dark",
+			"state": "inspector-open",
+			"file": "dark/inspector-open.webp",
+			"bytes": 128954,
+			"sha256": "40524e7fcfb21d6f8317be94358fbbf41d10a5a1f14b25bb1f7e2adb676a1c9f"
+		},
+		{
+			"theme": "dark",
+			"state": "inspector-relations",
+			"file": "dark/inspector-relations.webp",
+			"bytes": 127818,
+			"sha256": "7f01f123775d916862d3198f0356c5cc08b6197eb95ec69a2f200f68af31031e"
+		},
+		{
+			"theme": "light",
+			"state": "explorer",
+			"file": "light/explorer.webp",
+			"bytes": 82934,
+			"sha256": "b7e157b74f578fe96f7fe13049887426b27ec3d6f7054b1c3e4403e62c913705"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-geo-table",
+			"file": "light/explorer-geo-table.webp",
+			"bytes": 85180,
+			"sha256": "70f023bec25201fcf0ec8b4be07f22597c17d683081a5aa1dd5eaaf367f4550a"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-record-creator",
+			"file": "light/explorer-record-creator.webp",
+			"bytes": 78978,
+			"sha256": "e18101ccec74311553b037df3f2e1e21fad91df2907fb388b28a19ab68ef8984"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-record-preview",
+			"file": "light/explorer-record-preview.webp",
+			"bytes": 91680,
+			"sha256": "edb118faef2e90dcfc30274f299669ae5f1129a75d8024180d55471e66a8ea0c"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-relation-table",
+			"file": "light/explorer-relation-table.webp",
+			"bytes": 105794,
+			"sha256": "030acce002d30f4cf52126f7883b9084283656577aa629312a587a83d250e3a9"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-retire-preview",
+			"file": "light/explorer-retire-preview.webp",
+			"bytes": 61792,
+			"sha256": "1af4e548dd23dae5a4f3d3f50f7e65ee3394e8c7a2635bcfc311004088159a98"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-row-menu",
+			"file": "light/explorer-row-menu.webp",
+			"bytes": 109828,
+			"sha256": "6aae37b9c8e775e0e219ff00899e31d797282c982d6801a1e315860813ffa757"
+		},
+		{
+			"theme": "light",
+			"state": "explorer-table",
+			"file": "light/explorer-table.webp",
+			"bytes": 93952,
+			"sha256": "8067b1de82ade3e0e273d1f0d7251da8daf86bec1cdc10a04f40dc8427a3d49e"
+		},
+		{
+			"theme": "light",
+			"state": "geography-drawer",
+			"file": "light/geography-drawer.webp",
+			"bytes": 47166,
+			"sha256": "dc8869338b35056518f71e7cf669f7122896b966cdcad3f916c0db7b8ed312ff"
+		},
+		{
+			"theme": "light",
+			"state": "inspector-content",
+			"file": "light/inspector-content.webp",
+			"bytes": 85530,
+			"sha256": "c2790a9099f39e7b361e703ddd5990768eecf02d9ee0ccfe4e109e974636804c"
+		},
+		{
+			"theme": "light",
+			"state": "inspector-details",
+			"file": "light/inspector-details.webp",
+			"bytes": 116262,
+			"sha256": "0d83990db91f827bd899bc8c5239efede04f908867dc181096cd0999d96f74d5"
+		},
+		{
+			"theme": "light",
+			"state": "inspector-open",
+			"file": "light/inspector-open.webp",
+			"bytes": 116518,
+			"sha256": "0e81b80100f3cb4529d2c2b150948508e18e6e8b9b8224909ab6e0738e729259"
+		},
+		{
+			"theme": "light",
+			"state": "inspector-relations",
+			"file": "light/inspector-relations.webp",
+			"bytes": 116226,
+			"sha256": "7e6285ea8bd269d839aaa12cf17daadda86a73b641d032bd0abdd7a522a84bef"
+		}
+	]
+}
