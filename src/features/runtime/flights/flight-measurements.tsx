@@ -1,7 +1,7 @@
 import { Badge, Group, Paper, SimpleGrid, Stack, Table, Text, Title } from "@mantine/core";
 import type { RrdFlightReadCounts, RrdPromptFlightDetailView } from "~/rrflow/session";
-import { Stat } from "../components/stat";
-import { formatCount } from "../utils/format";
+import { formatCount } from "~/shared/lib/format";
+import { Stat } from "~/shared/ui/Stat";
 
 function ReadCounts({ reads }: { reads: RrdFlightReadCounts }) {
 	return (

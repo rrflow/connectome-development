@@ -15,16 +15,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView, RrdSessionClient } from "~/rrflow/session";
-import { GraphCanvas } from "~/shared/graph/GraphCanvas";
-import { grouping } from "~/shared/graph/groups";
+import { formatCount, formatTime } from "~/shared/lib/format";
+import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
+import { grouping } from "~/shared/ui/graph/groups";
+import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { isDevelopment, isPreview } from "~/shared/util/config/environment";
 import { databaseQuery } from "../api/queries";
-import { ReadNotice } from "../components/notice";
 import { FlightMeasurements } from "../flights/flight-measurements";
 import { InventoryNeighborhood } from "../graph/inventory-neighborhood-view";
 import { StoragePipeline } from "../storage/pipeline";
 import classes from "../style.module.scss";
-import { formatCount, formatTime } from "../utils/format";
 
 /** The preview is bounded independently of the full graph lens. */
 const PREVIEW_LIMITS = ["20", "40", "80"];

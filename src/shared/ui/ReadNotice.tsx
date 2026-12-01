@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { Icon } from "~/components/Icon";
 import { isRetryable } from "~/rrflow/session";
 import { iconErrorCircle } from "~/shared/assets/icons";
-import { formatMoment } from "../utils/format";
+import { formatMoment } from "~/shared/lib/format";
 
 export interface ReadNoticeProps {
 	/** A read retried with `busyRetry`. */

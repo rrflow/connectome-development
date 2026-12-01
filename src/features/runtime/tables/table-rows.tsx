@@ -4,7 +4,7 @@ import { Icon } from "~/components/Icon";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient, RrdTableView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
-import { formatCount } from "../utils/format";
+import { formatCount } from "~/shared/lib/format";
 import { TABLE_ROW_LIMIT, tableRowsQuery } from "./row-query";
 
 /** Widest cell before the text wraps. */

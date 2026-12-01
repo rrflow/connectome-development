@@ -15,9 +15,9 @@ import {
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
-import { Stat } from "../components/stat";
+import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
+import { Stat } from "~/shared/ui/Stat";
 import { useProject } from "../project/context";
-import { formatCount, formatSize, formatTime, shortDigest } from "../utils/format";
 import { FlightEventMap } from "../workbench/visuals";
 import {
 	FLIGHTS_REFRESH_MS,

@@ -16,14 +16,13 @@ import {
 	Stack,
 	Table,
 	Text,
-	UnstyledButton,
 } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
 import { useStable } from "~/hooks/state/stable";
-import { queryRefusal, type RrdEdgeView, type RrdNodeView } from "~/rrflow/session";
+import { queryRefusal, type RrdNodeView } from "~/rrflow/session";
 import {
 	iconChevronDown,
 	iconChevronUp,
@@ -35,24 +34,26 @@ import {
 	iconSearch,
 	iconTarget,
 } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/graph/GraphCanvas";
-import { colorOptions, degrees, grouping } from "~/shared/graph/groups";
+import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
+import { colorOptions, degrees, grouping } from "~/shared/ui/graph/groups";
+import { useGuideSignal, useGuideState } from "~/shared/ui/guides/useGuideSignals";
+import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
+import { QueryEditor } from "~/shared/ui/QueryEditor";
+import { ReadNotice } from "~/shared/ui/ReadNotice";
+import { Section } from "~/shared/ui/Section";
 import { plural } from "~/shared/util/text/helpers";
 import { databaseQuery } from "../api/queries";
-import { Term } from "../components/glossary";
-import { InspectorObject, InspectorPanel } from "../components/inspector";
-import { ReadNotice } from "../components/notice";
-import { QueryEditor } from "../components/query-editor";
 import { clusterMembers, clusterOverview, groupAnchor, groupOfRecord } from "../graph/drill";
 import { type GraphDirection, type GraphScope, kinds, selectSubgraph } from "../graph/subgraph";
 import { graphTotals } from "../graph/totals";
-import { useGuideSignal, useGuideState } from "../guides/engine";
 import { LiveActivity } from "../live/live-activity";
 import { useLiveChanges } from "../live/use-live-changes";
-import classes from "../style.module.scss";
 import type { RecordFocusProps, RuntimeLensProps } from "../types";
-import { formatCount, formatSize, formatTime } from "../utils/format";
+import { LinkedList, type LinkedRecord } from "./LinkedList";
+import { RecordRow } from "./RecordRow";
 
 /** Default row bound for console queries; the engram's query budget still applies. */
 const CONSOLE_ROW_LIMIT = 50;
@@ -62,8 +63,6 @@ const NEIGHBOURHOOD_DEPTHS = ["1", "2", "3"];
 const CONSOLE_CELL_WIDTH = 320;
 /** Most-linked records offered as starting points. */
 const START_HERE_RECORDS = 8;
-/** Linked records listed per direction before the list says how many remain. */
-const MAX_LINKED_LISTED = 50;
 // Fills the work pane under the project bar, tabs and this lens's own controls.
 const CANVAS_HEIGHT = "clamp(320px, calc(100dvh - 350px), 1100px)";
 // Around a selection the controls take a second row.
@@ -94,105 +93,6 @@ function refusalText(error: unknown): string {
 	return (
 		queryRefusal(error)?.reason ??
 		(error instanceof Error ? error.message : "Unknown RRD error")
-	);
-}
-
-interface LinkedRecord {
-	relation: RrdEdgeView;
-	record: RrdNodeView;
-}
-
-interface LinkedListProps {
-	title: string;
-	links: LinkedRecord[];
-	showRelationKind: boolean;
-	colorOf: (record: string) => string;
-	onSelect: (record: string) => void;
-}
-
-function LinkedList({ title, links, showRelationKind, colorOf, onSelect }: LinkedListProps) {
-	return (
-		<Box>
-			<Label>
-				{title} ({formatCount(links.length)})
-			</Label>
-			{links.length === 0 ? (
-				<Text
-					fz="sm"
-					c="slate"
-				>
-					None.
-				</Text>
-			) : (
-				<Stack gap={2}>
-					{links.slice(0, MAX_LINKED_LISTED).map(({ relation, record }) => (
-						<RecordRow
-							key={relation.id}
-							record={record}
-							color={colorOf(record.id)}
-							detail={showRelationKind ? relation.kind : undefined}
-							onSelect={onSelect}
-						/>
-					))}
-					{links.length > MAX_LINKED_LISTED && (
-						<Text
-							fz="xs"
-							c="slate"
-						>
-							and {formatCount(links.length - MAX_LINKED_LISTED)} more — open the
-							neighbourhood to see them all.
-						</Text>
-					)}
-				</Stack>
-			)}
-		</Box>
-	);
-}
-
-interface RecordRowProps {
-	record: RrdNodeView;
-	color: string;
-	detail?: string;
-	onSelect: (record: string) => void;
-}
-
-export function RecordRow({ record, color, detail, onSelect }: RecordRowProps) {
-	return (
-		<UnstyledButton
-			px={6}
-			py={4}
-			onClick={() => onSelect(record.id)}
-			className={classes.row}
-		>
-			<Group
-				gap={8}
-				wrap="nowrap"
-			>
-				<Box
-					w={9}
-					h={9}
-					bg={color}
-					style={{ borderRadius: "50%", flexShrink: 0 }}
-				/>
-				<Text
-					fz="sm"
-					truncate
-					title={record.label}
-				>
-					{record.label}
-				</Text>
-				{detail && (
-					<Text
-						fz="xs"
-						c="slate"
-						ml="auto"
-						style={{ flexShrink: 0 }}
-					>
-						{detail}
-					</Text>
-				)}
-			</Group>
-		</UnstyledButton>
 	);
 }
 

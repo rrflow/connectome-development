@@ -14,7 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import { isRetryable, type RrdSessionClient } from "~/rrflow/session";
-import { GraphCanvas } from "~/shared/graph/GraphCanvas";
+import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import {
 	INVENTORY_LIMITS,
 	inventoryCheckpoint,

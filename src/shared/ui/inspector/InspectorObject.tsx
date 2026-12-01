@@ -1,55 +1,6 @@
-import { Box, Code, Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { iconClose } from "~/shared/assets/icons";
-import { useGuideState } from "../guides/engine";
-
-interface InspectorHost {
-	target: HTMLElement | null;
-	/** Tells the window a view has something to inspect; returns how to withdraw it. */
-	present: () => () => void;
-	close: () => void;
-}
-
-export const InspectorContext = createContext<InspectorHost | null>(null);
-
-/**
- * Puts a view's details in the window's inspector column (sprint 016). The view
- * keeps its own state; only where the details appear changes.
- */
-export function InspectorPanel({ children }: { children: ReactNode }) {
-	const host = useContext(InspectorContext);
-	const present = host?.present;
-
-	useEffect(() => present?.(), [present]);
-
-	if (!host?.target) return null;
-
-	return createPortal(
-		<Stack
-			gap="sm"
-			pos="relative"
-		>
-			<Box
-				pos="absolute"
-				top={0}
-				right={0}
-				style={{ zIndex: 1 }}
-			>
-				<ActionButton
-					label="Close details"
-					onClick={host.close}
-				>
-					<Icon path={iconClose} />
-				</ActionButton>
-			</Box>
-			{children}
-		</Stack>,
-		host.target,
-	);
-}
+import { Box, Code, Group, SegmentedControl, Text } from "@mantine/core";
+import { type ReactNode, useState } from "react";
+import { useGuideState } from "../guides/useGuideSignals";
 
 type Depth = "plain" | "details" | "raw";
 

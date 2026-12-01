@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { useStable } from "~/hooks/state/stable";
 import type { ParsedParameters } from "~/rrflow/client/query-parameters";
-import classes from "../style.module.scss";
+import editorClasses from "~/shared/ui/QueryEditor.module.scss";
 
 export interface QueryVariablesProps {
 	text: string;
@@ -81,7 +81,7 @@ export function QueryVariables({
 					</Group>
 				</Group>
 				<CodeEditor
-					className={classes.queryEditor}
+					className={editorClasses.queryEditor}
 					value={text}
 					onChange={onChange}
 					extensions={extensions}

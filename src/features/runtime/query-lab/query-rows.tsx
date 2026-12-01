@@ -1,8 +1,8 @@
 import { Badge, Group, Paper, ScrollArea, Table, Text } from "@mantine/core";
 import { nativeQueryTable } from "~/rrflow/client/query-presentation";
 import type { RrdQueryView } from "~/rrflow/session";
+import { formatCount } from "~/shared/lib/format";
 import { plural } from "~/shared/util/text/helpers";
-import { formatCount } from "../utils/format";
 
 /** Widest cell before truncation; the full value shows on hover. */
 const CELL_WIDTH = 320;

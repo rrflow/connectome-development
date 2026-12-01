@@ -1,6 +1,3 @@
-import { Box, Drawer, Stack, Text, Tooltip } from "@mantine/core";
-import type { ReactNode } from "react";
-
 /*
  * Plain-language meanings of the RRFlow terms the runtime lenses use. The
  * terms themselves stay canonical (RRFlow's component terminology); only the
@@ -198,7 +195,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
 	},
 };
 
-const SECTIONS: { title: string; terms: GlossaryTerm[] }[] = [
+/** The glossary drawer's groups, in reading order. */
+export const GLOSSARY_SECTIONS: { title: string; terms: GlossaryTerm[] }[] = [
 	{
 		title: "The engram",
 		terms: [
@@ -246,95 +244,3 @@ const SECTIONS: { title: string; terms: GlossaryTerm[] }[] = [
 		],
 	},
 ];
-
-export interface TermProps {
-	id: GlossaryTerm;
-	/** Text to show instead of the term's own name. */
-	children?: ReactNode;
-}
-
-export interface HintProps {
-	/** What the text means, shown on hover. */
-	label: ReactNode;
-	children: ReactNode;
-}
-
-/** Dotted-underlined text that explains itself on hover. */
-export function Hint({ label, children }: HintProps) {
-	return (
-		<Tooltip
-			label={label}
-			multiline
-			w={300}
-			withArrow
-			openDelay={150}
-		>
-			<Text
-				span
-				inherit
-				style={{
-					textDecoration: "underline dotted",
-					textUnderlineOffset: 3,
-					cursor: "help",
-				}}
-			>
-				{children}
-			</Text>
-		</Tooltip>
-	);
-}
-
-/** A term with its plain-language meaning one hover away. */
-export function Term({ id, children }: TermProps) {
-	const entry = GLOSSARY[id];
-	return <Hint label={entry.meaning}>{children ?? entry.term}</Hint>;
-}
-
-export interface GlossaryDrawerProps {
-	opened: boolean;
-	onClose: () => void;
-}
-
-export function GlossaryDrawer({ opened, onClose }: GlossaryDrawerProps) {
-	return (
-		<Drawer
-			opened={opened}
-			onClose={onClose}
-			position="right"
-			size="md"
-			title="What these words mean"
-		>
-			<Stack gap="xl">
-				{SECTIONS.map((section) => (
-					<Box key={section.title}>
-						<Text
-							fw={700}
-							c="bright"
-							mb="sm"
-						>
-							{section.title}
-						</Text>
-						<Stack gap="md">
-							{section.terms.map((id) => (
-								<Box key={id}>
-									<Text
-										fw={600}
-										fz="sm"
-									>
-										{GLOSSARY[id].term}
-									</Text>
-									<Text
-										fz="sm"
-										c="slate"
-									>
-										{GLOSSARY[id].meaning}
-									</Text>
-								</Box>
-							))}
-						</Stack>
-					</Box>
-				))}
-			</Stack>
-		</Drawer>
-	);
-}

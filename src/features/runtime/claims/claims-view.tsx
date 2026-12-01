@@ -19,12 +19,12 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
+import { formatCount, formatTime } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
+import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { plural } from "~/shared/util/text/helpers";
 import { busyRetry } from "../api/queries";
-import { Term } from "../components/glossary";
-import { ReadNotice } from "../components/notice";
 import { useProject } from "../project/context";
-import { formatCount, formatTime } from "../utils/format";
 
 /** A predicate the query can spell after `claim:` without quoting. */
 const PLAIN_PREDICATE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;

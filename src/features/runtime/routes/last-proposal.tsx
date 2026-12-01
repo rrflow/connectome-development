@@ -4,11 +4,11 @@ import { Icon } from "~/components/Icon";
 import { describeRrdError } from "~/rrflow/runtime";
 import { readTaskRecovery } from "~/rrflow/tasks";
 import { iconErrorCircle } from "~/shared/assets/icons";
-import { Section } from "~/shared/components/Section";
+import { shortDigest } from "~/shared/lib/format";
+import { Section } from "~/shared/ui/Section";
+import { Stat } from "~/shared/ui/Stat";
 import { busyRetry } from "../api/queries";
-import { Stat } from "../components/stat";
 import { useProject } from "../project/context";
-import { shortDigest } from "../utils/format";
 
 /**
  * The routing decision of the last attempt this window made, read back from

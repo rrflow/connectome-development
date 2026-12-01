@@ -17,8 +17,8 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
+import { formatCount, formatTime } from "~/shared/lib/format";
 import { useProject } from "../project/context";
-import { formatCount, formatTime } from "../utils/format";
 
 /** Runs change while the engine works, so both lists follow it. */
 const RUNS_REFRESH_MS = 10_000;

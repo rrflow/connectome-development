@@ -3,7 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { useMenuCounts } from "~/app/router/menu-counts";
 import { areaOf, projectAreas } from "~/app/router/project-menu";
-import { InspectorContext } from "../components/inspector";
+import { InspectorContext } from "~/shared/ui/inspector/InspectorContext";
 import { GuideProvider } from "../guides/engine";
 import classes from "../style.module.scss";
 

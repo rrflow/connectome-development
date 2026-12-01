@@ -8,7 +8,7 @@
 			"name": "Query editor with rrflowQL highlighting",
 			"status": "native",
 			"what": "Type a query in a CodeMirror editor with rrflowQL token highlighting (keywords, source family, kind, field, parameter, string, number, bool, null, invalid tokens).",
-			"native": "src/features/runtime/components/query-editor.tsx QueryEditor uses the same rrflowql() from ~/editor/rrflowql; used by src/features/runtime/query-lab/query-lab.tsx QueryLabView.",
+			"native": "src/shared/ui/QueryEditor.tsx QueryEditor uses the same rrflowql() from ~/editor/rrflowql; used by src/features/runtime/query-lab/query-lab.tsx QueryLabView.",
 			"gap": "None for highlighting. The inherited pane additionally passes scrollPastEnd(), lineNumbers and autoCollapseDepth to CodeEditor; the native editor passes none of these (see 'Editor appearance settings').",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -70,7 +70,7 @@
 			"name": "Select the statement under the cursor (Mod-E)",
 			"status": "native",
 			"what": "Ctrl/Cmd+E selects the query the cursor is in.",
-			"native": "src/features/runtime/components/query-editor.tsx binds Mod-e to getQueryRange (src/editor/rrflowql/codemirror/range.ts) and selects it; the lab's hint names the key. Smoke: tests/smoke/connectome.spec.ts 'the query lab sends typed variables and runs only what is selected'.",
+			"native": "src/shared/ui/QueryEditor.tsx binds Mod-e to getQueryRange (src/editor/rrflowql/codemirror/range.ts) and selects it; the lab's hint names the key. Smoke: tests/smoke/connectome.spec.ts 'the query lab sends typed variables and runs only what is selected'.",
 			"gap": "None. The engine takes one statement per request, so the statement under the cursor is the query; if multi-statement text is ever accepted, getQueryRange is the one place to split it.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -1025,7 +1025,7 @@
 			"name": "Record inspector drawer: open, navigate, history",
 			"status": "engine has it, no native UI",
 			"what": "A right-hand resizable drawer opened from any record link, grid row, graph or Ctrl/Cmd-click on a record id in editors. The id box is editable: typing another id and pressing Enter or leaving the box jumps to it; the box turns red and 'Record not found in database' shows for a missing record; an 'Edge' badge marks relation records; a 'Go back' button walks a history of up to 30 records (no consecutive duplicates); refetch and close buttons.",
-			"native": "src/features/runtime/components/inspector.tsx InspectorPanel / InspectorObject (title, identity, Plain words / Details / Raw depths, close); records-tab.tsx 'Find a record' searchable select and inspector content. No history or back, no free-typed identity, no not-found state, and only records in database().graph (500 most linked) can be opened.",
+			"native": "src/shared/ui/inspector/InspectorPanel.tsx / InspectorObject.tsx (title, identity, Plain words / Details / Raw depths, close); records-tab.tsx 'Find a record' searchable select and inspector content. No history or back, no free-typed identity, no not-found state, and only records in database().graph (500 most linked) can be opened.",
 			"gap": "UI: back history, typed identity jump with not-found state, relation ('edge') marker, resizable width, and a global inspector host usable from every native view (today each view supplies its own). Client: a by-identity read (query record:<kind> WHERE id = ..., plus relation queries) because the graph snapshot is capped; multi-statement requests do not exist, so it is three queries. Engine: none.",
 			"dependsOn": "Native inspector by-identity read",
 			"inheritedPaths": [
@@ -3789,7 +3789,7 @@
 			"name": "Mini embed: editor/variables/result layout",
 			"status": "engine has it, no native UI",
 			"what": "Query/Variables segmented switch, resizable split between editor and results in the chosen orientation, optional branded header linking to the repository (hidden in compact/plain), optional line numbers, Ctrl/Cmd+Enter runs the query (or the selection), keybindings active.",
-			"native": "src/features/runtime/components/query-editor.tsx: rrflowQL editor with Mod-Enter/Ctrl-Enter run and engine refusal shown on the named word; query-rows.tsx result table; query-answer.tsx plan/cost. Native adds plan, read evidence and analysis the inherited mini never had.",
+			"native": "src/shared/ui/QueryEditor.tsx: rrflowQL editor with Mod-Enter/Ctrl-Enter run and engine refusal shown on the named word; query-rows.tsx result table; query-answer.tsx plan/cost. Native adds plan, read evidence and analysis the inherited mini never had.",
 			"gap": "Native lab lacks: variables pane (no client path), run-selection, resizable split/orientation, line-number toggle, result modes. Those overlap the query-studio area; for the mini specifically they are moot until an embeddable engine exists.",
 			"dependsOn": "Query studio parity work; mini embed page",
 			"inheritedPaths": [
@@ -4382,7 +4382,7 @@
 			"name": "Window and appearance preferences",
 			"status": "native",
 			"what": "Always on top (title shows '(Pinned)'), window scale 75-125 % (webview zoom; intents to step 75-150), theme Automatic/Light/Dark, syntax theme Default/Vivid, editor scale, disable animations.",
-			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/components/CodeEditor/index.tsx:52-61, 79-87; used by src/features/runtime/components/query-editor.tsx:51).",
+			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/components/CodeEditor/index.tsx:52-61, 79-87; used by src/shared/ui/QueryEditor.tsx:51).",
 			"gap": "UI: 'Disable animations' is honoured only by the migration view's sparkles; the native graph, live layout and guides ignore it: wire it or it becomes a dead switch. SCALE_STEPS lacks 150 although the type and clamp allow it. Engine: none.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4398,7 +4398,7 @@
 			"name": "Editor preferences",
 			"status": "engine has it, no native UI",
 			"what": "Suggest table names, suggest param names, auto-collapse depth, line numbers for query editor / record inspector / function editor, query validation (lint), execute selection (+ warning), query panel orientation, enter-to-confirm in confirmation dialogs.",
-			"native": "Native editor loads only the language: src/features/runtime/components/query-editor.tsx:26-43 uses rrflowql() without rrflowqlLinting (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker but is only used by inherited panels), passes no lineNumbers, has no completion source, always runs the whole text (query-lab.tsx:78-80). Engine refusals are shown in place (showRefusal). enterConfirms is shared (providers/Confirmation/index.tsx:69,113).",
+			"native": "Native editor loads only the language: src/shared/ui/QueryEditor.tsx:26-43 uses rrflowql() without rrflowqlLinting (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker but is only used by inherited panels), passes no lineNumbers, has no completion source, always runs the whole text (query-lab.tsx:78-80). Engine refusals are shown in place (showRefusal). enterConfirms is shared (providers/Confirmation/index.tsx:69,113).",
 			"gap": "UI: add to the native editor: tokenizer lint (already written), line numbers setting, completion of source families/kinds/properties from rrd_schema and of $parameters, run-selection with its warning, editor/result orientation. tableSuggest and variableSuggest have no consumer anywhere today. Engine: none.",
 			"dependsOn": "Native query tabs; query variables.",
 			"inheritedPaths": [
@@ -4766,7 +4766,7 @@
 			"name": "Validate a query without running it",
 			"status": "engine has it, no native UI",
 			"what": "Function bodies are parse-checked before saving and before auto-format; returns the parser's error message or nothing.",
-			"native": "src/editor/rrflowql/engine/scan.ts scan() reproduces the engine tokenizer's five lexical refusals; src/editor/rrflowql/codemirror/lint.ts rrflowqlLinting (250 ms, honours behavior.queryErrorChecker); src/editor/rrflowql/codemirror/diagnostics.ts showRefusal places the engine's parse refusal (UTF-16 offset + reason) on the token; used by src/features/runtime/components/query-editor.tsx. Engine: parser refusals come only from query-execute; EXPLAIN CONTRACT exists in the grammar.",
+			"native": "src/editor/rrflowql/engine/scan.ts scan() reproduces the engine tokenizer's five lexical refusals; src/editor/rrflowql/codemirror/lint.ts rrflowqlLinting (250 ms, honours behavior.queryErrorChecker); src/editor/rrflowql/codemirror/diagnostics.ts showRefusal places the engine's parse refusal (UTF-16 offset + reason) on the token; used by src/shared/ui/QueryEditor.tsx. Engine: parser refusals come only from query-execute; EXPLAIN CONTRACT exists in the grammar.",
 			"gap": "UI: rrflowqlLinting is not installed in the native QueryEditor (query-editor.tsx uses rrflowql() + showRefusal only), so as-you-type lexical errors appear only in inherited editors. Wire it. Full grammar validation needs a round trip: no parse-only operation exists; whether 'EXPLAIN CONTRACT' binds without executing was not traced. Locating refusals depends on string-matching the engine's debug text (error.rs PARSE_REFUSAL) which is fragile. Engine: add a structured parse-error (offset, reason) to the error contract, and optionally a validate/plan-only operation.",
 			"dependsOn": "Structured query error in rrd-contract (engine); QueryEditor wiring.",
 			"inheritedPaths": [
@@ -4900,7 +4900,7 @@
 			"name": "Syntax highlighting of queries and code",
 			"status": "native",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
-			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage, buildTree over classify(); roles keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation/word, RecordId and Invalid nodes); used by src/features/runtime/components/query-editor.tsx and by highlighting.tsx.",
+			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage, buildTree over classify(); roles keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation/word, RecordId and Invalid nodes); used by src/shared/ui/QueryEditor.tsx and by highlighting.tsx.",
 			"gap": "None for highlighting. Consequence to record: inherited views that show the inherited query language (result text, record bodies, DEFINE statements, docs snippets) are already highlighted by the rrflowQL tokenizer, so the inherited query language-specific tokens there are drawn as plain words today. KEYWORDS in classify.ts omits SELECT, MATCH is contextual, and BEGIN/MUTATE/COMMIT/CANCEL are absent (transaction program is not reachable over HTTP); add SELECT to the keyword set since the parser accepts it.",
 			"dependsOn": "",
 			"inheritedPaths": [

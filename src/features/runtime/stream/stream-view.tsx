@@ -16,9 +16,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
-import { Term } from "../components/glossary";
+import { formatCount, formatTime } from "~/shared/lib/format";
+import { Term } from "~/shared/ui/glossary/Term";
 import { useProject } from "../project/context";
-import { formatCount, formatTime } from "../utils/format";
 import { ChangeDetail } from "./change-detail";
 
 /** The most changes the native client reads in one page. */

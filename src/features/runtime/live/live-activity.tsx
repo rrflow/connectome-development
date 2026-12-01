@@ -1,7 +1,7 @@
 import { Anchor, Button, Group, Popover, Stack, Text } from "@mantine/core";
 import { Icon } from "~/components/Icon";
 import { iconLive } from "~/shared/assets/icons";
-import { formatCount, formatTime } from "../utils/format";
+import { formatCount, formatTime } from "~/shared/lib/format";
 import type { LiveBatch, LiveChanges } from "./use-live-changes";
 
 /** Targets listed under one step; the rest are counted. */

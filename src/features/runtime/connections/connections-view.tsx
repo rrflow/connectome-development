@@ -11,10 +11,10 @@ import {
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
 import { iconRefresh } from "~/shared/assets/icons";
+import { formatTime } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
-import { formatTime } from "../utils/format";
 
 const endpointOf = (connection: Connection) =>
 	`${connection.authentication.protocol}://${connection.authentication.hostname}`;

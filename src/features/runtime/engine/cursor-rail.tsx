@@ -1,5 +1,6 @@
 import { Box, Group, Stack, Text } from "@mantine/core";
-import { type GlossaryTerm, Term } from "../components/glossary";
+import type { GlossaryTerm } from "~/shared/ui/glossary/glossary";
+import { Term } from "~/shared/ui/glossary/Term";
 import classes from "./engine.module.scss";
 import type { PartId, PartPosition } from "./model";
 

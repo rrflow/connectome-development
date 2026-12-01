@@ -1,7 +1,7 @@
 import { Badge, Paper, ScrollArea, Stack, Table, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import type { RrdEngramInstanceView } from "~/rrflow/session";
-import { formatCount, formatTime, shortDigest } from "../utils/format";
+import { formatCount, formatTime, shortDigest } from "~/shared/lib/format";
 
 /** Badge colour for a phase, status or state word the engine reported. */
 export function stateColor(word: string): string {

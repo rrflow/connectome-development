@@ -1,6 +1,6 @@
 import { Badge, Button, Group, Paper, Stack, Table, Text } from "@mantine/core";
 import type { RrdChangeView } from "~/rrflow/session";
-import { formatCount, formatTime, shortDigest } from "../utils/format";
+import { formatCount, formatTime, shortDigest } from "~/shared/lib/format";
 
 /** A `put_record` change names its record as `kind:id`, which the graph selects by. */
 export function namesRecord(change: RrdChangeView): boolean {

@@ -13,10 +13,10 @@ import {
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
+import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
 import { FlightPager } from "../flights/flights-view";
 import { useFlightDetail, useFlightPage, useFlightSelection } from "../flights/use-flights";
 import { useProject } from "../project/context";
-import { formatCount, formatSize, formatTime } from "../utils/format";
 
 /** For one prompt, the steps the engine recorded, in the order it took them. */
 export function TracesView() {
