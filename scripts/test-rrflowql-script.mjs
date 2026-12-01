@@ -1,0 +1,88 @@
+/**
+ * A query script is the console's format: `;` ends a query, `--` starts a note.
+ * The engine is only ever sent rrflowQL, so every query read from a script
+ * must be exactly the rrflowQL its author wrote, at the offsets they wrote it.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { syntaxTree } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
+import { rrflowql } from "../src/editor/rrflowql/codemirror/language.ts";
+import { queryAt, readScript } from "../src/editor/rrflowql/engine/script.ts";
+
+const A = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT *";
+const B = 'FROM relation:depends_on AT VALID 0 KNOWN HEAD WHERE note = "a;b -- c" PROJECT *';
+
+test("a script's queries are its rrflowQL, at the offsets it was written", () => {
+	const source = `-- Every document\n${A};\n\n-- Every dependency\n${B};\n`;
+	const script = readScript(source);
+	assert.deepEqual(
+		script.queries.map((query) => query.text),
+		[A, B],
+	);
+	for (const query of script.queries) {
+		assert.equal(source.slice(query.from, query.to), query.text);
+	}
+	assert.equal(script.notes.length, 2);
+	assert.equal(script.separators.length, 2);
+	assert.equal(script.masked.length, source.length);
+});
+
+test("`;` and `--` inside a string are the string's", () => {
+	const script = readScript(B);
+	assert.equal(script.queries.length, 1);
+	assert.equal(script.notes.length, 0);
+	assert.equal(script.queries[0].text, B);
+});
+
+test("a note blanks only itself; a query can continue after one", () => {
+	const source = `FROM record:document -- the kind\nAT VALID 0 KNOWN HEAD PROJECT *`;
+	const [query] = readScript(source).queries;
+	assert.equal(query.text, source.replace("-- the kind", " ".repeat("-- the kind".length)));
+	assert.equal(query.from, 0);
+	assert.equal(query.to, source.length);
+});
+
+test("`--` inside a word is the word's, as the engine reads it", () => {
+	const source = "FROM record:a--b AT VALID 0 KNOWN HEAD PROJECT *";
+	const script = readScript(source);
+	assert.equal(script.notes.length, 0);
+	assert.equal(script.queries[0].text, source);
+});
+
+test("an unterminated string runs to the end, swallowing what follows", () => {
+	const source = `FROM record:document WHERE note = "open; ${A}`;
+	assert.equal(readScript(source).queries.length, 1);
+});
+
+test("empty queries, blank lines and notes alone send nothing", () => {
+	assert.deepEqual(readScript("").queries, []);
+	assert.deepEqual(readScript(" ;; \n-- only a note\n;").queries, []);
+});
+
+test("the query at a position is the one it is in, else the nearest before it", () => {
+	const source = `${A};\n\n${B}`;
+	const script = readScript(source);
+	assert.equal(queryAt(script, 3)?.text, A);
+	assert.equal(queryAt(script, A.length + 1)?.text, A);
+	assert.equal(queryAt(script, source.length)?.text, B);
+	assert.equal(queryAt(readScript("  "), 1), null);
+});
+
+test("the script language marks notes and separators and still reads rrflowQL", () => {
+	const source = `-- note\n${A};`;
+	const state = EditorState.create({ doc: source, extensions: [rrflowql({ script: true })] });
+	const names = [];
+	syntaxTree(state).iterate({
+		enter: (node) => {
+			names.push(node.name);
+		},
+	});
+	assert.ok(names.includes("Note"));
+	assert.ok(names.includes("Separator"));
+	assert.ok(names.includes("Keyword"));
+	const plain = EditorState.create({ doc: source, extensions: [rrflowql()] });
+	const plainNames = [];
+	syntaxTree(plain).iterate({ enter: (node) => plainNames.push(node.name) });
+	assert.ok(!plainNames.includes("Note"));
+});

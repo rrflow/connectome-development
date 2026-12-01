@@ -75,8 +75,9 @@ export function useRouteMatcher(match: string[]) {
 export function useConnectionAndView() {
 	const [match, params] = useAbsoluteRoute("/c/:connection/:view");
 
+	// The embedded runner works on the sandbox; it has no inherited view.
 	if (adapter instanceof MiniAdapter) {
-		return [SANDBOX, "query"] as const;
+		return [SANDBOX, null] as const;
 	}
 
 	if (!match) {
@@ -118,7 +119,7 @@ export function useConnectionNavigator() {
 				return;
 			}
 
-			navigate(`/c/${info.id}/${view ?? "query"}`);
+			navigate(`/c/${info.id}/${view ?? "explorer"}`);
 		}
 	});
 }

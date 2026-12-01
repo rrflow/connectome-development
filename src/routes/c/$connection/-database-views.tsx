@@ -10,7 +10,6 @@ import FunctionsView from "~/features/functions/FunctionsView";
 import GraphqlView from "~/features/graphql/GraphqlView";
 import MigrationView from "~/features/migration/MigrationView";
 import ParametersView from "~/features/parameters/ParametersView";
-import QueryView from "~/features/query/QueryView";
 import { useAvailableViews } from "~/hooks/connection/connection";
 import type { ViewPage } from "~/shared/types";
 import { getConnectionById } from "~/shared/util/connection/connection";
@@ -22,7 +21,6 @@ const PORTAL_OPTIONS = {
 };
 
 const VIEW_PORTALS: Record<ViewPage, HtmlPortalNode> = {
-	query: createHtmlPortalNode(PORTAL_OPTIONS),
 	explorer: createHtmlPortalNode(PORTAL_OPTIONS),
 	graphql: createHtmlPortalNode(PORTAL_OPTIONS),
 	designer: createHtmlPortalNode(PORTAL_OPTIONS),
@@ -34,7 +32,6 @@ const VIEW_PORTALS: Record<ViewPage, HtmlPortalNode> = {
 };
 
 const VIEW_COMPONENTS: Record<ViewPage, FC> = {
-	query: memo(QueryView),
 	explorer: memo(ExplorerView),
 	graphql: memo(GraphqlView),
 	designer: memo(DesignerView),

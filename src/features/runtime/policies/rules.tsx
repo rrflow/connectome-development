@@ -104,18 +104,3 @@ export function EffectiveValues({ values }: { values: EffectivePolicy["values"] 
 		</Table.ScrollContainer>
 	);
 }
-
-export function PolicyDetails({
-	value,
-	label = "Policy evidence",
-}: {
-	value: unknown;
-	label?: string;
-}) {
-	return (
-		<details>
-			<summary>{label}</summary>
-			<Code block>{JSON.stringify(value, null, 2)}</Code>
-		</details>
-	);
-}

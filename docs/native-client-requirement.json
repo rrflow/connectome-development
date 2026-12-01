@@ -34,8 +34,6 @@
 		"src/features/explorer/ExplorerPane/hooks.tsx",
 		"src/features/explorer/ExplorerPane/index.tsx",
 		"src/features/migration/MigrationView/organizer.tsx",
-		"src/features/query/ResultPane/previews/combined.tsx",
-		"src/features/query/ResultPane/previews/graph.tsx",
 		"src/modals/create-database.tsx",
 		"src/modals/create-namespace.tsx",
 		"src/modals/node-status.tsx",
@@ -61,17 +59,17 @@
 		"capabilities": 348,
 		"statuses": {
 			"engine cannot do it": 99,
-			"engine has it, no native UI": 134,
-			"missing": 9,
-			"native": 35,
+			"engine has it, no native UI": 117,
+			"missing": 8,
+			"native": 54,
 			"not applicable": 24,
-			"partial": 47
+			"partial": 46
 		},
 		"unreadFiles": 85,
 		"missedCapabilities": 26
 	},
 	"visual": {
 		"items": 66,
-		"shown": 0
+		"shown": 5
 	}
 }

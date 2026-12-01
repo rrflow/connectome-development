@@ -23,6 +23,7 @@ import {
 	iconQuery,
 	iconRefresh,
 	iconRelation,
+	iconRoutes,
 	iconSearch,
 	iconTable,
 	iconTransfer,
@@ -51,15 +52,14 @@ import type {
 	DiagramMode,
 	DiagramStrategy,
 	Driver,
+	EmptyResultMode,
 	GlobalPage,
 	GlobalPageInfo,
 	Listable,
 	Monitor,
 	MonitorSeverity,
-	NoneResultMode,
 	Orientation,
 	Protocol,
-	ResultFormat,
 	ResultMode,
 	ScaleStep,
 	SchemaMode,
@@ -118,67 +118,58 @@ export const RESULT_MODES: Listable<ResultMode>[] = [
 		label: "Combined",
 		value: "combined",
 		icon: iconCombined,
-		description: "View all results in a single list",
+		description: "Every query's rows in one list",
 	},
 	{
 		label: "Individual",
 		value: "single",
 		icon: iconQuery,
-		description: "Inspect each result individually",
-	},
-	{
-		label: "Graph",
-		value: "graph",
-		icon: iconRelation,
-		description: "Visualize query results in a graph",
+		description: "One query's rows at a time",
 	},
 	{
 		label: "Table",
 		value: "table",
 		icon: iconDataTable,
-		description: "Render query results in a table",
+		description: "One query's rows as a table",
+	},
+	{
+		label: "Graph",
+		value: "graph",
+		icon: iconRelation,
+		description: "The records and relations found, drawn as a graph",
 	},
 	{
 		label: "Live",
 		value: "live",
 		icon: iconLive,
-		description: "Subscribe to live query results",
+		description: "Follow the rows a query adds, updates and removes",
+	},
+	{
+		label: "Plan",
+		value: "plan",
+		icon: iconRoutes,
+		description: "How the engine chose to answer, and what it read",
 	},
 ];
 
-export const NONE_RESULT_MODES: Listable<NoneResultMode>[] = [
+export const EMPTY_RESULT_MODES: Listable<EmptyResultMode>[] = [
 	{
 		label: "Show",
 		value: "show",
 		icon: iconEye,
-		description: "Show NONE results",
+		description: "Show queries that returned no rows",
 	},
 	{
 		label: "Hide",
 		value: "hide",
 		icon: iconEyeOff,
-		description: "Hide NONE results",
+		description: "Hide queries that returned no rows",
 	},
 	{
 		label: "Collapse",
 		value: "collapse",
 		icon: iconChevronUp,
-		description: "Collapse NONE results",
-	},
-];
-
-export const RESULT_FORMATS: Listable<ResultFormat>[] = [
-	{
-		label: "RRFlowQL",
-		value: "sql",
-		icon: iconDatabase,
-		description: "Format results in full RRFlowQL",
-	},
-	{
-		label: "JSON",
-		value: "json",
-		icon: iconBraces,
-		description: "Format results in classic JSON",
+		description: "Collapse queries that returned no rows",
 	},
 ];
 
@@ -220,13 +211,6 @@ export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
 };
 
 export const VIEW_PAGES: Record<ViewPage, ViewPageInfo> = {
-	query: {
-		id: "query",
-		name: "Query studio",
-		icon: iconQuery,
-		anim: import("~/shared/assets/animation/query.json").then((x) => x.default),
-		disabled: ({ flags }) => !flags.query_view,
-	},
 	explorer: {
 		id: "explorer",
 		name: "Data explorer",

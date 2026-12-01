@@ -6,6 +6,7 @@ import {
 	createBaseSettings,
 	createSandboxConnection,
 } from "~/shared/util/config/defaults";
+import { dispatchIntent } from "~/shared/util/platform/intents";
 import { dedent } from "~/shared/util/text/dedent";
 import { showErrorNotification } from "~/shared/util/text/helpers";
 import { getDatasetURL } from "~/shared/util/text/language";
@@ -189,7 +190,7 @@ export class MiniAdapter extends BrowserAdapter {
 		// The inherited query runner loads on demand, in the original order, so
 		// the shared adapter selector that imports this class does not load the
 		// inherited client into every page (sprint 009 Slice D0).
-		import("~/connection/connection").then(({ executeQuery, executeUserQuery }) => {
+		import("~/connection/connection").then(({ executeQuery }) => {
 			if (this.#datasetQuery) {
 				executeQuery(this.#datasetQuery);
 			}
@@ -199,7 +200,7 @@ export class MiniAdapter extends BrowserAdapter {
 			}
 
 			if (this.autorun) {
-				executeUserQuery();
+				dispatchIntent("run-query");
 			}
 		});
 	}

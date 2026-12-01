@@ -18,12 +18,12 @@ export type DiagramLinks = "default" | "hidden" | "visible";
 export type DiagramMode = "default" | "fields" | "summary" | "simple";
 export type DiagramHoverFocus = "default" | "none" | "neighbours" | "chain" | "recursive";
 export type InstallMode = "fresh" | "existing";
-export type NoneResultMode = "default" | "show" | "hide" | "collapse";
+/** How the combined result shows a query that returned zero rows. */
+export type EmptyResultMode = "show" | "hide" | "collapse";
 export type Orientation = "horizontal" | "vertical";
 export type Platform = "darwin" | "windows" | "linux";
 export type Protocol = "http" | "https" | "ws" | "wss" | "mem" | "indxdb";
-export type ResultFormat = "json" | "sql";
-export type ResultMode = "table" | "single" | "combined" | "graph" | "live";
+export type ResultMode = "combined" | "single" | "table" | "graph" | "live" | "plan";
 export type ScaleStep = "75" | "90" | "100" | "110" | "125" | "150";
 export type SchemaMode = "schemaless" | "schemafull";
 export type SidebarMode = "expandable" | "compact" | "wide" | "fill";
@@ -50,8 +50,13 @@ export type AuthMode =
 	| "access"
 	| "access-signup";
 export type GlobalPage = "/overview" | "/mini/new";
+/**
+ * Where an intent takes the window: an inherited view of the active
+ * connection, or the active project's Query view.
+ */
+export type IntentTarget = ViewPage | "project-query";
+
 export type ViewPage =
-	| "query"
 	| "explorer"
 	| "graphql"
 	| "designer"
@@ -330,8 +335,7 @@ export interface ConnectomeAppearanceSettings {
 	resultWordWrap: boolean;
 	autoCollapseDepth: number;
 	defaultResultMode: ResultMode;
-	defaultResultFormat: ResultFormat;
-	defaultNoneResultMode: NoneResultMode;
+	defaultEmptyResultMode: EmptyResultMode;
 	defaultDiagramAlgorithm: DiagramAlgorithm;
 	defaultDiagramDirection: DiagramDirection;
 	defaultDiagramStrategy: DiagramStrategy;
@@ -457,8 +461,7 @@ export interface QueryTab {
 	variables: string;
 	valid: boolean; // TODO Remove
 	resultMode: ResultMode;
-	noneResultMode: NoneResultMode;
-	resultFormat: ResultFormat;
+	emptyResultMode: EmptyResultMode;
 	showVariables: boolean;
 }
 
@@ -706,14 +709,6 @@ export interface RRFlowOptions {
 	onConnect?: (version: string) => void;
 	onDisconnect?: (code: number, reason: string) => void;
 	onError?: (error: string) => void;
-}
-
-export interface LiveMessage {
-	id: string;
-	action: string;
-	queryId: string;
-	timestamp: number;
-	data: any;
 }
 
 export interface GlobalPageInfo {

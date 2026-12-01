@@ -10,12 +10,8 @@ import { Icon } from "~/components/Icon";
 import { Link } from "~/components/Link";
 import { ContentPane } from "~/components/Pane";
 import { getRRFlowQL, tryParseParams } from "~/connection/connection";
-import {
-	graphqlParser,
-	graphqlSuggestions,
-	handleFillFields,
-	runGraphqlQueryKeymap,
-} from "~/editor";
+import { graphqlParser, graphqlSuggestions, handleFillFields } from "~/editor";
+import { runGraphqlQueryKeymap } from "~/editor/core/query-keymaps";
 import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
 import { useConnection } from "~/hooks/connection/connection";
 import { useDebouncedFunction } from "~/hooks/state/debounce";

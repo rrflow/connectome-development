@@ -7,7 +7,6 @@ import type {
 	EngramStage,
 	InstanceStatus,
 	ProjectInstance,
-	QueryResponse,
 	ServedEngram,
 } from "~/shared/types";
 import { createConnectionSchema } from "~/shared/util/config/defaults";
@@ -28,16 +27,13 @@ export type DatabaseStore = {
 	currentState: State;
 	latestError: string;
 	isSyncingSchema: boolean;
-	isQueryActive: boolean;
 	isGraphqlQueryActive: boolean;
 	consoleOutput: string[];
 	connectionSchema: ConnectionSchema;
 	version: string;
-	queryResponses: Record<string, QueryResponse[]>;
 	graphqlResponse: Record<string, GraphqlResponse>;
 	diagnostics: DiagnosticWithTime[];
 
-	setQueryActive: (isQueryActive: boolean) => void;
 	setGraphqlQueryActive: (isQueryActive: boolean) => void;
 	clearSchema: () => void;
 	prepareServe: () => void;
@@ -54,8 +50,6 @@ export type DatabaseStore = {
 	setCurrentState: (currentState: State) => void;
 	setLatestError: (latestError: string) => void;
 	setVersion: (version: string) => void;
-	setQueryResponse: (tab: string, response: QueryResponse[]) => void;
-	clearQueryResponse: (tab: string) => void;
 	setGraphqlResponse: (connection: string, response: GraphqlResponse) => void;
 	clearGraphqlResponse: (connection: string) => void;
 	pushDiagnostic: (diagnostic: Diagnostic, max: number) => void;
@@ -70,19 +64,12 @@ export const useDatabaseStore = create<DatabaseStore>((set) => ({
 	currentState: "disconnected",
 	latestError: "",
 	isSyncingSchema: false,
-	isQueryActive: false,
 	isGraphqlQueryActive: false,
 	consoleOutput: [],
 	connectionSchema: createConnectionSchema(),
 	version: "",
-	queryResponses: {},
 	graphqlResponse: {},
 	diagnostics: [],
-
-	setQueryActive: (isQueryActive) =>
-		set(() => ({
-			isQueryActive,
-		})),
 
 	setGraphqlQueryActive: (isGraphqlQueryActive) =>
 		set(() => ({
@@ -172,19 +159,6 @@ export const useDatabaseStore = create<DatabaseStore>((set) => ({
 	setVersion: (version) =>
 		set(() => ({
 			version,
-		})),
-
-	setQueryResponse: (tab, response) =>
-		set((state) => ({
-			queryResponses: {
-				...state.queryResponses,
-				[tab]: response,
-			},
-		})),
-
-	clearQueryResponse: (tab) =>
-		set((state) => ({
-			queryResponses: omit(state.queryResponses, [tab]),
 		})),
 
 	setGraphqlResponse: (connection, response) =>

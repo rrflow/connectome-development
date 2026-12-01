@@ -4,7 +4,11 @@ import { useMemo } from "react";
 import { adapter, isDesktop } from "~/adapter";
 import type { DesktopAdapter } from "~/adapter/desktop";
 import { closeConnection, openConnection, resetConnection } from "~/connection/connection";
-import { useConnectionAndView, useConnectionNavigator } from "~/hooks/app/routing";
+import {
+	useAbsoluteLocation,
+	useConnectionAndView,
+	useConnectionNavigator,
+} from "~/hooks/app/routing";
 import { useAvailableViews, useConnectionList } from "~/hooks/connection/connection";
 import { openConnectionDiagnosticsModal } from "~/modals/connection-diagnostics";
 import { showNodeStatus } from "~/modals/node-status";
@@ -24,11 +28,9 @@ import {
 	iconConsole,
 	iconDatabase,
 	iconDownload,
-	iconFile,
 	iconFlag,
 	iconFolderSecure,
 	iconHelp,
-	iconHistory,
 	iconMagnifyMinus,
 	iconMagnifyPlus,
 	iconPin,
@@ -43,7 +45,6 @@ import {
 	iconServer,
 	iconServerSecure,
 	iconStar,
-	iconStarPlus,
 	iconStop,
 	iconText,
 	iconTextBoxMinus,
@@ -60,15 +61,14 @@ import {
 	type PreferenceController,
 	useComputedPreferences,
 } from "~/shared/util/config/preferences";
+import { projectOfPath } from "~/shared/util/connection/connection";
 import { syncConnectionSchema } from "~/shared/util/connection/schema";
-import type { IntentPayload, IntentType } from "~/shared/util/platform/intents";
 import { optional } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
+import { intent, launch } from "./actions";
+import { queryCommands } from "./query-commands";
 import type { CommandCategory } from "./types";
-
-/** Create a launch command */
-const launch = (handler: () => void) => ({ type: "launch", handler }) as const;
 
 /** Create an insertion command */
 const insert = (content: string) => ({ type: "insert", content }) as const;
@@ -79,10 +79,6 @@ const navigate = (path: string) => ({ type: "navigate", path }) as const;
 /** Create a new preference command */
 const preference = (controller: PreferenceController) =>
 	({ type: "preference", controller }) as const;
-
-/** Create an intent command */
-const intent = (intent: IntentType, payload?: IntentPayload) =>
-	({ type: "intent", intent, payload }) as const;
 
 /**
  * Compute available commands based on the current state
@@ -99,6 +95,8 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	const views = useAvailableViews();
 
 	const [connection, view] = useConnectionAndView();
+	const [path] = useAbsoluteLocation();
+	const project = projectOfPath(path);
 
 	const isSandbox = connection === SANDBOX;
 	const canDisconnect = currentState !== "disconnected" && !isSandbox;
@@ -113,7 +111,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	return useMemo(() => {
 		const categories: CommandCategory[] = [];
 
-		const isQuery = view === "query";
+		const isQuery = path.startsWith(`/runtime/${project}/workbench/query`);
 		const isGraphql = view === "graphql";
 
 		categories.push(
@@ -228,91 +226,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 							binding: ["mod", "n"],
 							action: intent("new-table"),
 						},
-					],
-				},
-				{
-					name: "Query",
-					commands: [
-						{
-							id: "run-query",
-							name: "Run query",
-							icon: iconPlay,
-							binding: ["mod", "enter"],
-							action: intent("run-query"),
-							disabled: !isQuery,
-						},
-						{
-							id: "save-query",
-							name: "Save query",
-							icon: iconStarPlus,
-							binding: true,
-							action: intent("save-query"),
-							disabled: !isQuery,
-						},
-						{
-							id: "format-query",
-							name: "Format query",
-							icon: iconText,
-							binding: true,
-							action: intent("format-query"),
-							disabled: !isQuery,
-						},
-						{
-							id: "toggle-variables",
-							name: "Toggle variables panel",
-							icon: iconBraces,
-							binding: true,
-							action: intent("toggle-variables"),
-							disabled: !isQuery,
-						},
-						{
-							id: "infer-variables",
-							name: "Infer variables from query",
-							icon: iconAutoFix,
-							binding: true,
-							action: intent("infer-variables"),
-							disabled: !isQuery,
-						},
-						{
-							id: "query-saves",
-							name: "View saved queries",
-							icon: iconStar,
-							binding: true,
-							action: intent("open-saved-queries"),
-						},
-						{
-							id: "query-history",
-							name: "View query history",
-							icon: iconHistory,
-							binding: true,
-							action: intent("open-query-history"),
-						},
-						{
-							id: "new-query",
-							name: "Create new query",
-							icon: iconPlus,
-							binding: ["mod", "t"],
-							action: intent("new-query"),
-						},
-						{
-							id: "close-query",
-							name: "Close current query",
-							icon: iconClose,
-							binding: ["mod", "w"],
-							action: intent("close-query"),
-							disabled: !isQuery,
-						},
-						...optional(
-							isDesktop && {
-								id: "open-query-file",
-								name: "Open query file...",
-								icon: iconFile,
-								binding: ["mod", "o"],
-								action: launch(() => {
-									(adapter as DesktopAdapter).openQueryFile();
-								}),
-							},
-						),
 					],
 				},
 				{
@@ -716,10 +629,15 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 			},
 		);
 
+		// The Query view belongs to the open project; its commands work there.
+		if (project) categories.push(queryCommands(isQuery, isDesktop));
+
 		return categories;
 	}, [
 		connection,
 		view,
+		path,
+		project,
 		connections,
 		connectionSchema,
 		commandHistory,

@@ -168,17 +168,6 @@ export function useMinimumVersion(minimum: string) {
 	return [isGreater, version] as const;
 }
 
-/**
- * Return the selected query tab from the active connection
- *
- * @returns The selected query tab
- */
-export function useActiveQuery() {
-	return useConnection((c) => {
-		return c?.queries.find((q) => q.id === c.activeQuery);
-	});
-}
-
 export type FilterMode = "any" | "all";
 
 export interface ConnectionFilter {

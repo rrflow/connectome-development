@@ -1,0 +1,148 @@
+import { expect, type Page, test } from "@playwright/test";
+import { createDiagnosticProfiles, openDiagnosticWorkbench } from "./support/diagnostic";
+
+interface Capture {
+	queryRequests: () => { query: string; parameters: Record<string, unknown> }[];
+	liveRequests: () => { stream: { kind: string; query?: string; parameters?: unknown } }[];
+	calls: () => string[];
+}
+
+const capture = <T>(page: Page, read: (test: Capture) => T) =>
+	page.evaluate((source) => {
+		const test = (window as unknown as { __diagnosticCaptureTest: Capture })
+			.__diagnosticCaptureTest;
+		return new Function("test", `return (${source})(test)`)(test);
+	}, read.toString()) as Promise<T>;
+
+async function openQueryView(page: Page) {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Labs", exact: true }).click();
+	await page.getByRole("tab", { name: "Query lab", exact: true }).click();
+	await expect(page.locator("#tabs").getByText("rrflowQL basics", { exact: true })).toBeVisible();
+}
+
+async function writeScript(page: Page, script: string) {
+	await page.getByRole("button", { name: "New query", exact: true }).click();
+	const editor = page.locator(".cm-content").first();
+	await editor.click();
+	await page.keyboard.press("ControlOrMeta+a");
+	await page.keyboard.insertText(script);
+}
+
+async function resultMode(page: Page, mode: string) {
+	await page.getByRole("button", { name: "Change result mode", exact: true }).click();
+	await page.getByRole("menuitem", { name: new RegExp(`^${mode}`) }).click();
+}
+
+const run = (page: Page) =>
+	page.getByRole("button", { name: "Run query", exact: true }).first().click();
+
+test("a script runs query by query, its notes never sent, in every result mode", async ({
+	page,
+}) => {
+	await openQueryView(page);
+	const before = (await capture(page, (test) => test.queryRequests())).length;
+	await writeScript(
+		page,
+		[
+			"-- Every document, then its dependencies",
+			"FROM record:document AT VALID 0 KNOWN HEAD PROJECT * LIMIT 5;",
+			"",
+			"-- The snapshot's entries",
+			'FROM traverse:source-tree-contains START source-tree-snapshot:"s" DIRECTION OUTGOING DEPTH 1 AT VALID 0 KNOWN HEAD PROJECT *;',
+		].join("\n"),
+	);
+	await run(page);
+	await expect
+		.poll(async () => (await capture(page, (test) => test.queryRequests())).length)
+		.toBe(before + 2);
+	const sent = (await capture(page, (test) => test.queryRequests())).slice(-2);
+	expect(sent.map((request) => request.query)).toEqual([
+		"FROM record:document AT VALID 0 KNOWN HEAD PROJECT * LIMIT 5",
+		'FROM traverse:source-tree-contains START source-tree-snapshot:"s" DIRECTION OUTGOING DEPTH 1 AT VALID 0 KNOWN HEAD PROJECT *',
+	]);
+
+	// Combined: one header per query.
+	const results = page.locator(".cm-content").nth(1);
+	await expect(results).toContainText("-------- Query 1 (1 row,");
+	await expect(results).toContainText("-------- Query 2 (1 row,");
+	await expect(
+		page.getByRole("button", { name: /Change how queries with no rows show/ }),
+	).toHaveText("2 results");
+
+	// Individual: one query at a time, with what it cost.
+	await resultMode(page, "Individual");
+	await expect(page.getByText(/answered in [0-9.]+ ms round trip/)).toBeVisible();
+	await page.getByRole("button", { name: "Change result", exact: true }).click();
+	await page.getByRole("menuitem", { name: /Query 2/ }).click();
+	await expect(page.locator(".cm-content").nth(1)).toContainText('"relation_kind"');
+
+	// Table: typed cells under sortable columns, with exports.
+	await resultMode(page, "Table");
+	await expect(page.getByRole("columnheader", { name: "from_kind" })).toBeVisible();
+	await expect(page.getByRole("cell", { name: "source-tree-snapshot" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Export as CSV" })).toBeEnabled();
+	await expect(page.getByRole("button", { name: "Parquet" })).toBeEnabled();
+
+	// Graph: the traversal's two records and the relation between them.
+	await resultMode(page, "Graph");
+	await expect(page.getByText("2 records", { exact: true })).toBeVisible();
+	await expect(page.getByText("1 edges", { exact: true })).toBeVisible();
+
+	// Plan: how the engine chose to answer.
+	await resultMode(page, "Plan");
+	await expect(page.getByText("How the engine answered")).toBeVisible();
+	await expect(page.getByText("kind_prefix", { exact: true })).toBeVisible();
+});
+
+test("Live mode follows a query with its variables until it is stopped", async ({ page }) => {
+	await openQueryView(page);
+	await writeScript(page, "FROM record:document AT VALID $at KNOWN HEAD PROJECT *");
+	await page.getByRole("button", { name: "Infer variables from query", exact: true }).click();
+	const variables = page.locator(".cm-content").nth(1);
+	await variables.click();
+	await page.keyboard.press("ControlOrMeta+a");
+	await page.keyboard.insertText('{"at": 9}');
+	await resultMode(page, "Live");
+	await run(page);
+	await expect
+		.poll(async () => (await capture(page, (test) => test.liveRequests())).at(-1)?.stream)
+		.toEqual({
+			kind: "query",
+			query: "FROM record:document AT VALID $at KNOWN HEAD PROJECT *",
+			parameters: { at: { type: "unsigned", value: 9 } },
+		});
+	await expect(page.getByText("ADDED", { exact: true })).toBeVisible();
+	await expect(page.getByText(/record:document:followed/).first()).toBeVisible();
+	await page.getByRole("button", { name: "Stop listening" }).click();
+	await expect
+		.poll(async () =>
+			(await capture(page, (test) => test.calls())).some((call) =>
+				call.startsWith("rrd_live_close"),
+			),
+		)
+		.toBe(true);
+	// What was received stays; nothing is followed any more.
+	await expect(page.getByRole("button", { name: "Stop listening" })).toBeHidden();
+	await expect(page.getByText("ADDED", { exact: true })).toBeVisible();
+});
+
+test("a query can be saved, and every run is in the history", async ({ page }) => {
+	await openQueryView(page);
+	const query = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT id LIMIT 3";
+	await writeScript(page, query);
+	await run(page);
+	await expect(page.locator(".cm-content").nth(1)).toContainText("-------- Query 1");
+
+	await page.getByRole("button", { name: "Save query", exact: true }).click();
+	const name = page.getByLabel("Name");
+	await name.fill("Three documents");
+	await page.getByRole("button", { name: "Save", exact: true }).click();
+	await page.getByText("Saved queries", { exact: true }).click();
+	await expect(page.getByText("Three documents", { exact: true })).toBeVisible();
+	await page.keyboard.press("Escape");
+
+	await page.getByText("Query history", { exact: true }).click();
+	await expect(page.getByText(query).first()).toBeVisible();
+});

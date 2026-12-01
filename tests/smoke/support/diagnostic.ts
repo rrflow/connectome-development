@@ -121,6 +121,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			let callbackId = 1;
 			let failStorage = false;
 			const queryRequests: unknown[] = [];
+			const liveRequests: unknown[] = [];
 			const profileSessions: Record<string, Record<string, unknown> | null> = {};
 			let deferReads = false;
 			const deferred: { command: string; resolve: (value: unknown) => void }[] = [];
@@ -159,6 +160,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 				__diagnosticCaptureTest: {
 					calls: () => calls,
 					queryRequests: () => queryRequests,
+					liveRequests: () => liveRequests,
 					showFlight: () => {
 						showFlight = true;
 					},
@@ -420,10 +422,18 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							// Only the engine view reads at the head; inventory reads pin a checkpoint.
 							const probe = query.includes(" KNOWN HEAD ");
 							return {
+								canonical_query: query,
+								schema_revision: 1,
+								output_bytes: 128,
+								// The native client derives the columns from the rows, sorted.
+								columns: [
+									...new Set(rows.flatMap((row) => Object.keys(row.values))),
+								].sort(),
 								known_at_cursor: probe ? liveHead : 27,
 								// The native client sends each value twice: as display
 								// text and as the engine typed it.
-								rows: rows.map((row) => ({
+								rows: rows.map((row, index) => ({
+									identity: `record:document:row-${index}`,
 									...row,
 									typed: Object.fromEntries(
 										Object.entries(row.values).map(([name, value]) => [
@@ -472,6 +482,56 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							return new Promise((resolve) => deferred.push({ command, resolve }));
 						if (command === "rrd_capabilities") return service("diagnostic-profile-a");
 						if (command === "rrd_live_open") {
+							const request = (args as { request?: { stream?: { kind?: string } } })
+								.request;
+							liveRequests.push(request);
+							if (request?.stream?.kind === "query") {
+								// A followed query: its first result, then one row it adds.
+								const channel = (
+									args as unknown as {
+										onEvent: { onmessage: (event: unknown) => void };
+									}
+								).onEvent;
+								const added = {
+									identity: "record:document:followed",
+									values: { id: "followed" },
+									typed: { id: { type: "string", value: "followed" } },
+								};
+								setTimeout(() => {
+									channel.onmessage({
+										event: "rows",
+										from_cursor: liveHead,
+										through_cursor: liveHead + 1,
+										head_cursor: liveHead + 1,
+										added: [added],
+										updated: [],
+										removed: [],
+									});
+								}, 50);
+								return {
+									handle: `live-query-${liveRequests.length}`,
+									stream: "query",
+									after_cursor: liveHead,
+									result_identity_version: 1,
+									first: {
+										canonical_query: "followed",
+										known_at_cursor: liveHead,
+										schema_revision: 1,
+										columns: ["id"],
+										rows: [],
+										returned_rows: 0,
+										truncated: false,
+										keys_examined: 0,
+										output_bytes: 0,
+										plan: { exact: true, candidates: [] },
+										execution: {
+											read_evidence: { paths: [] },
+											returned_rows: 0,
+											analysis: null,
+										},
+									},
+								};
+							}
 							liveChannel = (
 								args as unknown as {
 									onEvent: { onmessage: (event: unknown) => void };

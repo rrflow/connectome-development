@@ -49,13 +49,27 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		con.authentication.accessFields ??= [];
 	});
 
-	// 3.0.2 -> 3.0.3: Adopt new resultFormat setting
+	// Query results are JSON, and zero-row results replace NONE results: the
+	// Query view runs rrflowQL, which has neither value literals nor NONE.
+
+	const RESULT_MODES = ["combined", "single", "table", "graph", "live", "plan"];
+	const emptyMode = (mode: unknown) => (mode === "hide" || mode === "collapse" ? mode : "show");
 
 	applyToConnections(config, (con) => {
 		for (const query of con.queries || []) {
-			query.resultFormat ??= "sql";
+			query.emptyResultMode ??= emptyMode(query.noneResultMode);
+			if (!RESULT_MODES.includes(query.resultMode)) query.resultMode = "combined";
+			delete query.noneResultMode;
+			delete query.resultFormat;
 		}
 	});
+
+	if (isObject(config.settings?.appearance)) {
+		const appearance = config.settings.appearance;
+		appearance.defaultEmptyResultMode ??= emptyMode(appearance.defaultNoneResultMode);
+		delete appearance.defaultNoneResultMode;
+		delete appearance.defaultResultFormat;
+	}
 
 	// 3.0.8 -> 3.1.0: Add default designer options & query types
 

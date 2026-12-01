@@ -10,6 +10,7 @@ import {
 	UnstyledButton,
 	useMantineTheme,
 } from "@mantine/core";
+import { createEdgeCurveProgram } from "@sigma/edge-curve";
 import Graph from "graphology";
 import { circular } from "graphology-layout";
 import forceAtlas2, { inferSettings } from "graphology-layout-forceatlas2";
@@ -29,8 +30,9 @@ import {
 	iconMaximize,
 	iconMinimize,
 } from "~/shared/assets/icons";
+import { bringIntoView } from "./camera";
 import type { ColorGroup } from "./groups";
-import { createLabelLayer, type ScreenBox } from "./labels";
+import { coverage, createLabelLayer } from "./labels";
 import {
 	type EdgeAttributes,
 	type LayoutGraph,
@@ -53,11 +55,6 @@ const LAYOUT_SETTINGS = { linLogMode: true, strongGravityMode: true, gravity: 1 
 const MAX_CANVAS_LABEL = 40;
 /** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
 const MAX_FORCED_LABELS = 30;
-/** Camera ratio when the focus is a single node; 1 shows the whole graph. */
-const SINGLE_FOCUS_RATIO = 0.5;
-/** Room around focused nodes, and the closest the camera zooms to a group. */
-const FOCUS_PADDING = 1.4;
-const MIN_FOCUS_RATIO = 0.2;
 /** Legend rows are fixed width so long group names truncate instead of pushing counts out. */
 const LEGEND_ROW_WIDTH = 264;
 /** Ranks highlighted records' labels above every other label when they compete for space. */
@@ -139,43 +136,8 @@ export interface GraphCanvasProps extends BoxProps {
 	renderHover: (id: string) => ReactNode;
 	/** One line telling a first-time reader how to use the canvas. */
 	hint: string;
-}
-
-/** The area an overlay covers, in the coordinates of the canvas it sits on. */
-function coverage(element: HTMLElement | null): ScreenBox[] {
-	return element
-		? [
-				{
-					left: element.offsetLeft,
-					top: element.offsetTop,
-					right: element.offsetLeft + element.offsetWidth,
-					bottom: element.offsetTop + element.offsetHeight,
-				},
-			]
-		: [];
-}
-
-/** Frames the focused nodes: one node closely, a group with room around it. */
-function bringIntoView(instance: Sigma<NodeAttributes, EdgeAttributes>, nodes: Iterable<string>) {
-	const points = [...nodes].flatMap((node) => {
-		const display = instance.getNodeDisplayData(node);
-		return display ? [display] : [];
-	});
-	if (points.length === 0) return;
-	const xs = points.map((point) => point.x);
-	const ys = points.map((point) => point.y);
-	const [minX, maxX, minY, maxY] = [
-		Math.min(...xs),
-		Math.max(...xs),
-		Math.min(...ys),
-		Math.max(...ys),
-	];
-	const extent = Math.max(maxX - minX, maxY - minY) * FOCUS_PADDING;
-	const ratio =
-		points.length === 1 ? SINGLE_FOCUS_RATIO : Math.min(1, Math.max(MIN_FOCUS_RATIO, extent));
-	instance
-		.getCamera()
-		.animate({ x: (minX + maxX) / 2, y: (minY + maxY) / 2, ratio }, { duration: 400 });
+	/** Curved edges keep the two directions between two nodes apart. */
+	curved?: boolean;
 }
 
 function canvasLabel(label: string): string {
@@ -198,6 +160,7 @@ export function GraphCanvas({
 	highlighted,
 	changed,
 	layoutKey,
+	curved = false,
 	dimUnselected,
 	onSelect,
 	renderHover,
@@ -355,7 +318,18 @@ export function GraphCanvas({
 
 		const instance = new Sigma<NodeAttributes, EdgeAttributes>(layout, ref.current, {
 			allowInvalidContainer: true,
-			defaultEdgeType: directed ? "arrow" : "line",
+			defaultEdgeType: curved ? "curved" : directed ? "arrow" : "line",
+			edgeProgramClasses: {
+				curved: createEdgeCurveProgram<NodeAttributes, EdgeAttributes>({
+					arrowHead: directed
+						? {
+								extremity: "target",
+								widenessToThicknessRatio: 4,
+								lengthToThicknessRatio: 5,
+							}
+						: null,
+				}),
+			},
 			defaultEdgeColor: edgeColor,
 			labelColor: { color: labelColor },
 			labelFont: theme.fontFamily ?? "sans-serif",
@@ -452,7 +426,7 @@ export function GraphCanvas({
 			instance.kill();
 			sigmaRef.current = null;
 		};
-	}, [layout, directed, edgeColor, labelColor, theme.colors.obsidian, theme.fontFamily]);
+	}, [layout, directed, curved, edgeColor, labelColor, theme.colors.obsidian, theme.fontFamily]);
 
 	// The canvas fills the window while expanded; Escape restores it.
 	useEffect(() => {

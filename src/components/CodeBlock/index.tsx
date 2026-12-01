@@ -41,7 +41,8 @@ const loaded = new Map<string, Extension | null>();
  */
 async function loadLanguage(lang: string): Promise<Extension | null> {
 	if (lang === "rrflowql") {
-		return (await import("~/editor/rrflowql")).rrflowql();
+		// Read as a script: a single query reads the same, and saved scripts keep their notes.
+		return (await import("~/editor/rrflowql")).rrflowql({ script: true });
 	}
 	const { CODE_LANGUAGES } = await import("./languages");
 	return Object.hasOwn(CODE_LANGUAGES, lang) ? CODE_LANGUAGES[lang] : null;
