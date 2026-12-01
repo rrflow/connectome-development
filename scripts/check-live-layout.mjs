@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import Graph from "graphology";
-import { nodeSize, reconcileGraph } from "../src/features/runtime/graph/live-layout.ts";
+import { nodeSize, reconcileGraph } from "../src/shared/graph/live-layout.ts";
 
 const label = (text) => text;
 
