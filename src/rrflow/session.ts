@@ -253,6 +253,7 @@ export type {
 	RrdQueryReadEvidenceView,
 	RrdQueryReadPathView,
 	RrdQueryRowView,
+	RrdQueryValue,
 	RrdQueryView,
 } from "./client/query-views";
 
@@ -930,7 +931,9 @@ export interface RrdSavedArtifactView {
 }
 
 /** What a live subscription follows. */
-export type RrdLiveStream = { kind: "changes" } | { kind: "query"; query: string };
+export type RrdLiveStream =
+	| { kind: "changes" }
+	| { kind: "query"; query: string; parameters?: QueryParameters };
 
 export interface RrdLiveView {
 	handle: string;

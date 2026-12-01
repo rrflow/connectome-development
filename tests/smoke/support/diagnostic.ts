@@ -421,7 +421,17 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							const probe = query.includes(" KNOWN HEAD ");
 							return {
 								known_at_cursor: probe ? liveHead : 27,
-								rows,
+								// The native client sends each value twice: as display
+								// text and as the engine typed it.
+								rows: rows.map((row) => ({
+									...row,
+									typed: Object.fromEntries(
+										Object.entries(row.values).map(([name, value]) => [
+											name,
+											{ type: "string", value },
+										]),
+									),
+								})),
 								returned_rows: rows.length,
 								truncated: false,
 								keys_examined: 2,

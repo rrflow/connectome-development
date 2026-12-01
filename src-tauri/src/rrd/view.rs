@@ -16,6 +16,8 @@ pub mod quantization;
 pub mod query_plan;
 mod query_result;
 pub use query_result::{query, QueryView};
+mod query_value;
+pub use query_value::ValueView;
 
 use super::cluster;
 use rrd_contract::{
@@ -194,7 +196,10 @@ pub struct SectionView {
 #[derive(Debug, Serialize)]
 pub struct RowView {
     pub identity: String,
+    /// Each value as display text, cut at `MAX_DISPLAY_TEXT`.
     pub values: BTreeMap<String, String>,
+    /// Each value as the engine typed it, whole.
+    pub typed: BTreeMap<String, ValueView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -700,6 +705,7 @@ pub fn query_row(row: &QueryRowSnapshot) -> RowView {
     RowView {
         identity: row.identity.clone(),
         values: display_properties(&row.values),
+        typed: query_value::typed_properties(&row.values),
     }
 }
 

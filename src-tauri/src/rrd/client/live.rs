@@ -58,7 +58,12 @@ pub enum RrdLiveStream {
     /// Every change in the engram.
     Changes,
     /// The rows an rrflowQL query adds, updates and removes.
-    Query { query: String },
+    Query {
+        query: String,
+        /// Values for the query's `$name` parameters, as for a one-off read.
+        #[serde(default)]
+        parameters: BTreeMap<String, QueryValue>,
+    },
 }
 
 #[derive(Debug, Deserialize)]
@@ -214,8 +219,14 @@ impl NativeRrdClient {
                     after_cursor,
                 )
             }
-            RrdLiveStream::Query { query: text } => {
-                let query = execute_query(&text, scope, &self.effective_query_budget().await?)?;
+            RrdLiveStream::Query {
+                query: text,
+                parameters,
+            } => {
+                let query = with_parameters(
+                    execute_query(&text, scope, &self.effective_query_budget().await?)?,
+                    parameters,
+                )?;
                 let after_cursor = match request.after_cursor {
                     Some(cursor) => cursor,
                     None => {
@@ -661,6 +672,24 @@ mod tests {
         }))
         .expect("query");
         assert_eq!(query.after_cursor, Some(7));
+        assert!(matches!(
+            &query.stream,
+            RrdLiveStream::Query { parameters, .. } if parameters.is_empty()
+        ));
+        // A live query carries its parameters, typed as a one-off read's are.
+        let bound: RrdLiveOpenRequest = serde_json::from_value(serde_json::json!({
+            "stream": {
+                "kind": "query",
+                "query": "FROM record:document AT VALID $at KNOWN HEAD PROJECT *",
+                "parameters": { "at": { "type": "unsigned", "value": 5 } }
+            }
+        }))
+        .expect("query with parameters");
+        assert!(matches!(
+            &bound.stream,
+            RrdLiveStream::Query { parameters, .. }
+                if parameters.get("at") == Some(&QueryValue::Unsigned(5))
+        ));
         assert!(
             serde_json::from_value::<RrdLiveOpenRequest>(serde_json::json!({
                 "stream": { "kind": "changes" },
