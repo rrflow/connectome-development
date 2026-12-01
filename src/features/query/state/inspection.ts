@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { RecordReference } from "../services/references";
+import type { RecordReference } from "~/rrflow/client/references";
 
 interface Inspection {
 	/** The record the inspector shows, if any. */

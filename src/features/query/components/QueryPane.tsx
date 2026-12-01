@@ -24,6 +24,7 @@ import { useIntent } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
 import { inferParameters, parseParameters, sourceKinds } from "~/rrflow/client/query-parameters";
+import { parseReference } from "~/rrflow/client/references";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -40,7 +41,6 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { formatScript } from "../services/format";
-import { parseReference } from "../services/references";
 import { readQuery, writeQuery } from "../services/strategy";
 import { useInspection } from "../state/inspection";
 

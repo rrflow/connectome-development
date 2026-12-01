@@ -1,12 +1,12 @@
 import { Code, HoverCard, Text } from "@mantine/core";
 import { plainValue, valueText } from "~/rrflow/client/query-values";
+import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryValue } from "~/rrflow/session";
-import { parseReference, type RecordReference } from "../../services/references";
 
 /** A digest shows this many characters; the whole of it is on hover. */
 const DIGEST_SHOWN = 12;
 
-export interface ResultCellProps {
+export interface ValueCellProps {
 	value: RrdQueryValue | undefined;
 	/** Opens a record a cell names. */
 	onOpen: (reference: RecordReference) => void;
@@ -17,7 +17,7 @@ export interface ResultCellProps {
  * reference as a link, a digest shortened, and a list or map summarised with
  * the whole of it on hover.
  */
-export function ResultCell({ value, onOpen }: ResultCellProps) {
+export function ValueCell({ value, onOpen }: ValueCellProps) {
 	if (value === undefined) return null;
 	switch (value.type) {
 		case "null":

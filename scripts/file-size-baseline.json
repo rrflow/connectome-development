@@ -16,7 +16,7 @@
 	"src/features/designer/TableGraphPane/index.tsx": 878,
 	"src/features/designer/TableGraphPane/nodes/BaseTableNode.tsx": 561,
 	"src/features/diagnostics/index.tsx": 651,
-	"src/features/explorer/ExplorerPane/index.tsx": 569,
+	"src/features/explorer/components/ExplorerPane.tsx": 569,
 	"src/features/functions/FunctionsView/index.tsx": 421,
 	"src/features/migration/ResourceDetailPanel/index.tsx": 504,
 	"src/features/runtime/plan/plan.tsx": 481,

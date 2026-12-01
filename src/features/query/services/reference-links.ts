@@ -7,8 +7,8 @@ import {
 	ViewPlugin,
 	type ViewUpdate,
 } from "@codemirror/view";
+import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import { isModKey } from "~/shared/util/text/helpers";
-import { parseReference, type RecordReference } from "./references";
 
 const LINK = Decoration.mark({
 	class: "cm-record-link",

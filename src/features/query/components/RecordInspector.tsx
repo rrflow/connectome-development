@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
 import { plainRow, valueText } from "~/rrflow/client/query-values";
+import { referenceQuery } from "~/rrflow/client/references";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconQuery } from "~/shared/assets/icons";
 import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
@@ -10,7 +11,6 @@ import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
 import { plural } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
-import { referenceQuery } from "../services/references";
 import { useInspection } from "../state/inspection";
 
 /** The record a result links to, read from the engine as it holds it now. */

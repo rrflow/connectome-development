@@ -15,6 +15,7 @@ import { useStable } from "~/hooks/state/stable";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import { useRequireDatabase } from "~/modals/require-database";
 import { useDesigner } from "~/providers/Designer";
+import { CreatorDrawer } from "~/providers/Inspector/RecordEditor";
 import {
 	iconChevronRight,
 	iconDesigner,
@@ -30,8 +31,7 @@ import { ActivateDatabaseEvent, DisconnectedEvent } from "~/shared/util/platform
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
-import { CreatorDrawer } from "../CreatorDrawer";
-import { ExplorerPane } from "../ExplorerPane";
+import { ExplorerPane } from "./ExplorerPane";
 
 const TablesPaneLazy = memo(TablesPane);
 const ExplorerPaneLazy = memo(ExplorerPane);

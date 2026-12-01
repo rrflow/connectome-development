@@ -38,7 +38,7 @@ import {
 import { RecordId } from "~/vendor/rrflow-client";
 import { ActionButton } from "../ActionButton";
 import { NodeContextMenu } from "./context";
-import { drawHover, drawLabel } from "./drawing";
+import { drawHover, drawLabel } from "~/shared/ui/graph/drawing";
 import {
 	GraphEdges,
 	GraphExpansion,

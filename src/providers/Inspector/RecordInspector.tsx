@@ -21,9 +21,9 @@ import {
 } from "~/shared/assets/icons";
 import { RecordId } from "~/vendor/rrflow-client";
 import { useConfirmation } from "../Confirmation";
+import { ContentTab } from "./RecordContent";
+import { RelationsTab } from "./RecordRelations";
 import classes from "./style.module.scss";
-import { ContentTab } from "./tabs/content";
-import { RelationsTab } from "./tabs/relations";
 
 const DEFAULT_RECORD: ActiveRecord = {
 	isEdge: false,

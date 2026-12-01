@@ -46,7 +46,7 @@ import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { escapeIdent, RecordId, StringRecordId } from "~/vendor/rrflow-client";
-import { type SortMode, usePaginationQuery, useRecordQuery } from "./hooks";
+import { type SortMode, usePaginationQuery, useRecordQuery } from "../hooks/useTableRows";
 import classes from "./style.module.scss";
 
 export interface ExplorerPaneProps {

@@ -13,7 +13,7 @@ import {
 	resultGraph,
 	rowsBetween,
 } from "../src/features/query/services/graph.ts";
-import { parseReference, referenceQuery } from "../src/features/query/services/references.ts";
+import { parseReference, referenceQuery } from "../src/rrflow/client/references.ts";
 import { starterTabs } from "../src/features/query/services/starters.ts";
 
 const row = (identity, values) => ({

@@ -5,7 +5,7 @@ import { AppRedirect } from "~/components/AppLink";
 import AuthenticationView from "~/features/authentication/AuthenticationView";
 import DesignerView from "~/features/designer/DesignerView";
 import DocumentationView from "~/features/documentation/DocumentationView";
-import ExplorerView from "~/features/explorer/ExplorerView";
+import { ExplorerView } from "~/features/explorer";
 import FunctionsView from "~/features/functions/FunctionsView";
 import GraphqlView from "~/features/graphql/GraphqlView";
 import MigrationView from "~/features/migration/MigrationView";

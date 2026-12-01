@@ -1,15 +1,15 @@
 import { Box, Center, Divider, Group, ScrollArea, Stack, Table, Text } from "@mantine/core";
 import { useLayoutEffect, useMemo, useState } from "react";
+import { ValueCell } from "~/components/DataTable/ValueCell";
 import { Icon } from "~/components/Icon";
 import { Pagination } from "~/components/Pagination";
 import { usePagination } from "~/components/Pagination/hook";
 import { type PlainValue, plainValue } from "~/rrflow/client/query-values";
+import { parseReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconChevronDown, iconChevronUp, iconTable } from "~/shared/assets/icons";
-import { parseReference } from "../../services/references";
 import { useInspection } from "../../state/inspection";
 import type { PreviewProps } from "./preview";
-import { ResultCell } from "./ResultCell";
 import { RunSummary } from "./RunSummary";
 
 /** Columns that say what a row is and what it links, shown first in this order. */
@@ -195,7 +195,7 @@ export function TablePreview({ runs, selected }: PreviewProps) {
 															{row.identity}
 														</Text>
 													) : (
-														<ResultCell
+														<ValueCell
 															value={row.typed[column]}
 															onOpen={open}
 														/>

@@ -6,7 +6,7 @@ import { type HistoryHandle, useHistory } from "~/hooks/state/history";
 import { useStable } from "~/hooks/state/stable";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { RecordId } from "~/vendor/rrflow-client";
-import { InspectorDrawer } from "./drawer";
+import { InspectorDrawer } from "./RecordInspector";
 
 type InspectFunction = (record: RecordId | string) => Promise<void>;
 type StopInspectFunction = () => void;

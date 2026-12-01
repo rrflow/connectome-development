@@ -8,7 +8,7 @@ import { rrflowql } from "~/editor/rrflowql";
 import { useSetting } from "~/hooks/app/config";
 import type { SaveableHandle } from "~/hooks/state/save";
 import { iconWarning } from "~/shared/assets/icons";
-import { useInspector } from "..";
+import { useInspector } from ".";
 
 export interface ContentTabProps {
 	value: string;

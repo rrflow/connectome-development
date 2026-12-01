@@ -2,6 +2,7 @@ import { Center, Divider, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
+import { parseReference } from "~/rrflow/client/references";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconRelation } from "~/shared/assets/icons";
@@ -17,7 +18,6 @@ import {
 	resultGraph,
 	rowsBetween,
 } from "../../services/graph";
-import { parseReference } from "../../services/references";
 import { useInspection } from "../../state/inspection";
 import { openGraphLabelEditorModal } from "../GraphLabelsModal";
 import { type ExpandDirection, GraphSidebar } from "./GraphSidebar";
