@@ -11,7 +11,7 @@ import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { cancelLiveQueries } from "~/connection/connection";
 import { executeEditorQuery } from "~/editor/languages/query";
-import { ListMenu } from "~/features/query/components/ListMenu";
+import { ListMenu } from "~/features/query/components/controls/ListMenu";
 import { useSetting } from "~/hooks/app/config";
 import { useConnectionAndView } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
@@ -43,13 +43,13 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { useDatabaseStore } from "~/stores/database";
 import { useQueryStore } from "~/stores/query";
-import type { PreviewProps } from "./previews";
-import { CombinedPreview } from "./previews/combined";
-import { GraphPreview } from "./previews/graph";
-import { IndividualPreview } from "./previews/individual";
-import { LivePreview } from "./previews/live";
-import { TablePreview } from "./previews/table";
-import classes from "./style.module.scss";
+import { CombinedPreview } from "./CombinedPreview";
+import { GraphPreview } from "./GraphPreview";
+import { IndividualPreview } from "./IndividualPreview";
+import { LivePreview } from "./LivePreview";
+import type { PreviewProps } from "./preview";
+import classes from "./ResultPane.module.scss";
+import { TablePreview } from "./TablePreview";
 
 function computeRowCount(response: QueryResponse) {
 	if (!response) {

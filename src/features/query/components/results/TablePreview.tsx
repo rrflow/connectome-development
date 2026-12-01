@@ -7,7 +7,7 @@ import { Pagination } from "~/components/Pagination";
 import { usePagination } from "~/components/Pagination/hook";
 import { useSetting } from "~/hooks/app/config";
 import { iconTable } from "~/shared/assets/icons";
-import type { PreviewProps } from ".";
+import type { PreviewProps } from "./preview";
 
 export function TablePreview({ responses, selected }: PreviewProps) {
 	const { success, result } = responses[selected] ?? { result: null };

@@ -9,9 +9,9 @@ import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { cancelLiveQueries } from "~/connection/connection";
-import { EditableText } from "~/features/query/components/EditableText";
-import { LiveIndicator } from "~/features/query/components/LiveIndicator";
-import { Sortable } from "~/features/query/components/Sortable";
+import { EditableText } from "~/features/query/components/controls/EditableText";
+import { LiveIndicator } from "~/features/query/components/controls/LiveIndicator";
+import { Sortable } from "~/features/query/components/controls/Sortable";
 import { useSetting } from "~/hooks/app/config";
 import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
 import { useConnection } from "~/hooks/connection/connection";
@@ -37,7 +37,7 @@ import { uniqueName } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { useQueryStore } from "~/stores/query";
-import classes from "./style.module.scss";
+import classes from "./TabsPane.module.scss";
 
 const TYPE_ICONS: Record<QueryType, string> = {
 	config: iconQuery,

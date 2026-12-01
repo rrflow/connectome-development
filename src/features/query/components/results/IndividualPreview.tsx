@@ -6,7 +6,7 @@ import { rrflowql } from "~/editor/rrflowql";
 import { useSetting } from "~/hooks/app/config";
 import { useResultFormatter } from "~/hooks/connection/rrflowql";
 import { useInspector } from "~/providers/Inspector";
-import { attemptFormat, type PreviewProps } from ".";
+import { attemptFormat, type PreviewProps } from "./preview";
 
 export function IndividualPreview({ responses, selected }: PreviewProps) {
 	const [format] = useResultFormatter();

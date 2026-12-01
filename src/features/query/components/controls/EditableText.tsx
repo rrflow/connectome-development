@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { type MouseEvent, useLayoutEffect } from "react";
 import { useStable } from "~/hooks/state/stable";
 import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
-import classes from "./style.module.scss";
+import classes from "./EditableText.module.scss";
 
 export interface EditableTextProps extends TextProps, ElementProps<"div", "onChange" | "color"> {
 	value: string;

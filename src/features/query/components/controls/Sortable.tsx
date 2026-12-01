@@ -7,10 +7,10 @@ import {
 import { restrictToWindowEdges } from "@dnd-kit/modifiers";
 import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import type { ReactNode } from "react";
+import { useSortableDirection, useSortableSensors } from "~/features/query/hooks/useSortable";
 import { useStable } from "~/hooks/state/stable";
-import { SortableChild } from "./child";
-import { useSortableDirection, useSortableSensors } from "./helpers";
-import type { SortableDrag, SortableItem } from "./types";
+import { SortableChild } from "./SortableChild";
+import type { SortableDrag, SortableItem } from "./sortable-types";
 
 export interface SortableProps<T> {
 	items: T[];

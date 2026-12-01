@@ -7,8 +7,8 @@ import { Icon } from "~/components/Icon";
 import { executeQuery } from "~/connection/connection";
 import { rrflowqlRecordLinks } from "~/editor";
 import { rrflowql } from "~/editor/rrflowql";
-import { RelativeTime } from "~/features/query/components/RelativeTime";
-import { useRefreshTimer } from "~/features/query/hooks/timer";
+import { RelativeTime } from "~/features/query/components/controls/RelativeTime";
+import { useRefreshTimer } from "~/features/query/hooks/useRefreshTimer";
 import { type Formatter, useResultFormatter } from "~/hooks/connection/rrflowql";
 import { useInspector } from "~/providers/Inspector";
 import {
@@ -24,7 +24,7 @@ import {
 import type { LiveMessage } from "~/shared/types";
 import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
 import { useInterfaceStore } from "~/shell/stores/interface";
-import { attemptFormat, type PreviewProps } from ".";
+import { attemptFormat, type PreviewProps } from "./preview";
 
 const LIVE_ACTION_COLORS: Record<string, [string, string]> = {
 	CREATE: ["rrflow.3", iconPlus],

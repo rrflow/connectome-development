@@ -12,7 +12,7 @@
 			"gap": "None for highlighting. The inherited pane additionally passes scrollPastEnd(), lineNumbers and autoCollapseDepth to CodeEditor; the native editor passes none of these (see 'Editor appearance settings').",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/editor/rrflowql/codemirror/language.ts",
 				"src/editor/rrflowql/engine/classify.ts",
 				"src/editor/rrflowql/engine/scan.ts"
@@ -28,7 +28,7 @@
 			"gap": "UI: not reachable from the command palette (see 'Command palette and keybindings'). Native refuses >64 KiB or NUL before sending (client.rs execute_query); inherited had no size cap. Run now shows validity (red, with the tokenizer's reason) and sends the variables. Engine: none.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/editor/languages/query.tsx",
 				"src/editor/core/query-keymaps.tsx",
 				"src/connection/connection.tsx"
@@ -44,7 +44,7 @@
 			"gap": "Engine: no statement separator and no batch operation on query-execute. UI: either (a) the native studio splits the editor on a UI-level separator and issues N query-execute calls, showing a per-run result list with row count and client-measured time, or (b) the engine adds a batch read operation. Neither exists. Decide which before removing; (a) needs no engine change.",
 			"dependsOn": "Query tabs (alternative way to keep several queries)",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/connection/connection.tsx"
 			],
 			"skeptic": ""
@@ -59,8 +59,8 @@
 			"dependsOn": "Multi-statement execution (only for the multi-cursor case)",
 			"inheritedPaths": [
 				"src/editor/languages/query.tsx",
-				"src/features/query/QueryPane/index.tsx",
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/shared/util/config/preferences.tsx"
 			],
 			"skeptic": ""
@@ -89,8 +89,8 @@
 			"gap": "UI: the pane's text and visibility are not kept per tab or across a reload (no native tabs yet; see 'Query tabs'). Client: none. Engine: only null, boolean, integer, unsigned and string are accepted as parameters, so the lists, maps and decimals the inherited pane allowed are refused.",
 			"dependsOn": "Native RRD client replacing the inherited engines",
 			"inheritedPaths": [
-				"src/features/query/VariablesPane/index.tsx",
-				"src/features/query/QueryView/index.tsx",
+				"src/features/query/components/VariablesPane.tsx",
+				"src/features/query/components/QueryView.tsx",
 				"src/connection/connection.tsx"
 			],
 			"skeptic": ""
@@ -104,7 +104,7 @@
 			"gap": "None. rrflowQL has no reserved parameter names, so none are skipped.",
 			"dependsOn": "Query variables panel",
 			"inheritedPaths": [
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/shared/util/text/language.tsx"
 			],
 			"skeptic": ""
@@ -119,7 +119,7 @@
 			"dependsOn": "Query variables panel",
 			"inheritedPaths": [
 				"src/editor/languages/variables.tsx",
-				"src/features/query/QueryPane/index.tsx"
+				"src/features/query/components/QueryPane.tsx"
 			],
 			"skeptic": ""
 		},
@@ -155,7 +155,7 @@
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/editor/rrflowql/codemirror/lint.ts",
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/stores/query.tsx"
 			],
 			"skeptic": ""
@@ -169,9 +169,9 @@
 			"gap": "None blocking. Note the offset is recovered by string-matching the engine's debug text at the pinned revision; a structured parse-error field in the engine contract would be sturdier.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/individual.tsx",
-				"src/features/query/ResultPane/previews/table.tsx",
-				"src/features/query/ResultPane/previews/graph.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx",
+				"src/features/query/components/results/TablePreview.tsx",
+				"src/features/query/components/results/GraphPreview.tsx",
 				"src/connection/connection.tsx"
 			],
 			"skeptic": ""
@@ -185,7 +185,7 @@
 			"gap": "UI: no 'Format query' entry in the command palette (see 'Command palette, keybindings and menu actions').",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/shared/util/rrflowql/v2.tsx",
 				"src/shared/util/rrflowql/v3.tsx"
 			],
@@ -201,10 +201,10 @@
 			"dependsOn": "Typed result cells; inspector area",
 			"inheritedPaths": [
 				"src/editor/languages/records.tsx",
-				"src/features/query/QueryPane/index.tsx",
-				"src/features/query/ResultPane/previews/individual.tsx",
-				"src/features/query/ResultPane/previews/combined.tsx",
-				"src/features/query/ResultPane/previews/live.tsx",
+				"src/features/query/components/QueryPane.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx",
+				"src/features/query/components/results/CombinedPreview.tsx",
+				"src/features/query/components/results/LivePreview.tsx",
 				"src/components/DataTable/index.tsx"
 			],
 			"skeptic": ""
@@ -218,9 +218,9 @@
 			"gap": "UI: persist native studio text (and editor snapshot) per tab/project. Engine: none.",
 			"dependsOn": "Query tabs",
 			"inheritedPaths": [
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/stores/query.tsx",
-				"src/features/query/QueryView/strategy.tsx"
+				"src/features/query/services/strategy.ts"
 			],
 			"skeptic": ""
 		},
@@ -233,12 +233,12 @@
 			"gap": "UI: author tabs for the native studio stored on the RRD-only connection/project model (not the inherited Connection.queries with resultFormat/noneResultMode fields), including every context-menu action, reorder, rename, live indicator and closeLive on close. Engine: none.",
 			"dependsOn": "RRD-only connection model",
 			"inheritedPaths": [
-				"src/features/query/TabsPane/index.tsx",
-				"src/features/query/components/Sortable/index.tsx",
-				"src/features/query/components/Sortable/child.tsx",
-				"src/features/query/components/Sortable/helpers.tsx",
-				"src/features/query/components/EditableText/index.tsx",
-				"src/features/query/components/LiveIndicator/index.tsx",
+				"src/features/query/components/TabsPane.tsx",
+				"src/features/query/components/controls/Sortable.tsx",
+				"src/features/query/components/controls/SortableChild.tsx",
+				"src/features/query/hooks/useSortable.ts",
+				"src/features/query/components/controls/EditableText.tsx",
+				"src/features/query/components/controls/LiveIndicator.tsx",
 				"src/shell/stores/config.tsx"
 			],
 			"skeptic": ""
@@ -252,10 +252,10 @@
 			"gap": "UI: carry file tabs into the native studio; desktop.tsx queryOpenRequest currently navigates to the inherited 'query' view and must target the native route. MiniView/strategy.tsx is a duplicate of QueryView/strategy.tsx (one message differs) and should not be carried twice. Engine: none.",
 			"dependsOn": "Query tabs",
 			"inheritedPaths": [
-				"src/features/query/QueryView/strategy.tsx",
-				"src/features/query/MiniView/strategy.tsx",
-				"src/features/query/TabsPane/index.tsx",
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/services/strategy.ts",
+				"src/features/query/services/mini-strategy.ts",
+				"src/features/query/components/TabsPane.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/adapter/desktop.tsx"
 			],
 			"skeptic": ""
@@ -269,8 +269,8 @@
 			"gap": "UI: author the drawer and save modal in the native studio. Existing saved entries are the inherited query language text; decide whether they are kept as-is (they will be refused by the engine) or flagged. Engine: none.",
 			"dependsOn": "Query tabs",
 			"inheritedPaths": [
-				"src/features/query/SavesDrawer/index.tsx",
-				"src/features/query/QueryView/index.tsx",
+				"src/features/query/components/SavesDrawer.tsx",
+				"src/features/query/components/QueryView.tsx",
 				"src/shell/stores/config.tsx"
 			],
 			"skeptic": ""
@@ -284,9 +284,9 @@
 			"gap": "UI: record runs from the native studio and author the drawer; move the two limits into the removal's own constants catalogue. The engine's audit log (audit-read) records queries server-side and could back an enhanced history, but that is optional. Engine: none.",
 			"dependsOn": "Query tabs; constants catalogue",
 			"inheritedPaths": [
-				"src/features/query/HistoryDrawer/index.tsx",
+				"src/features/query/components/HistoryDrawer.tsx",
 				"src/connection/connection.tsx",
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/shell/stores/config.tsx",
 				"src/shared/config/constants.tsx"
 			],
@@ -301,7 +301,7 @@
 			"gap": "UI: no pagination (all returned rows in a 480 px scroller), no typed cell rendering, no row click to inspect, no column sorting, no geometry/map link. Client: values reach the webview as display text cut at 2,048 bytes (src-tauri/src/rrd/view.rs:30, :525 display_value). Engine: returns typed QueryValue and row identity; no datetime/duration/uuid/geometry value types exist (time is u64, geo is a separate source), so those cell kinds map to integer/string/geo-source columns rather than disappearing.",
 			"dependsOn": "Typed result cells",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/table.tsx",
+				"src/features/query/components/results/TablePreview.tsx",
 				"src/components/DataTable/index.tsx",
 				"src/components/DataTable/datatypes.tsx"
 			],
@@ -331,8 +331,8 @@
 			"gap": "UI: a JSON view of the result (columns, rows with identity, cursor) in a read-only editor with copy. The 'RRFlowQL' value format is the inherited query language value syntax and has no rrflowQL counterpart (rrflowQL has no map/list literals): not applicable; JSON is the one text format. Client: needs typed cells to emit real JSON. Engine: none.",
 			"dependsOn": "Typed result cells",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/individual.tsx",
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/hooks/connection/rrflowql.ts",
 				"src/shared/config/constants.tsx"
 			],
@@ -347,8 +347,8 @@
 			"gap": "NONE is a the inherited query language value and statements that return nothing (DEFINE, LET, USE) do not exist in rrflowQL; every rrflowQL request returns one row set. With one statement, Combined equals Individual. If multi-run is authored in the UI (see 'Multi-statement execution') a combined list of runs becomes meaningful again and should be authored then; NONE_RESULT_MODES and defaultNoneResultMode go to the removal's constants catalogue with no successor.",
 			"dependsOn": "Multi-statement execution",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/combined.tsx",
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/CombinedPreview.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/shared/config/constants.tsx",
 				"src/shared/util/config/preferences.tsx"
 			],
@@ -363,9 +363,9 @@
 			"gap": "UI: author a result-graph mode in the native studio on the native graph component, with label configuration, visibility toggles, stray/straight options, hide, expand, reset, pause and image export. Client: needs typed cells/row identity to find references. Engine: no set-membership or OR operator, so 'edges among these N records' is one traverse per node or one read per relation kind filtered in the UI, within the 100,000-row budget; an IN operator or a neighbourhood operation would make it one request (enhancement, not strictly blocking for small results).",
 			"dependsOn": "Typed result cells; graph component ownership (designer/explorer area)",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/graph.tsx",
-				"src/features/query/modals/graph-labels.tsx",
-				"src/features/query/hooks/toggle.ts",
+				"src/features/query/components/results/GraphPreview.tsx",
+				"src/features/query/components/GraphLabelsModal.tsx",
+				"src/features/query/hooks/useToggleList.ts",
 				"src/components/RelationGraph/index.tsx"
 			],
 			"skeptic": ""
@@ -379,11 +379,11 @@
 			"gap": "UI: a 'Follow this query' control in the native studio that calls openLive with the query, shows the first snapshot and then added / updated (before and after) / removed rows, a stop button, tab live indicator, reconnect/ended status, message cap. This would be an enhancement over the inherited view (row diffs, resume, reconnect). Constraints to surface: query must use KNOWN HEAD and must not be truncated (crates/compute/rrd-query/src/live.rs:70,172), 8 subscriptions per connection, 256 delta rows. Client: live stream also hard-codes no parameters. Engine: none. There is no LIVE/KILL statement text; the control replaces it.",
 			"dependsOn": "Query tabs (per-tab live state); Typed result cells",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/live.tsx",
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/LivePreview.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/connection/connection.tsx",
-				"src/features/query/components/RelativeTime/index.tsx",
-				"src/features/query/hooks/timer.ts",
+				"src/features/query/components/controls/RelativeTime.tsx",
+				"src/features/query/hooks/useRefreshTimer.ts",
 				"src/shell/stores/interface.tsx"
 			],
 			"skeptic": ""
@@ -397,7 +397,7 @@
 			"gap": "UI: add export to the native studio. Parquet via exportQuery is the engine-backed, verified path (enhanced) but is capped at 1,024 rows, 64 columns, 512 KiB (crates/transport/rrd-contract/src/query_export.rs:13-16) and re-runs the query. CSV has no engine operation; it must be produced in the webview from the returned rows, which today are display text cut at 2,048 bytes, so a faithful CSV needs typed cells. Both are needed for zero regression: CSV for parity, Parquet as the enhancement. Engine: no CSV/JSON export format; export caps are below the 100,000-row query budget.",
 			"dependsOn": "Typed result cells",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/index.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
 				"src/shared/config/constants.tsx"
 			],
 			"skeptic": ""
@@ -411,8 +411,8 @@
 			"gap": "Engine: QueryResult carries no elapsed time unless ANALYZE is requested; an always-present elapsed field would let the summary show the engine's time and not only the round trip. Row count, keys examined and output bytes are already better than inherited.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/index.tsx",
-				"src/features/query/ResultPane/previews/combined.tsx"
+				"src/features/query/components/results/ResultPane.tsx",
+				"src/features/query/components/results/CombinedPreview.tsx"
 			],
 			"skeptic": "Half of this is already native and the other half is not in the engine. Row count: query-rows.tsx shows returned_rows and a truncated badge (native-equal). Duration: the engine does not report it for a normal query. QueryExecutionSnapshot.analysis is Option and crates/compute/rrd-query/src/execute/run.rs:84 sets it only when explain_analyze is true (`plan.logical.explain_analyze.then_some(fusion.analysis)`); elapsed_micros lives only inside that analysis. So 'engine-has-ui-missing' is wrong for duration."
 		},
@@ -425,8 +425,8 @@
 			"gap": "UI: native result modes (table, JSON, graph, live, plan) with per-tab memory and a default preference; RESULT_MODES must be re-authored for the native set, not carried with 'combined'/'single'. Engine: none.",
 			"dependsOn": "Result mode: Table/Individual/Graph/Live",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/index.tsx",
-				"src/features/query/components/ListMenu/index.tsx",
+				"src/features/query/components/results/ResultPane.tsx",
+				"src/features/query/components/controls/ListMenu.tsx",
 				"src/shared/config/constants.tsx",
 				"src/shared/util/config/preferences.tsx",
 				"src/shared/util/config/defaults.tsx"
@@ -442,7 +442,7 @@
 			"gap": "UI only: author the resizable layout and orientation setting in the native studio.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/QueryView/index.tsx",
+				"src/features/query/components/QueryView.tsx",
 				"src/shared/util/config/preferences.tsx"
 			],
 			"skeptic": ""
@@ -456,8 +456,8 @@
 			"gap": "None for the two settings. scrollPastEnd is not applied: a query is one short statement.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/features/query/QueryView/index.tsx",
-				"src/features/query/QueryPane/index.tsx",
+				"src/features/query/components/QueryView.tsx",
+				"src/features/query/components/QueryPane.tsx",
 				"src/shared/util/config/preferences.tsx"
 			],
 			"skeptic": ""
@@ -472,9 +472,9 @@
 			"dependsOn": "Import rewiring onto authored modules",
 			"inheritedPaths": [
 				"src/providers/Commands/commands.tsx",
-				"src/features/query/QueryView/index.tsx",
-				"src/features/query/QueryPane/index.tsx",
-				"src/features/query/TabsPane/index.tsx"
+				"src/features/query/components/QueryView.tsx",
+				"src/features/query/components/QueryPane.tsx",
+				"src/features/query/components/TabsPane.tsx"
 			],
 			"skeptic": ""
 		},
@@ -487,9 +487,9 @@
 			"gap": "UI: subscribe the native studio if any authored caller remains (today the only dispatcher is the mini-embed messaging).",
 			"dependsOn": "Mini-embed runner area",
 			"inheritedPaths": [
-				"src/features/query/QueryView/index.tsx",
-				"src/features/query/MiniView/index.tsx",
-				"src/features/query/utils/helpers.tsx"
+				"src/features/query/components/QueryView.tsx",
+				"src/features/query/components/MiniQueryView.tsx",
+				"src/features/query/services/editor-text.ts"
 			],
 			"skeptic": ""
 		},
@@ -503,7 +503,7 @@
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",
-				"src/features/query/ResultPane/index.tsx"
+				"src/features/query/components/results/ResultPane.tsx"
 			],
 			"skeptic": ""
 		},
@@ -517,7 +517,7 @@
 			"dependsOn": "Explorer/designer areas (record and schema editing); engine catalogue operation for query transactions",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",
-				"src/features/query/ResultPane/index.tsx"
+				"src/features/query/components/results/ResultPane.tsx"
 			],
 			"skeptic": ""
 		},
@@ -552,9 +552,9 @@
 			"gap": "Owned by the mini-embed runner area. For this area: QueryPane/VariablesPane/ResultPane props switchPortal and corners exist only for the mini view. Engine/client: no browser-reachable authenticated query path.",
 			"dependsOn": "Mini-embed runner area",
 			"inheritedPaths": [
-				"src/features/query/MiniView/index.tsx",
-				"src/features/query/MiniView/globals.tsx",
-				"src/features/query/MiniView/strategy.tsx"
+				"src/features/query/components/MiniQueryView.tsx",
+				"src/features/query/components/MiniGlobals.tsx",
+				"src/features/query/services/mini-strategy.ts"
 			],
 			"skeptic": ""
 		},
@@ -1736,7 +1736,7 @@
 				"src/components/RelationGraph/node.tsx",
 				"src/components/RelationGraph/types.tsx",
 				"src/components/RelationGraph/drawing.tsx",
-				"src/features/query/ResultPane/previews/graph.tsx"
+				"src/features/query/components/results/GraphPreview.tsx"
 			],
 			"skeptic": "A native record graph exists and is routed: GraphCanvas (src/features/runtime/graph/graph.tsx) used by knowledge/records (records-tab.tsx:626), knowledge/vectors, workbench/visuals and the inventory neighbourhood view, with zoom in/out, fit, expand, hover neighbourhood, click select, legend; the engine traverse source accepts OUTGOING/INCOMING/BOTH (rrd-query syntax/ast.rs:224-226). Confirmed missing: no right-click menu, hide record, focus on double-click, copy id, expand incoming/outgoing per relation, pause/resume layout (graph.tsx handles only enterNode/leaveNode/clickNode); records-tab hardcodes DIRECTION OUTGOING; and the native query lab (src/features/runtime/query-lab/*) has no graph preview of a query result at all. Removal blocker: src/features/runtime/graph/labels.ts:3 imports drawHover/drawLabel from the inherited ~/components/RelationGraph/drawing, so deleting RelationGraph breaks every native graph."
 		},
@@ -3749,8 +3749,8 @@
 				"src/screens/mini-embed/index.tsx",
 				"src/adapter/mini.tsx",
 				"src/adapter/index.tsx",
-				"src/features/query/MiniView/index.tsx",
-				"src/features/query/MiniView/globals.tsx"
+				"src/features/query/components/MiniQueryView.tsx",
+				"src/features/query/components/MiniGlobals.tsx"
 			],
 			"skeptic": ""
 		},
@@ -3765,7 +3765,7 @@
 			"inheritedPaths": [
 				"src/adapter/mini.tsx",
 				"src/screens/mini-embed/index.tsx",
-				"src/features/query/MiniView/index.tsx"
+				"src/features/query/components/MiniQueryView.tsx"
 			],
 			"skeptic": ""
 		},
@@ -3793,8 +3793,8 @@
 			"gap": "Native lab lacks: variables pane (no client path), run-selection, resizable split/orientation, line-number toggle, result modes. Those overlap the query-studio area; for the mini specifically they are moot until an embeddable engine exists.",
 			"dependsOn": "Query studio parity work; mini embed page",
 			"inheritedPaths": [
-				"src/features/query/MiniView/index.tsx",
-				"src/features/query/MiniView/globals.tsx",
+				"src/features/query/components/MiniQueryView.tsx",
+				"src/features/query/components/MiniGlobals.tsx",
 				"src/screens/mini-embed/index.tsx"
 			],
 			"skeptic": ""
@@ -4582,7 +4582,7 @@
 			"dependsOn": "rrd_query returning elapsed time for every query.",
 			"inheritedPaths": [
 				"src/components/DataTable/datatypes.tsx",
-				"src/features/query/ResultPane/previews/combined.tsx",
+				"src/features/query/components/results/CombinedPreview.tsx",
 				"src/shared/types.tsx"
 			],
 			"skeptic": "Execution time is not shown for an ordinary run. crates/compute/rrd-query/src/execute/run.rs:84 attaches analysis only when the query says EXPLAIN ANALYZE (`plan.logical.explain_analyze.then_some(fusion.analysis)`), and src/features/runtime/query-lab/query-answer.tsx prints 'The engine attached no run analysis to this result' otherwise. The inherited view printed a duration for every statement. Duration as a value type has no engine counterpart (QueryValue in crates/transport/rrd-contract/src/query.rs:10-20), so duration cells are lost, not enhanced."
@@ -4706,7 +4706,7 @@
 			"dependsOn": "Engine query continuation/offset; count read.",
 			"inheritedPaths": [
 				"src/components/DataTable/index.tsx",
-				"src/features/query/ResultPane/previews/table.tsx"
+				"src/features/query/components/results/TablePreview.tsx"
 			],
 			"skeptic": "Native has no paging at all, so it is not an enhancement. src/features/runtime/tables/row-query.ts fixes TABLE_ROW_LIMIT at 50 and table-rows.tsx offers only 'Read again'; row 51 of a table cannot be reached from the Tables view. The engine grammar has LIMIT but no OFFSET or continuation clause (crates/compute/rrd-query/src/syntax/parser.rs:64-117 accepts only WHERE, PROJECT, LIMIT, EXPLAIN). query-rows.tsx renders every returned row in one 480px scroll area with no pages. The honest truncation flag and cursor/schema-revision readout are real improvements, but the inherited explorer and result table could page through the whole set."
 		},
@@ -4723,8 +4723,8 @@
 				"src/shared/util/rrflowql/v2.tsx",
 				"src/shared/util/rrflowql/v3.tsx",
 				"src/hooks/connection/rrflowql.ts",
-				"src/features/query/ResultPane/previews/combined.tsx",
-				"src/features/query/ResultPane/previews/individual.tsx",
+				"src/features/query/components/results/CombinedPreview.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx",
 				"src/components/RecordLink/index.tsx",
 				"src/components/GeographyDrawer/index.tsx",
 				"src/adapter/mini.tsx"
@@ -4919,8 +4919,8 @@
 			"dependsOn": "Native RecordLink; inspector by identity.",
 			"inheritedPaths": [
 				"src/editor/languages/records.tsx",
-				"src/features/query/ResultPane/previews/combined.tsx",
-				"src/features/query/ResultPane/previews/individual.tsx"
+				"src/features/query/components/results/CombinedPreview.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx"
 			],
 			"skeptic": ""
 		},
@@ -4961,8 +4961,8 @@
 			"gap": "Per-statement folding has no meaning with one statement per request. The remaining user need, a copyable text/JSON rendering of the result, is the 'Format a value' gap. Error text scaling with editorScale is not applied natively (Alert uses fixed size).",
 			"dependsOn": "Native value formatter; typed result cells.",
 			"inheritedPaths": [
-				"src/features/query/ResultPane/previews/combined.tsx",
-				"src/features/query/ResultPane/previews/individual.tsx"
+				"src/features/query/components/results/CombinedPreview.tsx",
+				"src/features/query/components/results/IndividualPreview.tsx"
 			],
 			"skeptic": "The evidence 'one statement, one result; reads only' describes the UI, not the engine. The engine has multi-statement write programs: ExecuteQueryTransaction (crates/transport/rrd-contract/src/query.rs:153-162) with BEGIN ... COMMIT/CANCEL parsed by parse_transaction_program (crates/compute/rrd-query/src/syntax/parse.rs:5) and executed in crates/authority/rrd-engine/src/engine/query_transaction.rs, returning state, mutation_count and a commit receipt. Nothing in src/rrflow/session.ts or src-tauri/src/rrd calls it. A text (non-table) view of a result is also absent natively. NONE folding itself has no counterpart."
 		},

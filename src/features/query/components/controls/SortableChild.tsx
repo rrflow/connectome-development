@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { SortableItem, SortableSlot } from "./types";
+import type { SortableItem, SortableSlot } from "./sortable-types";
 
 type Options = Parameters<typeof useSortable>[0];
 

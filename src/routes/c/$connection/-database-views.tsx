@@ -10,7 +10,7 @@ import FunctionsView from "~/features/functions/FunctionsView";
 import GraphqlView from "~/features/graphql/GraphqlView";
 import MigrationView from "~/features/migration/MigrationView";
 import ParametersView from "~/features/parameters/ParametersView";
-import QueryView from "~/features/query/QueryView";
+import { QueryView } from "~/features/query";
 import { useAvailableViews } from "~/hooks/connection/connection";
 import type { ViewPage } from "~/shared/types";
 import { getConnectionById } from "~/shared/util/connection/connection";

@@ -21,7 +21,8 @@ import {
 	runQueryKeymap,
 } from "~/editor";
 import { rrflowql } from "~/editor/rrflowql";
-import { setEditorText } from "~/features/query/utils/helpers";
+import { setEditorText } from "~/features/query/services/editor-text";
+import { readQuery, writeQuery } from "~/features/query/services/strategy";
 import { useSetting } from "~/hooks/app/config";
 import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
 import { useConnection } from "~/hooks/connection/connection";
@@ -44,7 +45,6 @@ import { showErrorNotification } from "~/shared/util/text/helpers";
 import { parseVariables } from "~/shared/util/text/language";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
-import { readQuery, writeQuery } from "../QueryView/strategy";
 
 const SERIALIZE = {
 	history: historyField,

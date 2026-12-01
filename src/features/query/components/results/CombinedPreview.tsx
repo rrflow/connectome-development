@@ -10,8 +10,8 @@ import { useStable } from "~/hooks/state/stable";
 import { useInspector } from "~/providers/Inspector";
 import { QueryResponse } from "~/shared/types";
 import { Duration } from "~/vendor/rrflow-client";
-import classes from "../style.module.scss";
-import { attemptFormat, type PreviewProps } from ".";
+import { attemptFormat, type PreviewProps } from "./preview";
+import classes from "./ResultPane.module.scss";
 
 const COMBINED_QUERY_HEADER_REGEX = /-------- Query (\d+)(?:[^-]*)?--------/g;
 const createCombinedQueryHeader = (index: number, duration?: Duration): string =>

@@ -18,7 +18,7 @@ import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { setEditorText } from "~/features/query/utils/helpers";
+import { setEditorText } from "~/features/query/services/editor-text";
 import { useConnectionAndView } from "~/hooks/app/routing";
 import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { useStable } from "~/hooks/state/stable";
@@ -33,7 +33,7 @@ import {
 } from "~/shared/assets/icons";
 import type { SavedQuery } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
-import classes from "./style.module.scss";
+import classes from "./SavesDrawer.module.scss";
 
 export interface SavesDrawerProps {
 	opened: boolean;

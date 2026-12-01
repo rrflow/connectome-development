@@ -11,7 +11,8 @@ import { PanelDragger } from "~/components/Pane/dragger";
 import { Spacer } from "~/components/Spacer";
 import { Wordmark } from "~/components/Wordmark";
 import { executeEditorQuery } from "~/editor/languages/query";
-import { setEditorText } from "~/features/query/utils/helpers";
+import { ResultPane } from "~/features/query/components/results/ResultPane";
+import { setEditorText } from "~/features/query/services/editor-text";
 import { useSetting } from "~/hooks/app/config";
 import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
 import { useActiveQuery } from "~/hooks/connection/connection";
@@ -21,11 +22,10 @@ import { usePanelMinSize } from "~/hooks/ui/panels";
 import { pictoBrain } from "~/shared/assets/pictograms";
 import { SetQueryEvent } from "~/shared/util/platform/global-events";
 import { useConfigStore } from "~/shell/stores/config";
-import { QueryPane } from "../QueryPane";
-import { ResultPane } from "../ResultPane";
-import { VariablesPane } from "../VariablesPane";
-import { Globals } from "./globals";
-import classes from "./style.module.scss";
+import { Globals } from "./MiniGlobals";
+import classes from "./MiniQueryView.module.scss";
+import { QueryPane } from "./QueryPane";
+import { VariablesPane } from "./VariablesPane";
 
 const switchPortal = createHtmlPortalNode();
 

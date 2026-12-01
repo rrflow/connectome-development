@@ -19,7 +19,7 @@ import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { setEditorText } from "~/features/query/utils/helpers";
+import { setEditorText } from "~/features/query/services/editor-text";
 import { useConnectionAndView } from "~/hooks/app/routing";
 import { useConnection } from "~/hooks/connection/connection";
 import { useStable } from "~/hooks/state/stable";
