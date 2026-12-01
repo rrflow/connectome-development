@@ -1,6 +1,6 @@
 import type { Settings } from "sigma/settings";
 import type { NodeDisplayData, PartialButFor } from "sigma/types";
-import { drawHover, drawLabel } from "~/components/RelationGraph/drawing";
+import { drawHover, drawLabel } from "./drawing";
 
 /*
  * Label placement for the runtime graphs. sigma chooses which labels to try

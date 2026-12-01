@@ -52,11 +52,13 @@ Shown on 2026-12-01 in `baseline/query/c6e719a1/``<theme>/query-result-graph.web
 - [x] Improvement target: node labels or hover cards (the baseline shows none).
       (Both: labels from a configurable property per kind, and a hover card.)
 
-### Record relations — `inspector-relations` → Records lens (D5)
+### Record relations — `inspector-relations` → Explorer's record inspector
 
-- [ ] Incoming and outgoing relation lists with a radio-style marker per
+- [x] Incoming and outgoing relation lists with a radio-style marker per
       relation and a link to each relation record; empty states named
-      ("No incoming relations found").
+      ("No incoming relations found"). (The inspector also links the record at
+      the other end, and reads relations by endpoint, so none is out of reach:
+      `baseline/explorer/527c18fc/``inspector-relations`.)
 
 ## Views
 
@@ -70,10 +72,10 @@ Shown on 2026-12-01 in `baseline/query/c6e719a1/``<theme>/query-result-graph.web
 | `query-result-mode-menu` | Mode menu with an icon, name and one-line description per mode | Query view, six modes with Plan (`baseline/query/c6e719a1/``query-result-mode-menu`, `query-result-plan`) |
 | `query-variables` | Variables pane beside the editor | Query view, typed by the contract (`baseline/query/c6e719a1/``query-variables`); the Parameters view converts separately |
 | `query-saved`, `query-history` | Saved queries and history drawers with search, timestamps and highlighted query previews | Query view (`baseline/query/c6e719a1/``query-saved`, `query-history`) |
-| `explorer`, `explorer-person`, `explorer-relation-table` | Table list with search; record table with selection, typed and linked cells, geometry in degrees, relation `in`/`out` links, row count, refresh, filter, pagination; empty-state guide | Records lens (D5) |
-| `inspector-open`, `inspector-content` | Record inspector drawer: record id, content editor, Content/Relations tabs, revert, apply and save, delete and refresh | Records lens (D5) |
-| `explorer-record-creator` | Record creator drawer: table, id, contents editor, create | Records lens with preview, then commit (D5) |
-| `geography-drawer` | Map with the point marker, zoom controls, the GeoJSON contents | Records lens map (D5) |
+| `explorer`, `explorer-person`, `explorer-relation-table` | Table list with search; record table with selection, typed and linked cells, geometry in degrees, relation `in`/`out` links, row count, refresh, filter, pagination; empty-state guide | Explorer at Knowledge › Tables: table list with search, pins and an icon per model; record table with selection, typed and `kind:id` linked cells, relation `from`/`to` links, row count, refresh, a filter the engine checks, pages over one read of up to 1,000 rows; geometry in degrees on geo tables; empty-state guide (`baseline/explorer/527c18fc/``explorer`, `explorer-table`, `explorer-relation-table`, `explorer-geo-table`, `explorer-row-menu`) |
+| `inspector-open`, `inspector-content` | Record inspector drawer: record id, content editor, Content/Relations tabs, revert, apply and save, delete and refresh | Record inspector in the details column: a `kind:id` box, plain words, details and raw, relations, back, refresh; Edit opens the record editor with the contents, Revert, Apply and Save through the engine's preview; Retire through the preview (`baseline/explorer/527c18fc/``inspector-open`, `inspector-details`, `inspector-relations`, `inspector-content`, `explorer-retire-preview`) |
+| `explorer-record-creator` | Record creator drawer: table, id, contents editor, create | Record creator drawer: table, id, contents editor, the engine's preview, then create (`baseline/explorer/527c18fc/``explorer-record-creator`, `explorer-record-preview`) |
+| `geography-drawer` | Map with the point marker, zoom controls, the GeoJSON contents | Geography explorer: map with the point marker, zoom controls, the coordinates and the GeoJSON, read-only (`baseline/explorer/527c18fc/``geography-drawer`) |
 | `modal-export-database` | Export dialog: resource and table selection with counts, cancel and save | Storage lens: Parquet export and backup (D7) |
 | `modal-import-database` | Opens the system file picker | Storage lens typed import (D7) |
 | `modal-table-creator` | Create-new-table dialog with Table/Relation/View kinds, name, schema mode | Schema lens (D6) |

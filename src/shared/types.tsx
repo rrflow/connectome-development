@@ -52,12 +52,11 @@ export type AuthMode =
 export type GlobalPage = "/overview" | "/mini/new";
 /**
  * Where an intent takes the window: an inherited view of the active
- * connection, or the active project's Query view.
+ * connection, or the active project's Query view or Explorer.
  */
-export type IntentTarget = ViewPage | "project-query";
+export type IntentTarget = ViewPage | "project-query" | "project-tables";
 
 export type ViewPage =
-	| "explorer"
 	| "graphql"
 	| "designer"
 	| "authentication"

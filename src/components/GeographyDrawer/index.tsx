@@ -1,93 +1,28 @@
-import { ActionIcon, Box, Drawer, Group, Stack } from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ActionIcon, Box, Code, Drawer, Group, Stack, Text } from "@mantine/core";
+import { lazy, Suspense, useState } from "react";
 import { DrawerResizer } from "~/components/DrawerResizer";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
 import { LoadingContainer } from "~/components/LoadingContainer";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { getRRFlowQL } from "~/connection/connection";
-import { rrflowql } from "~/editor/rrflowql";
 import { iconClose, iconMarker } from "~/shared/assets/icons";
 import { ON_STOP_PROPAGATION } from "~/shared/util/text/helpers";
-import { CodeEditor } from "../CodeEditor";
-import type { GeographyInput } from "../GeographyMap";
+import { type GeoShape, geoJsonOf, geoLabel } from "../GeographyMap/shape";
 
 const GeographyMap = lazy(() => import("../GeographyMap"));
 
 export interface GeographyDrawerProps {
 	opened: boolean;
-	data: GeographyInput;
+	data: GeoShape;
+	/** What the shape belongs to, such as the record and field it locates. */
+	title?: string;
 	onClose: () => void;
 }
 
-export function GeographyDrawer({ opened, data, onClose }: GeographyDrawerProps) {
+/** A geo row's point or box on a map, with its coordinates and its GeoJSON. */
+export function GeographyDrawer({ opened, data, title, onClose }: GeographyDrawerProps) {
 	const [width, setWidth] = useState(650);
-	const [geoJSON, setGeoJSON] = useInputState("");
-
-	useEffect(() => {
-		const loadData = async () => {
-			setGeoJSON(await getRRFlowQL().formatValue(data));
-		};
-		loadData();
-	}, [data]);
-
-	const extensions = useMemo(() => [rrflowql()], []);
-
-	// parses geoJSON and splits langitude and latitude and creates a fitting string with bail out if it doesn't fit
-	const [coordLabel, setCoordLabel] = useState<string | null>(null);
-
-	useEffect(() => {
-		let cancelled = false;
-
-		const parseCoords = async () => {
-			try {
-				const parsed = await getRRFlowQL().parseValue<any>(geoJSON);
-
-				if (cancelled) return;
-
-				const pickCoords = (obj: any): [number, number] | null => {
-					if (!obj) return null;
-					if (obj.type === "Point" && Array.isArray(obj.coordinates)) {
-						return obj.coordinates as [number, number];
-					}
-					if (obj.type === "Feature" && obj.geometry?.type === "Point") {
-						return obj.geometry.coordinates as [number, number];
-					}
-					if (obj.type === "FeatureCollection" && Array.isArray(obj.features)) {
-						const f = obj.features.find((x: any) => x?.geometry?.type === "Point");
-						if (f?.geometry?.coordinates)
-							return f.geometry.coordinates as [number, number];
-					}
-					return null;
-				};
-
-				const coords = pickCoords(parsed);
-				if (!coords) {
-					setCoordLabel(null);
-					return;
-				}
-
-				const [lng, lat] = coords;
-				const fmt = (v: unknown, p = 4) => {
-					const n = typeof v === "number" ? v : Number(v);
-					return Number.isFinite(n) ? n.toFixed(p) : String(v);
-				};
-				setCoordLabel(`Longitude: ${fmt(lng)}, Latitude: ${fmt(lat)}`);
-			} catch {
-				if (!cancelled) {
-					setCoordLabel(null);
-				}
-			}
-		};
-
-		parseCoords();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [geoJSON]);
 
 	return (
 		<Drawer
@@ -132,15 +67,23 @@ export function GeographyDrawer({ opened, data, onClose }: GeographyDrawerProps)
 
 				<Spacer />
 
-				<Group align="center">
-					<ActionIcon
-						onClick={onClose}
-						aria-label="Close geography drawer"
-					>
-						<Icon path={iconClose} />
-					</ActionIcon>
-				</Group>
+				<ActionIcon
+					onClick={onClose}
+					aria-label="Close geography drawer"
+				>
+					<Icon path={iconClose} />
+				</ActionIcon>
 			</Group>
+
+			{title && (
+				<Text
+					ff="monospace"
+					fz="sm"
+					c="slate"
+				>
+					{title}
+				</Text>
+			)}
 
 			<Stack
 				flex={1}
@@ -149,29 +92,13 @@ export function GeographyDrawer({ opened, data, onClose }: GeographyDrawerProps)
 			>
 				<Box flex={1}>
 					<Suspense fallback={<LoadingContainer visible />}>
-						<GeographyMap value={geoJSON} />
+						<GeographyMap value={data} />
 					</Suspense>
 				</Box>
 
 				<Label style={{ marginTop: "20px" }}>Contents</Label>
-
-				<Box
-					flex={1}
-					pos="relative"
-				>
-					{coordLabel ? (
-						<Box c="cyan.4">{coordLabel}</Box>
-					) : (
-						<CodeEditor
-							pos="absolute"
-							inset={0}
-							autoFocus
-							value={geoJSON}
-							onChange={setGeoJSON}
-							extensions={extensions}
-						/>
-					)}
-				</Box>
+				<Box c="cyan.4">{geoLabel(data)}</Box>
+				<Code block>{JSON.stringify(geoJsonOf(data), null, 2)}</Code>
 			</Stack>
 		</Drawer>
 	);

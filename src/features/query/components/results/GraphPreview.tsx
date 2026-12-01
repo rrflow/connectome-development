@@ -2,6 +2,8 @@ import { Center, Divider, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
+import { useInspector } from "~/providers/Inspector";
+import { parseReference } from "~/rrflow/client/references";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconRelation } from "~/shared/assets/icons";
@@ -17,8 +19,6 @@ import {
 	resultGraph,
 	rowsBetween,
 } from "../../services/graph";
-import { parseReference } from "../../services/references";
-import { useInspection } from "../../state/inspection";
 import { openGraphLabelEditorModal } from "../GraphLabelsModal";
 import { type ExpandDirection, GraphSidebar } from "./GraphSidebar";
 import type { PreviewProps } from "./preview";
@@ -266,7 +266,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 						expanding={expanding}
 						onInspect={() => {
 							const reference = chosen ? parseReference(chosen) : null;
-							if (reference) useInspection.getState().open(reference);
+							if (reference) useInspector.getState().inspect(reference);
 						}}
 						onExpand={expand}
 						onHide={() => {

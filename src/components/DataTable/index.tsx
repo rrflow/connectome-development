@@ -1,247 +1,74 @@
-import {
-	Box,
-	type BoxProps,
-	Checkbox,
-	Group,
-	ScrollArea,
-	Table,
-	Text,
-	Tooltip,
-} from "@mantine/core";
+import { Box, type BoxProps, Checkbox, Group, ScrollArea, Table, Text } from "@mantine/core";
 import clsx from "clsx";
-import { alphabetical, isObject } from "radash";
-import { type MouseEvent, useMemo } from "react";
+import type { MouseEvent } from "react";
 import { Icon } from "~/components/Icon";
-import { useStable } from "~/hooks/state/stable";
-import { useInspector } from "~/providers/Inspector";
-import { iconChevronDown, iconChevronUp, iconIndex, iconWarning } from "~/shared/assets/icons";
-import type { ColumnSort, TableInfo } from "~/shared/types";
-import { RecordId } from "~/vendor/rrflow-client";
-import { DataCell } from "./datatypes";
+import { useInspector } from "~/providers/Inspector/store";
+import { parseReference, type RecordReference } from "~/rrflow/client/references";
+import type { RrdQueryRowView } from "~/rrflow/session";
+import { iconChevronDown, iconChevronUp } from "~/shared/assets/icons";
+import type { ColumnSort } from "~/shared/types";
+import { RowCell } from "./RowCell";
 import classes from "./style.module.scss";
 
-function isRenderable(value: any) {
-	return Array.isArray(value) && value.every((v) => isObject(v));
-}
+/** Widest cell before it is cut; the whole value shows on hover. */
+const CELL_WIDTH = 320;
 
-interface DataTableProps extends BoxProps {
-	data: any;
-	schema?: TableInfo;
-	active?: string | null;
+export interface DataTableProps extends BoxProps {
+	/** The rows to draw, already sorted and paged. */
+	rows: RrdQueryRowView[];
+	/** The columns to draw, in order; see `tableColumns`. */
+	columns: string[];
 	sorting?: ColumnSort | null;
-	headers?: string[];
+	onSortingChange?: (sort: ColumnSort | null) => void;
+	/** Selected rows by identity. */
 	selected?: Set<string>;
-	onSelectionChange?: (id: RecordId, isSelected: boolean) => void;
-	onSelectionChangeAll?: (values: RecordId[], isSelected: boolean) => void;
-	onSortingChange?: (order: ColumnSort | null) => void;
-	onRowContextMenu?: (event: MouseEvent, row: any) => void;
+	onSelectionChange?: (identity: string, isSelected: boolean) => void;
+	onSelectionChangeAll?: (identities: string[], isSelected: boolean) => void;
+	onRowContextMenu?: (event: MouseEvent, row: RrdQueryRowView) => void;
+	/** Opens a record a row or a cell names; the inspector when not given. */
+	onOpen?: (reference: RecordReference) => void;
 }
 
-export function DataTable(props: DataTableProps) {
-	const { inspect } = useInspector();
+/**
+ * Rows the engine returned, as a table: typed cells, `kind:id` links, sortable
+ * headers, selection, a context menu per row, and a click that opens the row
+ * in the inspector.
+ */
+export function DataTable({
+	rows,
+	columns,
+	sorting,
+	onSortingChange,
+	selected,
+	onSelectionChange,
+	onSelectionChangeAll,
+	onRowContextMenu,
+	onOpen,
+	className,
+	...rest
+}: DataTableProps) {
+	const open = onOpen ?? useInspector.getState().inspect;
+	const identities = rows.map((row) => row.identity);
+	const some = identities.some((identity) => selected?.has(identity));
+	const every = identities.length > 0 && identities.every((identity) => selected?.has(identity));
 
-	const {
-		data,
-		schema,
-		active,
-		selected,
-		sorting,
-		headers,
-		onSelectionChange,
-		onSelectionChangeAll,
-		onSortingChange,
-		onRowContextMenu,
-		className,
-		...rest
-	} = props;
-
-	const handleSortClick = useStable((col: string) => {
+	const toggleSort = (column: string) => {
 		if (!onSortingChange) return;
-
-		const [column, direction] = sorting || [];
-
-		if (column === col && direction === "asc") {
-			onSortingChange([col, "desc"]);
-		} else if (column === col && direction === "desc") {
-			onSortingChange(null);
-		} else {
-			onSortingChange([col, "asc"]);
-		}
-	});
-
-	const [keys, values, truncated] = useMemo(() => {
-		const keys: string[] = headers || [];
-		const values: any[] = [];
-
-		let truncated = false;
-
-		if (isRenderable(data)) {
-			for (const datum of data) {
-				if (values.length >= 100) {
-					truncated = true;
-					break;
-				}
-
-				const row: any = {};
-
-				for (const [key, value] of Object.entries(datum)) {
-					if (!keys.includes(key)) {
-						keys.push(key);
-					}
-
-					row[key] = value;
-				}
-
-				values.push(row);
-			}
-		}
-
-		const headerNames = alphabetical(keys, (key) => {
-			switch (key) {
-				case "id": {
-					return "00000000000";
-				}
-				case "in": {
-					return "00000000001";
-				}
-				case "out": {
-					return "00000000002";
-				}
-				default: {
-					return key;
-				}
-			}
-		});
-
-		return [headerNames, values, truncated];
-	}, [data, headers]);
-
-	const columnHeaders = useMemo(() => {
-		return keys.map((key, _i) => {
-			const indexed = schema?.indexes.filter((index) => index.cols.includes(key));
-			const indexedName = indexed?.map((index) => index.name).join(", ");
-
-			return (
-				<Table.Th key={key}>
-					<Group
-						wrap="nowrap"
-						gap="xs"
-						style={{
-							cursor: "pointer",
-							userSelect: "none",
-							WebkitUserSelect: "none",
-						}}
-						onClick={() => handleSortClick(key)}
-					>
-						<Text
-							span
-							fw={700}
-						>
-							{key}
-						</Text>
-						{indexed && indexedName && (
-							<Tooltip label={`This column is indexed by ${indexedName}`}>
-								<div>
-									<Icon
-										path={iconIndex}
-										c="obsidian.3"
-									/>
-								</div>
-							</Tooltip>
-						)}
-						{sorting?.[0] === key && (
-							<Icon
-								path={sorting[1] === "asc" ? iconChevronDown : iconChevronUp}
-								c="obsidian.3"
-							/>
-						)}
-					</Group>
-				</Table.Th>
-			);
-		});
-	}, [keys, sorting, schema]);
-
-	const recordRows = useMemo(() => {
-		return values.map((value, i) => {
-			const columns = [...keys].map((key, j) => {
-				const cellValue = value[key];
-
-				return (
-					<Table.Td
-						key={j}
-						h={37}
-						className={classes.tableValue}
-						onClick={() => value.id && inspect(value.id)}
-					>
-						<DataCell value={cellValue} />
-					</Table.Td>
-				);
-			});
-
-			const isActive = active && value.id === active;
-
-			return (
-				<Box
-					key={i}
-					component="tr"
-					onContextMenu={(e) => onRowContextMenu?.(e, value)}
-					style={{
-						backgroundColor: `${isActive ? "var(--mantine-color-obsidian-6)" : undefined} !important`,
-					}}
-				>
-					{onSelectionChange && (
-						<Table.Td
-							h={37}
-							w={1}
-							style={{ whiteSpace: "nowrap" }}
-							className={classes.tableValue}
-						>
-							<Checkbox
-								size="xs"
-								checked={selected?.has((value.id as RecordId).toString())}
-								styles={{
-									input: {
-										cursor: "pointer",
-									},
-									root: {
-										width: 16,
-									},
-								}}
-								onChange={(e) => {
-									if (!value.id) return;
-
-									onSelectionChange(value.id, e.currentTarget.checked);
-								}}
-							/>
-						</Table.Td>
-					)}
-					{columns}
-				</Box>
-			);
-		});
-	}, [keys, values, active, selected, inspect, onRowContextMenu, onSelectionChange]);
-
-	if (!isRenderable(data)) {
-		return <Text c="obsidian">Result could not be displayed as a table.</Text>;
-	}
+		const [current, direction] = sorting ?? [];
+		if (current !== column) onSortingChange([column, "asc"]);
+		else if (direction === "asc") onSortingChange([column, "desc"]);
+		else onSortingChange(null);
+	};
 
 	return (
 		<ScrollArea
 			className={clsx(classes.root, className)}
-			styles={{
-				scrollbar: {
-					zIndex: 4,
-				},
-			}}
+			styles={{ scrollbar: { zIndex: 4 } }}
 			scrollbars="xy"
 			{...rest}
 		>
 			<Table className={classes.table}>
-				<Table.Thead
-					style={{
-						position: "sticky",
-					}}
-				>
+				<Table.Thead>
 					<Table.Tr>
 						{onSelectionChangeAll && (
 							<Table.Th
@@ -250,47 +77,110 @@ export function DataTable(props: DataTableProps) {
 							>
 								<Checkbox
 									size="xs"
-									styles={{
-										input: {
-											cursor: "pointer",
-										},
-										root: {
-											width: 16,
-										},
-									}}
-									indeterminate={
-										values.some((v) => selected?.has(v.id.toString())) &&
-										!values.every((v) =>
-											selected?.has((v.id as RecordId).toString()),
+									aria-label="Select the rows on this page"
+									styles={{ input: { cursor: "pointer" }, root: { width: 16 } }}
+									indeterminate={some && !every}
+									checked={some}
+									onChange={(event) =>
+										onSelectionChangeAll(
+											identities,
+											event.currentTarget.checked,
 										)
 									}
-									checked={values.some((v) =>
-										selected?.has((v.id as RecordId).toString()),
-									)}
-									onChange={(e) => {
-										onSelectionChangeAll(
-											values.map((v) => v.id),
-											e.currentTarget.checked,
-										);
-									}}
 								/>
 							</Table.Th>
 						)}
-						{columnHeaders}
+						{columns.map((column) => (
+							<Table.Th key={column}>
+								<Group
+									wrap="nowrap"
+									gap="xs"
+									title={onSortingChange ? "Sort by this column" : undefined}
+									style={{
+										cursor: onSortingChange ? "pointer" : undefined,
+										userSelect: "none",
+										WebkitUserSelect: "none",
+									}}
+									onClick={() => toggleSort(column)}
+								>
+									<Text
+										span
+										fw={700}
+									>
+										{column}
+									</Text>
+									{sorting?.[0] === column && (
+										<Icon
+											path={
+												sorting[1] === "asc"
+													? iconChevronDown
+													: iconChevronUp
+											}
+											c="obsidian.3"
+										/>
+									)}
+								</Group>
+							</Table.Th>
+						))}
 					</Table.Tr>
 				</Table.Thead>
-				<Table.Tbody>{recordRows}</Table.Tbody>
+				<Table.Tbody>
+					{rows.map((row) => {
+						const reference = parseReference(row.identity);
+						return (
+							<Box
+								key={row.identity}
+								component="tr"
+								onContextMenu={(event: MouseEvent) =>
+									onRowContextMenu?.(event, row)
+								}
+								onClick={reference ? () => open(reference) : undefined}
+								style={{ cursor: reference ? "pointer" : undefined }}
+							>
+								{onSelectionChange && (
+									<Table.Td
+										h={37}
+										w={1}
+										style={{ whiteSpace: "nowrap" }}
+										className={classes.tableValue}
+										onClick={(event) => event.stopPropagation()}
+									>
+										<Checkbox
+											size="xs"
+											aria-label={`Select ${row.identity}`}
+											checked={selected?.has(row.identity) ?? false}
+											styles={{
+												input: { cursor: "pointer" },
+												root: { width: 16 },
+											}}
+											onChange={(event) =>
+												onSelectionChange(
+													row.identity,
+													event.currentTarget.checked,
+												)
+											}
+										/>
+									</Table.Td>
+								)}
+								{columns.map((column) => (
+									<Table.Td
+										key={column}
+										h={37}
+										maw={CELL_WIDTH}
+										className={classes.tableValue}
+									>
+										<RowCell
+											row={row}
+											column={column}
+											onOpen={open}
+										/>
+									</Table.Td>
+								))}
+							</Box>
+						);
+					})}
+				</Table.Tbody>
 			</Table>
-			{truncated && (
-				<Group
-					mt="md"
-					mb="xl"
-					c="red"
-				>
-					<Icon path={iconWarning} />
-					The rows have been truncated to 100 for performance reasons
-				</Group>
-			)}
 		</ScrollArea>
 	);
 }

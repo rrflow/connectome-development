@@ -11,6 +11,7 @@ This directory holds the evidence for that rule:
 | `baseline/native/83804c3/{dark,light}/` | Captures per theme of every RRFlow-native desktop screen and lens state at `main` `83804c3` |
 | `baseline/native/83804c3/manifest.json` | Revision, viewport, engine revision, engram, determinism measures and one entry per image with its SHA-256 |
 | `baseline/query/c6e719a1/{dark,light}/` | The Query view, converted onto RRFlow, in the 15 states the inherited view was captured in (`--only query`), at 1440x900 |
+| `baseline/explorer/527c18fc/{dark,light}/` | The Explorer, record inspector, record editor and geography drawer, converted onto RRFlow, in 13 states covering the inherited view's 8 (`--only explorer`), at 1440x900 |
 | `baseline/workbench/6448a4f/dark/` | 85 captures of the first-party Connectome Workbench, RRFlow `crates/connectome-ui` at its last full revision, the reference for [sprint 016](../../.agents/sprints/016-guided-workspace.md) |
 | `baseline/workbench/6448a4f/manifest.json` | How those were made, with one entry per image |
 | `baseline/window/c1cbff2/` | Today's desktop at real window sizes, the "before" for sprint 016's window |

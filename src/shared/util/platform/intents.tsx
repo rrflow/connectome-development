@@ -33,7 +33,7 @@ const INTENT_REGISTRY = {
 	"infer-variables": "project-query",
 	"open-saved-queries": "project-query",
 	"open-query-history": "project-query",
-	"explore-table": "explorer",
+	"explore-table": "project-tables",
 	"run-graphql-query": "graphql",
 	"format-graphql-query": "graphql",
 	"toggle-graphql-variables": "graphql",

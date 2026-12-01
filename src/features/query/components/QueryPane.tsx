@@ -23,7 +23,9 @@ import { useSetting } from "~/hooks/app/config";
 import { useIntent } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
+import { useInspector } from "~/providers/Inspector";
 import { inferParameters, parseParameters, sourceKinds } from "~/rrflow/client/query-parameters";
+import { parseReference } from "~/rrflow/client/references";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -40,9 +42,7 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { formatScript } from "../services/format";
-import { parseReference } from "../services/references";
 import { readQuery, writeQuery } from "../services/strategy";
-import { useInspection } from "../state/inspection";
 
 const SERIALIZE = {
 	history: historyField,
@@ -159,7 +159,7 @@ export function QueryPane({
 
 	const openLink = useStable((link: string) => {
 		const reference = parseReference(link);
-		if (reference) useInspection.getState().open(reference);
+		if (reference) useInspector.getState().inspect(reference);
 	});
 
 	const updateValid = useStable((status: string) => {

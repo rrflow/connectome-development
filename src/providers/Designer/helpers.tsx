@@ -232,3 +232,17 @@ export function isSchemaValid(info: TableInfo): boolean {
 
 	return !!result;
 }
+
+/** Removes a table of an inherited connection and everything in it, then reads the schema again. */
+export async function removeInheritedTable(table: string) {
+	const { executeQuery } = await import("~/connection/connection");
+	const { syncConnectionSchema } = await import("~/shared/util/connection/schema");
+	await executeQuery(`REMOVE TABLE ${escapeIdent(table)}`);
+	await syncConnectionSchema({ tables: [table] });
+}
+
+/** Deletes every record of a table of an inherited connection. */
+export async function clearInheritedTable(table: string) {
+	const { executeQuery } = await import("~/connection/connection");
+	await executeQuery(`DELETE ${escapeIdent(table)}`);
+}

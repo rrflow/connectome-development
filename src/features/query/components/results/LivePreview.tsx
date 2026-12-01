@@ -4,6 +4,7 @@ import { useContextMenu } from "mantine-contextmenu";
 import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
+import { useInspector } from "~/providers/Inspector";
 import { plainRow } from "~/rrflow/client/query-values";
 import {
 	iconBroadcastOff,
@@ -18,7 +19,6 @@ import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { useRefreshTimer } from "../../hooks/useRefreshTimer";
 import { referenceLinks } from "../../services/reference-links";
-import { useInspection } from "../../state/inspection";
 import { type LiveAction, type LiveMessage, useQueryResults } from "../../state/results";
 import { RelativeTime } from "../controls/RelativeTime";
 import type { PreviewProps } from "./preview";
@@ -51,7 +51,7 @@ export function LivePreview({ tab, isLive }: PreviewProps) {
 	const { client } = useQueryWorkspace();
 	const messages = useQueryResults((state) => state.live[tab.id]?.messages ?? NONE);
 	const { showContextMenu } = useContextMenu();
-	const extensions = useMemo(() => [json(), referenceLinks(useInspection.getState().open)], []);
+	const extensions = useMemo(() => [json(), referenceLinks(useInspector.getState().inspect)], []);
 
 	useRefreshTimer(30_000);
 

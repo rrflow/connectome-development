@@ -211,13 +211,6 @@ export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
 };
 
 export const VIEW_PAGES: Record<ViewPage, ViewPageInfo> = {
-	explorer: {
-		id: "explorer",
-		name: "Data explorer",
-		icon: iconExplorer,
-		anim: import("~/shared/assets/animation/explorer.json").then((x) => x.default),
-		disabled: ({ flags }) => !flags.explorer_view,
-	},
 	graphql: {
 		id: "graphql",
 		name: "GraphQL",

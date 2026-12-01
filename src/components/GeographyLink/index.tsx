@@ -2,27 +2,30 @@ import { Group, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { ComponentPropsWithoutRef, MouseEvent } from "react";
 import { Icon } from "~/components/Icon";
-import { useStable } from "~/hooks/state/stable";
 import { iconMarker } from "~/shared/assets/icons";
 import { GeographyDrawer } from "../GeographyDrawer";
-import type { GeographyInput } from "../GeographyMap";
+import { degreesText, type GeoShape } from "../GeographyMap/shape";
 
-export interface GeographyLinkProps extends ComponentPropsWithoutRef<"div"> {
-	value: GeographyInput;
-	text: string;
+export function geoText(shape: GeoShape): string {
+	return shape.kind === "point"
+		? degreesText(shape)
+		: `Box ${degreesText(shape.southwest)} to ${degreesText(shape.northeast)}`;
 }
 
-export const GeographyLink = ({ value, text, ...rest }: GeographyLinkProps) => {
+export interface GeographyLinkProps extends ComponentPropsWithoutRef<"div"> {
+	value: GeoShape;
+	/** What the shape belongs to, shown in the drawer. */
+	title?: string;
+}
+
+/** A point or box in degrees; it opens the geography drawer. */
+export const GeographyLink = ({ value, title, ...rest }: GeographyLinkProps) => {
 	const [opened, handlers] = useDisclosure();
 
-	const handleOpen = useStable((e: MouseEvent) => {
-		e.stopPropagation();
+	const open = (event: MouseEvent) => {
+		event.stopPropagation();
 		handlers.open();
-	});
-
-	const handleClose = useStable(() => {
-		handlers.close();
-	});
+	};
 
 	return (
 		<>
@@ -31,12 +34,11 @@ export const GeographyLink = ({ value, text, ...rest }: GeographyLinkProps) => {
 				wrap="nowrap"
 				c="violet.5"
 				gap={0}
-				onClick={handleOpen}
-				style={{
-					cursor: "pointer",
-				}}
+				onClick={open}
+				style={{ cursor: "pointer" }}
 			>
 				<Text
+					fz="sm"
 					style={{
 						whiteSpace: "nowrap",
 						overflow: "hidden",
@@ -44,7 +46,7 @@ export const GeographyLink = ({ value, text, ...rest }: GeographyLinkProps) => {
 						maxWidth: 300,
 					}}
 				>
-					{text}
+					{geoText(value)}
 				</Text>
 				<Icon path={iconMarker} />
 			</Group>
@@ -52,7 +54,8 @@ export const GeographyLink = ({ value, text, ...rest }: GeographyLinkProps) => {
 			<GeographyDrawer
 				opened={opened}
 				data={value}
-				onClose={handleClose}
+				title={title}
+				onClose={handlers.close}
 			/>
 		</>
 	);

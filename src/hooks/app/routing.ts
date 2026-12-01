@@ -119,7 +119,7 @@ export function useConnectionNavigator() {
 				return;
 			}
 
-			navigate(`/c/${info.id}/${view ?? "explorer"}`);
+			navigate(`/c/${info.id}/${view ?? "designer"}`);
 		}
 	});
 }

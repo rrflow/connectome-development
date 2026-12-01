@@ -3,8 +3,8 @@ import { Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { useSetting } from "~/hooks/app/config";
+import { useInspector } from "~/providers/Inspector";
 import { referenceLinks } from "../../services/reference-links";
-import { useInspection } from "../../state/inspection";
 import { type PreviewProps, runJson } from "./preview";
 import classes from "./ResultPane.module.scss";
 import { RunSummary } from "./RunSummary";
@@ -15,7 +15,7 @@ export function IndividualPreview({ runs, selected }: PreviewProps) {
 	const [editorScale] = useSetting("appearance", "editorScale");
 	const textSize = Math.floor(15 * (editorScale / 100));
 	const contents = useMemo(() => (run ? runJson(run) : ""), [run]);
-	const extensions = useMemo(() => [json(), referenceLinks(useInspection.getState().open)], []);
+	const extensions = useMemo(() => [json(), referenceLinks(useInspector.getState().inspect)], []);
 
 	if (!run) return null;
 

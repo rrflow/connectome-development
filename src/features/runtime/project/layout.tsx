@@ -8,6 +8,7 @@ import { projectAreas } from "~/app/router/project-menu";
 import { AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { InspectorHost } from "~/providers/Inspector";
 import { connectionProject } from "~/rrflow/instances";
 import { describeRrdError, isUnreachable, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
@@ -343,6 +344,15 @@ export function ProjectLayout({ id }: { id: string }) {
 				<ViewGate path={path}>
 					<Outlet />
 				</ViewGate>
+				{session && (
+					<InspectorHost
+						client={client}
+						sessionKey={sessionKey}
+						connection={connection.id}
+						onOpenView={open}
+						route={path}
+					/>
+				)}
 			</WorkspaceShell>
 			<GlossaryDrawer
 				opened={glossaryOpen}

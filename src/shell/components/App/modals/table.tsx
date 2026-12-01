@@ -15,14 +15,13 @@ import { Icon } from "~/components/Icon";
 import { CodeInput } from "~/components/Inputs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { executeQuery } from "~/connection/connection";
-import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
+import { useIntent } from "~/hooks/app/routing";
 import { useTableNames } from "~/hooks/connection/schema";
 import { useStable } from "~/hooks/state/stable";
 import { iconPlus, iconRelation, iconSearch, iconTable } from "~/shared/assets/icons";
 import { SCHEMA_MODES } from "~/shared/config/constants";
 import { type SchemaMode, TableVariant } from "~/shared/types";
 import { syncConnectionSchema } from "~/shared/util/connection/schema";
-import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { escapeIdent } from "~/vendor/rrflow-client";
 
@@ -31,7 +30,6 @@ export function TableCreatorModal() {
 
 	const opened = useInterfaceStore((s) => s.showTableCreator);
 	const tables = useTableNames();
-	const [, view] = useConnectionAndView();
 
 	const [createType, setCreateType] = useState<TableVariant>("normal");
 	const [tableName, setTableName] = useInputState("");
@@ -67,12 +65,6 @@ export function TableCreatorModal() {
 		await syncConnectionSchema({
 			tables: [tableName],
 		});
-
-		if (view === "explorer") {
-			dispatchIntent("explore-table", {
-				table: tableName,
-			});
-		}
 	});
 
 	useLayoutEffect(() => {

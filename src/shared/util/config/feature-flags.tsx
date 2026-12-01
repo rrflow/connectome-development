@@ -12,9 +12,6 @@ export const schema = {
 	feature_flags: {
 		options: [false, true],
 	},
-	explorer_view: {
-		options: [false, true],
-	},
 	graphql_view: {
 		options: [false, true],
 	},
@@ -63,7 +60,6 @@ export const featureFlags = new FeatureFlags({
 		development: {
 			changelog: "hidden",
 			feature_flags: true,
-			explorer_view: true,
 			graphql_view: false,
 			designer_view: true,
 			auth_view: true,
@@ -77,7 +73,6 @@ export const featureFlags = new FeatureFlags({
 			v3_migration_tooling: true,
 		},
 		preview: {
-			explorer_view: true,
 			graphql_view: false,
 			designer_view: true,
 			auth_view: true,
@@ -90,7 +85,6 @@ export const featureFlags = new FeatureFlags({
 			v3_migration_tooling: true,
 		},
 		production: {
-			explorer_view: true,
 			graphql_view: false,
 			designer_view: true,
 			auth_view: true,

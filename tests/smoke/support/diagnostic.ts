@@ -122,6 +122,101 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			let failStorage = false;
 			const queryRequests: unknown[] = [];
 			const liveRequests: unknown[] = [];
+			const changeRequests: { mutations: Record<string, unknown>[] }[] = [];
+			let commits = 0;
+			// The Explorer's tables: two documents, the relation between them and a place.
+			const explorerSchema = {
+				known_at_cursor: 27,
+				read_manifest_sha256: "a".repeat(64),
+				schema_revision: 1,
+				truncated: false,
+				tables: [
+					{
+						name: "document",
+						model: "relational",
+						mode: "strict",
+						properties: {
+							record: {
+								properties: {
+									title: { value_type: "string", required: true },
+									group: { value_type: "string", required: true },
+								},
+								allow_additional_properties: false,
+							},
+						},
+						additional_properties: false,
+					},
+					{
+						name: "links_to",
+						model: "graph_relation",
+						mode: "strict",
+						properties: {
+							relation: { from: ["document"], to: ["document"], properties: {} },
+						},
+						additional_properties: false,
+					},
+					{
+						name: "location",
+						model: "geo",
+						mode: "schemaless",
+						properties: {},
+						additional_properties: true,
+					},
+				],
+			};
+			const explorerRows = (query: string) => {
+				const at = { valid_from: "1000" };
+				const documents = [
+					{ id: "ada", kind: "document", title: "Ada", group: "one", ...at },
+					{ id: "alan", kind: "document", title: "Alan", group: "two", ...at },
+				];
+				const link = {
+					id: "ada--alan",
+					kind: "links_to",
+					from_kind: "document",
+					from_id: "ada",
+					to_kind: "document",
+					to_id: "alan",
+					...at,
+				};
+				const only = query.match(/WHERE id = "([^"]+)"/)?.[1];
+				const end = query.match(
+					/WHERE (from|to)_kind = "document" AND (?:from|to)_id = "([^"]+)"/,
+				);
+				if (query.startsWith("FROM record:document"))
+					return documents
+						.filter((row) => !only || row.id === only)
+						.map((row) => ({ identity: `record:document:${row.id}`, values: row }));
+				if (query.startsWith("FROM relation:links_to"))
+					return (
+						end
+							? link[`${end[1]}_id` as "from_id"] === end[2]
+							: !only || only === link.id
+					)
+						? [{ identity: "relation:links_to:ada--alan", values: link }]
+						: [];
+				if (query.startsWith("FROM geo:location"))
+					return [
+						{
+							identity: "geo:location:office",
+							values: {
+								id: "office",
+								kind: "location",
+								subject_kind: "document",
+								subject_id: "ada",
+								field: "office",
+								geometry_kind: "point",
+								longitude: "-73",
+								latitude: "40",
+								...at,
+							},
+						},
+					];
+				return null;
+			};
+			const isExplorerRead = (query: string) =>
+				/^FROM (record:document|relation:links_to|geo:location) /.test(query) &&
+				/ LIMIT 1000$|WHERE id = |WHERE (from|to)_kind = /.test(query);
 			const profileSessions: Record<string, Record<string, unknown> | null> = {};
 			let deferReads = false;
 			const deferred: { command: string; resolve: (value: unknown) => void }[] = [];
@@ -161,6 +256,8 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					calls: () => calls,
 					queryRequests: () => queryRequests,
 					liveRequests: () => liveRequests,
+					changeRequests: () => changeRequests,
+					commits: () => commits,
 					showFlight: () => {
 						showFlight = true;
 					},
@@ -383,6 +480,103 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 											],
 										},
 									},
+								},
+							};
+						}
+						if (command === "rrd_schema") return explorerSchema;
+						if (command === "rrd_change_preview") {
+							const request = args.request as unknown as {
+								mutations: Record<string, any>[];
+							};
+							changeRequests.push(request);
+							return {
+								handle: `change-${changeRequests.length}`,
+								operation_sha256: "c".repeat(64),
+								read_cursor: 27,
+								mutations: request.mutations.map((mutation) => {
+									const target = mutation.reference ?? mutation.target?.reference;
+									return {
+										operation: mutation.mutation,
+										target: `${target.kind}:${target.id}`,
+										subject: null,
+										properties: Object.fromEntries(
+											Object.entries(mutation.properties ?? {}).map(
+												([name, value]: [string, any]) => [
+													name,
+													String(value.value),
+												],
+											),
+										),
+									};
+								}),
+								prospective: {
+									valid_at_unix_ms: 1000,
+									known_at_cursor: 27,
+									schema_revision: 1,
+									read_manifest_sha256: "d".repeat(64),
+									selected_versions: 2,
+									keys_examined: 3,
+									entries: 3,
+								},
+								timeout_ms: 30000,
+							};
+						}
+						if (command === "rrd_change_commit") {
+							commits += 1;
+							return {
+								operation_sha256: "c".repeat(64),
+								mutation_count: 1,
+								first_claim_sequence: 1,
+								last_claim_sequence: 1,
+								runtime_commit_sha256: "e".repeat(64),
+								first_runtime_cursor: 28,
+								last_runtime_cursor: 28,
+								idempotent_replay: false,
+							};
+						}
+						if (command === "rrd_change_discard") return null;
+						if (command === "rrd_query" && isExplorerRead(args.request?.query ?? "")) {
+							const query = args.request?.query ?? "";
+							queryRequests.push(args.request);
+							const rows = (explorerRows(query) ?? []).map((row) => ({
+								...row,
+								typed: Object.fromEntries(
+									Object.entries(row.values).map(([name, value]) => [
+										name,
+										name === "valid_from"
+											? { type: "unsigned", value }
+											: {
+													type: name.endsWith("itude")
+														? "decimal"
+														: "string",
+													value,
+												},
+									]),
+								),
+							}));
+							return {
+								canonical_query: query,
+								schema_revision: 1,
+								output_bytes: 256,
+								columns: [
+									...new Set(rows.flatMap((row) => Object.keys(row.values))),
+								].sort(),
+								known_at_cursor: 27,
+								rows,
+								returned_rows: rows.length,
+								truncated: false,
+								keys_examined: rows.length,
+								plan: { exact: true, candidates: [] },
+								execution: {
+									read_evidence: {
+										point_reads: 0,
+										range_scans: 1,
+										keys_examined: rows.length,
+										values_decoded: rows.length,
+										decoded_bytes: 256,
+										paths: [],
+									},
+									analysis: null,
 								},
 							};
 						}
