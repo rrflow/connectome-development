@@ -1,307 +1,261 @@
-import { Center, Drawer, Group, Paper, SegmentedControl, Tabs, Text } from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
+import { Badge, Box, Table, Text, TextInput } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
-import { DrawerResizer } from "~/components/DrawerResizer";
+import { ValueCell } from "~/components/DataTable/ValueCell";
 import { Icon } from "~/components/Icon";
-import { CodeInput } from "~/components/Inputs";
-import { Spacer } from "~/components/Spacer";
-import { executeQuery, getRRFlowQL } from "~/connection/connection";
-import { useValueValidator } from "~/hooks/connection/rrflowql";
-import type { HistoryHandle } from "~/hooks/state/history";
-import { useSaveable } from "~/hooks/state/save";
-import { useStable } from "~/hooks/state/stable";
-import { useIsLight } from "~/hooks/ui/theme";
+import { Label } from "~/components/Label";
+import { useEventSubscription } from "~/hooks/state/event";
+import { retire, type TableDeclaration, writeFamily } from "~/rrflow/client/mutations";
+import { plainRow } from "~/rrflow/client/query-values";
+import { type RecordReference, referenceQuery } from "~/rrflow/client/references";
+import { describeRrdError } from "~/rrflow/runtime";
+import type { RrdSessionClient } from "~/rrflow/session";
 import {
 	iconArrowLeftFat,
-	iconClose,
+	iconCopy,
 	iconDelete,
+	iconEdit,
+	iconQuery,
 	iconRefresh,
-	iconSearch,
 } from "~/shared/assets/icons";
-import { RecordId } from "~/vendor/rrflow-client";
-import { useConfirmation } from "../Confirmation";
-import { ContentTab } from "./RecordContent";
-import { RelationsTab } from "./RecordRelations";
+import { formatTime } from "~/shared/lib/format";
+import { ChangeModal } from "~/shared/ui/change/ChangeModal";
+import { useChange } from "~/shared/ui/change/useChange";
+import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
+import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { plural, showInfo } from "~/shared/util/text/helpers";
+import { RecordRelations } from "./RecordRelations";
+import { useInspector } from "./store";
 import classes from "./style.module.scss";
 
-const DEFAULT_RECORD: ActiveRecord = {
-	isEdge: false,
-	exists: false,
-	initial: "",
-	inputs: [],
-	outputs: [],
-};
+/** Built-in times shown as dates; the exact number is on hover. */
+const TIMES = new Set(["valid_from", "valid_to"]);
 
-interface ActiveRecord {
-	isEdge: boolean;
-	exists: boolean;
-	initial: string;
-	inputs: RecordId[];
-	outputs: RecordId[];
+export interface RecordInspectorProps {
+	client: RrdSessionClient;
+	sessionKey: string;
+	tables: TableDeclaration[];
+	/** Opens this record's read in a new Query view tab. */
+	onQuery: (reference: RecordReference) => void;
 }
 
-export interface InspectorDrawerProps {
-	opened: boolean;
-	history: HistoryHandle<RecordId>;
-	onClose: () => void;
-	onRefresh: () => void;
-}
+/**
+ * The record the inspector shows, read from the engine as it holds it now: its
+ * fields, the relations that reach it and leave it, and what can be done with
+ * it. A relation opened as `kind:id` is read as a relation when its table is
+ * one.
+ */
+export function RecordInspector({ client, sessionKey, tables, onQuery }: RecordInspectorProps) {
+	const history = useInspector((state) => state.history);
+	const opened = useInspector((state) => state.opened);
+	const current = history.at(-1) ?? null;
+	const table = current ? tables.find((entry) => entry.name === current.kind) : undefined;
+	const target: RecordReference | null =
+		current && table?.model === "graph_relation" ? { ...current, family: "relation" } : current;
+	const key = target ? `${target.family}:${target.kind}:${target.id}` : "";
+	const [address, setAddress] = useState("");
+	const [retiring, setRetiring] = useState(false);
+	const change = useChange(client);
 
-export function InspectorDrawer({ opened, history, onClose, onRefresh }: InspectorDrawerProps) {
-	const [currentRecord, setCurrentRecord] = useState<ActiveRecord>(DEFAULT_RECORD);
-	const [recordId, setRecordId] = useInputState("");
-	const [recordBody, setRecordBody] = useState("");
-	const [error, setError] = useState("");
-	const [isValid, body] = useValueValidator(recordBody);
-	const [tab, setTab] = useState("content");
-
-	const isLight = useIsLight();
-	const inputColor = currentRecord.exists ? undefined : "var(--mantine-color-red-6)";
-
-	const saveHandle = useSaveable({
-		valid: isValid,
-		track: {
-			recordBody,
-		},
-		onRevert(original) {
-			setRecordBody(original.recordBody);
-			setError("");
-		},
-		onSave: async (_original, isApply) => {
-			const id = history.current;
-
-			const [{ success, result }] = await executeQuery(
-				/* rrflowql */ `UPDATE $id CONTENT $body`,
-				{
-					id,
-					body,
-				},
-			);
-
-			if (!success) {
-				setError(result.replace("There was a problem with the database: ", ""));
-				return false;
-			}
-
-			onRefresh();
-
-			if (!isApply) {
-				onClose();
-			}
-		},
-	});
-
-	const fetchRecord = useStable(async (id: RecordId) => {
-		const contentQuery = /* rrflowql */ `SELECT * FROM ONLY $id`;
-		const inputQuery = /* rrflowql */ `SELECT VALUE <-? FROM ONLY $id`;
-		const outputsQuery = /* rrflowql */ `SELECT VALUE ->? FROM ONLY $id`;
-
-		const [{ result: content }, { result: inputs }, { result: outputs }] = await executeQuery(
-			`${contentQuery};${inputQuery};${outputsQuery}`,
-			{ id },
-		);
-
-		const formatted = await getRRFlowQL().formatValue(content, false, true);
-
-		setError("");
-		setRecordId(await getRRFlowQL().formatValue(id));
-		setCurrentRecord({
-			isEdge: !!content?.in && !!content?.out,
-			exists: !!content,
-			initial: formatted,
-			inputs: inputs ?? [],
-			outputs: outputs ?? [],
-		});
-
-		if (content) {
-			setRecordBody(formatted);
-		}
-
-		saveHandle.track();
-	});
-
-	const refreshRecord = useStable(() => {
-		if (history.current) {
-			fetchRecord(history.current);
-		}
-	});
-
-	const gotoRecord = useStable(async () => {
-		const id = await getRRFlowQL().parseValue(recordId);
-
-		if (id instanceof RecordId) {
-			history.push(id);
-		}
-	});
-
-	const deleteRecord = useConfirmation({
-		message: "You are about to delete this record. This action cannot be undone.",
-		confirmText: "Delete",
-		skippable: true,
-		onConfirm: async () => {
-			await executeQuery(
-				/* rrflowql */ `DELETE ${await getRRFlowQL().formatValue(history.current)}`,
-			);
-
-			history.clear();
-
-			onRefresh();
-			onClose();
+	const read = useQuery({
+		queryKey: ["inspector-record", sessionKey, key],
+		enabled: target !== null,
+		queryFn: () => {
+			if (!target) throw new Error("no record is open");
+			return client.query(referenceQuery(target));
 		},
 	});
 
 	useEffect(() => {
-		if (history.current) {
-			fetchRecord(history.current);
-		}
-	}, [history.current]);
+		setAddress(key ? key.slice(key.indexOf(":") + 1) : "");
+	}, [key]);
+	useEventSubscription(RecordsChangedEvent, () => {
+		if (target) read.refetch();
+	});
 
-	const [width, setWidth] = useState(650);
+	if (!target) return null;
+
+	const row = read.data?.rows[0];
+	const exists = row !== undefined;
+	const noun = target.family;
+	const fields = row ? Object.entries(row.typed) : [];
+	const writable = table ? writeFamily(table.model) !== null : false;
+	const jump = () => {
+		const typed = address.trim();
+		if (typed && typed !== `${target.kind}:${target.id}`)
+			useInspector.getState().inspect(typed);
+	};
+	const copy = () => {
+		navigator.clipboard.writeText(`${target.kind}:${target.id}`);
+		showInfo({ title: "Record ID copied", subtitle: `${target.kind}:${target.id}` });
+	};
+	const startRetire = () => {
+		if (!table) return;
+		setRetiring(true);
+		change.propose([retire(table.model, { kind: target.kind, id: target.id }, Date.now())]);
+	};
 
 	return (
-		<Drawer
-			withCloseButton={false}
-			opened={opened}
-			onClose={onClose}
-			position="right"
-			trapFocus={false}
-			size={width}
-			styles={{
-				body: {
-					height: "100%",
-					display: "flex",
-					flexDirection: "column",
-				},
-			}}
-		>
-			<DrawerResizer
-				minSize={500}
-				maxSize={1500}
-				onResize={setWidth}
-			/>
-
-			<Group
-				mb="md"
-				gap="sm"
-			>
-				<Group>
-					<Icon path={iconSearch} />
-					<Text
-						fw={600}
-						c="bright"
-						fz="xl"
-					>
-						Record inspector
-					</Text>
-				</Group>
-
-				<Spacer />
-
-				<Group align="center">
-					{history.canPop && (
-						<ActionButton
-							label="Go back"
-							onClick={history.pop}
-						>
-							<Icon path={iconArrowLeftFat} />
-						</ActionButton>
-					)}
-
-					<ActionButton
-						disabled={!currentRecord.exists}
-						color="pink.7"
-						label="Delete record"
-						onClick={deleteRecord}
-					>
-						<Icon path={iconDelete} />
-					</ActionButton>
-
-					<ActionButton
-						onClick={refreshRecord}
-						label="Refetch record"
-					>
-						<Icon path={iconRefresh} />
-					</ActionButton>
-
-					<ActionButton
-						onClick={onClose}
-						label="Close drawer"
-					>
-						<Icon path={iconClose} />
-					</ActionButton>
-				</Group>
-			</Group>
-
-			<CodeInput
-				mb="xs"
-				value={recordId}
-				onBlur={gotoRecord}
-				onSubmit={gotoRecord}
-				onChange={setRecordId}
+		<InspectorPanel key={opened}>
+			<TextInput
+				aria-label="Record to inspect"
+				value={address}
+				onChange={(event) => setAddress(event.currentTarget.value)}
+				onBlur={jump}
+				onKeyDown={(event) => event.key === "Enter" && jump()}
+				spellCheck={false}
 				variant="filled"
-				rightSectionWidth={76}
-				classNames={{
-					input: classes.recordInput,
-				}}
-				styles={{
-					input: {
-						color: inputColor,
-						borderColor: inputColor,
-					},
-				}}
-				rightSection={
-					currentRecord.isEdge && (
-						<Paper
-							title="This record is an edge"
-							bg="obsidian"
-							c="bright"
-							px="xs"
+				mr={32}
+				error={read.isSuccess && !exists}
+				classNames={{ input: classes.recordInput }}
+			/>
+			<InspectorObject
+				kind={
+					<>
+						<Badge variant="light">{target.kind}</Badge>
+						{target.family === "relation" && (
+							<Badge
+								variant="filled"
+								color="obsidian"
+								title="This record is a relation between two records"
+							>
+								Relation
+							</Badge>
+						)}
+					</>
+				}
+				title={target.id}
+				identity={row?.identity ?? key}
+				actions={
+					<>
+						{history.length > 1 && (
+							<ActionButton
+								label="Go back"
+								onClick={useInspector.getState().back}
+							>
+								<Icon path={iconArrowLeftFat} />
+							</ActionButton>
+						)}
+						<ActionButton
+							label="Read it again"
+							loading={read.isFetching}
+							onClick={() => read.refetch()}
 						>
-							Edge
-						</Paper>
+							<Icon path={iconRefresh} />
+						</ActionButton>
+						<ActionButton
+							label="Edit record"
+							disabled={!exists || !writable}
+							onClick={() => useInspector.getState().edit(target)}
+						>
+							<Icon path={iconEdit} />
+						</ActionButton>
+						<ActionButton
+							label="Retire record"
+							color="pink.7"
+							disabled={!exists || !table}
+							onClick={startRetire}
+						>
+							<Icon path={iconDelete} />
+						</ActionButton>
+						<ActionButton
+							label="Copy record ID"
+							onClick={copy}
+						>
+							<Icon path={iconCopy} />
+						</ActionButton>
+						<ActionButton
+							label="Query this record"
+							onClick={() => onQuery(target)}
+						>
+							<Icon path={iconQuery} />
+						</ActionButton>
+					</>
+				}
+				plain={
+					read.isPending ? (
+						<Text c="slate">Reading it from the engine.</Text>
+					) : read.isError ? (
+						<Text c="red">{describeRrdError(read.error)}</Text>
+					) : row ? (
+						<>
+							{target.id} is a {target.kind} {noun} with {fields.length}{" "}
+							{plural(fields.length, "field")}, as the engine holds it now. This
+							version has held since {formatTime(Number(row.values.valid_from))}.
+						</>
+					) : (
+						<Text c="red">
+							The engine holds no {target.kind} {noun} {target.id} now.
+						</Text>
+					)
+				}
+				details={
+					<Box>
+						<Label>Fields</Label>
+						<Table
+							fz="sm"
+							verticalSpacing={4}
+						>
+							<Table.Tbody>
+								{fields.map(([name, value]) => (
+									<Table.Tr key={name}>
+										<Table.Td
+											c="slate"
+											w="32%"
+											style={{ verticalAlign: "top" }}
+										>
+											{name}
+										</Table.Td>
+										<Table.Td style={{ wordBreak: "break-word" }}>
+											{TIMES.has(name) && value.type === "unsigned" ? (
+												<Text
+													span
+													fz="sm"
+													title={value.value}
+												>
+													{formatTime(Number(value.value))}
+												</Text>
+											) : (
+												<ValueCell
+													value={value}
+													onOpen={useInspector.getState().inspect}
+												/>
+											)}
+										</Table.Td>
+									</Table.Tr>
+								))}
+							</Table.Tbody>
+						</Table>
+					</Box>
+				}
+				raw={row ? plainRow(row) : null}
+				links={
+					exists && (
+						<RecordRelations
+							client={client}
+							sessionKey={sessionKey}
+							target={target}
+							row={row}
+							tables={tables}
+						/>
 					)
 				}
 			/>
-
-			{currentRecord.exists ? (
-				<Tabs
-					mt="sm"
-					value={tab}
-					className={classes.tabs}
-					radius="sm"
-				>
-					<SegmentedControl
-						data={[
-							{ label: "Content", value: "content" },
-							{ label: "Relations", value: "relations" },
-						]}
-						value={tab}
-						onChange={setTab}
-					/>
-
-					<Tabs.Panel value="content">
-						<ContentTab
-							value={recordBody}
-							error={error}
-							saveHandle={saveHandle}
-							onChange={setRecordBody}
-						/>
-					</Tabs.Panel>
-
-					<Tabs.Panel value="relations">
-						<RelationsTab
-							isLight={isLight}
-							inputs={currentRecord.inputs}
-							outputs={currentRecord.outputs}
-						/>
-					</Tabs.Panel>
-				</Tabs>
-			) : (
-				<Center my="xl">
-					<Text>Record not found in database</Text>
-				</Center>
-			)}
-		</Drawer>
+			<ChangeModal
+				opened={retiring}
+				title="Retire record"
+				description={
+					<>
+						Retiring {target.kind}:{target.id} ends it from now. Its earlier versions
+						stay in the engram's history and can still be read at an earlier valid time.
+					</>
+				}
+				change={change}
+				commitLabel="Retire"
+				onClose={() => setRetiring(false)}
+			/>
+		</InspectorPanel>
 	);
 }

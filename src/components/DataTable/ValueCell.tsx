@@ -1,7 +1,9 @@
 import { Code, HoverCard, Text } from "@mantine/core";
+import { Icon } from "~/components/Icon";
 import { plainValue, valueText } from "~/rrflow/client/query-values";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryValue } from "~/rrflow/session";
+import { iconCheck, iconClose } from "~/shared/assets/icons";
 
 /** A digest shows this many characters; the whole of it is on hover. */
 const DIGEST_SHOWN = 12;
@@ -12,43 +14,70 @@ export interface ValueCellProps {
 	onOpen: (reference: RecordReference) => void;
 }
 
+/** A whole number in grouped figures; every digit is kept, however wide. */
+function grouped(digits: string): string {
+	try {
+		return BigInt(digits).toLocaleString();
+	} catch {
+		return digits;
+	}
+}
+
 /**
- * One value as its type reads: null set apart, numbers in figures, a record
+ * One value as its type reads: null set apart and a missing value as a dash,
+ * a bool as a check or a cross, whole numbers in grouped figures, a record
  * reference as a link, a digest shortened, and a list or map summarised with
  * the whole of it on hover.
  */
 export function ValueCell({ value, onOpen }: ValueCellProps) {
-	if (value === undefined) return null;
+	if (value === undefined) {
+		return (
+			<Text
+				span
+				fz="sm"
+				c="obsidian"
+				title="This row has no value here"
+			>
+				—
+			</Text>
+		);
+	}
 	switch (value.type) {
 		case "null":
 			return (
 				<Text
 					span
 					fz="sm"
-					c="dimmed"
-					fs="italic"
+					c="obsidian"
+					ff="monospace"
 				>
 					null
 				</Text>
 			);
 		case "bool":
 			return (
-				<Text
-					span
-					fz="sm"
-					c={value.value ? "teal" : "orange"}
-				>
-					{String(value.value)}
-				</Text>
+				<Icon
+					path={value.value ? iconCheck : iconClose}
+					color={value.value ? "green" : "pink.9"}
+					title={String(value.value)}
+				/>
 			);
 		case "integer":
 		case "unsigned":
+			return (
+				<Text
+					span
+					fz="sm"
+					title={String(value.value)}
+				>
+					{grouped(String(value.value))}
+				</Text>
+			);
 		case "decimal":
 			return (
 				<Text
 					span
 					fz="sm"
-					ff="monospace"
 				>
 					{value.value}
 				</Text>

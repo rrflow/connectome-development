@@ -323,7 +323,7 @@ function EntryCard({ index, entry, isResolved, onToggleResolved }: EntryCardProp
 								>
 									Affected record:
 								</Text>
-								<RecordLink value={record} />
+								<RecordLink value={String(record)} />
 								<Divider my="sm" />
 							</>
 						)}

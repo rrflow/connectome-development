@@ -61,3 +61,17 @@ export const referenceKey = (reference: RecordReference) => `${reference.kind}:$
 export function referenceQuery(reference: RecordReference, now = Date.now()): string {
 	return `FROM ${reference.family}:${reference.kind} AT VALID ${now} KNOWN HEAD WHERE id = ${JSON.stringify(reference.id)} PROJECT *`;
 }
+
+/**
+ * The relations of one kind that leave a record (`end` "from") or reach it
+ * (`end` "to"), as the engine holds them now, at most `limit` of them.
+ */
+export function endpointQuery(
+	relation: string,
+	end: "from" | "to",
+	record: RecordReference,
+	limit: number,
+	now = Date.now(),
+): string {
+	return `FROM relation:${relation} AT VALID ${now} KNOWN HEAD WHERE ${end}_kind = ${JSON.stringify(record.kind)} AND ${end}_id = ${JSON.stringify(record.id)} PROJECT * LIMIT ${limit}`;
+}

@@ -441,13 +441,6 @@
 		"author": "Evgeny Poberezkin"
 	},
 	{
-		"name": "geo-coordinates-parser",
-		"licenseType": "MIT",
-		"link": "git+https://github.com/ianengelbrecht/geo-coordinates-parser.git",
-		"installedVersion": "1.7.4",
-		"author": "Ian Engelbrecht"
-	},
-	{
 		"name": "graphology",
 		"licenseType": "MIT",
 		"link": "git+https://github.com/graphology/graphology.git",

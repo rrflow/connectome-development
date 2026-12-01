@@ -1,236 +1,238 @@
 import { Box, Button, Group, Text } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
 import { memo, useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
 import { adapter } from "~/adapter";
-import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { Introduction } from "~/components/Introduction";
 import { PanelDragger } from "~/components/Pane/dragger";
 import { TablesPane } from "~/components/TablesPane";
-import { useConnectionAndView, useIntent, useViewFocus } from "~/hooks/app/routing";
-import { useConnection, useIsConnected } from "~/hooks/connection/connection";
-import { useEventSubscription } from "~/hooks/state/event";
-import { useStable } from "~/hooks/state/stable";
+import { useIntent } from "~/hooks/app/routing";
+import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
-import { useRequireDatabase } from "~/modals/require-database";
-import { useDesigner } from "~/providers/Designer";
-import { CreatorDrawer } from "~/providers/Inspector/RecordEditor";
+import { useInspector } from "~/providers/Inspector";
+import { writeFamily } from "~/rrflow/client/mutations";
 import {
-	iconChevronRight,
-	iconDesigner,
-	iconDownload,
+	iconAPI,
+	iconDelete,
 	iconExplorer,
 	iconOpen,
 	iconPlus,
+	iconQuery,
 	iconTable,
-	iconUpload,
 } from "~/shared/assets/icons";
-import { syncConnectionSchema } from "~/shared/util/connection/schema";
-import { ActivateDatabaseEvent, DisconnectedEvent } from "~/shared/util/platform/global-events";
-import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import {
+	ExplorerContext,
+	type ExplorerWorkspace,
+	useExplorerWorkspace,
+	useSchema,
+} from "../hooks/useExplorerWorkspace";
+import { useRecordActions } from "../hooks/useRecordActions";
+import { rowSource, tableRowsQuery } from "../services/row-query";
+import { tableEntry } from "../services/table-entries";
 import { ExplorerPane } from "./ExplorerPane";
+import { TableDefinition } from "./TableDefinition";
 
 const TablesPaneLazy = memo(TablesPane);
-const ExplorerPaneLazy = memo(ExplorerPane);
 
-export function ExplorerView() {
-	const { updateConnection } = useConfigStore.getState();
-	const { openTableCreator: _openTableCreator } = useInterfaceStore.getState();
-	const { design } = useDesigner();
+/** The Explorer over one project's engine session: its tables, and the records of the one chosen. */
+export function ExplorerView({ workspace }: { workspace: ExplorerWorkspace }) {
+	return (
+		<ExplorerContext.Provider value={workspace}>
+			<Explorer />
+		</ExplorerContext.Provider>
+	);
+}
 
-	const isConnected = useIsConnected();
-	const explorerTableList = useConnection((c) => c?.explorerTableList);
-	const [connection] = useConnectionAndView();
-	const openTableCreator = useRequireDatabase(_openTableCreator);
-	const importDatabase = useRequireDatabase(() => dispatchIntent("import-database"));
-	const exportDatabase = useRequireDatabase(() => dispatchIntent("export-database"));
-
+function Explorer() {
+	const { connection, open } = useExplorerWorkspace();
+	const schema = useSchema();
+	const actions = useRecordActions();
+	const project = useConfigStore((state) =>
+		state.connections.find((entry) => entry.id === connection),
+	);
+	const showList = project?.explorerTableList !== false;
+	const pinned = project?.pinnedTables ?? [];
 	const [activeTable, setActiveTable] = useState<string>();
-	const [isCreating, isCreatingHandle] = useDisclosure();
-	const [creatorTable, setCreatorTable] = useState<string>();
-	const [creatorContent, setCreatorContent] = useState<any>();
-
-	const openCreator = useStable((table?: string, content?: any) => {
-		setCreatorTable(table || activeTable);
-		setCreatorContent(content);
-		isCreatingHandle.open();
-	});
-
-	const buildContextMenu = useStable((table: string) => [
-		{
-			key: "open",
-			title: "View records",
-			icon: <Icon path={iconTable} />,
-			onClick: () => setActiveTable(table),
-		},
-		{
-			key: "new",
-			title: "Create new record",
-			icon: <Icon path={iconPlus} />,
-			onClick: () => openCreator(table),
-		},
-		{
-			key: "design",
-			title: "Open designer",
-			icon: <Icon path={iconDesigner} />,
-			onClick: () => design(table),
-		},
-	]);
-
-	const closeTableList = useStable(() => {
-		if (!connection) return;
-
-		updateConnection({
-			id: connection,
-			explorerTableList: false,
-		});
-	});
-
-	const resetTable = useStable(() => {
-		isCreatingHandle.close();
-		setActiveTable(undefined);
-	});
-
-	useEventSubscription(DisconnectedEvent, resetTable);
-	useEventSubscription(ActivateDatabaseEvent, resetTable);
-
-	useIntent("explore-table", ({ table }) => {
-		setActiveTable(table);
-	});
-
-	useViewFocus("explorer", () => {
-		syncConnectionSchema();
-	});
-
+	const [definition, setDefinition] = useState<string | null>(null);
+	const [fillRef, fillHeight] = useFillHeight<HTMLDivElement>();
 	const [minSize, ref] = usePanelMinSize(275);
+
+	const tables = schema.data?.tables ?? [];
+	const active = tables.find((table) => table.name === activeTable);
+	const firstRecords =
+		tables.find((table) => writeFamily(table.model) === "record")?.name ?? "document";
+
+	useIntent("explore-table", ({ table }) => setActiveTable(table));
+
+	const setList = (shown: boolean) =>
+		useConfigStore.getState().updateConnection({ id: connection, explorerTableList: shown });
+
+	const tableMenu = (name: string) => {
+		const table = tables.find((entry) => entry.name === name);
+		const family = table ? writeFamily(table.model) : null;
+		const source = table ? rowSource(table.model) : undefined;
+		return [
+			{
+				key: "open",
+				title: "View records",
+				icon: <Icon path={iconTable} />,
+				onClick: () => setActiveTable(name),
+			},
+			{
+				key: "new",
+				title: "Create new record",
+				icon: <Icon path={iconPlus} />,
+				disabled: !family,
+				onClick: () => useInspector.getState().create(name),
+			},
+			{
+				key: "query",
+				title: "Query this table",
+				icon: <Icon path={iconQuery} />,
+				disabled: !source,
+				onClick: () =>
+					source && actions.queryInTab(name, tableRowsQuery(source, name, "", 50)),
+			},
+		];
+	};
+
+	const tableActions = (name: string) => {
+		const table = tables.find((entry) => entry.name === name);
+		return [
+			{
+				key: "definition",
+				title: "Show definition",
+				icon: <Icon path={iconAPI} />,
+				onClick: () => setDefinition(name),
+			},
+			{ key: "divider-2" },
+			{
+				key: "clear",
+				title: "Clear table",
+				color: "pink.7",
+				icon: <Icon path={iconDelete} />,
+				disabled: !table || !writeFamily(table.model),
+				onClick: () => table && actions.clearTable(table),
+			},
+		];
+	};
 
 	return (
 		<>
 			<Box
-				h="100%"
-				ref={ref}
-				pr="lg"
-				pb="lg"
-				pl={{ base: "lg", md: 0 }}
+				ref={fillRef}
+				h={fillHeight}
 			>
-				<PanelGroup
-					direction="horizontal"
-					style={{ opacity: minSize === 0 ? 0 : 1 }}
+				<Box
+					h="100%"
+					ref={ref}
 				>
-					{(explorerTableList || !activeTable) && (
-						<>
-							<Panel
-								defaultSize={minSize}
-								minSize={minSize}
-								maxSize={35}
-								id="tables"
-								order={1}
-							>
-								<TablesPaneLazy
-									icon={iconExplorer}
-									activeTable={activeTable}
-									closeDisabled={!activeTable}
-									onTableSelect={setActiveTable}
-									onTableContextMenu={buildContextMenu}
-									onClose={closeTableList}
-									extraSection={
-										<>
-											<Entry
-												leftSection={<Icon path={iconUpload} />}
-												rightSection={<Icon path={iconChevronRight} />}
-												onClick={importDatabase}
-												style={{ flexShrink: 0 }}
-												bg="transparent"
-											>
-												Import database
-											</Entry>
-											<Entry
-												leftSection={<Icon path={iconDownload} />}
-												rightSection={<Icon path={iconChevronRight} />}
-												onClick={exportDatabase}
-												style={{ flexShrink: 0 }}
-												bg="transparent"
-											>
-												Export database
-											</Entry>
-										</>
-									}
-								/>
-							</Panel>
-							<PanelDragger />
-						</>
-					)}
-					<Panel
-						id="explorer"
-						order={2}
-						minSize={minSize}
+					<PanelGroup
+						direction="horizontal"
+						style={{ opacity: minSize === 0 ? 0 : 1 }}
 					>
-						{activeTable ? (
-							<ExplorerPaneLazy
-								activeTable={activeTable}
-								onCreateRecord={openCreator}
-							/>
-						) : (
-							<Introduction
-								title="Explorer"
-								icon={iconExplorer}
-								snippet={{
-									language: "rrflowql",
-									title: "RRFlowQL",
-									code: `
-										-- Declare a new table
-										DEFINE TABLE person;
-
-										-- Fetch table records
-										SELECT * FROM person;
-									`,
-								}}
-							>
-								<Text>
-									The explorer view provides an easy way to browse your tables and
-									records without writing any queries.
-								</Text>
-								<Group>
-									<Button
-										flex={1}
-										variant="gradient"
-										leftSection={<Icon path={iconPlus} />}
-										disabled={!isConnected}
-										onClick={openTableCreator}
-									>
-										Create table
-									</Button>
-									<Button
-										flex={1}
-										color="obsidian"
-										variant="light"
-										rightSection={<Icon path={iconOpen} />}
-										onClick={() =>
-											adapter.openUrl(
-												"https://github.com/rrflow/connectome-development",
-											)
+						{(showList || !active) && (
+							<>
+								<Panel
+									defaultSize={minSize}
+									minSize={minSize}
+									maxSize={35}
+									id="tables"
+									order={1}
+								>
+									<TablesPaneLazy
+										icon={iconExplorer}
+										tables={tables.map(tableEntry)}
+										pinned={pinned}
+										onTogglePin={(table) =>
+											useConfigStore
+												.getState()
+												.toggleTablePin(connection, table)
 										}
-									>
-										Learn more
-									</Button>
-								</Group>
-							</Introduction>
+										activeTable={activeTable}
+										emptyText={
+											schema.isPending
+												? "Reading the schema…"
+												: schema.isError
+													? "The schema could not be read"
+													: "No tables found"
+										}
+										closeDisabled={!active}
+										onTableSelect={setActiveTable}
+										onTableContextMenu={tableMenu}
+										onTableActions={tableActions}
+										onClose={() => setList(false)}
+									/>
+								</Panel>
+								<PanelDragger />
+							</>
 						)}
-					</Panel>
-				</PanelGroup>
+						<Panel
+							id="explorer"
+							order={2}
+							minSize={minSize}
+						>
+							{active ? (
+								<ExplorerPane
+									table={active}
+									schema={schema.data}
+									showList={showList}
+									actions={actions}
+								/>
+							) : (
+								<Introduction
+									title="Explorer"
+									icon={iconExplorer}
+									snippet={{
+										language: "rrflowql",
+										title: "RRFlowQL",
+										code: `
+										-- Read a table's records as they are now
+										FROM record:${firstRecords} AT VALID ${Date.now()} KNOWN HEAD PROJECT * LIMIT 10
+									`,
+									}}
+								>
+									<Text>
+										The explorer view provides an easy way to browse your tables
+										and records without writing any queries. Choose a table on
+										the left.
+									</Text>
+									<Group>
+										<Button
+											flex={1}
+											variant="gradient"
+											leftSection={<Icon path={iconTable} />}
+											onClick={() => open("knowledge/models")}
+										>
+											Open the schema
+										</Button>
+										<Button
+											flex={1}
+											color="obsidian"
+											variant="light"
+											rightSection={<Icon path={iconOpen} />}
+											onClick={() =>
+												adapter.openUrl(
+													"https://github.com/rrflow/connectome-development",
+												)
+											}
+										>
+											Learn more
+										</Button>
+									</Group>
+								</Introduction>
+							)}
+						</Panel>
+					</PanelGroup>
+				</Box>
 			</Box>
-
-			<CreatorDrawer
-				opened={isCreating}
-				table={creatorTable || ""}
-				content={creatorContent}
-				onClose={isCreatingHandle.close}
+			<TableDefinition
+				table={definition}
+				schema={schema.data}
+				onClose={() => setDefinition(null)}
 			/>
+			{actions.modal}
 		</>
 	);
 }
-
-export default ExplorerView;

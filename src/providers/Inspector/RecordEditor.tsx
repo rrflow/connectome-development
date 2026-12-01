@@ -1,152 +1,192 @@
-import type { EditorView } from "@codemirror/view";
-import {
-	Alert,
-	Badge,
-	Box,
-	Button,
-	Drawer,
-	Group,
-	Select,
-	SimpleGrid,
-	Stack,
-	Text,
-	TextInput,
-} from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
-import { omit } from "radash";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { json, jsonParseLinter } from "@codemirror/lang-json";
+import { linter } from "@codemirror/lint";
+import { Alert, Badge, Box, Button, Drawer, Group, Stack, Text } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeEditor } from "~/components/CodeEditor";
 import { DrawerResizer } from "~/components/DrawerResizer";
 import { Icon } from "~/components/Icon";
-import { CodeInput } from "~/components/Inputs";
 import { Label } from "~/components/Label";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { executeQuery, getRRFlowQL } from "~/connection/connection";
-import { rrflowqlLinting } from "~/editor";
-import { rrflowql } from "~/editor/rrflowql";
-import { useValueValidator } from "~/hooks/connection/rrflowql";
-import { useTableNames, useTables } from "~/hooks/connection/schema";
-import { useStable } from "~/hooks/state/stable";
-import { iconClose, iconPlus, iconWarning } from "~/shared/assets/icons";
-import type { QueryResponse } from "~/shared/types";
-import { extractEdgeRecords, getTableVariant } from "~/shared/util/connection/schema";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { RecordId, StringRecordId, Table } from "~/vendor/rrflow-client";
+import {
+	BUILT_IN_FIELDS,
+	declaredProperties,
+	editableProperties,
+	generateId,
+	putRecord,
+	putRelation,
+	relationEnds,
+	type TableDeclaration,
+	typedProperties,
+	writeFamily,
+} from "~/rrflow/client/mutations";
+import { referenceQuery } from "~/rrflow/client/references";
+import { isCanonicalId, parseReferenceKey, reference, ValueError } from "~/rrflow/model";
+import type { RrdSessionClient } from "~/rrflow/session";
+import { iconClose, iconEdit, iconPlus, iconWarning } from "~/shared/assets/icons";
+import { ChangePreview } from "~/shared/ui/change/ChangePreview";
+import { useChange } from "~/shared/ui/change/useChange";
+import { RecordTargetFields } from "./RecordTargetFields";
+import { useInspector } from "./store";
 
-type EdgeInfo = [string[], string[]];
+const EMPTY_BODY = "{\n    \n}";
 
-export interface CreatorDrawerProps {
-	opened: boolean;
-	table: string;
-	content?: any;
-	onClose: () => void;
+/** The JSON text of a record's properties, without the fields the engine gives every row. */
+function bodyOf(content: Record<string, unknown> | null, built: readonly string[]): string {
+	if (!content) return EMPTY_BODY;
+	const skip = new Set(built);
+	const kept = Object.fromEntries(Object.entries(content).filter(([name]) => !skip.has(name)));
+	return JSON.stringify(kept, null, 4);
 }
 
-export function CreatorDrawer({ opened, table, content, onClose }: CreatorDrawerProps) {
-	const [recordTable, setRecordTable] = useState("");
-	const [recordId, setRecordId] = useInputState("");
-	const [recordBody, setRecordBody] = useInputState("");
-	const [recordFrom, setRecordFrom] = useInputState("");
-	const [recordTo, setRecordTo] = useState("");
-	const [isValid, body] = useValueValidator(recordBody);
-	const [errors, setErrors] = useState<string[]>([]);
-	const tables = useTableNames();
+function parseBody(text: string): Record<string, unknown> | null {
+	try {
+		const parsed = JSON.parse(text);
+		return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+			? parsed
+			: null;
+	} catch {
+		return null;
+	}
+}
 
-	const tableInfo = useTables().find((t) => t.schema.name === recordTable);
-	const isRelation = tableInfo ? getTableVariant(tableInfo) === "relation" : false;
+export interface RecordEditorProps {
+	client: RrdSessionClient;
+	sessionKey: string;
+	tables: TableDeclaration[];
+}
 
-	const [fromTables, toTables]: EdgeInfo = tableInfo ? extractEdgeRecords(tableInfo) : [[], []];
-
-	const handleSubmit = useStable(async () => {
-		if (!isValid) {
-			return;
-		}
-
-		const id = recordId ? new RecordId(recordTable, recordId) : new Table(recordTable);
-
-		let response: QueryResponse[];
-
-		if (isRelation) {
-			const from = new StringRecordId(recordFrom);
-			const to = new StringRecordId(recordTo);
-
-			const content = {
-				...body,
-				in: from,
-				out: to,
-			};
-
-			response = await executeQuery(
-				/* rrflowql */ `RELATE $from->$id->$to CONTENT $content`,
-				{
-					from,
-					id,
-					to,
-					content,
-				},
-			);
-		} else {
-			response = await executeQuery(/* rrflowql */ `CREATE $id CONTENT $body`, { id, body });
-		}
-
-		const errors = response.flatMap((r) => {
-			if (r.success) return [];
-
-			return [(r.result as string).replace("There was a problem with the database: ", "")];
-		});
-
-		setErrors(errors);
-
-		if (errors.length === 0) {
-			onClose();
-			RecordsChangedEvent.dispatch(null);
-		}
-	});
-
-	const setCursor = useStable((view: EditorView) => {
-		if (content) {
-			const length = view.state.doc.length;
-
-			view.dispatch({ selection: { anchor: length, head: length } });
-		} else {
-			view.dispatch({ selection: { anchor: 6, head: 6 } });
-		}
-	});
-
-	useLayoutEffect(() => {
-		if (opened) {
-			const initializeBody = async () => {
-				const bodyText = content
-					? await getRRFlowQL().formatValue(
-							omit(content, ["id", "in", "out"]),
-							true,
-							true,
-						)
-					: "{\n    \n}";
-
-				setErrors([]);
-				setRecordTable(table);
-				setRecordId("");
-				setRecordBody(bodyText);
-				setRecordFrom("");
-				setRecordTo("");
-			};
-
-			initializeBody();
-		}
-	}, [opened, table, content]);
-
-	const extensions = useMemo(() => [rrflowql(), rrflowqlLinting()], []);
-	const isFullyValid = isValid && (!isRelation || (recordFrom && recordTo));
+/**
+ * Writes one record or relation: a new one, a copy, or a new version of an
+ * existing one. The contents are JSON, typed by the schema's declarations; the
+ * engine previews the write, and nothing is written until it is committed.
+ */
+export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) {
+	const editor = useInspector((state) => state.editor);
+	const close = useInspector((state) => state.closeEditor);
+	const writable = useMemo(
+		() => tables.filter((table) => writeFamily(table.model) !== null),
+		[tables],
+	);
+	const editing = editor?.mode === "edit" ? editor.reference : null;
+	const [table, setTable] = useState("");
+	const [id, setId] = useState("");
+	const [from, setFrom] = useState("");
+	const [to, setTo] = useState("");
+	const [body, setBody] = useState(EMPTY_BODY);
+	const [stored, setStored] = useState(EMPTY_BODY);
 	const [width, setWidth] = useState(650);
+	const change = useChange(client);
+
+	const current = useQuery({
+		queryKey: [
+			"inspector-record",
+			sessionKey,
+			editing ? `${editing.family}:${editing.kind}:${editing.id}` : "",
+		],
+		enabled: editing !== null,
+		queryFn: () => {
+			if (!editing) throw new Error("no record is being edited");
+			return client.query(referenceQuery(editing));
+		},
+	});
+	const row = current.data?.rows[0];
+	const declaration = tables.find((entry) => entry.name === table);
+	const family = declaration ? writeFamily(declaration.model) : null;
+
+	// Fill the form each time the editor opens on something new.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: refills only when the editor opens on a new target
+	useEffect(() => {
+		change.discard();
+		if (!editor) return;
+		if (editor.mode === "create") {
+			const chosen = editor.table ?? writable[0]?.name ?? "";
+			const chosenFamily = writeFamily(
+				tables.find((entry) => entry.name === chosen)?.model ?? "",
+			);
+			const text = bodyOf(editor.content, BUILT_IN_FIELDS[chosenFamily ?? "relation"]);
+			setTable(chosen);
+			setId("");
+			setFrom("");
+			setTo("");
+			setBody(text);
+			setStored(text);
+		} else {
+			setTable(editor.reference.kind);
+			setId(editor.reference.id);
+		}
+	}, [editor]);
+
+	// An existing record's contents arrive with its read.
+	useEffect(() => {
+		if (!editing || !row || !family) return;
+		const text = JSON.stringify(editableProperties(row, family), null, 4);
+		setBody(text);
+		setStored(text);
+		setFrom(row.values.from_kind ? `${row.values.from_kind}:${row.values.from_id}` : "");
+		setTo(row.values.to_kind ? `${row.values.to_kind}:${row.values.to_id}` : "");
+	}, [editing, row, family]);
+
+	const extensions = useMemo(() => [json(), linter(jsonParseLinter())], []);
+	const parsed = parseBody(body);
+	const idValid = id === "" || isCanonicalId(id);
+	const ends = relationEnds(declaration);
+	const endsValid =
+		family !== "relation" ||
+		(parseReferenceKey(from) !== null && parseReferenceKey(to) !== null);
+	const ready = parsed !== null && family !== null && idValid && endsValid;
+	const noun = family === "relation" ? "relation" : "record";
+
+	const edit = (next: string) => {
+		setBody(next);
+		if (change.preview || change.error) change.discard();
+	};
+
+	const preview = () => {
+		if (!parsed || !family || !declaration) return;
+		try {
+			const recordId = id || generateId();
+			const target = reference(table, recordId);
+			const properties = typedProperties(
+				parsed,
+				declaredProperties(declaration, family),
+				row?.typed,
+			);
+			const now = Date.now();
+			const mutation =
+				family === "relation"
+					? putRelation(
+							target,
+							reference(...splitKey(from)),
+							reference(...splitKey(to)),
+							properties,
+							now,
+						)
+					: putRecord(target, properties, now);
+			if (!id) setId(recordId);
+			change.propose([mutation]);
+		} catch (error) {
+			change.fail(error instanceof ValueError ? error.message : String(error));
+		}
+	};
+
+	// Apply keeps the editor open on the version just written; Save and Create close it.
+	const commit = async (stay: boolean) => {
+		if (!(await change.commit())) return;
+		if (stay) setStored(body);
+		else close();
+	};
 
 	return (
 		<Drawer
 			withCloseButton={false}
-			opened={opened}
-			onClose={onClose}
+			opened={editor !== null}
+			onClose={() => {
+				change.discard();
+				close();
+			}}
 			position="right"
 			trapFocus={false}
 			size={width}
@@ -170,15 +210,13 @@ export function CreatorDrawer({ opened, table, content, onClose }: CreatorDrawer
 			<Group gap="sm">
 				<PrimaryTitle>
 					<Icon
-						path={iconPlus}
+						path={editing ? iconEdit : iconPlus}
 						size="sm"
 					/>
-					Record creator
+					{editing ? "Record editor" : "Record creator"}
 				</PrimaryTitle>
-
 				<Spacer />
-
-				{!isValid && (
+				{parsed === null && (
 					<Badge
 						color="red"
 						variant="light"
@@ -186,10 +224,12 @@ export function CreatorDrawer({ opened, table, content, onClose }: CreatorDrawer
 						Invalid content
 					</Badge>
 				)}
-
 				<ActionButton
 					label="Close drawer"
-					onClick={onClose}
+					onClick={() => {
+						change.discard();
+						close();
+					}}
 				>
 					<Icon path={iconClose} />
 				</ActionButton>
@@ -198,78 +238,38 @@ export function CreatorDrawer({ opened, table, content, onClose }: CreatorDrawer
 			<Stack
 				flex={1}
 				gap="md"
-				style={{
-					flexShrink: 1,
-					flexBasis: 0,
-				}}
+				style={{ flexShrink: 1, flexBasis: 0 }}
 			>
-				{errors.map((error, i) => (
+				{change.error && (
 					<Alert
-						key={i}
 						icon={<Icon path={iconWarning} />}
 						color="red.5"
-						style={{
-							whiteSpace: "pre-wrap",
-						}}
+						title="The engine refused this write"
+						style={{ whiteSpace: "pre-wrap" }}
 					>
-						{error}
+						{change.error}
 					</Alert>
-				))}
-
-				<SimpleGrid cols={2}>
-					<Select
-						data={tables}
-						label="Table"
-						value={recordTable}
-						onChange={setRecordTable as any}
-					/>
-					<TextInput
-						label="Id"
-						value={recordId}
-						spellCheck={false}
-						onChange={setRecordId}
-						placeholder="Leave empty to generate"
-					/>
-				</SimpleGrid>
-
-				{isRelation && (
-					<SimpleGrid cols={2}>
-						<CodeInput
-							value={recordFrom}
-							onChange={setRecordFrom}
-							placeholder="table:id"
-							label={
-								<Box>
-									<Text>From record</Text>
-									{fromTables.length > 0 && (
-										<Text c="obsidian">
-											Valid tables: {fromTables.join(", ")}
-										</Text>
-									)}
-								</Box>
-							}
-						/>
-						<CodeInput
-							value={recordTo}
-							onChange={setRecordTo}
-							placeholder="table:id"
-							label={
-								<Box>
-									<Text>To record</Text>
-									{toTables.length > 0 && (
-										<Text c="obsidian">
-											Valid tables: {toTables.join(", ")}
-										</Text>
-									)}
-								</Box>
-							}
-						/>
-					</SimpleGrid>
 				)}
+
+				<RecordTargetFields
+					value={{ table, id, from, to }}
+					onChange={(next) => {
+						if (next.table !== undefined) setTable(next.table);
+						if (next.id !== undefined) setId(next.id);
+						if (next.from !== undefined) setFrom(next.from);
+						if (next.to !== undefined) setTo(next.to);
+						change.discard();
+					}}
+					tables={writable.map((entry) => entry.name)}
+					relation={family === "relation"}
+					ends={ends}
+					locked={editing !== null}
+				/>
 
 				<Box
 					flex={1}
 					pos="relative"
+					mih={160}
 				>
 					<Label>Contents</Label>
 					<CodeEditor
@@ -280,23 +280,81 @@ export function CreatorDrawer({ opened, table, content, onClose }: CreatorDrawer
 						bottom={0}
 						autoFocus
 						lineNumbers
-						value={recordBody}
-						onChange={setRecordBody}
+						value={body}
+						onChange={edit}
 						extensions={extensions}
-						onMount={setCursor}
 					/>
 				</Box>
+
+				{change.preview && <ChangePreview preview={change.preview} />}
+				<Text
+					fz="xs"
+					c="slate"
+				>
+					Values take the type the schema declares; the new version holds from the time
+					you preview it.
+				</Text>
 			</Stack>
 
-			<Button
-				disabled={!isFullyValid}
-				variant="gradient"
-				onClick={handleSubmit}
+			<Group
+				gap="sm"
 				style={{ flexShrink: 0 }}
-				rightSection={<Icon path={iconPlus} />}
 			>
-				Create {isRelation ? "relation" : "record"}
-			</Button>
+				{editing && (
+					<Button
+						variant="light"
+						color="slate"
+						disabled={body === stored}
+						onClick={() => edit(stored)}
+					>
+						Revert changes
+					</Button>
+				)}
+				<Spacer />
+				{!change.preview ? (
+					<Button
+						variant="gradient"
+						disabled={!ready}
+						loading={change.busy === "preview"}
+						onClick={preview}
+					>
+						Preview {editing ? "changes" : noun}
+					</Button>
+				) : editing ? (
+					<>
+						<Button
+							variant="light"
+							loading={change.busy === "commit"}
+							onClick={() => commit(true)}
+						>
+							Apply
+						</Button>
+						<Button
+							variant="gradient"
+							loading={change.busy === "commit"}
+							onClick={() => commit(false)}
+						>
+							Save
+						</Button>
+					</>
+				) : (
+					<Button
+						variant="gradient"
+						loading={change.busy === "commit"}
+						rightSection={<Icon path={iconPlus} />}
+						onClick={() => commit(false)}
+					>
+						Create {noun}
+					</Button>
+				)}
+			</Group>
 		</Drawer>
 	);
+}
+
+function splitKey(key: string): [string, string] {
+	const parsed = parseReferenceKey(key);
+	if (!parsed)
+		throw new ValueError(`${key || "an endpoint"} is not a record written as table:id`);
+	return [parsed.kind, parsed.id];
 }

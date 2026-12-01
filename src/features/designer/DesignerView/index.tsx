@@ -20,6 +20,7 @@ import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { TableGraphPane } from "../TableGraphPane";
+import { useTableList } from "./useTableList";
 
 const TableGraphPaneLazy = memo(TableGraphPane);
 
@@ -33,6 +34,7 @@ export function DesignerView() {
 	const [connection] = useConnectionAndView();
 	const isConnected = useIsConnected();
 	const tables = useTables();
+	const tableList = useTableList();
 
 	const buildContextMenu = useStable((table: string) => [
 		{
@@ -97,6 +99,7 @@ export function DesignerView() {
 							order={1}
 						>
 							<TablesPane
+								{...tableList}
 								icon={iconDesigner}
 								closeDisabled={emptySchema}
 								onTableSelect={design}

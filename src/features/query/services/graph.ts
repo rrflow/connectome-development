@@ -6,7 +6,12 @@
  * this reads those columns; it never guesses a link from a value's text.
  */
 import type { RrdEdgeView, RrdGraphView, RrdNodeView, RrdQueryRowView } from "~/rrflow/session";
-import { endOf, parseReference, type RecordReference, referenceKey } from "../../../rrflow/client/references.ts";
+import {
+	endOf,
+	parseReference,
+	type RecordReference,
+	referenceKey,
+} from "../../../rrflow/client/references.ts";
 
 /** Properties tried, in order, for a record's label when none is configured. */
 const LABEL_FIELDS = ["name", "title", "label", "path"];

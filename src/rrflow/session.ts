@@ -4,7 +4,7 @@ import type { ConfigurationCommand, ConfigurationReply } from "~/rrflow/configur
 import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
-import type { VectorQuantizationMethod } from "./model";
+import type { TransactionMutation, VectorQuantizationMethod } from "./model";
 
 /*
  * Authenticated RRD session views.
@@ -603,17 +603,6 @@ export interface RrdStorageView {
 	vector_artifacts: RrdVectorArtifactView[];
 	query_indexes: RrdQueryIndexView[];
 	physical: RrdPhysicalStorageView;
-}
-
-/**
- * One contract mutation as the webview proposes it, such as
- * `{ mutation: "put_record", reference, valid_from, properties }`. The native
- * process validates it against `rrd-contract` before anything reaches the
- * engine; the value model that types it is generated in a later step.
- */
-export interface RrdMutation {
-	mutation: string;
-	[field: string]: unknown;
 }
 
 /** What one mutation writes, as a preview or a change row renders it. */
@@ -1321,9 +1310,13 @@ export class RrdSessionClient {
 
 	/**
 	 * Previews a data change inside a new transaction; nothing is committed. A
-	 * newer preview on this connection replaces it.
+	 * newer preview on this connection replaces it. The native process checks
+	 * each mutation against the contract before anything reaches the engine.
 	 */
-	async previewChange(mutations: RrdMutation[], validAt?: number): Promise<RrdChangePreviewView> {
+	async previewChange(
+		mutations: TransactionMutation[],
+		validAt?: number,
+	): Promise<RrdChangePreviewView> {
 		this.requireNative();
 		return this.call<RrdChangePreviewView>("rrd_change_preview", {
 			request: { mutations, valid_at: validAt },

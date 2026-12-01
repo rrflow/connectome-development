@@ -1,121 +1,82 @@
 import { Badge, Divider, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import { useInputState } from "@mantine/hooks";
 import { type ContextMenuItemOptions, useContextMenu } from "mantine-contextmenu";
-import { sort } from "radash";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { Spacer } from "~/components/Spacer";
-import { executeQuery } from "~/connection/connection";
-import { useConnectionAndView } from "~/hooks/app/routing";
-import { useConnection, useIsConnected } from "~/hooks/connection/connection";
-import { useHasSchemaAccess, useTables } from "~/hooks/connection/schema";
-import { useStable } from "~/hooks/state/stable";
-import { useRequireDatabase } from "~/modals/require-database";
-import { showTableDefinitionModal } from "~/modals/table-definition";
-import { useConfirmation } from "~/providers/Confirmation";
-import {
-	iconAPI,
-	iconChevronLeft,
-	iconDelete,
-	iconPin,
-	iconPinOff,
-	iconPlus,
-	iconReset,
-	iconSearch,
-} from "~/shared/assets/icons";
-import { TABLE_VARIANT_ICONS } from "~/shared/config/constants";
-import { TableVariant } from "~/shared/types";
-import { getTableVariant, syncConnectionSchema } from "~/shared/util/connection/schema";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { iconChevronLeft, iconPin, iconPinOff, iconPlus, iconSearch } from "~/shared/assets/icons";
 import { fuzzyMultiMatch } from "~/shared/util/text/helpers";
-import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
-import { escapeIdent } from "~/vendor/rrflow-client";
 import classes from "./style.module.scss";
 
-const VARIANT_ORDER: TableVariant[] = ["normal", "view", "relation"];
+/** One table in the list. */
+export interface TableEntry {
+	name: string;
+	/** The icon for the table's kind. */
+	icon: string;
+	/** Where its kind sorts: lower first. */
+	order: number;
+	/** A second line, such as the table's model. */
+	description?: string;
+}
 
 export interface TablesPaneProps {
 	icon?: string;
+	tables: TableEntry[];
+	/** Tables kept at the top, by name. */
+	pinned: string[];
+	onTogglePin: (table: string) => void;
 	activeTable?: string | undefined;
+	/** Shown when no table matches, such as "No tables found". */
+	emptyText: string;
+	/** Whether the list can be searched. */
+	searchable?: boolean;
 	closeDisabled?: boolean;
-	extraSection?: React.ReactNode;
+	extraSection?: ReactNode;
+	/** The new-table action, when there is one. */
+	newTable?: { label: string; disabled?: boolean; onClick: () => void };
 	onClose?: () => void;
 	onTableSelect: (table: string) => void;
+	/** Menu items for a table, above Pin; the caller adds its own after a divider. */
 	onTableContextMenu?: (table: string) => ContextMenuItemOptions[];
+	/** Menu items for a table, below Pin. */
+	onTableActions?: (table: string) => ContextMenuItemOptions[];
 }
 
+/**
+ * The tables a view works on: searchable, pinned ones first, then by kind,
+ * each with its kind's icon and a menu. The caller says what the tables are
+ * and what can be done with them.
+ */
 export function TablesPane({
 	icon,
+	tables,
+	pinned,
+	onTogglePin,
 	activeTable,
+	emptyText,
+	searchable = true,
 	closeDisabled,
 	extraSection,
+	newTable,
 	onClose,
 	onTableSelect,
 	onTableContextMenu,
+	onTableActions,
 }: TablesPaneProps) {
-	const { openTableCreator: _openTableCreator } = useInterfaceStore.getState();
-
-	const [connection] = useConnectionAndView();
-	const toggleTablePin = useConfigStore((s) => s.toggleTablePin);
 	const [search, setSearch] = useInputState("");
-	const hasAccess = useHasSchemaAccess();
-	const pinnedTables = useConnection((c) => c?.pinnedTables ?? []);
-	const openTableCreator = useRequireDatabase(_openTableCreator);
-	const isConnected = useIsConnected();
-	const schema = useTables();
-
 	const { showContextMenu } = useContextMenu();
 
-	const tablesFiltered = useMemo(() => {
+	const filtered = useMemo(() => {
 		const needle = search.toLowerCase();
-		const tables = search
-			? schema.filter((table) => fuzzyMultiMatch(needle, table.schema.name))
-			: schema;
-
-		return sort(tables, (table) => {
-			const variant = getTableVariant(table);
-			const pinned = pinnedTables.includes(table.schema.name);
-
-			return VARIANT_ORDER.indexOf(variant) - (pinned ? 999 : 0);
-		});
-	}, [pinnedTables, schema, search]);
-
-	const togglePinned = useStable((table: string) => {
-		if (connection && table) {
-			toggleTablePin(connection, table);
-		}
-	});
-
-	const removeTable = useConfirmation({
-		message:
-			"You are about to remove this table and all data contained within it. This action cannot be undone.",
-		confirmText: "Remove",
-		skippable: true,
-		onConfirm: async (table: string) => {
-			await executeQuery(`REMOVE TABLE ${escapeIdent(table)}`);
-			await syncConnectionSchema({
-				tables: [table],
-			});
-
-			if (activeTable === table) {
-				onTableSelect("");
-			}
-		},
-	});
-
-	const clearTable = useConfirmation({
-		message: "You are about to clear all records in this table. This action cannot be undone.",
-		confirmText: "Clear",
-		skippable: true,
-		onConfirm: async (table: string) => {
-			await executeQuery(`DELETE ${escapeIdent(table)}`);
-			RecordsChangedEvent.dispatch(null);
-		},
-	});
+		const matching = search
+			? tables.filter((table) => fuzzyMultiMatch(needle, table.name))
+			: tables;
+		const rank = (table: TableEntry) => table.order - (pinned.includes(table.name) ? 999 : 0);
+		return [...matching].sort((a, b) => rank(a) - rank(b));
+	}, [pinned, tables, search]);
 
 	return (
 		<ContentPane
@@ -123,13 +84,13 @@ export function TablesPane({
 			icon={icon}
 			style={{ flexShrink: 0 }}
 			infoSection={
-				schema.length > 0 && (
+				tables.length > 0 && (
 					<Badge
 						bg="var(--mantine-color-body)"
 						radius="sm"
 						c="inherit"
 					>
-						{schema.length}
+						{tables.length}
 					</Badge>
 				)
 			}
@@ -144,13 +105,15 @@ export function TablesPane({
 							<Icon path={iconChevronLeft} />
 						</ActionButton>
 					)}
-					<ActionButton
-						label="New table"
-						onClick={openTableCreator}
-						disabled={!isConnected}
-					>
-						<Icon path={iconPlus} />
-					</ActionButton>
+					{newTable && (
+						<ActionButton
+							label={newTable.label}
+							onClick={newTable.onClick}
+							disabled={newTable.disabled}
+						>
+							<Icon path={iconPlus} />
+						</ActionButton>
+					)}
 				</>
 			}
 		>
@@ -162,16 +125,12 @@ export function TablesPane({
 				bottom={12}
 				gap={0}
 			>
-				<ScrollArea
-					classNames={{
-						viewport: classes.scroller,
-					}}
-				>
+				<ScrollArea classNames={{ viewport: classes.scroller }}>
 					<Stack
 						gap="xs"
 						pb="md"
 					>
-						{isConnected && schema.length > 0 && (
+						{searchable && tables.length > 0 && (
 							<TextInput
 								placeholder="Search tables..."
 								leftSection={<Icon path={iconSearch} />}
@@ -183,73 +142,36 @@ export function TablesPane({
 							/>
 						)}
 
-						{isConnected ? (
-							tablesFiltered.length === 0 && (
-								<Text
-									c="obsidian"
-									ta="center"
-									mt="lg"
-								>
-									{hasAccess ? "No tables found" : "Unsupported auth mode"}
-								</Text>
-							)
-						) : (
+						{filtered.length === 0 && (
 							<Text
 								c="obsidian"
 								ta="center"
 								mt="lg"
 							>
-								Not connected
+								{emptyText}
 							</Text>
 						)}
 
-						{tablesFiltered.map((table) => {
-							const isActive = activeTable === table.schema.name;
-							const isPinned = pinnedTables.includes(table.schema.name);
-							const variant = getTableVariant(table);
-
+						{filtered.map((table) => {
+							const isPinned = pinned.includes(table.name);
+							const after = onTableActions?.(table.name) ?? [];
 							return (
 								<Entry
-									key={table.schema.name}
-									isActive={isActive}
-									onClick={() => onTableSelect(table.schema.name)}
+									key={table.name}
+									isActive={activeTable === table.name}
+									onClick={() => onTableSelect(table.name)}
 									onContextMenu={showContextMenu([
-										...(onTableContextMenu?.(table.schema.name) || []),
-										{
-											key: "divider-1",
-										},
+										...(onTableContextMenu?.(table.name) ?? []),
+										{ key: "divider-1" },
 										{
 											key: "pin",
 											title: isPinned ? "Unpin table" : "Pin table",
 											icon: <Icon path={isPinned ? iconPinOff : iconPin} />,
-											onClick: () => togglePinned(table.schema.name),
+											onClick: () => onTogglePin(table.name),
 										},
-										{
-											key: "definition",
-											title: "Show definition",
-											icon: <Icon path={iconAPI} />,
-											onClick: () =>
-												showTableDefinitionModal(table.schema.name),
-										},
-										{
-											key: "divider-2",
-										},
-										{
-											key: "clear",
-											title: "Clear table",
-											color: "pink.7",
-											icon: <Icon path={iconReset} />,
-											onClick: () => clearTable(table.schema.name),
-										},
-										{
-											key: "remove",
-											title: "Remove table",
-											color: "pink.7",
-											icon: <Icon path={iconDelete} />,
-											onClick: () => removeTable(table.schema.name),
-										},
+										...after,
 									])}
-									leftSection={<Icon path={TABLE_VARIANT_ICONS[variant]} />}
+									leftSection={<Icon path={table.icon} />}
 									rightSection={
 										isPinned && (
 											<Icon
@@ -261,12 +183,10 @@ export function TablesPane({
 									}
 								>
 									<Text
-										style={{
-											textOverflow: "ellipsis",
-											overflow: "hidden",
-										}}
+										title={table.description}
+										style={{ textOverflow: "ellipsis", overflow: "hidden" }}
 									>
-										{table.schema.name}
+										{table.name}
 									</Text>
 								</Entry>
 							);

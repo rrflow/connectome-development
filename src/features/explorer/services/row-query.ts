@@ -1,7 +1,7 @@
 /**
- * The rrflowQL source that reads the rows of each table model. This is the
- * same grammar the Data models view runs (`models/models-tab.tsx`); the engine
- * still parses, authorizes and budgets every query.
+ * The rrflowQL source that reads the rows of each table model, and the read
+ * the Explorer runs for a table. The engine still parses, authorizes and
+ * budgets every query.
  */
 const ROW_SOURCES: Record<string, string> = {
 	document: "record",
@@ -20,8 +20,12 @@ const ROW_SOURCES: Record<string, string> = {
 /** Sources the schema must register on a table before its rows can be read. */
 const REGISTERED_SOURCES = new Set(["record", "relation", "event"]);
 
-/** Most rows one read asks for; the engine's own query budget still applies. */
-export const TABLE_ROW_LIMIT = 50;
+/**
+ * Most rows one read holds. rrflowQL has no ORDER BY, OFFSET or COUNT, so the
+ * Explorer pages, sorts and counts within this read, in identity order, and
+ * says so when the table holds more.
+ */
+export const READ_LIMIT = 1000;
 
 /** A name the query grammar accepts unquoted. */
 const QUERYABLE_NAME = /^[A-Za-z_][A-Za-z0-9_-]*$/;
@@ -39,7 +43,17 @@ export function isQueryableName(name: string): boolean {
 	return QUERYABLE_NAME.test(name);
 }
 
-/** The current rows of one table, as of now, at the newest committed state. */
-export function tableRowsQuery(source: string, table: string): string {
-	return `FROM ${source}:${table} AT VALID ${Date.now()} KNOWN HEAD PROJECT * LIMIT ${TABLE_ROW_LIMIT}`;
+/**
+ * A table's current rows, at the newest committed state, narrowed by a
+ * `filter` written as rrflowQL's WHERE condition.
+ */
+export function tableRowsQuery(
+	source: string,
+	table: string,
+	filter = "",
+	limit = READ_LIMIT,
+	now = Date.now(),
+): string {
+	const where = filter.trim() ? ` WHERE ${filter.trim()}` : "";
+	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where} PROJECT * LIMIT ${limit}`;
 }

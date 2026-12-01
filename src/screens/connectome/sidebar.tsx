@@ -39,7 +39,7 @@ const GLOBAL_NAVIGATION: GlobalPage[][] = [["/overview"], ["/mini/new"]];
 
 const VIEW_NAVIGATION: ViewPage[][] = [
 	["migrations"],
-	["explorer", "graphql"],
+	["graphql"],
 	["designer", "authentication", "parameters", "functions"],
 	["documentation"],
 ];

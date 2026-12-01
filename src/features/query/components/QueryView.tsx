@@ -18,13 +18,13 @@ import { useIntent } from "~/hooks/app/routing";
 import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { useEventSubscription } from "~/hooks/state/event";
 import { useStable } from "~/hooks/state/stable";
+import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import { iconCheck } from "~/shared/assets/icons";
 import type { SavedQuery } from "~/shared/types";
 import { SetQueryEvent } from "~/shared/util/platform/global-events";
 import { newId, ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { useFillHeight } from "../hooks/useFillHeight";
 import {
 	type QueryWorkspace,
 	QueryWorkspaceContext,
@@ -36,7 +36,6 @@ import { useStarterTabs } from "../hooks/useStarterTabs";
 import { executeTab } from "../services/execute";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { QueryPane } from "./QueryPane";
-import { RecordInspector } from "./RecordInspector";
 import { SavesDrawer } from "./SavesDrawer";
 import { TabsPane } from "./TabsPane";
 import { VariablesPane } from "./VariablesPane";
@@ -336,7 +335,6 @@ function QueryConsole() {
 					</Stack>
 				</Form>
 			</Modal>
-			<RecordInspector />
 		</Box>
 	);
 }

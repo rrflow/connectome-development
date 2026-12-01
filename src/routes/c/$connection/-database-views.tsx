@@ -5,7 +5,6 @@ import { AppRedirect } from "~/components/AppLink";
 import AuthenticationView from "~/features/authentication/AuthenticationView";
 import DesignerView from "~/features/designer/DesignerView";
 import DocumentationView from "~/features/documentation/DocumentationView";
-import { ExplorerView } from "~/features/explorer";
 import FunctionsView from "~/features/functions/FunctionsView";
 import GraphqlView from "~/features/graphql/GraphqlView";
 import MigrationView from "~/features/migration/MigrationView";
@@ -21,7 +20,6 @@ const PORTAL_OPTIONS = {
 };
 
 const VIEW_PORTALS: Record<ViewPage, HtmlPortalNode> = {
-	explorer: createHtmlPortalNode(PORTAL_OPTIONS),
 	graphql: createHtmlPortalNode(PORTAL_OPTIONS),
 	designer: createHtmlPortalNode(PORTAL_OPTIONS),
 	authentication: createHtmlPortalNode(PORTAL_OPTIONS),
@@ -32,7 +30,6 @@ const VIEW_PORTALS: Record<ViewPage, HtmlPortalNode> = {
 };
 
 const VIEW_COMPONENTS: Record<ViewPage, FC> = {
-	explorer: memo(ExplorerView),
 	graphql: memo(GraphqlView),
 	designer: memo(DesignerView),
 	authentication: memo(AuthenticationView),

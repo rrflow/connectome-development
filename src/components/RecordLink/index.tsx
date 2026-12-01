@@ -1,61 +1,75 @@
-import { type BoxProps, type ElementProps, Group } from "@mantine/core";
+import { type BoxProps, type ElementProps, Group, Text } from "@mantine/core";
 import type { MouseEvent } from "react";
-import { useEffect, useState } from "react";
 import { Icon } from "~/components/Icon";
-import { getRRFlowQL } from "~/connection/connection";
-import { useStable } from "~/hooks/state/stable";
-import { useInspector } from "~/providers/Inspector";
+import { useInspector } from "~/providers/Inspector/store";
+import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import { iconArrowUpRight } from "~/shared/assets/icons";
-import type { RecordId } from "~/vendor/rrflow-client";
-import { HighlightedText } from "../HighlightedText";
 
 export interface RecordLinkProps extends BoxProps, ElementProps<"div"> {
-	value: RecordId;
+	/** The record, or the `kind:id` / `record:kind:id` text that names one. */
+	value: RecordReference | string;
 	withOpen?: boolean;
 }
 
+/** A record's `kind:id`, which opens the record in the inspector. */
 export function RecordLink({ value, withOpen, ...rest }: RecordLinkProps) {
-	const { inspect } = useInspector();
-	const [recordText, setRecordText] = useState("");
+	const reference = typeof value === "string" ? parseReference(value) : value;
+	const opens = withOpen !== false && reference !== null;
 
-	useEffect(() => {
-		let cancelled = false;
-
-		const format = async () => {
-			const result = await getRRFlowQL().formatValue(value);
-			if (!cancelled) {
-				setRecordText(result);
-			}
-		};
-
-		format();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [value]);
-
-	const handleOpen = useStable((e: MouseEvent) => {
-		e.stopPropagation();
-
-		if (withOpen !== false) {
-			inspect(value);
-		}
-	});
+	const open = (event: MouseEvent) => {
+		event.stopPropagation();
+		if (opens && reference) useInspector.getState().inspect(reference);
+	};
 
 	return (
 		<Group
 			{...rest}
 			wrap="nowrap"
-			c="rgb(0, 132, 255)"
 			gap={0}
-			onClick={handleOpen}
-			style={{
-				cursor: withOpen !== false ? "pointer" : undefined,
-			}}
+			ff="monospace"
+			fz="sm"
+			onClick={open}
+			title={opens ? "Open this record in the inspector" : undefined}
+			style={{ cursor: opens ? "pointer" : undefined }}
 		>
-			<HighlightedText language="rrflowql">{recordText}</HighlightedText>
-			{withOpen !== false && <Icon path={iconArrowUpRight} />}
+			{reference ? (
+				<>
+					<Text
+						span
+						inherit
+						c="violet.4"
+					>
+						{reference.kind}
+					</Text>
+					<Text
+						span
+						inherit
+						c="slate"
+					>
+						:
+					</Text>
+					<Text
+						span
+						inherit
+						c="rgb(0, 132, 255)"
+					>
+						{reference.id}
+					</Text>
+				</>
+			) : (
+				<Text
+					span
+					inherit
+				>
+					{String(value)}
+				</Text>
+			)}
+			{opens && (
+				<Icon
+					path={iconArrowUpRight}
+					c="rgb(0, 132, 255)"
+				/>
+			)}
 		</Group>
 	);
 }

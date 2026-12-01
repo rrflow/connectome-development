@@ -2,8 +2,8 @@ import { Box, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { rrflowql } from "~/editor/rrflowql";
+import { useInspector } from "~/providers/Inspector";
 import { referenceLinks } from "../../services/reference-links";
-import { useInspection } from "../../state/inspection";
 import type { QueryRun } from "../../state/results";
 import { type PreviewProps, rowCount, runJson } from "./preview";
 import classes from "./ResultPane.module.scss";
@@ -41,7 +41,7 @@ export function CombinedPreview({ runs, tab }: PreviewProps) {
 	);
 
 	const extensions = useMemo(
-		() => [rrflowql({ script: true }), referenceLinks(useInspection.getState().open)],
+		() => [rrflowql({ script: true }), referenceLinks(useInspector.getState().inspect)],
 		[],
 	);
 
