@@ -5,55 +5,71 @@ import { useMemo } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { useConnectionAndView } from "~/hooks/app/routing";
-import { useConnection } from "~/hooks/connection/connection";
-import { useDatabaseSchema } from "~/hooks/connection/schema";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
+import type { RrdDatabaseView } from "~/rrflow/session";
 import { iconClose, iconPlus, iconSearch, iconTable } from "~/shared/assets/icons";
-import { syncConnectionSchema } from "~/shared/util/connection/schema";
 import { fuzzyMatch } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 
-export async function openGraphLabelEditorModal(callback: () => void) {
-	await syncConnectionSchema();
+/** A record kind that can be labelled, with the properties its records carry. */
+interface LabelKind {
+	name: string;
+	fields: string[];
+}
 
+/** The engine's record kinds, with the properties seen on their records. */
+function labelKinds(schema: RrdDatabaseView | null | undefined): LabelKind[] {
+	if (!schema) return [];
+	return schema.tables
+		.filter((table) => table.model !== "graph_relation")
+		.map((table) => {
+			const fields = new Set<string>();
+			for (const node of schema.graph.nodes) {
+				if (node.kind === table.name) {
+					for (const name of Object.keys(node.properties)) fields.add(name);
+				}
+			}
+			return { name: table.name, fields: [...fields].sort() };
+		});
+}
+
+/** Opens the editor of which properties label each kind's records in the result graph. */
+export function openGraphLabelEditorModal(
+	connection: string,
+	schema: RrdDatabaseView | null | undefined,
+	callback: () => void,
+) {
 	openModal({
 		title: <PrimaryTitle fz={24}>Graph labels</PrimaryTitle>,
 		withCloseButton: true,
 		onClose: callback,
-		children: <GraphLabelEditor />,
+		children: (
+			<GraphLabelEditor
+				connection={connection}
+				kinds={labelKinds(schema)}
+			/>
+		),
 	});
 }
 
-function GraphLabelEditor() {
+function GraphLabelEditor({ connection, kinds }: { connection: string; kinds: LabelKind[] }) {
 	const isLight = useIsLight();
 	const { updateConnection } = useConfigStore.getState();
-	const { tables } = useDatabaseSchema();
 	const [search, setSearch] = useInputState("");
-	const [connection] = useConnectionAndView();
-	const mapping = useConnection((c) => c?.graphLabels ?? {});
-	const id = connection ?? "";
+	const mapping = useConfigStore(
+		(state) => state.connections.find((entry) => entry.id === connection)?.graphLabels ?? {},
+	);
+	const id = connection;
 
 	const unmappedTables = useMemo(() => {
-		return tables.filter((table) => {
-			if (table.schema.name in mapping) {
-				return false;
-			}
-
-			if (table.schema.kind.kind === "RELATION") {
-				return false;
-			}
-
-			return fuzzyMatch(search, table.schema.name);
-		});
-	}, [tables, mapping, search]);
+		return kinds.filter((kind) => !(kind.name in mapping) && fuzzyMatch(search, kind.name));
+	}, [kinds, mapping, search]);
 
 	const mappedTables = useMemo(() => {
 		return Object.entries(mapping)
 			.map(([table, labels]) => {
-				const schema = tables.find((t) => t.schema.name === table);
-				const fields = schema?.fields?.map((f) => f.name) ?? [];
+				const fields = kinds.find((kind) => kind.name === table)?.fields ?? [];
 
 				return {
 					table,
@@ -62,7 +78,7 @@ function GraphLabelEditor() {
 				};
 			})
 			.sort((a, b) => a.table.localeCompare(b.table));
-	}, [mapping, tables]);
+	}, [mapping, kinds]);
 
 	const combobox = useCombobox({
 		onDropdownClose: () => {
@@ -97,8 +113,8 @@ function GraphLabelEditor() {
 	return (
 		<>
 			<Text>
-				Specify one or more properties for each table to use as labels in the node graph.
-				These properties are used for all queries in the active connection.
+				Choose one or more properties for each record kind to label its records in the
+				result graph. These properties are used for all queries in the active connection.
 			</Text>
 			<Stack mt="xl">
 				{mappedTables.length === 0 ? (
@@ -183,19 +199,19 @@ function GraphLabelEditor() {
 					<Combobox.Search
 						value={search}
 						onChange={(event) => setSearch(event.currentTarget.value)}
-						placeholder="Search tables"
+						placeholder="Search record kinds"
 						leftSection={<Icon path={iconSearch} />}
 					/>
 					<Combobox.Options>
 						{unmappedTables.length === 0 ? (
-							<Combobox.Empty>No tables found</Combobox.Empty>
+							<Combobox.Empty>No record kinds found</Combobox.Empty>
 						) : (
 							unmappedTables.map((table) => (
 								<Combobox.Option
-									key={table.schema.name}
-									value={table.schema.name}
+									key={table.name}
+									value={table.name}
 								>
-									{table.schema.name}
+									{table.name}
 								</Combobox.Option>
 							))
 						)}

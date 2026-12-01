@@ -10,19 +10,24 @@ import { Link } from "~/components/Link";
 import { PanelDragger } from "~/components/Pane/dragger";
 import { Spacer } from "~/components/Spacer";
 import { Wordmark } from "~/components/Wordmark";
-import { executeEditorQuery } from "~/editor/languages/query";
 import { ResultPane } from "~/features/query/components/results/ResultPane";
 import { setEditorText } from "~/features/query/services/editor-text";
 import { useSetting } from "~/hooks/app/config";
-import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
-import { useActiveQuery } from "~/hooks/connection/connection";
+import { useIntent } from "~/hooks/app/routing";
 import { useEventSubscription } from "~/hooks/state/event";
 import { useStable } from "~/hooks/state/stable";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import { pictoBrain } from "~/shared/assets/pictograms";
+import { SANDBOX } from "~/shared/config/constants";
 import { SetQueryEvent } from "~/shared/util/platform/global-events";
 import { useConfigStore } from "~/shell/stores/config";
-import { Globals } from "./MiniGlobals";
+import {
+	type QueryWorkspace,
+	QueryWorkspaceContext,
+	useActiveTab,
+} from "../hooks/useQueryWorkspace";
+import { executeTab } from "../services/execute";
+import { useQueryResults } from "../state/results";
 import classes from "./MiniQueryView.module.scss";
 import { QueryPane } from "./QueryPane";
 import { VariablesPane } from "./VariablesPane";
@@ -33,16 +38,37 @@ const QueryPaneLazy = memo(QueryPane);
 const VariablesPaneLazy = memo(VariablesPane);
 const ResultPaneLazy = memo(ResultPane);
 
+/**
+ * The embedded runner has no RRFlow engine it can reach: RRFlow has no browser
+ * deployment yet, and the runner's former in-browser engine was another
+ * database's. It keeps its layout and says so wherever a result would be.
+ */
+const EMBEDDED: QueryWorkspace = {
+	connection: SANDBOX,
+	client: null,
+	sessionKey: "embedded",
+	schema: null,
+	unavailable:
+		"The embedded runner needs an RRFlow engine this page can reach, and RRFlow has no browser deployment yet.",
+};
+
 export function MiniQueryView() {
+	return (
+		<QueryWorkspaceContext.Provider value={EMBEDDED}>
+			<MiniConsole />
+		</QueryWorkspaceContext.Provider>
+	);
+}
+
+function MiniConsole() {
 	const { updateQueryTab } = useConfigStore();
 
 	const [orientation] = useSetting("appearance", "queryOrientation");
 	const [editor, setEditor] = useState(new EditorView());
-	const [variablesValid, setVariablesValid] = useState(true);
-	const [connection] = useConnectionAndView();
+	const connection = EMBEDDED.connection;
 
 	const [selection, setSelection] = useState<SelectionRange>();
-	const active = useActiveQuery();
+	const active = useActiveTab();
 
 	const miniAppearance = adapter instanceof MiniAdapter ? adapter.appearance : "normal";
 	const miniCorners = adapter instanceof MiniAdapter ? adapter.corners : undefined;
@@ -66,9 +92,11 @@ export function MiniQueryView() {
 	const lineNumbers = adapter instanceof MiniAdapter ? adapter.linenumbers : hasLineNumbers;
 
 	useIntent("run-query", () => {
-		if (editor) {
-			executeEditorQuery(editor, true);
-		}
+		if (editor && active) executeTab(EMBEDDED, active, editor, true);
+	});
+
+	useIntent("clear-query-results", () => {
+		if (active) useQueryResults.getState().clear(active.id);
 	});
 
 	useEventSubscription(SetQueryEvent, (query) => {
@@ -85,8 +113,6 @@ export function MiniQueryView() {
 				gap="md"
 				h="100%"
 			>
-				<Globals />
-
 				<InPortal node={switchPortal}>
 					<SegmentedControl
 						data={["Query", "Variables"]}
@@ -124,11 +150,8 @@ export function MiniQueryView() {
 							<Panel minSize={15}>
 								{showVariables ? (
 									<VariablesPaneLazy
-										isValid={variablesValid}
 										switchPortal={switchPortal}
-										setIsValid={setVariablesValid}
 										closeVariables={closeVariables}
-										editor={editor}
 										corners={miniCorners}
 										lineNumbers={lineNumbers}
 									/>
@@ -167,5 +190,3 @@ export function MiniQueryView() {
 		)
 	);
 }
-
-export default MiniQueryView;

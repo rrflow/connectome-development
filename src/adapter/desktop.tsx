@@ -24,7 +24,7 @@ import type {
 	ViewPage,
 } from "~/shared/types";
 import { getSetting, overwriteConfig, watchStore } from "~/shared/util/config/config";
-import { getConnection } from "~/shared/util/connection/connection";
+import { getActiveProjectConnection } from "~/shared/util/connection/connection";
 import { openAndReadFiles, openAndWriteFile } from "~/shared/util/platform/file-system";
 import { NavigateViewEvent } from "~/shared/util/platform/global-events";
 import { dispatchIntent, handleIntentRequest } from "~/shared/util/platform/intents";
@@ -414,12 +414,12 @@ export class DesktopAdapter implements ConnectomeAdapter {
 					continue;
 				}
 
-				const connection = getConnection();
+				const connection = getActiveProjectConnection();
 
 				if (!connection) {
 					showInfo({
-						title: "Connection required",
-						subtitle: "Please open a connection before opening files",
+						title: "Project required",
+						subtitle: "Open a project before opening query files",
 					});
 					return;
 				}
@@ -434,7 +434,7 @@ export class DesktopAdapter implements ConnectomeAdapter {
 					addQueryTab(connection.id, { type: "file", name: name, query: path });
 				}
 
-				NavigateViewEvent.dispatch("query");
+				NavigateViewEvent.dispatch("project-query");
 				await invoke("clear_opened_resources");
 			} else if (Link) {
 				const { host, params } = Link;

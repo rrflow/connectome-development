@@ -3,7 +3,6 @@ export * from "./core/folding";
 export * from "./core/icons";
 export * from "./core/keybinds";
 export * from "./core/keymaps";
-export * from "./core/query-keymaps";
 export * from "./core/theme";
 export * from "./languages/functions";
 export * from "./languages/graphql";

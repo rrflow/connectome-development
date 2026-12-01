@@ -1,6 +1,6 @@
 import { Paper, Stack, Text } from "@mantine/core";
 import type { Admission } from "~/rrflow/configuration";
-import { PolicyDetails } from "./rules";
+import { PolicyDetails } from "~/shared/ui/PolicyDetails";
 
 export function PolicyAdmission({ admission }: { admission: Admission | undefined }) {
 	return (

@@ -26,6 +26,23 @@ export function getActiveConnection() {
 	return null;
 }
 
+/** The project a window path is inside (`/runtime/<id>/…`), if any. */
+export function projectOfPath(path: string): string | null {
+	const [first, id] = path.split("/").filter(Boolean);
+	return first === "runtime" && id ? decodeURIComponent(id) : null;
+}
+
+/** The project the window shows, if any. */
+export function getActiveProject(): string | null {
+	return projectOfPath(location.pathname);
+}
+
+/** The connection of the project the window shows, if any. */
+export function getActiveProjectConnection() {
+	const project = getActiveProject();
+	return project ? getConnectionById(project) : undefined;
+}
+
 /**
  * Returns the currently active connection
  */

@@ -1,6 +1,6 @@
 import type { Update } from "@tauri-apps/plugin-updater";
 import { create } from "zustand";
-import type { ColorScheme, LiveMessage } from "~/shared/types";
+import type { ColorScheme } from "~/shared/types";
 
 export type InterfaceStore = {
 	title: string;
@@ -8,8 +8,6 @@ export type InterfaceStore = {
 	availableUpdate: null | Update;
 	showAvailableUpdate: boolean;
 	showTableCreator: boolean;
-	liveTabs: Set<string>;
-	liveQueryMessages: Record<string, LiveMessage[]>;
 	showAccessSignup: boolean;
 	showChangelogAlert: boolean;
 	hasReadChangelog: boolean;
@@ -20,11 +18,8 @@ export type InterfaceStore = {
 	setColorScheme: (colorScheme: ColorScheme) => void;
 	setAvailableUpdate: (update: Update, alert: boolean) => void;
 	hideAvailableUpdate: () => void;
-	setIsLive: (id: string, live: boolean) => void;
 	openTableCreator: () => void;
 	closeTableCreator: () => void;
-	pushLiveQueryMessage: (id: string, message: LiveMessage) => void;
-	clearLiveQueryMessages: (id: string) => void;
 	openAccessSignup: () => void;
 	closeAccessSignup: () => void;
 	showChangelog: () => void;
@@ -42,8 +37,6 @@ export const useInterfaceStore = create<InterfaceStore>((set) => ({
 	isCreatingConnection: false,
 	editingConnectionId: "",
 	showTableCreator: false,
-	liveTabs: new Set<string>(),
-	liveQueryMessages: {},
 	showAccessSignup: false,
 	showChangelogAlert: false,
 	hasReadChangelog: false,
@@ -79,40 +72,6 @@ export const useInterfaceStore = create<InterfaceStore>((set) => ({
 		set(() => ({
 			showTableCreator: false,
 		})),
-
-	setIsLive: (id, live) =>
-		set((state) => {
-			const liveTabs = new Set(state.liveTabs);
-
-			if (live) {
-				liveTabs.add(id);
-			} else {
-				liveTabs.delete(id);
-			}
-
-			return {
-				liveTabs,
-			};
-		}),
-
-	pushLiveQueryMessage: (id, message) =>
-		set((state) => ({
-			liveQueryMessages: {
-				...state.liveQueryMessages,
-				[id]: [message, ...(state.liveQueryMessages[id] || []).slice(0, 50)],
-			},
-		})),
-
-	clearLiveQueryMessages: (id) =>
-		set((state) => {
-			const liveQueryMessages = { ...state.liveQueryMessages };
-
-			delete liveQueryMessages[id];
-
-			return {
-				liveQueryMessages,
-			};
-		}),
 
 	openAccessSignup: () =>
 		set(() => ({

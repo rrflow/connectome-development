@@ -24,7 +24,7 @@ import { usePagination } from "~/components/Pagination/hook";
 import { ContentPane } from "~/components/Pane";
 import { RecordLink } from "~/components/RecordLink";
 import { executeQuery, executeQueryFirst, getRRFlowQL } from "~/connection/connection";
-import { useConnectionAndView, useConnectionNavigator } from "~/hooks/app/routing";
+import { useConnectionAndView } from "~/hooks/app/routing";
 import { useConnection } from "~/hooks/connection/connection";
 import { useTables } from "~/hooks/connection/schema";
 import { useEventSubscription } from "~/hooks/state/event";
@@ -55,12 +55,11 @@ export interface ExplorerPaneProps {
 }
 
 export function ExplorerPane({ activeTable, onCreateRecord }: ExplorerPaneProps) {
-	const { addQueryTab, updateConnection } = useConfigStore.getState();
+	const { updateConnection } = useConfigStore.getState();
 	const { showContextMenu } = useContextMenu();
 	const explorerTableList = useConnection((c) => c?.explorerTableList);
 	const pagination = usePagination();
 	const [connection] = useConnectionAndView();
-	const navigateConnection = useConnectionNavigator();
 	const schema = useTables().find((t) => t.schema.name === activeTable);
 
 	const allowCreate = schema && getTableVariant(schema) !== "view";
@@ -208,14 +207,6 @@ export function ExplorerPane({ activeTable, onCreateRecord }: ExplorerPaneProps)
 	const onRecordContextMenu = useStable((e: MouseEvent, record: any) => {
 		if (!(record.id instanceof RecordId) || !connection) return;
 
-		const openQuery = (id: RecordId, prefix: string) => {
-			navigateConnection(connection, "query");
-			addQueryTab(connection, {
-				type: "config",
-				query: `${prefix} ${getRRFlowQL().formatValue(id)}`,
-			});
-		};
-
 		showContextMenu([
 			{
 				key: "duplicate",
@@ -254,24 +245,6 @@ export function ExplorerPane({ activeTable, onCreateRecord }: ExplorerPaneProps)
 						subtitle: `Copied ${getRRFlowQL().formatValue(record.id)}`,
 					});
 				},
-			},
-			{
-				key: "divider-2",
-			},
-			{
-				key: "select-query",
-				title: "Use in SELECT query",
-				onClick: () => openQuery(record.id, "SELECT * FROM"),
-			},
-			{
-				key: "update-query",
-				title: "Use in UPDATE query",
-				onClick: () => openQuery(record.id, "UPDATE"),
-			},
-			{
-				key: "delete-query",
-				title: "Use in DELETE query",
-				onClick: () => openQuery(record.id, "DELETE"),
 			},
 			{
 				key: "divider-3",

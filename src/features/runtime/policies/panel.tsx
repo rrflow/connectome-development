@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import type { ConfigurationReply, PreparedPolicy, Settings } from "~/rrflow/configuration";
 import { currentSettings } from "~/rrflow/configuration";
 import type { RrdSessionClient } from "~/rrflow/session";
-import { EffectiveValues, PolicyDetails, PolicyRules } from "./rules";
+import { PolicyDetails } from "~/shared/ui/PolicyDetails";
+import { EffectiveValues, PolicyRules } from "./rules";
 
 type Snapshot = Extract<ConfigurationReply, { kind: "snapshot" }>;
 

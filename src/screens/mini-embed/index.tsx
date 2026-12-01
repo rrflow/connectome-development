@@ -5,6 +5,7 @@ import { Scaffold } from "~/components/Scaffold";
 import { MiniQueryView } from "~/features/query";
 import { useIsLight } from "~/hooks/ui/theme";
 import { CommandsProvider } from "~/providers/Commands";
+import { KeybindListener } from "./KeybindListener";
 
 export function MiniRunScreen() {
 	const { appearance, transparent } = adapter as MiniAdapter;
@@ -22,6 +23,7 @@ export function MiniRunScreen() {
 				}}
 			>
 				<CommandsProvider>
+					<KeybindListener />
 					<MiniQueryView />
 				</CommandsProvider>
 			</Box>

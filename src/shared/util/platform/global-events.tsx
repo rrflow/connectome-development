@@ -1,5 +1,5 @@
 import { createEventBus } from "~/hooks/state/event";
-import type { ViewPage } from "~/shared/types";
+import type { IntentTarget } from "~/shared/types";
 
 /**
  * Invoked after a connection has been established
@@ -29,7 +29,7 @@ export const IntentEvent = createEventBus();
 /**
  * Invoked when the interface should navigate to a new view
  */
-export const NavigateViewEvent = createEventBus<ViewPage>();
+export const NavigateViewEvent = createEventBus<IntentTarget>();
 
 /**
  * Set the query in the currently active query tab

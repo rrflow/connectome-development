@@ -1,16 +1,10 @@
+import { json } from "@codemirror/lang-json";
 import { Accordion, Badge, Center, Group, ScrollArea, Stack, Text } from "@mantine/core";
-import { showNotification } from "@mantine/notifications";
 import { useContextMenu } from "mantine-contextmenu";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
-import { executeQuery } from "~/connection/connection";
-import { rrflowqlRecordLinks } from "~/editor";
-import { rrflowql } from "~/editor/rrflowql";
-import { RelativeTime } from "~/features/query/components/controls/RelativeTime";
-import { useRefreshTimer } from "~/features/query/hooks/useRefreshTimer";
-import { type Formatter, useResultFormatter } from "~/hooks/connection/rrflowql";
-import { useInspector } from "~/providers/Inspector";
+import { plainRow } from "~/rrflow/client/query-values";
 import {
 	iconBroadcastOff,
 	iconBroadcastOn,
@@ -18,202 +12,174 @@ import {
 	iconCopy,
 	iconDelete,
 	iconHammer,
-	iconHelp,
 	iconPlus,
 } from "~/shared/assets/icons";
-import type { LiveMessage } from "~/shared/types";
 import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
-import { useInterfaceStore } from "~/shell/stores/interface";
-import { attemptFormat, type PreviewProps } from "./preview";
+import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
+import { useRefreshTimer } from "../../hooks/useRefreshTimer";
+import { referenceLinks } from "../../services/reference-links";
+import { useInspection } from "../../state/inspection";
+import { type LiveAction, type LiveMessage, useQueryResults } from "../../state/results";
+import { RelativeTime } from "../controls/RelativeTime";
+import type { PreviewProps } from "./preview";
 
-const LIVE_ACTION_COLORS: Record<string, [string, string]> = {
-	CREATE: ["rrflow.3", iconPlus],
-	UPDATE: ["orange", iconHammer],
-	DELETE: ["red", iconDelete],
-	CLOSE: ["obsidian", iconClose],
+const ACTIONS: Record<LiveAction, { label: string; color: string; icon: string }> = {
+	added: { label: "ADDED", color: "rrflow.3", icon: iconPlus },
+	updated: { label: "UPDATED", color: "orange", icon: iconHammer },
+	removed: { label: "REMOVED", color: "red", icon: iconDelete },
+	ended: { label: "ENDED", color: "obsidian", icon: iconClose },
 };
 
-function hasBody(msg: LiveMessage) {
-	return msg.data !== undefined && msg.data !== "killed";
+const NONE: LiveMessage[] = [];
+
+/** What a message carries: the row, the row before and after, or why it ended. */
+function body(message: LiveMessage): string | null {
+	if (message.action === "ended") return message.message ? JSON.stringify(message.message) : null;
+	if (!message.row) return null;
+	if (message.before) {
+		return JSON.stringify(
+			{ before: plainRow(message.before), after: plainRow(message.row) },
+			null,
+			"\t",
+		);
+	}
+	return JSON.stringify(plainRow(message.row), null, "\t");
 }
 
-function killQuery(id: string) {
-	executeQuery("KILL $id", { id });
-
-	showNotification({
-		title: "Query killed",
-		message: "You will no longer receive messages",
-	});
-}
-
-function LiveMessageBody({
-	data,
-	format,
-	extensions,
-}: {
-	data: any;
-	format: Formatter;
-	extensions: any[];
-}) {
-	const [formatted, setFormatted] = useState("");
-
-	useEffect(() => {
-		let cancelled = false;
-
-		const formatData = async () => {
-			const result = await attemptFormat(format, data);
-			if (!cancelled) {
-				setFormatted(result);
-			}
-		};
-
-		formatData();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [data, format]);
-
-	return (
-		<CodeEditor
-			value={formatted}
-			readOnly
-			extensions={extensions}
-		/>
-	);
-}
-
-export function LivePreview({ query, isLive }: PreviewProps) {
-	const messages = useInterfaceStore((s) => s.liveQueryMessages[query.id] || []);
-	const { inspect } = useInspector();
-
+/** The rows followed queries add, update and remove, newest first. */
+export function LivePreview({ tab, isLive }: PreviewProps) {
+	const { client } = useQueryWorkspace();
+	const messages = useQueryResults((state) => state.live[tab.id]?.messages ?? NONE);
 	const { showContextMenu } = useContextMenu();
-	const [format] = useResultFormatter();
-	const extensions = useMemo(() => [rrflowql(), rrflowqlRecordLinks(inspect)], [inspect]);
+	const extensions = useMemo(() => [json(), referenceLinks(useInspection.getState().open)], []);
 
 	useRefreshTimer(30_000);
 
-	return (
-		<>
-			{messages.length > 0 ? (
-				<ScrollArea
-					pos="absolute"
-					top={0}
-					left={12}
-					right={12}
-					bottom={12}
-				>
-					<Accordion
-						styles={{
-							label: {
-								paddingBlock: 8,
-							},
-						}}
-					>
-						{messages.map((msg) => {
-							const [color, icon] = LIVE_ACTION_COLORS[msg.action] || [
-								"obsidian",
-								iconHelp,
-							];
+	if (messages.length === 0) {
+		return (
+			<Center
+				h="100%"
+				c="obsidian"
+			>
+				<Stack>
+					<Icon
+						path={isLive ? iconBroadcastOn : iconBroadcastOff}
+						mx="auto"
+						size="lg"
+					/>
+					{isLive
+						? "Waiting for the followed queries to add, update or remove a row..."
+						: "No query is being followed. Run in Live mode to follow one."}
+					{isLive && (
+						<Badge
+							color="red"
+							mx="auto"
+						>
+							Listening...
+						</Badge>
+					)}
+				</Stack>
+			</Center>
+		);
+	}
 
-							return (
-								<Accordion.Item
-									key={msg.id}
-									value={msg.id}
-								>
-									<Accordion.Control
-										pl="xs"
-										onContextMenu={showContextMenu([
-											{
-												key: "copy",
-												title: "Copy live query id",
-												icon: <Icon path={iconCopy} />,
-												onClick: () =>
-													navigator.clipboard.writeText(msg.queryId),
-											},
-											{
-												key: "kill",
-												title: "Kill live query",
-												icon: <Icon path={iconDelete} />,
-												onClick: () => killQuery(msg.queryId),
-											},
-										])}
+	return (
+		<ScrollArea
+			pos="absolute"
+			top={0}
+			left={12}
+			right={12}
+			bottom={12}
+		>
+			<Accordion styles={{ label: { paddingBlock: 8 } }}>
+				{messages.map((message) => {
+					const action = ACTIONS[message.action];
+					const content = body(message);
+					return (
+						<Accordion.Item
+							key={message.id}
+							value={message.id}
+						>
+							<Accordion.Control
+								pl="xs"
+								onContextMenu={showContextMenu([
+									{
+										key: "copy",
+										title: "Copy the row's identity",
+										icon: <Icon path={iconCopy} />,
+										onClick: () =>
+											navigator.clipboard.writeText(
+												message.row?.identity ?? "",
+											),
+									},
+									{
+										key: "stop",
+										title: `Stop following query ${message.query}`,
+										icon: <Icon path={iconDelete} />,
+										onClick: () => {
+											useQueryResults
+												.getState()
+												.endLive(tab.id, message.handle);
+											client?.closeLive(message.handle);
+										},
+									},
+								])}
+							>
+								<Group>
+									<Badge
+										h={28}
+										color={action.color}
+										variant="light"
+										leftSection={
+											<Icon
+												path={action.icon}
+												c={action.color}
+											/>
+										}
 									>
-										<Group>
-											<Badge
-												h={28}
-												color={color}
-												variant="light"
-												leftSection={
-													<Icon
-														path={icon}
-														c={color}
-													/>
-												}
-											>
-												<Text
-													c={color}
-													fw={700}
-												>
-													{msg.action}
-												</Text>
-											</Badge>
-											<Stack gap={0}>
-												<RelativeTime value={msg.timestamp} />
-												<Text
-													c="obsidian"
-													size="xs"
-												>
+										<Text
+											c={action.color}
+											fw={700}
+										>
+											{action.label}
+										</Text>
+									</Badge>
+									<Stack gap={0}>
+										<RelativeTime value={message.at} />
+										<Text
+											c="obsidian"
+											size="xs"
+										>
+											Query {message.query}
+											{message.row && (
+												<>
+													{" · "}
 													<Text
 														span
 														ff="mono"
 														onFocus={ON_FOCUS_SELECT}
 													>
-														{msg.queryId}
+														{message.row.identity}
 													</Text>
-												</Text>
-											</Stack>
-										</Group>
-									</Accordion.Control>
-									{hasBody(msg) && (
-										<Accordion.Panel>
-											<LiveMessageBody
-												data={msg.data}
-												format={format}
-												extensions={extensions}
-											/>
-										</Accordion.Panel>
-									)}
-								</Accordion.Item>
-							);
-						})}
-					</Accordion>
-				</ScrollArea>
-			) : (
-				<Center
-					h="100%"
-					c="obsidian"
-				>
-					<Stack>
-						<Icon
-							path={isLive ? iconBroadcastOn : iconBroadcastOff}
-							mx="auto"
-							size="lg"
-						/>
-						{isLive
-							? "Waiting for live query messages..."
-							: "No live queries currently active"}
-						{isLive && (
-							<Badge
-								color="red"
-								mx="auto"
-							>
-								Listening...
-							</Badge>
-						)}
-					</Stack>
-				</Center>
-			)}
-		</>
+												</>
+											)}
+										</Text>
+									</Stack>
+								</Group>
+							</Accordion.Control>
+							{content && (
+								<Accordion.Panel>
+									<CodeEditor
+										value={content}
+										readOnly
+										extensions={extensions}
+									/>
+								</Accordion.Panel>
+							)}
+						</Accordion.Item>
+					);
+				})}
+			</Accordion>
+		</ScrollArea>
 	);
 }

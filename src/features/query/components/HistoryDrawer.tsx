@@ -20,8 +20,6 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
 import { setEditorText } from "~/features/query/services/editor-text";
-import { useConnectionAndView } from "~/hooks/app/routing";
-import { useConnection } from "~/hooks/connection/connection";
 import { useStable } from "~/hooks/state/stable";
 import {
 	iconClose,
@@ -33,6 +31,7 @@ import {
 } from "~/shared/assets/icons";
 import type { HistoryQuery } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
+import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 
 const MAX_PREVIEW_LENGTH = 500;
 
@@ -45,7 +44,7 @@ interface HistoryRowProps {
 
 function HistoryRow({ entry, editor, history, onClose }: HistoryRowProps) {
 	const { updateConnection, addQueryTab } = useConfigStore.getState();
-	const [connection] = useConnectionAndView();
+	const { connection } = useQueryWorkspace();
 
 	const handleUseQuery = useStable(() => {
 		if (!connection) return;
@@ -163,9 +162,9 @@ export interface HistoryDrawerProps {
 
 export function HistoryDrawer({ opened, editor, onClose }: HistoryDrawerProps) {
 	const { updateConnection } = useConfigStore.getState();
-	const [connection] = useConnectionAndView();
+	const { connection } = useQueryWorkspace();
 	const [filterText, setFilterText] = useInputState("");
-	const history = useConnection((c) => c?.queryHistory ?? []);
+	const history = useWorkspaceConnection((c) => c?.queryHistory ?? []);
 
 	const clearHistory = useStable(() => {
 		if (!connection) return;

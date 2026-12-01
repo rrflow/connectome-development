@@ -10,13 +10,12 @@ import { CodeInput } from "~/components/Inputs";
 import { PanelDragger } from "~/components/Pane/dragger";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { executeEditorQuery } from "~/editor/languages/query";
 import { rrflowql } from "~/editor/rrflowql";
 import { ResultPane } from "~/features/query/components/results/ResultPane";
 import { setEditorText } from "~/features/query/services/editor-text";
 import { useSetting } from "~/hooks/app/config";
-import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
-import { useActiveQuery, useConnection, useSavedQueryTags } from "~/hooks/connection/connection";
+import { useIntent } from "~/hooks/app/routing";
+import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { useEventSubscription } from "~/hooks/state/event";
 import { useStable } from "~/hooks/state/stable";
 import { usePanelMinSize } from "~/hooks/ui/panels";
@@ -25,8 +24,19 @@ import type { SavedQuery } from "~/shared/types";
 import { SetQueryEvent } from "~/shared/util/platform/global-events";
 import { newId, ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
+import { useFillHeight } from "../hooks/useFillHeight";
+import {
+	type QueryWorkspace,
+	QueryWorkspaceContext,
+	useActiveTab,
+	useQueryWorkspace,
+	useWorkspaceConnection,
+} from "../hooks/useQueryWorkspace";
+import { useStarterTabs } from "../hooks/useStarterTabs";
+import { executeTab } from "../services/execute";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { QueryPane } from "./QueryPane";
+import { RecordInspector } from "./RecordInspector";
 import { SavesDrawer } from "./SavesDrawer";
 import { TabsPane } from "./TabsPane";
 import { VariablesPane } from "./VariablesPane";
@@ -35,14 +45,23 @@ const QueryPaneLazy = memo(QueryPane);
 const VariablesPaneLazy = memo(VariablesPane);
 const ResultPaneLazy = memo(ResultPane);
 
-export function QueryView() {
-	const { saveQuery, updateQueryTab } = useConfigStore.getState();
-	const queryTabList = useConnection((c) => c?.queryTabList);
+/** The Query view over the workspace it is given. */
+export function QueryView({ workspace }: { workspace: QueryWorkspace }) {
+	return (
+		<QueryWorkspaceContext.Provider value={workspace}>
+			<QueryConsole />
+		</QueryWorkspaceContext.Provider>
+	);
+}
 
-	const [connection] = useConnectionAndView();
+function QueryConsole() {
+	const workspace = useQueryWorkspace();
+	const { saveQuery, updateQueryTab } = useConfigStore.getState();
+	const queryTabList = useWorkspaceConnection((c) => c?.queryTabList);
+	const { connection } = workspace;
+	useStarterTabs();
 	const [orientation] = useSetting("appearance", "queryOrientation");
 	const [editor, setEditor] = useState(new EditorView());
-	const [variablesValid, setVariablesValid] = useState(true);
 
 	const [showHistory, showHistoryHandle] = useDisclosure();
 	const [showSaved, showSavedHandle] = useDisclosure();
@@ -51,7 +70,7 @@ export function QueryView() {
 	const [selection, setSelection] = useState<SelectionRange>();
 
 	const tags = useSavedQueryTags();
-	const active = useActiveQuery();
+	const active = useActiveTab();
 
 	const [isSaving, isSavingHandle] = useDisclosure();
 	const [editingId, setEditingId] = useState("");
@@ -122,8 +141,8 @@ export function QueryView() {
 	useIntent("toggle-variables", () => setShowVariables(!showVariables));
 
 	useIntent("run-query", () => {
-		if (editor) {
-			executeEditorQuery(editor, allowSelectionExecution);
+		if (editor && active) {
+			executeTab(workspace, active, editor, allowSelectionExecution);
 		}
 	});
 
@@ -133,6 +152,7 @@ export function QueryView() {
 		}
 	});
 
+	const [fillRef, fillHeight] = useFillHeight<HTMLDivElement>();
 	const [minSidebarSize, rootRef] = usePanelMinSize(275);
 	const [minResultHeight, wrapperRef] = usePanelMinSize(48, "height");
 
@@ -172,11 +192,8 @@ export function QueryView() {
 									minSize={35}
 								>
 									<VariablesPaneLazy
-										isValid={variablesValid}
-										setIsValid={setVariablesValid}
 										closeVariables={closeVariables}
 										lineNumbers={hasLineNumbers}
-										editor={editor}
 									/>
 								</Panel>
 							</>
@@ -199,13 +216,13 @@ export function QueryView() {
 	);
 
 	return (
-		<>
+		<Box
+			ref={fillRef}
+			h={fillHeight}
+		>
 			<Box
 				h="100%"
 				ref={rootRef}
-				pr="lg"
-				pb="lg"
-				pl={{ base: "lg", md: 0 }}
 			>
 				<PanelGroup
 					direction="horizontal"
@@ -293,8 +310,8 @@ export function QueryView() {
 								value={saveContent}
 								onChange={setSaveContent}
 								multiline
-								placeholder="SELECT * FROM something..."
-								extensions={[rrflowql()]}
+								placeholder="FROM record:document AT VALID 0 KNOWN HEAD PROJECT *"
+								extensions={[rrflowql({ script: true })]}
 							/>
 						)}
 
@@ -319,8 +336,7 @@ export function QueryView() {
 					</Stack>
 				</Form>
 			</Modal>
-		</>
+			<RecordInspector />
+		</Box>
 	);
 }
-
-export default QueryView;

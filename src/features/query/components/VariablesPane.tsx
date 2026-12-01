@@ -1,88 +1,55 @@
+import { json } from "@codemirror/lang-json";
 import { Prec } from "@codemirror/state";
-import { type EditorView, keymap } from "@codemirror/view";
-import { Badge, Group } from "@mantine/core";
-import { useEffect, useMemo, useState } from "react";
+import { keymap } from "@codemirror/view";
+import { Badge, Group, Text, Tooltip } from "@mantine/core";
+import { useMemo } from "react";
 import { type HtmlPortalNode, OutPortal } from "react-reverse-portal";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
-import { getRRFlowQL } from "~/connection/connection";
-import { rrflowqlLinting, runQueryKeymap } from "~/editor";
-import { queryEditorField, setQueryEditor } from "~/editor/languages/query";
-import { rrflowql } from "~/editor/rrflowql";
-import { useConnectionAndView } from "~/hooks/app/routing";
-import { useActiveQuery } from "~/hooks/connection/connection";
 import { useDebouncedFunction } from "~/hooks/state/debounce";
 import { useStable } from "~/hooks/state/stable";
+import { parseParameters } from "~/rrflow/client/query-parameters";
 import { iconClose, iconDollar, iconReset } from "~/shared/assets/icons";
 import { useConfigStore } from "~/shell/stores/config";
+import { useActiveTab, useQueryWorkspace } from "../hooks/useQueryWorkspace";
 
 export interface VariablesPaneProps {
-	isValid: boolean;
 	switchPortal?: HtmlPortalNode<any>;
 	corners?: string;
 	lineNumbers: boolean;
-	editor: EditorView;
-	setIsValid: (isValid: boolean) => void;
 	closeVariables: () => void;
 }
 
+/**
+ * The values the script's `$name` parameters stand for, as one JSON object.
+ * Each query is sent the ones it names; the engine says which types it takes.
+ */
 export function VariablesPane({
-	isValid,
 	switchPortal,
 	corners,
 	lineNumbers,
-	editor,
-	setIsValid,
 	closeVariables,
 }: VariablesPaneProps) {
 	const { updateQueryTab } = useConfigStore.getState();
-	const [connection] = useConnectionAndView();
-	const activeTab = useActiveQuery();
+	const workspace = useQueryWorkspace();
+	const activeTab = useActiveTab();
+	const parsed = useMemo(() => parseParameters(activeTab?.variables ?? ""), [activeTab]);
 
-	const [variableEditor, setVariableEditor] = useState<EditorView | null>(null);
-
-	const setVariables = useDebouncedFunction(async (content: string | undefined) => {
-		if (!activeTab || !connection) return;
-
-		const json = content || "";
-
-		updateQueryTab(connection, {
-			id: activeTab.id,
-			variables: json,
-		});
-
-		try {
-			const parsed = await getRRFlowQL().parseValue(json);
-
-			if (typeof parsed !== "object" || Array.isArray(parsed)) {
-				throw new TypeError("Must be object");
-			}
-
-			setIsValid(true);
-		} catch {
-			setIsValid(false);
-		}
+	const setVariables = useDebouncedFunction((content: string | undefined) => {
+		if (!activeTab) return;
+		updateQueryTab(workspace.connection, { id: activeTab.id, variables: content || "" });
 	}, 50);
 
-	const clearVariables = useStable(() => {
-		if (!activeTab || !connection) return;
-		setVariables("{}");
-	});
-
-	useEffect(() => {
-		if (variableEditor && editor) {
-			setQueryEditor(variableEditor, editor);
-		}
-	}, [variableEditor, editor]);
+	const clearVariables = useStable(() => setVariables("{}"));
 
 	const extensions = useMemo(
 		() => [
-			rrflowql(),
-			rrflowqlLinting(),
-			queryEditorField,
-			Prec.high(keymap.of(runQueryKeymap)),
+			json(),
+			// Mod-Enter runs through the window's "Run query" command, wherever focus is;
+			// here it only stops the base keymap inserting a blank line.
+			Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => true }])),
 		],
 		[],
 	);
@@ -97,13 +64,26 @@ export function VariablesPane({
 					<OutPortal node={switchPortal} />
 				) : (
 					<Group gap="xs">
-						{!isValid && (
+						{parsed.ok ? (
 							<Badge
-								color="red"
 								variant="light"
+								color="slate"
 							>
-								Invalid syntax
+								{Object.keys(parsed.parameters).length} sent with each run
 							</Badge>
+						) : (
+							<Tooltip
+								label={parsed.error}
+								multiline
+								maw={320}
+							>
+								<Badge
+									color="red"
+									variant="light"
+								>
+									Not sent: cannot be read
+								</Badge>
+							</Tooltip>
 						)}
 						<ActionButton
 							color="obsidian"
@@ -126,10 +106,29 @@ export function VariablesPane({
 			<CodeEditor
 				value={activeTab?.variables || ""}
 				onChange={setVariables}
-				onMount={setVariableEditor}
 				lineNumbers={lineNumbers}
 				extensions={extensions}
 			/>
+			{!parsed.ok && (
+				<Text
+					fz="xs"
+					c="red"
+					px="sm"
+					pb="xs"
+				>
+					The variables cannot be read, so nothing will run: {parsed.error}
+				</Text>
+			)}
+			<Text
+				fz="xs"
+				c="slate"
+				px="sm"
+				pb="xs"
+			>
+				One JSON object; each name is a parameter a query writes as $name. A whole number is
+				sent unsigned when zero or more and as an integer when negative; write{" "}
+				{'{ "type": "integer", "value": 5 }'} to choose the type yourself.
+			</Text>
 		</ContentPane>
 	);
 }

@@ -1,30 +1,20 @@
 import { compareVersions } from "compare-versions";
 import { adapter } from "~/adapter";
-import { hasCompletedOnboarding } from "~/hooks/ui/onboarding";
-import { MAX_HISTORY_QUERY_LENGTH, SANDBOX } from "~/shared/config/constants";
+import { SANDBOX } from "~/shared/config/constants";
 import type {
 	Authentication,
 	Connection,
-	Protocol,
 	QueryResponse,
 	SchemaInfoKV,
 	SchemaInfoNS,
 } from "~/shared/types";
 import { getSetting } from "~/shared/util/config/config";
-import { createBaseQuery } from "~/shared/util/config/defaults";
 import {
 	getActiveConnection,
 	getAuthDB,
 	getAuthNS,
 	getConnection,
 } from "~/shared/util/connection/connection";
-import {
-	RRFLOW_START_BASICS,
-	RRFLOW_START_GRAPH_V2,
-	RRFLOW_START_GRAPH_V3,
-	RRFLOW_START_VECTOR_V2,
-	RRFLOW_START_VECTOR_V3,
-} from "~/shared/util/connection/dataset";
 import { syncConnectionSchema } from "~/shared/util/connection/schema";
 import {
 	ActivateDatabaseEvent,
@@ -37,7 +27,6 @@ import {
 	__throw,
 	connectionUri,
 	exposeDebug,
-	newId,
 	showErrorNotification,
 	showWarning,
 } from "~/shared/util/text/helpers";
@@ -45,7 +34,6 @@ import { parseIdent } from "~/shared/util/text/language";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { State, useDatabaseStore } from "~/stores/database";
-import { useQueryStore } from "~/stores/query";
 import {
 	type AccessRecordAuth,
 	Features,
@@ -54,7 +42,6 @@ import {
 	SqlExportOptions,
 	SystemAuth,
 	UnsupportedVersionError,
-	Uuid,
 } from "~/vendor/rrflow-client";
 import { composeAuthentication, getVersionTimeout } from "./helpers";
 import { createRRFlow } from "./rrflow";
@@ -62,10 +49,6 @@ import { createRRFlow } from "./rrflow";
 export interface ConnectOptions {
 	connection?: Connection;
 	isRetry?: boolean;
-}
-
-export interface UserQueryOptions {
-	override?: string;
 }
 
 export interface GraphqlResponse {
@@ -78,21 +61,14 @@ let openedConnection: Connection;
 let instance = new RRFlow();
 let rrflowql: RRFlowQL | null = null;
 
-const LQ_SUPPORTED = new Set<Protocol>(["ws", "wss", "mem", "indxdb"]);
-const LIVE_QUERIES = new Map<string, Set<Uuid>>();
-
 /**
  * Open a new connection to the data
  *
  * @param options Connection options
  */
 export async function openConnection(options?: ConnectOptions) {
-	const params = new URLSearchParams(location.search);
 	const currentConnection = getConnection();
-	const hasCompletedSandboxOnboarding = hasCompletedOnboarding("sandbox");
 	const connection = options?.connection || currentConnection;
-
-	const { settings, updateConnection } = useConfigStore.getState();
 
 	if (!connection) {
 		throw new Error("No connection available");
@@ -203,47 +179,6 @@ export async function openConnection(options?: ConnectOptions) {
 				DEFINE NAMESPACE OVERWRITE sandbox;
 				DEFINE DATABASE OVERWRITE sandbox ${strictSandbox ? "STRICT" : ""};
 			`);
-
-			if (!hasCompletedSandboxOnboarding && adapter.isSampleSandboxEnabled) {
-				const queries = [RRFLOW_START_BASICS];
-
-				const canUse30Queries = compareVersions(version, "3.0.0") >= 0;
-
-				if (canUse30Queries) {
-					queries.push(RRFLOW_START_GRAPH_V3);
-					queries.push(RRFLOW_START_VECTOR_V3);
-				} else {
-					queries.push(RRFLOW_START_GRAPH_V2);
-					queries.push(RRFLOW_START_VECTOR_V2);
-				}
-
-				const configs = queries.map((query) => ({
-					...createBaseQuery(settings, "config"),
-					name: query.name,
-					query: query.query,
-				}));
-
-				// Clear empty queries and existing sample queries
-				const existingQueries = connection.queries.filter(
-					(it) =>
-						it.query.length > 0 &&
-						![
-							RRFLOW_START_BASICS.name,
-							RRFLOW_START_GRAPH_V2.name,
-							RRFLOW_START_GRAPH_V3.name,
-							RRFLOW_START_VECTOR_V2.name,
-							RRFLOW_START_VECTOR_V3.name,
-						].includes(it.name ?? ""),
-				);
-
-				updateConnection({
-					id: connection.id,
-					activeQuery: configs[0].id,
-					queries: [...configs, ...existingQueries],
-				});
-
-				params.delete("queries");
-			}
 		} else {
 			await activateDatabase(namespace, database);
 		}
@@ -429,122 +364,6 @@ export async function executeQuerySingle<T = any>(
 	throw new Error(result);
 }
 
-/**
- * Execute a query against the active connection
- *
- * @param options Query options
- */
-export async function executeUserQuery(options?: UserQueryOptions) {
-	const { setIsLive, pushLiveQueryMessage, clearLiveQueryMessages } =
-		useInterfaceStore.getState();
-	const { setQueryActive, currentState, setQueryResponse } = useDatabaseStore.getState();
-	const { addHistoryEntry } = useConfigStore.getState();
-	const connection = getConnection();
-
-	if (!connection || currentState !== "connected") {
-		showErrorNotification({
-			title: "Failed to execute",
-			content: "You must be connected to the remote instance",
-		});
-		return;
-	}
-
-	const tabQuery = connection.queries.find((q) => q.id === connection.activeQuery);
-
-	if (!tabQuery) {
-		return;
-	}
-
-	const { id, variables, name } = tabQuery;
-
-	const queryValue = getQueryOr(id, options?.override);
-	const query = (typeof queryValue === "string" ? queryValue : "").trim();
-
-	if (query.length === 0) {
-		return;
-	}
-
-	try {
-		setQueryActive(true);
-
-		let liveIndexes: number[];
-
-		const variablesObject = await getRRFlowQL().parseValue<Record<string, unknown>>(variables);
-		const response = await executeQuery(query, variablesObject);
-
-		try {
-			liveIndexes = await getRRFlowQL().getLiveQueries(query, response);
-		} catch (err: any) {
-			adapter.warn("DB", `Failed to parse live queries: ${err.message}`);
-			liveIndexes = [];
-		}
-
-		if (liveIndexes.length > 0 && !LQ_SUPPORTED.has(connection.authentication.protocol)) {
-			showErrorNotification({
-				title: "Live queries unsupported",
-				content:
-					"Unfortunately live queries are not supported in the active connection protocol",
-			});
-		}
-
-		const liveIds = liveIndexes.flatMap((idx) => {
-			const res = response[idx];
-
-			if (!res.success || !(res.result instanceof Uuid)) {
-				return [];
-			}
-
-			return [res.result];
-		});
-
-		cancelLiveQueries(id);
-		clearLiveQueryMessages(id);
-		setIsLive(id, liveIds.length > 0);
-
-		LIVE_QUERIES.set(id, new Set(liveIds));
-
-		for (const queryId of liveIds) {
-			const subscription = await instance.liveOf(queryId);
-
-			subscription.subscribe(({ action, value }) => {
-				pushLiveQueryMessage(id, {
-					id: newId(),
-					queryId: queryId.toString(),
-					action,
-					data: value,
-					timestamp: Date.now(),
-				});
-			});
-		}
-
-		setQueryResponse(id, response);
-
-		if (query.length <= MAX_HISTORY_QUERY_LENGTH) {
-			addHistoryEntry(connection.id, {
-				id: newId(),
-				query: query,
-				timestamp: Date.now(),
-				origin: name,
-			});
-		}
-	} catch (err: any) {
-		showErrorNotification({
-			title: "Failed to execute",
-			content: err,
-		});
-	} finally {
-		setQueryActive(false);
-	}
-}
-
-function getQueryOr(id: string, override?: string) {
-	if (override) {
-		return override;
-	}
-
-	return useQueryStore.getState().queryState[id]?.doc ?? "";
-}
-
 function isGraphqlSupportedError(err: string) {
 	return (
 		err.includes("Method not found") ||
@@ -651,21 +470,6 @@ export async function executeGraphql(
 	} finally {
 		setGraphqlQueryActive(false);
 	}
-}
-
-/**
- * Cancel the active live queries for the given query ID
- */
-export function cancelLiveQueries(tab: string) {
-	const { setIsLive } = useInterfaceStore.getState();
-
-	for (const id of LIVE_QUERIES.get(tab) || []) {
-		instance.liveOf(id).then((live) => {
-			live.kill();
-		});
-	}
-
-	setIsLive(tab, false);
 }
 
 /**
@@ -818,16 +622,12 @@ export function isStreamingSupported() {
  * any temporary state.
  */
 export function resetConnection() {
-	const { clearQueryResponse, clearGraphqlResponse } = useDatabaseStore.getState();
+	const { clearGraphqlResponse } = useDatabaseStore.getState();
 	const connection = getConnection();
 
 	openConnection();
 
 	if (connection) {
-		for (const query of connection.queries) {
-			clearQueryResponse(query.id);
-		}
-
 		clearGraphqlResponse(connection.id);
 	}
 }

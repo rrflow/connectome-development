@@ -1,28 +1,19 @@
 import { adapter } from "~/adapter";
 import { DesktopAdapter } from "~/adapter/desktop";
 import type { QueryTab } from "~/shared/types";
-import { getActiveConnection } from "~/shared/util/connection/connection";
 import { showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 
 export interface SaveStrategy {
 	read: (tab: QueryTab) => Result<string>;
-	write: (tab: QueryTab, query: string) => unknown;
+	write: (connection: string, tab: QueryTab, query: string) => unknown;
 }
 
 // Strategy for saving and reading the query from the config store
 const CONFIG_STRATEGY: SaveStrategy = {
 	read: (tab) => tab.query,
-	write: (tab, query) => {
-		const { updateQueryTab } = useConfigStore.getState();
-		const connection = getActiveConnection();
-
-		if (connection) {
-			updateQueryTab(connection, {
-				id: tab.id,
-				query,
-			});
-		}
+	write: (connection, tab, query) => {
+		useConfigStore.getState().updateQueryTab(connection, { id: tab.id, query });
 	},
 };
 
@@ -46,7 +37,7 @@ const FILE_STRATEGY: SaveStrategy = {
 			return "";
 		}
 	},
-	write: async (tab, query) => {
+	write: async (_connection, tab, query) => {
 		if (!(adapter instanceof DesktopAdapter)) {
 			return;
 		}
@@ -76,6 +67,7 @@ export function readQuery(tab: QueryTab): Result<string> {
 /**
  * Write a query to its destination
  */
-export function writeQuery(tab: QueryTab, query: string) {
-	tab.type === "file" ? FILE_STRATEGY.write(tab, query) : CONFIG_STRATEGY.write(tab, query);
+export function writeQuery(connection: string, tab: QueryTab, query: string) {
+	const strategy = tab.type === "file" ? FILE_STRATEGY : CONFIG_STRATEGY;
+	strategy.write(connection, tab, query);
 }

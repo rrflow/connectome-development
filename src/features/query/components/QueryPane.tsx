@@ -1,9 +1,8 @@
 import { historyField } from "@codemirror/commands";
-import { syntaxTree } from "@codemirror/language";
 import { EditorState, Prec, type SelectionRange } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
 import { Button, Group, HoverCard, Paper, rem, Text, ThemeIcon, Transition } from "@mantine/core";
-import { objectify, trim } from "radash";
+import { trim } from "radash";
 import { useMemo, useRef, useState } from "react";
 import { type HtmlPortalNode, OutPortal } from "react-reverse-portal";
 import { ActionButton } from "~/components/ActionButton";
@@ -11,24 +10,20 @@ import { CodeEditor, StateSnapshot } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { Spacer } from "~/components/Spacer";
-import { getRRFlowQL, tryParseParams } from "~/connection/connection";
+import { rrflowqlRecordLinks } from "~/editor/languages/records";
 import {
-	rrflowqlCustomFunctionCompletion,
+	getScriptQueryRange,
+	readScript,
+	rrflowql,
 	rrflowqlLinting,
-	rrflowqlRecordLinks,
-	rrflowqlTableCompletion,
-	rrflowqlVariableCompletion,
-	runQueryKeymap,
-} from "~/editor";
-import { rrflowql } from "~/editor/rrflowql";
-import { setEditorText } from "~/features/query/services/editor-text";
-import { readQuery, writeQuery } from "~/features/query/services/strategy";
+	rrflowqlParameterCompletion,
+	rrflowqlSourceCompletion,
+} from "~/editor/rrflowql";
 import { useSetting } from "~/hooks/app/config";
-import { useConnectionAndView, useIntent } from "~/hooks/app/routing";
-import { useConnection } from "~/hooks/connection/connection";
+import { useIntent } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
-import { useInspector } from "~/providers/Inspector";
+import { inferParameters, parseParameters, sourceKinds } from "~/rrflow/client/query-parameters";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -41,10 +36,13 @@ import {
 import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
 import { dispatchIntent } from "~/shared/util/platform/intents";
-import { showErrorNotification } from "~/shared/util/text/helpers";
-import { parseVariables } from "~/shared/util/text/language";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
+import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
+import { formatScript } from "../services/format";
+import { parseReference } from "../services/references";
+import { readQuery, writeQuery } from "../services/strategy";
+import { useInspection } from "../state/inspection";
 
 const SERIALIZE = {
 	history: historyField,
@@ -80,9 +78,9 @@ export function QueryPane({
 	const isLight = useIsLight();
 	const { updateQueryTab, updateConnection } = useConfigStore.getState();
 	const { updateQueryState, setQueryValid } = useQueryStore.getState();
-	const { inspect } = useInspector();
-	const [connection] = useConnectionAndView();
-	const queryTabList = useConnection((c) => c?.queryTabList);
+	const workspace = useQueryWorkspace();
+	const { connection, schema } = workspace;
+	const queryTabList = useWorkspaceConnection((c) => c?.queryTabList);
 	const queryStateMap = useQueryStore((s) => s.queryState);
 	const saveTasks = useRef<Map<string, any>>(new Map());
 	const [executionHidden, setExecutionHidden] = useState(false);
@@ -122,73 +120,46 @@ export function QueryPane({
 
 		const newTask = setTimeout(() => {
 			saveTasks.current.delete(id);
-			writeQuery(activeTab, query);
+			writeQuery(connection, activeTab, query);
 		}, 500);
 
 		saveTasks.current.set(id, newTask);
 	});
 
 	const openQueryList = useStable(() => {
-		if (!connection) return;
-
 		updateConnection({
 			id: connection,
 			queryTabList: true,
 		});
 	});
 
-	const handleFormat = useStable(async () => {
-		if (!editor) return;
-
-		try {
-			const document = editor.state.doc;
-			const formatted = hasSelection
-				? document.sliceString(0, selection.from) +
-					(await getRRFlowQL().formatQuery(
-						document.sliceString(selection.from, selection.to),
-					)) +
-					document.sliceString(selection.to)
-				: await getRRFlowQL().formatQuery(document.toString());
-
-			setEditorText(editor, formatted);
-		} catch {
-			showErrorNotification({
-				title: "Failed to format",
-				content: "Your query must be valid to format it",
-			});
-		}
+	// Whitespace only, so formatting never fails; a query with a note inside is left as written.
+	const handleFormat = useStable(() => {
+		if (editor) formatScript(editor, hasSelection ? selection : undefined);
 	});
 
 	const toggleVariables = useStable(() => {
 		setShowVariables(!showVariables);
 	});
 
-	const inferVariables = useStable(async () => {
-		if (!activeTab || !connection) return;
-
-		const tree = syntaxTree(editor.state);
-		const discovered = parseVariables(tree, (from, to) => editor.state.sliceDoc(from, to));
-		const currentVars = await tryParseParams(activeTab.variables);
-
-		const newVars = objectify(
-			discovered,
-			(v) => v,
-			(v) => currentVars[v] ?? "",
-		);
-
-		const mergedVars = {
-			...currentVars,
-			...newVars,
-		};
-		-setShowVariables(true);
-		updateQueryTab(connection, {
-			id: activeTab.id,
-			variables: await getRRFlowQL().formatValue(mergedVars, false, true),
-		});
+	// Adds every $name the script uses that Variables lacks, as null, keeping the rest.
+	const inferVariables = useStable(() => {
+		const script = readScript(editor.state.doc.toString()).masked;
+		const variables = inferParameters(activeTab.variables, script);
+		setShowVariables(true);
+		if (variables !== null) updateQueryTab(connection, { id: activeTab.id, variables });
 	});
 
-	const resolveVariables = useStable(async () => {
-		return Object.keys(await tryParseParams(activeTab.variables));
+	const variableNames = useStable(() => {
+		const parsed = parseParameters(activeTab.variables);
+		return parsed.ok ? Object.keys(parsed.parameters) : [];
+	});
+
+	const kinds = useStable(() => sourceKinds(schema?.tables ?? []));
+
+	const openLink = useStable((link: string) => {
+		const reference = parseReference(link);
+		if (reference) useInspection.getState().open(reference);
 	});
 
 	const updateValid = useStable((status: string) => {
@@ -199,16 +170,31 @@ export function QueryPane({
 
 	const extensions = useMemo(
 		() => [
-			rrflowql(),
-			rrflowqlLinting(updateValid),
-			rrflowqlRecordLinks(inspect),
-			rrflowqlTableCompletion(),
-			rrflowqlVariableCompletion(resolveVariables),
-			rrflowqlCustomFunctionCompletion(),
-			Prec.high(keymap.of(runQueryKeymap)),
+			rrflowql({ script: true }),
+			rrflowqlLinting(updateValid, { script: true }),
+			rrflowqlRecordLinks(openLink),
+			rrflowqlSourceCompletion(kinds),
+			rrflowqlParameterCompletion(variableNames),
+			// Mod-Enter runs through the window's "Run query" command, wherever focus is;
+			// here it only stops the base keymap inserting a blank line.
+			Prec.highest(
+				keymap.of([
+					{ key: "Mod-Enter", run: () => true },
+					{
+						key: "Mod-e",
+						run: (view: EditorView) => {
+							const range = getScriptQueryRange(view, view.state.selection.main.head);
+							if (range)
+								view.dispatch({ selection: { anchor: range[0], head: range[1] } });
+							return true;
+						},
+					},
+				]),
+			),
 			scrollPastEnd(),
 		],
-		[inspect],
+		// Every callback here is stable (useStable), so the extensions are built once.
+		[],
 	);
 
 	useIntent("format-query", handleFormat);

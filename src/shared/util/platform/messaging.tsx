@@ -1,10 +1,11 @@
-import { executeQuery, executeUserQuery } from "~/connection/connection";
+import { executeQuery } from "~/connection/connection";
 import { RESULT_MODES } from "~/shared/config/constants";
 import type { ResultMode } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { getActiveConnection, getActiveQuery } from "../connection/connection";
 import { SetQueryEvent } from "./global-events";
+import { dispatchIntent } from "./intents";
 
 /**
  * Handle incoming window messages
@@ -25,7 +26,6 @@ export function handleWindowMessage(event: MessageEvent) {
 	}
 
 	const { updateQueryTab } = useConfigStore.getState();
-	const { clearQueryResponse } = useDatabaseStore.getState();
 
 	switch (data.action) {
 		case "set_editor": {
@@ -45,7 +45,7 @@ export function handleWindowMessage(event: MessageEvent) {
 			break;
 		}
 		case "clear_response": {
-			clearQueryResponse(active.id);
+			dispatchIntent("clear-query-results");
 			break;
 		}
 		case "set_editor_mode": {
@@ -76,7 +76,7 @@ export function handleWindowMessage(event: MessageEvent) {
 			break;
 		}
 		case "run_query": {
-			executeUserQuery();
+			dispatchIntent("run-query");
 			break;
 		}
 		case "execute_query": {

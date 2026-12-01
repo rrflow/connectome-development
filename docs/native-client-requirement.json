@@ -34,8 +34,6 @@
 		"src/features/explorer/ExplorerPane/hooks.tsx",
 		"src/features/explorer/ExplorerPane/index.tsx",
 		"src/features/migration/MigrationView/organizer.tsx",
-		"src/features/query/components/results/CombinedPreview.tsx",
-		"src/features/query/components/results/GraphPreview.tsx",
 		"src/modals/create-database.tsx",
 		"src/modals/create-namespace.tsx",
 		"src/modals/node-status.tsx",

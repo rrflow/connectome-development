@@ -1,11 +1,19 @@
 import type { CompletionSource } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
 import { type Extension, Prec, StateEffect, StateField } from "@codemirror/state";
-import { EditorView, keymap, ViewPlugin } from "@codemirror/view";
+import { EditorView, type KeyBinding, keymap, ViewPlugin } from "@codemirror/view";
 import { fillAllFieldsCommands, graphqlLanguage, type Position } from "cm6-graphql";
 import { type DocumentNode, type GraphQLSchema, parse } from "graphql";
+import { suggestCompletions } from "../core/commands";
 import { fillGraphqlFields } from "../core/keybinds";
-import { graphqlSuggestions } from "../core/query-keymaps";
+
+/**
+ * A keymap used to suggest GraphQL completions
+ */
+export const graphqlSuggestions: readonly KeyBinding[] = [
+	{ key: "Enter", run: suggestCompletions },
+	{ key: "Shift-(", run: suggestCompletions },
+];
 
 const documentEffect = StateEffect.define<DocumentNode | undefined>();
 

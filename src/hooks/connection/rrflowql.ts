@@ -1,25 +1,6 @@
 import { useDebouncedValue } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import { getRRFlowQL } from "~/connection/connection";
-import type { ResultFormat } from "~/shared/types";
-import { useStable } from "../state/stable";
-import { useActiveQuery } from "./connection";
-
-export type Formatter = (value: any) => Promise<string>;
-
-/**
- * A hook used to format RRFlowQL structures into strings
- */
-export function useResultFormatter(): [Formatter, ResultFormat] {
-	const query = useActiveQuery();
-	const format = query?.resultFormat || "sql";
-
-	const formatter = useStable(async (value: any) => {
-		return await getRRFlowQL().formatValue(value, format === "json", true);
-	});
-
-	return [formatter, format];
-}
 
 /**
  * Returns whether the given value is valid RRFlowQL or not

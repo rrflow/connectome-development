@@ -10,3 +10,4 @@ export {
 	type Token,
 	type TokenKind,
 } from "./scan.ts";
+export { queryAt, readScript, type Script, type ScriptQuery, type ScriptRange } from "./script.ts";

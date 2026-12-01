@@ -1,57 +1,49 @@
-import { Text } from "@mantine/core";
-import { useEffect, useMemo, useState } from "react";
+import { json } from "@codemirror/lang-json";
+import { Stack, Text } from "@mantine/core";
+import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
-import { rrflowqlRecordLinks } from "~/editor";
-import { rrflowql } from "~/editor/rrflowql";
 import { useSetting } from "~/hooks/app/config";
-import { useResultFormatter } from "~/hooks/connection/rrflowql";
-import { useInspector } from "~/providers/Inspector";
-import { attemptFormat, type PreviewProps } from "./preview";
+import { referenceLinks } from "../../services/reference-links";
+import { useInspection } from "../../state/inspection";
+import { type PreviewProps, runJson } from "./preview";
+import classes from "./ResultPane.module.scss";
+import { RunSummary } from "./RunSummary";
 
-export function IndividualPreview({ responses, selected }: PreviewProps) {
-	const [format] = useResultFormatter();
-	const { inspect } = useInspector();
-	const { success, result } = responses[selected] ?? { result: null };
+/** One query's rows as JSON, with what the run returned and cost above them. */
+export function IndividualPreview({ runs, selected }: PreviewProps) {
+	const run = runs[selected];
 	const [editorScale] = useSetting("appearance", "editorScale");
-	const [contents, setContents] = useState("");
-
 	const textSize = Math.floor(15 * (editorScale / 100));
+	const contents = useMemo(() => (run ? runJson(run) : ""), [run]);
+	const extensions = useMemo(() => [json(), referenceLinks(useInspection.getState().open)], []);
 
-	useEffect(() => {
-		let cancelled = false;
+	if (!run) return null;
 
-		const formatResult = async () => {
-			const formatted = await attemptFormat(format, result);
-			if (!cancelled) {
-				setContents(formatted);
-			}
-		};
-
-		formatResult();
-
-		return () => {
-			cancelled = true;
-		};
-	}, [result, format]);
-
-	const extensions = useMemo(() => [rrflowql(), rrflowqlRecordLinks(inspect)], [inspect]);
-
-	return success ? (
-		<CodeEditor
-			value={contents}
-			readOnly
-			extensions={extensions}
-		/>
-	) : (
-		<Text
-			pl="md"
-			pt="sm"
-			fz={textSize}
-			c="red"
-			ff="mono"
-			style={{ whiteSpace: "pre-wrap", userSelect: "text" }}
+	return (
+		<Stack
+			gap={0}
+			className={classes.combinedStack}
 		>
-			{result}
-		</Text>
+			<RunSummary run={run} />
+			{run.result ? (
+				<CodeEditor
+					value={contents}
+					readOnly
+					extensions={extensions}
+					className={classes.combinedEditor}
+				/>
+			) : (
+				<Text
+					pl="md"
+					pt="sm"
+					fz={textSize}
+					c="red"
+					ff="mono"
+					style={{ whiteSpace: "pre-wrap", userSelect: "text" }}
+				>
+					{run.refusal?.reason}
+				</Text>
+			)}
+		</Stack>
 	);
 }

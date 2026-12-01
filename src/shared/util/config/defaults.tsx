@@ -64,8 +64,7 @@ export function createBaseSettings(): ConnectomeSettings {
 			resultWordWrap: true,
 			autoCollapseDepth: 0,
 			defaultResultMode: "combined",
-			defaultNoneResultMode: "show",
-			defaultResultFormat: "sql",
+			defaultEmptyResultMode: "show",
 			defaultDiagramAlgorithm: "aligned",
 			defaultDiagramDirection: "ltr",
 			defaultDiagramStrategy: "NETWORK_SIMPLEX",
@@ -160,8 +159,7 @@ export function createBaseQuery(settings: ConnectomeSettings, type: QueryType): 
 		variables: "{}",
 		valid: true,
 		resultMode: settings.appearance.defaultResultMode,
-		resultFormat: settings.appearance.defaultResultFormat,
-		noneResultMode: settings.appearance.defaultNoneResultMode,
+		emptyResultMode: settings.appearance.defaultEmptyResultMode,
 		showVariables: false,
 	};
 }

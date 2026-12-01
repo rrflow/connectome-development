@@ -8,7 +8,7 @@ import {
 	DESIGNER_LINKS,
 	DESIGNER_NODE_MODES,
 	DESIGNER_STRATEGIES,
-	NONE_RESULT_MODES,
+	EMPTY_RESULT_MODES,
 	ORIENTATIONS,
 	RESULT_MODES,
 	SCALE_STEPS,
@@ -379,15 +379,14 @@ export function useComputedPreferences(): PreferenceSection[] {
 						}),
 					},
 					{
-						id: "none-results-mode",
-						name: "Default NONE display",
-						description:
-							"The default display mode for NONE results in the combined view",
+						id: "empty-results-mode",
+						name: "Default empty-result display",
+						description: "How the combined view shows a query that returned no rows",
 						controller: new SelectionController({
-							options: NONE_RESULT_MODES,
-							reader: (config) => config.settings.appearance.defaultNoneResultMode,
+							options: EMPTY_RESULT_MODES,
+							reader: (config) => config.settings.appearance.defaultEmptyResultMode,
 							writer: (config, value) => {
-								config.settings.appearance.defaultNoneResultMode = value;
+								config.settings.appearance.defaultEmptyResultMode = value;
 							},
 						}),
 					},

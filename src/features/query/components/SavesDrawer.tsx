@@ -19,7 +19,6 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
 import { setEditorText } from "~/features/query/services/editor-text";
-import { useConnectionAndView } from "~/hooks/app/routing";
 import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { useStable } from "~/hooks/state/stable";
 import {
@@ -33,6 +32,7 @@ import {
 } from "~/shared/assets/icons";
 import type { SavedQuery } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
+import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 import classes from "./SavesDrawer.module.scss";
 
 export interface SavesDrawerProps {
@@ -52,7 +52,7 @@ export function SavesDrawer({
 }: SavesDrawerProps) {
 	const { addQueryTab, removeSavedQuery } = useConfigStore.getState();
 	const { showContextMenu } = useContextMenu();
-	const [connection] = useConnectionAndView();
+	const { connection } = useQueryWorkspace();
 
 	const queries = useConfigStore((s) => s.savedQueries);
 	const tags = useSavedQueryTags();

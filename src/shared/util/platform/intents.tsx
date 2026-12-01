@@ -1,4 +1,4 @@
-import type { ViewPage } from "~/shared/types";
+import type { IntentTarget } from "~/shared/types";
 import { IntentEvent, NavigateViewEvent } from "./global-events";
 
 const INTENT_REGISTRY = {
@@ -22,16 +22,17 @@ const INTENT_REGISTRY = {
 	"highlight-tool": null,
 	"import-database": null,
 	"export-database": null,
-	"new-query": "query",
-	"close-query": "query",
-	"run-query": "query",
-	"save-query": "query",
-	"open-query-file": "query",
-	"format-query": "query",
-	"toggle-variables": "query",
-	"infer-variables": "query",
-	"open-saved-queries": "query",
-	"open-query-history": "query",
+	"new-query": "project-query",
+	"close-query": "project-query",
+	"run-query": "project-query",
+	"clear-query-results": "project-query",
+	"save-query": "project-query",
+	"open-query-file": "project-query",
+	"format-query": "project-query",
+	"toggle-variables": "project-query",
+	"infer-variables": "project-query",
+	"open-saved-queries": "project-query",
+	"open-query-history": "project-query",
 	"explore-table": "explorer",
 	"run-graphql-query": "graphql",
 	"format-graphql-query": "graphql",
@@ -47,7 +48,7 @@ const INTENT_REGISTRY = {
 
 export type IntentType = keyof typeof INTENT_REGISTRY;
 export type IntentPayload = Record<string, string>;
-export type IntentMap = Record<string, ViewPage | null>;
+export type IntentMap = Record<string, IntentTarget | null>;
 
 export interface Intent<T extends IntentType> {
 	type: T;

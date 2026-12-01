@@ -1,68 +1,42 @@
 import type { SelectionRange } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { Button, Center, Group, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
-import dayjs from "dayjs";
-import { unparse } from "papaparse";
-import { isArray, isObject } from "radash";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { adapter, isMini } from "~/adapter";
+import { isMini } from "~/adapter";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
-import { cancelLiveQueries } from "~/connection/connection";
-import { executeEditorQuery } from "~/editor/languages/query";
-import { ListMenu } from "~/features/query/components/controls/ListMenu";
 import { useSetting } from "~/hooks/app/config";
-import { useConnectionAndView } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
+import { describeRrdError } from "~/rrflow/runtime";
 import {
 	iconBroadcastOff,
 	iconCursor,
+	iconDownload,
 	iconHelp,
 	iconList,
 	iconLive,
 	iconQuery,
 	iconUpload,
 } from "~/shared/assets/icons";
-import {
-	CSV_FILTER,
-	NONE_RESULT_MODES,
-	RESULT_FORMATS,
-	RESULT_MODES,
-} from "~/shared/config/constants";
-import type {
-	Listable,
-	NoneResultMode,
-	QueryResponse,
-	QueryTab,
-	ResultFormat,
-	ResultMode,
-} from "~/shared/types";
-import { showInfo, slugify } from "~/shared/util/text/helpers";
+import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shared/config/constants";
+import type { EmptyResultMode, Listable, QueryTab, ResultMode } from "~/shared/types";
+import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
-import { useDatabaseStore } from "~/stores/database";
 import { useQueryStore } from "~/stores/query";
+import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
+import { executeTab, stopFollowing } from "../../services/execute";
+import { saveCsv, saveParquet } from "../../services/export";
+import { useIsLive, useQueryResults } from "../../state/results";
+import { ListMenu } from "../controls/ListMenu";
+import { PlanPreview } from "../plan/PlanPreview";
 import { CombinedPreview } from "./CombinedPreview";
 import { GraphPreview } from "./GraphPreview";
 import { IndividualPreview } from "./IndividualPreview";
 import { LivePreview } from "./LivePreview";
-import type { PreviewProps } from "./preview";
+import { type PreviewProps, runDescription } from "./preview";
 import classes from "./ResultPane.module.scss";
 import { TablePreview } from "./TablePreview";
-
-function computeRowCount(response: QueryResponse) {
-	if (!response) {
-		return 0;
-	}
-
-	// We can count an array, otherwise it's always 1 result (unless there is an error, in which case there is no result :D)
-	if (Array.isArray(response.result)) {
-		return response.result.length;
-	}
-
-	return response.success ? 1 : 0;
-}
 
 const PREVIEW_MODES: Record<ResultMode, React.FC<PreviewProps>> = {
 	combined: CombinedPreview,
@@ -70,7 +44,10 @@ const PREVIEW_MODES: Record<ResultMode, React.FC<PreviewProps>> = {
 	table: TablePreview,
 	graph: GraphPreview,
 	live: LivePreview,
+	plan: PlanPreview,
 };
+
+const NO_RUNS: never[] = [];
 
 export interface ResultPaneProps {
 	activeTab: QueryTab;
@@ -79,129 +56,80 @@ export interface ResultPaneProps {
 	corners?: string;
 }
 
+/** What the tab's last run returned, in the mode the tab chose. */
 export function ResultPane({ activeTab, selection, editor, corners }: ResultPaneProps) {
+	const workspace = useQueryWorkspace();
+	const { client, connection, unavailable } = workspace;
 	const { updateQueryTab } = useConfigStore.getState();
-	const [connection] = useConnectionAndView();
-
-	const liveTabs = useInterfaceStore((s) => s.liveTabs);
-	const isQuerying = useDatabaseStore((s) => s.isQueryActive);
-	const responseMap = useDatabaseStore((s) => s.queryResponses);
-	const isQueryValid = useQueryStore((s) => s.isQueryValid);
-
+	const runs = useQueryResults((state) => state.runs[activeTab.id] ?? NO_RUNS);
+	const isRunning = useQueryResults((state) => state.running[activeTab.id] ?? false);
+	const isLive = useIsLive(activeTab.id);
+	const isQueryValid = useQueryStore((state) => state.isQueryValid);
 	const [allowSelectionExecution] = useSetting("behavior", "querySelectionExecution");
-	const [resultTab, setResultTab] = useState<number>(1);
-	const selectedTab = resultTab - 1;
+	const [resultTab, setResultTab] = useState(1);
+	const [exporting, setExporting] = useState(false);
+
+	const selected = resultTab - 1;
 	const resultMode = activeTab.resultMode;
-	const resultFormat = activeTab.resultFormat;
-	const noneResultsMode = activeTab.noneResultMode;
-	const responses = responseMap[activeTab.id] || [];
-	const responseCount = responses.length;
-
 	const showCombined = resultMode === "combined" || resultMode === "live";
-	const showQueries = !showCombined && responses.length > 0;
-	const isLive = liveTabs.has(activeTab.id);
+	const showQueries = !showCombined && runs.length > 1;
+	const selectedRun = runs[selected];
 
-	const queryList = useMemo(() => {
-		return responses.map<Listable>((res, i) => {
-			const rowCount = computeRowCount(res);
+	const queryList = useMemo(
+		() =>
+			runs.map<Listable>((run, index) => ({
+				label: `Query ${index + 1}`,
+				description: runDescription(run),
+				value: (index + 1).toString(),
+			})),
+		[runs],
+	);
 
-			return {
-				label: `Query ${i + 1}`,
-				description: `${rowCount} ${rowCount === 1 ? "result" : "results"} in ${res.duration?.toString() ?? "unknown time"}`,
-				value: (i + 1).toString(),
-			};
-		});
-	}, [responses]);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new run shows its first query
+	useLayoutEffect(() => setResultTab(1), [runs]);
 
-	const cancelQueries = useStable(() => {
-		cancelLiveQueries(activeTab.id);
+	const runQuery = useStable(() =>
+		executeTab(workspace, activeTab, editor, allowSelectionExecution),
+	);
+	const stopListening = useStable(() => stopFollowing(client, activeTab.id));
+	const setResultMode = (mode: ResultMode) =>
+		updateQueryTab(connection, { id: activeTab.id, resultMode: mode });
+	const setEmptyMode = (mode: EmptyResultMode) =>
+		updateQueryTab(connection, { id: activeTab.id, emptyResultMode: mode });
+
+	const exportCsv = useStable(async () => {
+		if (selectedRun && (await saveCsv(activeTab, selectedRun))) {
+			showInfo({ title: "Export", subtitle: "The rows were saved as CSV" });
+		}
 	});
-
-	const runQuery = useStable(() => {
-		if (editor) {
-			executeEditorQuery(editor, allowSelectionExecution);
+	const exportParquet = useStable(async () => {
+		if (!client || !selectedRun) return;
+		setExporting(true);
+		try {
+			const saved = await saveParquet(client, activeTab, selectedRun);
+			if (saved) showInfo({ title: "Export", subtitle: `Saved ${saved.path}` });
+		} catch (error) {
+			showErrorNotification({
+				title: "The engine did not export these rows",
+				content: describeRrdError(error),
+			});
+		} finally {
+			setExporting(false);
 		}
 	});
 
-	const setResultMode = (mode: ResultMode) => {
-		if (!connection) return;
-
-		updateQueryTab(connection, {
-			id: activeTab.id,
-			resultMode: mode,
-		});
-	};
-
-	const setResultFormat = (format: ResultFormat) => {
-		if (!connection) return;
-
-		updateQueryTab(connection, {
-			id: activeTab.id,
-			resultFormat: format,
-		});
-	};
-
-	const setNoneResultsMode = (mode: NoneResultMode) => {
-		if (!connection) return;
-
-		updateQueryTab(connection, {
-			id: activeTab.id,
-			noneResultMode: mode,
-		});
-	};
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: Reset result tab when responses change
-	useLayoutEffect(() => {
-		setResultTab(1);
-	}, [responseCount]);
-
-	const activeMode = RESULT_MODES.find((r) => r.value === resultMode);
-	const activeFormat = RESULT_FORMATS.find((r) => r.value === resultFormat);
-	const activeNoneMode = NONE_RESULT_MODES.find((r) => r.value === noneResultsMode);
-
+	const activeMode = RESULT_MODES.find((mode) => mode.value === resultMode);
+	const activeEmpty = EMPTY_RESULT_MODES.find((mode) => mode.value === activeTab.emptyResultMode);
 	const panelTitle =
 		resultMode === "combined"
 			? "Results"
 			: resultMode === "live"
-				? "Live Messages"
+				? "Live messages"
 				: showQueries
 					? `Result #${resultTab}`
 					: "Result";
-
-	const Preview = PREVIEW_MODES[resultMode];
-
-	const showFormat = !isMini && (resultMode === "combined" || resultMode === "single");
-
-	const selectedResponse = responses[selectedTab] ?? { result: null };
-	const isExportVisible = resultMode === "table";
-	const canExport = useMemo(() => {
-		return (
-			isExportVisible &&
-			isArray(selectedResponse.result) &&
-			selectedResponse.result.length > 0 &&
-			selectedResponse.result.every((r) => isObject(r))
-		);
-	}, [isExportVisible, selectedResponse.result]);
-
-	const exportAsCsv = useStable(async () => {
-		const csvContent = unparse(selectedResponse.result);
-		const fileName = `${slugify(activeTab.name ?? "")}-${dayjs().format("YYYY-MM-DD")}.csv`;
-
-		const success = await adapter.saveFile(
-			"Save CSV export",
-			fileName,
-			[CSV_FILTER],
-			() => new Blob([csvContent], { type: "text/csv" }),
-		);
-
-		if (success) {
-			showInfo({
-				title: "Export",
-				subtitle: "Results successfully exported",
-			});
-		}
-	});
-
+	const Preview = PREVIEW_MODES[resultMode] ?? CombinedPreview;
+	const canExport = Boolean(selectedRun?.result && selectedRun.result.rows.length > 0);
 	const runText = `Run ${selection && allowSelectionExecution ? "selection" : "query"}`;
 
 	return (
@@ -209,31 +137,47 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 			title={panelTitle}
 			icon={iconQuery}
 			radius={corners}
-			withDivider={resultMode !== "graph" || responseCount === 0}
+			withDivider={resultMode !== "graph" || runs.length === 0}
 			rightSection={
 				<Group
 					align="center"
 					wrap="nowrap"
 					className={classes.controls}
 				>
-					{isExportVisible ? (
-						<Button
-							onClick={exportAsCsv}
-							variant="light"
-							size="xs"
-							radius="sm"
-							color="obsidian"
-							leftSection={<Icon path={iconUpload} />}
-							disabled={!canExport}
-						>
-							Export as CSV
-						</Button>
-					) : null}
+					{resultMode === "table" && (
+						<>
+							<Button
+								onClick={exportCsv}
+								variant="light"
+								size="xs"
+								radius="sm"
+								color="obsidian"
+								leftSection={<Icon path={iconUpload} />}
+								disabled={!canExport}
+							>
+								Export as CSV
+							</Button>
+							<Tooltip label="The engine runs the query again and writes Parquet; at most 1,024 rows">
+								<Button
+									onClick={exportParquet}
+									variant="light"
+									size="xs"
+									radius="sm"
+									color="obsidian"
+									leftSection={<Icon path={iconDownload} />}
+									disabled={!canExport || !client}
+									loading={exporting}
+								>
+									Parquet
+								</Button>
+							</Tooltip>
+						</>
+					)}
 
 					{resultMode === "live" ? (
 						isLive && (
 							<Button
-								onClick={cancelQueries}
+								onClick={stopListening}
 								color="pink"
 								variant="light"
 								size="xs"
@@ -245,24 +189,24 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 						)
 					) : resultMode === "combined" ? (
 						<ListMenu
-							data={NONE_RESULT_MODES}
-							value={noneResultsMode}
-							onChange={setNoneResultsMode}
+							data={EMPTY_RESULT_MODES}
+							value={activeTab.emptyResultMode}
+							onChange={setEmptyMode}
 						>
 							<Tooltip
-								label="Change NONE display"
+								label="Change how queries with no rows show"
 								openDelay={300}
 							>
 								<Button
 									size="xs"
-									aria-label="Change NONE display"
+									aria-label="Change how queries with no rows show"
 									variant="light"
 									color="obsidian"
 									leftSection={
-										activeNoneMode?.icon && <Icon path={activeNoneMode.icon} />
+										activeEmpty?.icon && <Icon path={activeEmpty.icon} />
 									}
 								>
-									{responseCount} {responseCount === 1 ? "response" : "responses"}
+									{runs.length} {runs.length === 1 ? "result" : "results"}
 								</Button>
 							</Tooltip>
 						</ListMenu>
@@ -271,7 +215,9 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 							<ListMenu
 								data={queryList}
 								value={resultTab.toString()}
-								onChange={(e) => setResultTab(Number.parseInt(e ?? "1", 10))}
+								onChange={(value) =>
+									setResultTab(Number.parseInt(value ?? "1", 10))
+								}
 							>
 								<Tooltip
 									label="Change result"
@@ -289,31 +235,6 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 								</Tooltip>
 							</ListMenu>
 						)
-					)}
-
-					{showFormat && (
-						<ListMenu
-							data={RESULT_FORMATS}
-							value={resultFormat}
-							onChange={setResultFormat}
-						>
-							<Tooltip
-								label="Change result format"
-								openDelay={300}
-							>
-								<Button
-									size="xs"
-									aria-label="Change format mode"
-									variant="light"
-									color="obsidian"
-									leftSection={
-										activeFormat?.icon && <Icon path={activeFormat.icon} />
-									}
-								>
-									{activeFormat?.label ?? resultFormat}
-								</Button>
-							</Tooltip>
-						</ListMenu>
 					)}
 
 					<ListMenu
@@ -341,7 +262,7 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 									variant="light"
 									color="obsidian"
 									leftSection={
-										activeMode && <Icon path={activeMode?.icon ?? iconHelp} />
+										activeMode && <Icon path={activeMode.icon ?? iconHelp} />
 									}
 								>
 									{activeMode?.label ?? "Unknown"}
@@ -356,7 +277,7 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 						variant={isQueryValid ? "gradient" : "light"}
 						style={{ border: "none" }}
 						className={classes.runLarge}
-						loading={isQuerying}
+						loading={isRunning}
 						onClick={runQuery}
 						rightSection={<Icon path={iconCursor} />}
 					>
@@ -368,7 +289,7 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 						color="obsidian"
 						variant={isQueryValid ? "gradient" : "light"}
 						className={classes.runSmall}
-						loading={isQuerying}
+						loading={isRunning}
 						onClick={runQuery}
 					>
 						<Icon path={iconCursor} />
@@ -382,9 +303,7 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 					mb="md"
 					p="md"
 					onClick={() => setResultMode("live")}
-					style={{
-						borderRadius: "var(--mantine-radius-lg",
-					}}
+					style={{ borderRadius: "var(--mantine-radius-lg)" }}
 				>
 					<Group>
 						<Icon
@@ -396,13 +315,13 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 							fw={500}
 							c="bright"
 						>
-							Click here to open Live Mode and view incoming live messages
+							Click here to open Live mode and see what the followed queries report
 						</Text>
 					</Group>
 				</UnstyledButton>
 			)}
 
-			{responseCount === 0 ? (
+			{runs.length === 0 && resultMode !== "live" ? (
 				<Center
 					h="100%"
 					mih={80}
@@ -414,14 +333,14 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 							mx="auto"
 							size="lg"
 						/>
-						Execute a RRFlowQL query to view the results here
+						{unavailable ?? "Run an rrflowQL query to see its rows here"}
 					</Stack>
 				</Center>
 			) : (
 				<Preview
-					responses={responses}
-					selected={selectedTab}
-					query={activeTab}
+					runs={runs}
+					selected={Math.min(selected, Math.max(runs.length - 1, 0))}
+					tab={activeTab}
 					isLive={isLive}
 				/>
 			)}
