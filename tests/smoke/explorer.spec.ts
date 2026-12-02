@@ -46,10 +46,26 @@ test("the Explorer lists the project's tables and shows a table's records typed 
 	await expect(page.getByText("2 rows", { exact: true })).toBeVisible();
 	await expect(page.getByRole("cell", { name: "Ada", exact: true })).toBeVisible();
 	await expect(page.getByText("Model: relational", { exact: true })).toBeVisible();
-	const read = (await capture(page, (test) => test.queryRequests())).at(-1);
-	expect(read?.query).toMatch(
-		/^FROM record:document AT VALID \d+ KNOWN HEAD PROJECT \* LIMIT 1000$/,
+	// The engine counts the rows, then reads one page at the cursor it counted at.
+	const reads = (await capture(page, (test) => test.queryRequests())).slice(-2);
+	const counted = reads[0]?.query.match(
+		/^FROM record:document AT VALID (\d+) KNOWN HEAD PROJECT COUNT\(\*\)$/,
 	);
+	expect(counted).not.toBeNull();
+	expect(reads[1]?.query).toBe(
+		`FROM record:document AT VALID ${counted?.[1]} KNOWN 27 PROJECT * LIMIT 25 OFFSET 0`,
+	);
+
+	// A column header orders the rows in the engine; again reverses them.
+	await page.getByRole("columnheader", { name: "title", exact: true }).click();
+	await expect
+		.poll(async () => (await capture(page, (test) => test.queryRequests())).at(-1)?.query)
+		.toMatch(/ PROJECT \* ORDER BY title ASC LIMIT 25 OFFSET 0$/);
+	await page.getByRole("columnheader", { name: "title", exact: true }).click();
+	await expect
+		.poll(async () => (await capture(page, (test) => test.queryRequests())).at(-1)?.query)
+		.toMatch(/ PROJECT \* ORDER BY title DESC NULLS LAST LIMIT 25 OFFSET 0$/);
+	await expect(page.getByRole("row").nth(1)).toContainText("Alan");
 
 	await openTable(page, "links_to");
 	await expect(page.getByRole("columnheader", { name: "from", exact: true })).toBeVisible();

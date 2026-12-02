@@ -2,7 +2,6 @@ import { Badge, Group, HoverCard, Text } from "@mantine/core";
 import type { TableDeclaration } from "~/rrflow/client/mutations";
 import type { RrdQueryView, RrdSchemaView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
-import { READ_LIMIT } from "../services/row-query";
 import { words } from "../services/table-entries";
 import { RelationRules } from "./RelationRules";
 
@@ -61,8 +60,6 @@ export function TableSummary({ table, schema, view }: TableSummaryProps) {
 					Read at cursor {formatCount(view.known_at_cursor)}, schema revision{" "}
 					{formatCount(view.schema_revision)}; {formatCount(view.keys_examined)} storage
 					keys examined.
-					{(view.truncated || view.returned_rows >= READ_LIMIT) &&
-						` The read holds the first ${formatCount(view.returned_rows)} rows in identity order; the table holds more.`}
 				</Text>
 			)}
 		</Group>
