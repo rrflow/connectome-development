@@ -3,11 +3,11 @@ name: Connectome CI
 on:
   pull_request:
   # Merge-queue candidates run the same jobs on the merged result before it
-  # lands; the main ruleset requires the stable ci-gate check below.
+  # lands; the main ruleset requires the stable ci-gate check below. That run
+  # is the commit main receives, so main has no run of its own (owner,
+  # 2026-12-02): a second run there tested nothing new, and twice its macOS job
+  # waited for a hosted runner until it was cancelled and main showed red.
   merge_group:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
