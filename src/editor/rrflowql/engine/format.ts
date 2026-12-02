@@ -9,7 +9,17 @@
 import { classify } from "./classify.ts";
 
 /** The clauses that start a new line. `FROM` opens the query and `ON` belongs to its `JOIN`. */
-const LINE_BREAKS = new Set(["JOIN", "AT", "WHERE", "PROJECT", "LIMIT", "EXPLAIN", "START"]);
+const LINE_BREAKS = new Set([
+	"JOIN",
+	"AT",
+	"WHERE",
+	"PROJECT",
+	"ORDER",
+	"LIMIT",
+	"OFFSET",
+	"EXPLAIN",
+	"START",
+]);
 
 /**
  * `pretty` starts each clause on its own line; otherwise the query is only

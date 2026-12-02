@@ -88,6 +88,20 @@ fn corpus() -> Vec<(&'static str, String)> {
             "FROM traverse:depends_on START document:a DIRECTION SIDEWAYS DEPTH 2 AT VALID 100 KNOWN HEAD PROJECT *".into(),
         ),
         ("vertical_tab_is_not_space", "FROM\x0brecord:document AT VALID 100 KNOWN HEAD PROJECT *".into()),
+        // Conditions, ordering, paging and counting, written in canonical form.
+        (
+            "conditions",
+            within(r#"WHERE group = "one" AND (title > "a" OR NOT group IN ("x", "y")) PROJECT id"#),
+        ),
+        (
+            "order_and_offset",
+            within("PROJECT id ORDER BY title DESC, group ASC NULLS FIRST LIMIT 5 OFFSET 10"),
+        ),
+        ("count", within(r#"WHERE group = "one" PROJECT COUNT(*)"#)),
+        ("count_with_limit", within("PROJECT COUNT(*) LIMIT 1")),
+        ("unclosed_parenthesis", within(r#"WHERE (group = "one" PROJECT *"#)),
+        ("empty_in", within("WHERE group IN () PROJECT *")),
+        ("match_inside_or", within(r#"WHERE (title MATCH "a" OR group = "b") PROJECT *"#)),
     ]
 }
 
