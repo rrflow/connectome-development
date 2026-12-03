@@ -1,5 +1,5 @@
 {
-	"engine": "3564b7054c812d400dfcbcaea9ff42d8ed7d0382",
+	"engine": "97bc9f9d730140b1de37d16399d6f052d828260a",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",
@@ -38,7 +38,7 @@
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title < \"z\" AND title <= \"z\" AND title > \"\" AND title >= \"\" PROJECT id"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: filter value for \\\"status\\\" does not match accepted types [String]\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: filter value for \\\"status\\\" does not match accepted types [Null, String]\")",
 			"name": "scalar_literals",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status != null AND status != true AND status != 7 PROJECT id"
@@ -299,6 +299,52 @@
 			"outcome": "refused",
 			"query": "FROM\u000brecord:document AT VALID 100 KNOWN HEAD PROJECT *",
 			"reason": "expected FROM, found \"FROM\\u{b}record\""
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"one\" AND (title > \"a\" OR NOT status IN (\"x\", \"y\")) PROJECT id",
+			"name": "conditions",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"one\" AND (title > \"a\" OR NOT status IN (\"x\", \"y\")) PROJECT id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id ORDER BY title DESC, status ASC NULLS FIRST LIMIT 5 OFFSET 10",
+			"name": "order_and_offset",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id ORDER BY title DESC, status ASC NULLS FIRST LIMIT 5 OFFSET 10"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"one\" PROJECT COUNT(*)",
+			"name": "count",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"one\" PROJECT COUNT(*)"
+		},
+		{
+			"name": "count_with_limit",
+			"offset": 0,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT COUNT(*) LIMIT 1",
+			"reason": "COUNT(*) returns one row; ORDER BY, LIMIT and OFFSET do not apply to it"
+		},
+		{
+			"name": "unclosed_parenthesis",
+			"offset": 67,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE (status = \"one\" PROJECT *",
+			"reason": "expected ')' closing a condition, found \"PROJECT\""
+		},
+		{
+			"name": "empty_in",
+			"offset": 62,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status IN () PROJECT *",
+			"reason": "expected string, unsigned integer, boolean, null, or $parameter"
+		},
+		{
+			"name": "match_inside_or",
+			"offset": 0,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE (title MATCH \"a\" OR status = \"b\") PROJECT *",
+			"reason": "MATCH must stand alone in the AND of WHERE, not inside OR, NOT or parentheses"
 		}
 	],
 	"vectors": [
