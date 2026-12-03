@@ -1,7 +1,7 @@
 /*
  * The engine's tokenizer, for highlighting and for the one editor's diagnostics.
  *
- * `scan` is `tokenize` in `crates/compute/rrd-query/src/syntax.rs`: the same
+ * `scan` is `tokenize` in `rrflow/ql/src/syntax/parse.rs`: the same
  * tokens, split at the same characters, and the same lexical refusals with the
  * engine's own words. Where the engine stops at its first refusal, `scan`
  * records it and keeps going, so the rest of the query can still be drawn.
@@ -24,7 +24,9 @@ export type TokenKind =
 	| "less_than_or_equal"
 	| "greater_than"
 	| "greater_than_or_equal"
-	| "star";
+	| "star"
+	| "left_parenthesis"
+	| "right_parenthesis";
 
 export interface Token {
 	kind: TokenKind;
@@ -57,7 +59,7 @@ export const LEXICAL_REASONS = [
 // Rust's `u8::is_ascii_whitespace`: no vertical tab.
 const WHITESPACE = new Set([" ", "\t", "\n", "\f", "\r"]);
 // Characters that end a word.
-const BREAKS = new Set([":", ",", "=", "!", "<", ">", "*", '"']);
+const BREAKS = new Set([":", ",", "=", "!", "<", ">", "*", '"', "(", ")"]);
 const ESCAPES = new Set(['"', "\\", "n", "r", "t"]);
 const U64_MAX = 2n ** 64n - 1n;
 
@@ -97,6 +99,10 @@ export function scan(source: string): Scan {
 			push(next === "=" ? `${kind}_or_equal` : kind, from, cursor);
 		} else if (character === "*") {
 			push("star", from, ++cursor);
+		} else if (character === "(") {
+			push("left_parenthesis", from, ++cursor);
+		} else if (character === ")") {
+			push("right_parenthesis", from, ++cursor);
 		} else if (character === '"') {
 			cursor++;
 			let closed = false;

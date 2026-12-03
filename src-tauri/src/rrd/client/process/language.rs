@@ -88,6 +88,20 @@ fn corpus() -> Vec<(&'static str, String)> {
             "FROM traverse:depends_on START document:a DIRECTION SIDEWAYS DEPTH 2 AT VALID 100 KNOWN HEAD PROJECT *".into(),
         ),
         ("vertical_tab_is_not_space", "FROM\x0brecord:document AT VALID 100 KNOWN HEAD PROJECT *".into()),
+        // Conditions, ordering, paging and counting, written in canonical form.
+        (
+            "conditions",
+            within(r#"WHERE status = "one" AND (title > "a" OR NOT status IN ("x", "y")) PROJECT id"#),
+        ),
+        (
+            "order_and_offset",
+            within("PROJECT id ORDER BY title DESC, status ASC NULLS FIRST LIMIT 5 OFFSET 10"),
+        ),
+        ("count", within(r#"WHERE status = "one" PROJECT COUNT(*)"#)),
+        ("count_with_limit", within("PROJECT COUNT(*) LIMIT 1")),
+        ("unclosed_parenthesis", within(r#"WHERE (status = "one" PROJECT *"#)),
+        ("empty_in", within("WHERE status IN () PROJECT *")),
+        ("match_inside_or", within(r#"WHERE (title MATCH "a" OR status = "b") PROJECT *"#)),
     ]
 }
 
@@ -129,12 +143,12 @@ fn engine_query_vectors() -> Vec<Value> {
             .is_some_and(|source| source.ends_with(&format!("#{}", pinned_revision()))),
         "rrd-client comes from the pinned revision"
     );
-    // `crates/transport/rrd-client/Cargo.toml` inside the engine checkout.
+    // `rrd/client/Cargo.toml` inside the engine checkout.
     let root = Path::new(client["manifest_path"].as_str().expect("manifest path"))
         .ancestors()
-        .nth(4)
+        .nth(3)
         .expect("the engine checkout");
-    let path = root.join("crates/compute/rrd-query/fixtures/query-vectors.json");
+    let path = root.join("rrflow/ql/fixtures/query-vectors.json");
     let text = std::fs::read(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
     serde_json::from_slice(&text).expect("query vectors JSON")
 }

@@ -91,6 +91,17 @@ check("the golden holds every refusal the engine's tokenizer makes", () => {
 	assert.deepEqual([...refusedFor].sort(), [...lexical].sort());
 });
 
+const NL = String.fromCharCode(10);
+// A WHERE condition's leaves: the comparisons and IN lists under OR, AND and NOT.
+const leaves = (condition) =>
+	condition.condition === "compare"
+		? [{ field: condition.field, values: [condition.value] }]
+		: condition.condition === "in"
+			? [{ field: condition.field, values: condition.values }]
+			: condition.condition === "not"
+				? leaves(condition.member)
+				: condition.members.flatMap(leaves);
+
 // RRFlow's own vectors: each word is read in the place the engine's parse of
 // it puts it.
 for (const vector of golden.vectors) {
@@ -112,16 +123,20 @@ for (const vector of golden.vectors) {
 			words(query, "reference"),
 			source.start ? [source.start.kind, source.start.id] : [],
 		);
+		const conditions = (ast.conditions ?? []).flatMap(leaves);
 		const fields = [
 			...(ast.join ? [ast.join.left_field, ast.join.right_field] : []),
 			...ast.filters.map((filter) => filter.field),
+			...conditions.map((leaf) => leaf.field),
 			...(ast.projection.kind === "fields" ? ast.projection.fields : []),
+			...(ast.order ?? []).map((key) => key.field),
 		];
 		assert.deepEqual(words(query, "field").sort(), fields.sort());
 		const parameters = [
 			ast.temporal.valid_at,
 			ast.temporal.known_at,
 			...ast.filters.map((f) => f.value),
+			...conditions.flatMap((leaf) => leaf.values),
 		]
 			.filter((expression) => expression.kind === "parameter")
 			.map((expression) => `$${expression.value}`);
@@ -143,6 +158,37 @@ check("traversals, joins and values are read in place", () => {
 	assert.deepEqual(words(join, "field"), ["left", "right"]);
 	assert.deepEqual(words(join, "kind"), ["a", "b"]);
 	assert.deepEqual(words(join, "number"), ["1", "2"]);
+});
+check("conditions, ordering, paging and counting are read in place", () => {
+	const query =
+		'FROM record:a AT VALID 1 KNOWN HEAD WHERE x = 1 AND (y > 2 OR NOT z IN ("a", null, $p)) AND NOT w = true PROJECT COUNT(*)';
+	assert.deepEqual(words(query, "field"), ["x", "y", "z", "w"]);
+	assert.deepEqual(words(query, "null"), ["null"]);
+	assert.deepEqual(words(query, "bool"), ["true"]);
+	assert.deepEqual(words(query, "parameter"), ["$p"]);
+	assert.deepEqual(words(query, "keyword"), [
+		...["FROM", "AT", "VALID", "KNOWN", "HEAD", "WHERE"],
+		...["AND", "OR", "NOT", "IN", "AND", "NOT", "PROJECT", "COUNT"],
+	]);
+	const ordered =
+		"FROM record:a AT VALID 1 KNOWN HEAD PROJECT id, count ORDER BY id DESC NULLS LAST, n ASC LIMIT 5 OFFSET 10";
+	assert.deepEqual(words(ordered, "field"), ["id", "count", "id", "n"]);
+	assert.deepEqual(words(ordered, "number"), ["1", "5", "10"]);
+	assert.deepEqual(words(ordered, "keyword"), [
+		...["FROM", "AT", "VALID", "KNOWN", "HEAD", "PROJECT"],
+		...["ORDER", "BY", "DESC", "NULLS", "LAST", "ASC", "LIMIT", "OFFSET"],
+	]);
+	assert.equal(
+		layout(ordered),
+		[
+			"FROM record:a",
+			"AT VALID 1 KNOWN HEAD",
+			"PROJECT id, count",
+			"ORDER BY id DESC NULLS LAST, n ASC",
+			"LIMIT 5",
+			"OFFSET 10",
+		].join(NL),
+	);
 });
 check("highlighting continues past a refusal", () => {
 	const query = 'FROM record:a AT VALID 1 KNOWN HEAD WHERE x ! "a\\q" PROJECT y';
@@ -169,7 +215,6 @@ for (const entry of golden.queries) {
 		assert.equal(layout(entry.query, false), entry.query.trim());
 	});
 }
-const NL = String.fromCharCode(10);
 check("layout starts each clause on its own line", () => {
 	assert.equal(
 		layout("FROM record:a   AT VALID 1 KNOWN HEAD WHERE x = 1 PROJECT *  LIMIT 5"),

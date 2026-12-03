@@ -40,8 +40,20 @@ export const KEYWORDS = new Set([
 	"HEAD",
 	"WHERE",
 	"AND",
+	"OR",
+	"NOT",
+	"IN",
 	"PROJECT",
+	"COUNT",
+	"ORDER",
+	"BY",
+	"ASC",
+	"DESC",
+	"NULLS",
+	"FIRST",
+	"LAST",
 	"LIMIT",
+	"OFFSET",
 	"EXPLAIN",
 	"CONTRACT",
 	"ANALYZE",
@@ -72,12 +84,17 @@ const CLAUSES = new Set([
 	"AT",
 	"WHERE",
 	"PROJECT",
+	"ORDER",
 	"LIMIT",
+	"OFFSET",
 	"EXPLAIN",
 	"START",
 	"DIRECTION",
 	"DEPTH",
 ]);
+// Words that join or negate conditions inside WHERE.
+const CONDITION_WORDS = new Set(["AND", "OR", "NOT", "IN"]);
+const VALUE_WORDS = ["TRUE", "FALSE", "NULL"];
 const COMPARISONS = new Set<TokenKind>([
 	"equals",
 	"not_equals",
@@ -94,7 +111,9 @@ export function classify(source: string): {
 	const { tokens, refusal } = scan(source);
 	const classified: ClassifiedToken[] = [];
 	let clause = "";
-	for (const token of tokens) {
+	// Inside `IN (...)`: a value list, not a parenthesized condition.
+	let inList = false;
+	for (const [index, token] of tokens.entries()) {
 		const previous = classified.at(-1);
 		const before = classified.at(-2);
 		const text = source.slice(token.from, token.to);
@@ -118,6 +137,20 @@ export function classify(source: string): {
 			case "word":
 				if (text.startsWith("$")) {
 					role = "parameter";
+				} else if (clause === "WHERE" && CONDITION_WORDS.has(upper)) {
+					role = "keyword";
+				} else if (
+					clause === "PROJECT" &&
+					upper === "COUNT" &&
+					tokens[index + 1]?.kind === "left_parenthesis"
+				) {
+					role = "keyword";
+				} else if (
+					inList &&
+					(previous?.kind === "left_parenthesis" || previous?.kind === "comma") &&
+					VALUE_WORDS.includes(upper)
+				) {
+					role = upper === "NULL" ? "null" : "bool";
 				} else if (after("keyword", "FROM") || after("keyword", "JOIN")) {
 					role = FAMILIES.has(text.toLowerCase()) ? "family" : "word";
 				} else if (previous?.kind === "colon" && before?.role === "family") {
@@ -130,6 +163,11 @@ export function classify(source: string): {
 				} else if (
 					after("keyword", "WHERE") ||
 					after("keyword", "AND") ||
+					after("keyword", "OR") ||
+					after("keyword", "NOT") ||
+					(clause === "WHERE" && previous?.kind === "left_parenthesis" && !inList) ||
+					after("keyword", "BY") ||
+					(clause === "ORDER" && previous?.kind === "comma") ||
 					after("keyword", "ON") ||
 					(clause === "ON" && previous?.kind === "equals") ||
 					after("keyword", "PROJECT") ||
@@ -139,7 +177,7 @@ export function classify(source: string): {
 				} else if (
 					clause === "WHERE" &&
 					previous?.role === "operator" &&
-					["TRUE", "FALSE", "NULL"].includes(upper)
+					VALUE_WORDS.includes(upper)
 				) {
 					role = upper === "NULL" ? "null" : "bool";
 				} else if (clause === "WHERE" && previous?.role === "field" && upper === "MATCH") {
@@ -153,6 +191,11 @@ export function classify(source: string): {
 		}
 		if (role === "keyword" && CLAUSES.has(upper)) {
 			clause = upper;
+		}
+		if (token.kind === "left_parenthesis" && after("keyword", "IN")) {
+			inList = true;
+		} else if (token.kind === "right_parenthesis") {
+			inList = false;
 		}
 		classified.push({ ...token, role });
 	}
