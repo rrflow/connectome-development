@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellValue, sortRows, tableColumns } from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
+import { clampPage, pageCountOf } from "../src/components/Pagination/page.ts";
 import {
 	orderFields,
 	tableCountQuery,
@@ -249,6 +250,21 @@ test("the engine counts a table's rows and reads one ordered page of them at one
 		),
 		"FROM record:document AT VALID 5 KNOWN 42 PROJECT * ORDER BY title ASC LIMIT 10 OFFSET 10",
 	);
+});
+
+test("a page is never below the first, so a read never starts at a negative offset", () => {
+	// Before its count arrives a table has no rows; page one must stay page one,
+	// or the first read asks the engine for OFFSET -25 and is refused.
+	assert.equal(pageCountOf(0, 25), 1);
+	assert.equal(clampPage(1, pageCountOf(0, 25)), 1);
+	assert.equal(clampPage(0, pageCountOf(8, 25)), 1);
+	assert.equal(clampPage(Number.NaN, pageCountOf(8, 25)), 1);
+	assert.equal(pageCountOf(26, 25), 2);
+	assert.equal(clampPage(5, pageCountOf(26, 25)), 2);
+	for (const total of [0, 1, 25, 26]) {
+		const page = clampPage(1, pageCountOf(total, 25));
+		assert.ok((page - 1) * 25 >= 0, `offset for ${total} rows`);
+	}
 });
 
 test("a column is ordered by the engine fields behind it, when the engine can order them", () => {
