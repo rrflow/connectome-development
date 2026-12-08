@@ -43,18 +43,47 @@ export function formatOf(fileName: string): ImportFormat {
 	return "csv";
 }
 
-export function parseFile(text: string, format: ImportFormat): ParsedFile {
-	const errors: string[] = [];
-	let rows: SourceRow[] = [];
-	if (format === "csv") {
+/** How a CSV file is read. */
+export interface CsvOptions {
+	/** The first line names the columns; without it columns are `column_1`, `column_2`, ... */
+	headers: boolean;
+	/** One character between cells; empty detects it from the file. */
+	delimiter: string;
+}
+
+export const DEFAULT_CSV: CsvOptions = { headers: true, delimiter: "" };
+
+function parseCsv(text: string, options: CsvOptions, errors: string[]): SourceRow[] {
+	const delimiter = options.delimiter === "\\t" ? "\t" : options.delimiter;
+	if (options.headers) {
 		const result = Papa.parse<Record<string, string>>(text, {
 			header: true,
+			delimiter,
 			skipEmptyLines: true,
 		});
-		rows = result.data;
 		for (const error of result.errors) {
 			errors.push(`Line ${(error.row ?? 0) + 2}: ${error.message}`);
 		}
+		return result.data;
+	}
+	const result = Papa.parse<string[]>(text, { header: false, delimiter, skipEmptyLines: true });
+	for (const error of result.errors) {
+		errors.push(`Line ${(error.row ?? 0) + 1}: ${error.message}`);
+	}
+	return result.data.map((cells) =>
+		Object.fromEntries(cells.map((cell, index) => [`column_${index + 1}`, cell])),
+	);
+}
+
+export function parseFile(
+	text: string,
+	format: ImportFormat,
+	csv: CsvOptions = DEFAULT_CSV,
+): ParsedFile {
+	const errors: string[] = [];
+	let rows: SourceRow[] = [];
+	if (format === "csv") {
+		rows = parseCsv(text, csv, errors);
 	} else if (format === "json") {
 		try {
 			const parsed: unknown = JSON.parse(text);
@@ -97,6 +126,8 @@ export interface ImportMapping {
 	to?: { kind: string; column: string };
 	/** Columns written as properties, with the type each takes. A column left out is not written. */
 	properties: Record<string, QueryValueType>;
+	/** The property each column is written as; a column not named here keeps its own name. */
+	names?: Record<string, string>;
 	/** Valid time every written version holds from, in Unix milliseconds. */
 	validFrom: number;
 	/** Empty cells are left out of a row rather than written as an empty string. */
@@ -145,6 +176,23 @@ function endOf(row: SourceRow, end: { kind: string; column: string } | undefined
 	return { kind: end.kind, id } satisfies DataReference;
 }
 
+/** The property `column` is written as. */
+export function propertyName(mapping: Pick<ImportMapping, "names">, column: string): string {
+	return mapping.names?.[column]?.trim() || column;
+}
+
+/** Why no row of the mapping can be written: two columns written as one property. */
+export function mappingProblems(mapping: Pick<ImportMapping, "names" | "properties">): string[] {
+	const owners = new Map<string, string[]>();
+	for (const column of Object.keys(mapping.properties)) {
+		const name = propertyName(mapping, column);
+		owners.set(name, [...(owners.get(name) ?? []), column]);
+	}
+	return [...owners]
+		.filter(([, columns]) => columns.length > 1)
+		.map(([name, columns]) => `Columns ${columns.join(", ")} are all written as "${name}".`);
+}
+
 export function planImport(
 	rows: SourceRow[],
 	mapping: ImportMapping,
@@ -172,7 +220,7 @@ export function planImport(
 				const cell = row[column];
 				if (cell === undefined || (mapping.skipEmpty && cell === "")) continue;
 				try {
-					properties[column] = cellValue(cell, type);
+					properties[propertyName(mapping, column)] = cellValue(cell, type);
 				} catch (cause) {
 					throw new Error(`"${column}": ${(cause as Error).message}`);
 				}

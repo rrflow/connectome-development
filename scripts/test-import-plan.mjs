@@ -8,8 +8,10 @@ import { test } from "node:test";
 import {
 	cellValue,
 	formatOf,
+	mappingProblems,
 	parseFile,
 	planImport,
+	propertyName,
 	suggestTypes,
 } from "../src/features/runtime/import/plan.ts";
 import { runImport } from "../src/features/runtime/import/run.ts";
@@ -64,6 +66,43 @@ test("cells take the declared type, from text or from JSON", () => {
 	assert.throws(() => cellValue("x", "unsigned"), /whole digits/);
 	assert.throws(() => cellValue("not json", "map"), /must hold JSON/);
 	assert.throws(() => cellValue("text", "bool"), /true or false/);
+});
+
+test("CSV without headers, and with a chosen delimiter", () => {
+	const bare = parseFile("alpha;One\nbeta;Two\n", "csv", { headers: false, delimiter: ";" });
+	assert.deepEqual(bare.columns, ["column_1", "column_2"]);
+	assert.deepEqual(bare.rows[1], { column_1: "beta", column_2: "Two" });
+	assert.deepEqual(bare.errors, []);
+	const tabbed = parseFile("id\ttitle\na\tx, y\n", "csv", { headers: true, delimiter: "\\t" });
+	assert.deepEqual(tabbed.rows, [{ id: "a", title: "x, y" }]);
+	// A comma delimiter keeps semicolons inside cells.
+	const commas = parseFile("id,title\na,x;y\n", "csv", { headers: true, delimiter: "," });
+	assert.deepEqual(commas.rows, [{ id: "a", title: "x;y" }]);
+	// Detected when left empty, as before.
+	assert.deepEqual(parseFile("id;title\na;b\n", "csv").rows, [{ id: "a", title: "b" }]);
+});
+
+test("columns are written under the property name chosen for them", () => {
+	const renamed = {
+		...mapping,
+		idColumn: "column_1",
+		properties: { column_2: "string", column_3: "unsigned" },
+		names: { column_2: "title", column_3: " stars " },
+	};
+	assert.equal(propertyName(renamed, "column_3"), "stars");
+	assert.equal(propertyName(renamed, "other"), "other");
+	assert.deepEqual(mappingProblems(renamed), []);
+	const plan = planImport([{ column_1: "a", column_2: "One", column_3: "2" }], renamed);
+	assert.deepEqual(plan.changes[0].mutations[0].properties, {
+		title: { type: "string", value: "One" },
+		stars: { type: "unsigned", value: 2 },
+	});
+	const clash = { ...renamed, names: { column_2: "title", column_3: "title" } };
+	assert.deepEqual(mappingProblems(clash), [
+		'Columns column_2, column_3 are all written as "title".',
+	]);
+	// A blank name keeps the column's own name.
+	assert.equal(propertyName({ names: { column_2: "  " } }, "column_2"), "column_2");
 });
 
 test("rows become put_record writes; bad rows are refused with the reason", () => {

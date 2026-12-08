@@ -2,7 +2,6 @@ import {
 	Alert,
 	Badge,
 	Button,
-	Checkbox,
 	FileInput,
 	Group,
 	List,
@@ -12,17 +11,27 @@ import {
 	SimpleGrid,
 	Stack,
 	Switch,
-	Table,
 	Text,
+	TextInput,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { declaredProperties, relationEnds, writeFamily } from "~/rrflow/client/mutations";
-import { type QueryValueType, VALUE_TYPES } from "~/rrflow/model";
+import type { QueryValueType } from "~/rrflow/model";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { formatOf, type ParsedFile, parseFile, planImport, suggestTypes } from "./plan";
+import { ColumnsTable } from "./columns-table";
+import {
+	type CsvOptions,
+	DEFAULT_CSV,
+	formatOf,
+	mappingProblems,
+	type ParsedFile,
+	parseFile,
+	planImport,
+	suggestTypes,
+} from "./plan";
 import { type ImportOutcome, runImport } from "./run";
 
 /** Refusals listed before the rest are counted. */
@@ -57,7 +66,9 @@ export function ImportView({
 		.filter((table) => writeFamily(table.model) === "record")
 		.map((t) => t.name);
 	const [kind, setKind] = useState<string | null>(initial ?? null);
-	const [file, setFile] = useState<{ name: string; parsed: ParsedFile } | null>(null);
+	const [file, setFile] = useState<{ source: File; parsed: ParsedFile } | null>(null);
+	const [csv, setCsv] = useState<CsvOptions>(DEFAULT_CSV);
+	const [names, setNames] = useState<Record<string, string>>({});
 	const [idColumn, setIdColumn] = useState<string | null>(null);
 	const [ends, setEnds] = useState({ fromKind: "", fromColumn: "", toKind: "", toColumn: "" });
 	const [types, setTypes] = useState<Record<string, QueryValueType>>({});
@@ -69,11 +80,12 @@ export function ImportView({
 	const table = targets.find((entry) => entry.name === kind);
 	const family = table ? writeFamily(table.model) : null;
 
-	const load = async (picked: File | null) => {
+	const load = async (picked: File | null, options: CsvOptions = csv) => {
 		setOutcome(null);
 		if (!picked) return setFile(null);
-		const parsed = parseFile(await picked.text(), formatOf(picked.name));
-		setFile({ name: picked.name, parsed });
+		const parsed = parseFile(await picked.text(), formatOf(picked.name), options);
+		setFile({ source: picked, parsed });
+		setNames({});
 		const id = parsed.columns.includes("id") ? "id" : (parsed.columns[0] ?? null);
 		setIdColumn(id);
 		const declared = table && family ? declaredProperties(table, family) : {};
@@ -81,11 +93,25 @@ export function ImportView({
 		setChosen(new Set(parsed.columns.filter((column) => column !== id)));
 	};
 
+	/** A changed CSV option reads the same file again with it. */
+	const changeCsv = (next: CsvOptions) => {
+		setCsv(next);
+		if (file) void load(file.source, next);
+	};
+
+	const properties = useMemo(
+		() =>
+			Object.fromEntries(
+				[...chosen]
+					.filter((column) => types[column])
+					.map((column) => [column, types[column]]),
+			),
+		[chosen, types],
+	);
+	const problems = mappingProblems({ names, properties });
+
 	const plan = useMemo(() => {
 		if (!file || !kind || !family || !idColumn) return null;
-		const properties = Object.fromEntries(
-			[...chosen].filter((column) => types[column]).map((column) => [column, types[column]]),
-		);
 		return planImport(file.parsed.rows, {
 			kind,
 			family,
@@ -93,10 +119,11 @@ export function ImportView({
 			from: { kind: ends.fromKind, column: ends.fromColumn },
 			to: { kind: ends.toKind, column: ends.toColumn },
 			properties,
+			names,
 			validFrom: Date.now(),
 			skipEmpty,
 		});
-	}, [file, kind, family, idColumn, chosen, types, ends, skipEmpty]);
+	}, [file, kind, family, idColumn, properties, names, ends, skipEmpty]);
 
 	const run = async () => {
 		if (!plan) return;
@@ -120,6 +147,7 @@ export function ImportView({
 	const ready =
 		plan &&
 		plan.changes.length > 0 &&
+		problems.length === 0 &&
 		!running &&
 		(family !== "relation" ||
 			(ends.fromKind && ends.fromColumn && ends.toKind && ends.toColumn));
@@ -177,6 +205,27 @@ export function ImportView({
 								<Badge color="red">{file.parsed.errors.length} unreadable</Badge>
 							)}
 						</Group>
+						{formatOf(file.source.name) === "csv" && (
+							<SimpleGrid cols={{ base: 1, md: 3 }}>
+								<Switch
+									mt="xl"
+									label="First line names the columns"
+									checked={csv.headers}
+									onChange={(event) =>
+										changeCsv({ ...csv, headers: event.currentTarget.checked })
+									}
+								/>
+								<TextInput
+									label="Delimiter"
+									description="Empty detects it; \t is a tab"
+									placeholder="Detected"
+									value={csv.delimiter}
+									onChange={(event) =>
+										changeCsv({ ...csv, delimiter: event.currentTarget.value })
+									}
+								/>
+							</SimpleGrid>
+						)}
 						{file.parsed.errors.slice(0, 5).map((error) => (
 							<Text
 								key={error}
@@ -228,61 +277,25 @@ export function ImportView({
 								/>
 							</SimpleGrid>
 						)}
-						<Table withTableBorder>
-							<Table.Thead>
-								<Table.Tr>
-									<Table.Th>Write</Table.Th>
-									<Table.Th>Column</Table.Th>
-									<Table.Th>Type</Table.Th>
-									<Table.Th>First row</Table.Th>
-								</Table.Tr>
-							</Table.Thead>
-							<Table.Tbody>
-								{columnOptions
-									.filter((column) => column !== idColumn)
-									.map((column) => (
-										<Table.Tr key={column}>
-											<Table.Td>
-												<Checkbox
-													checked={chosen.has(column)}
-													onChange={(event) => {
-														const next = new Set(chosen);
-														if (event.currentTarget.checked)
-															next.add(column);
-														else next.delete(column);
-														setChosen(next);
-													}}
-												/>
-											</Table.Td>
-											<Table.Td>{column}</Table.Td>
-											<Table.Td>
-												<Select
-													size="xs"
-													data={[...VALUE_TYPES]}
-													value={types[column] ?? "string"}
-													onChange={(v) =>
-														setTypes({
-															...types,
-															[column]: (v ??
-																"string") as QueryValueType,
-														})
-													}
-												/>
-											</Table.Td>
-											<Table.Td>
-												<Text
-													size="sm"
-													lineClamp={1}
-												>
-													{JSON.stringify(
-														file.parsed.rows[0]?.[column] ?? null,
-													)}
-												</Text>
-											</Table.Td>
-										</Table.Tr>
-									))}
-							</Table.Tbody>
-						</Table>
+						<ColumnsTable
+							columns={columnOptions.filter((column) => column !== idColumn)}
+							firstRow={file.parsed.rows[0]}
+							chosen={chosen}
+							onChosen={setChosen}
+							types={types}
+							onTypes={setTypes}
+							names={names}
+							onNames={setNames}
+						/>
+						{problems.map((problem) => (
+							<Text
+								key={problem}
+								size="sm"
+								c="red"
+							>
+								{problem}
+							</Text>
+						))}
 					</Stack>
 				</Paper>
 			)}

@@ -871,3 +871,27 @@ browser here).
 Ledger: Table context menu, New table, Explorer empty state and Command
 palette: explore table to native; Remove table stays partial on the engine's
 refusal message. Not native 208 to 204 of 348.
+
+## Increment 20, 2026-12-08: CSV import without headers, with a delimiter, and renamed columns
+
+- `src/features/runtime/import/plan.ts`: `CsvOptions` (`headers`,
+  `delimiter`; an empty delimiter is detected, `\t` is a tab). Headerless
+  files name their columns `column_1`, `column_2` and so on, and parse errors
+  name the file's own line. `ImportMapping.names` writes a column under
+  another property name (`propertyName`); `mappingProblems` names two
+  columns that would be written as one property.
+- `src/features/runtime/import/columns-table.tsx` (new): the per-column
+  table, moved out of `import-view.tsx`, with a "Write as" field.
+- `import-view.tsx`: the "First line names the columns" switch and the
+  delimiter field, shown for a .csv; changing either reads the same file
+  again. The import button stays off while a name clash is listed.
+- `scripts/test-import-plan.mjs`: 2 new tests (10 in all): headerless
+  parsing with a `;` delimiter, a tab delimiter, a comma delimiter keeping
+  `;` in a cell, detection when empty, renaming, a clash and a blank name.
+
+No engine call is new: rows still go through `previewChange` and
+`commitChange` as increment 7 ran live. Not proven: the switch and fields
+clicked in a browser (no browser here).
+
+Ledger: Import CSV into a table stays partial; its gap is now only a table
+the schema does not declare yet. Not native stays 204 of 348.
