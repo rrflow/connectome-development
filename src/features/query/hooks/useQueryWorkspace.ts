@@ -22,6 +22,8 @@ export interface QueryWorkspace {
 	schema: RrdDatabaseView | null | undefined;
 	/** Why nothing can run here, said wherever a result would be. */
 	unavailable: string | null;
+	/** Called after a transaction program commits, so schema reads refresh. */
+	onProgramCommitted?: () => Promise<void> | void;
 }
 
 export const QueryWorkspaceContext = createContext<QueryWorkspace | null>(null);

@@ -186,3 +186,23 @@ test("an engine with no kinds or relations gets notes, not queries it would refu
 	assert.equal(readScript(basics.query).queries.length, 0);
 	assert.equal(readScript(graph.query).queries.length, 0);
 });
+
+test("a program's MUTATE bindings come from Variables, by name with or without $", async () => {
+	const { mutationNames, programBindings } = await import(
+		"../src/features/query/services/program.ts"
+	);
+	const program = "BEGIN; MUTATE $a; MUTATE $b; MUTATE $a; COMMIT;";
+	assert.deepEqual(mutationNames(program), ["a", "b"]);
+	const put = { mutation: "put_record", reference: { kind: "note", id: "n1" } };
+	const ok = programBindings(program, JSON.stringify({ a: put, $b: put, other: 1 }));
+	assert.equal(ok.ok, true);
+	assert.deepEqual(Object.keys(ok.bindings), ["a", "b"]);
+	const missing = programBindings(program, JSON.stringify({ a: put }));
+	assert.equal(missing.ok, false);
+	assert.match(missing.error, /MUTATE \$b has no mutation/);
+	assert.equal(programBindings(program, JSON.stringify({ a: put, b: 3 })).ok, false);
+	assert.deepEqual(programBindings("BEGIN; DROP TABLE note; COMMIT;", "not json"), {
+		ok: true,
+		bindings: {},
+	});
+});

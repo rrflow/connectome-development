@@ -86,3 +86,35 @@ test("the script language marks notes and separators and still reads rrflowQL", 
 	syntaxTree(plain).iterate({ enter: (node) => plainNames.push(node.name) });
 	assert.ok(!plainNames.includes("Note"));
 });
+
+test("a BEGIN … COMMIT program is one query, its separators kept", () => {
+	const program =
+		"BEGIN;\nTABLE note document (title string REQUIRED);\n-- write one\nMUTATE $row;\nCOMMIT;";
+	const source = `${A};\n${program}\n${B};`;
+	const script = readScript(source);
+	assert.deepEqual(
+		script.queries.map((query) => Boolean(query.program)),
+		[false, true, false],
+	);
+	const [, joined] = script.queries;
+	assert.equal(
+		joined.text,
+		"BEGIN;\nTABLE note document (title string REQUIRED);\n            \nMUTATE $row;\nCOMMIT;",
+	);
+	assert.equal(joined.from, source.indexOf("BEGIN"));
+	assert.equal(source.slice(joined.from, joined.to), program.slice(0, -1));
+	// An offset in the program text is the same offset from the program's start.
+	assert.equal(source[joined.from + joined.text.indexOf("MUTATE")], "M");
+	assert.equal(queryAt(script, source.indexOf("$row")), joined);
+});
+
+test("CANCEL ends a program; one with no end runs to the end of the script", () => {
+	assert.equal(
+		readScript("begin; DROP TABLE note; cancel;").queries[0].text,
+		"begin; DROP TABLE note; cancel;",
+	);
+	const open = readScript(`BEGIN; DROP TABLE note; ${A}`).queries;
+	assert.equal(open.length, 1);
+	assert.equal(open[0].program, true);
+	assert.equal(open[0].text, `BEGIN; DROP TABLE note; ${A}`);
+});

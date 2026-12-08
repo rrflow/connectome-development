@@ -445,3 +445,44 @@ Export database: choose tables, engine has it to partial. Gap text for
 Export database: whole-database dump, Connection-menu entry points and Bulk
 delete. Not native stays 231 of 348; partial 61 to 63, engine has it 73 to
 72, engine cannot 89 to 88.
+
+## Increment 10, 2026-12-08: transaction programs from the Query editor
+
+Starting revision: `ff89afb8`.
+
+Changed:
+
+- `src/editor/rrflowql/engine/script.ts`: from a query that reads `BEGIN`
+  through the next that reads `COMMIT` or `CANCEL` (any case), the script's
+  queries are joined into one, marked `program`, with its separators put
+  back and its notes blanked, so an engine offset in the program is the same
+  offset from the program's start in the editor. A program with no end runs
+  to the end of the script and the engine says what is missing.
+- `src/features/query/services/program.ts` (new): the `MUTATE $name` names
+  and their mutations from the Variables JSON, refused before sending when
+  one is missing or not an object.
+- `src/features/query/services/execute.ts`: a program is sent whole through
+  `queryProgram`; in Live mode it is refused with the reason. A committed
+  program refreshes the schema reads (`workbench/query.tsx`,
+  `useQueryWorkspace.ts`).
+- Results (`state/results.ts`, `RunSummary.tsx`, `preview.ts`,
+  `CombinedPreview.tsx`, `IndividualPreview.tsx`, `TablePreview.tsx`,
+  `GraphPreview.tsx`): a program shows committed or aborted, its mutation
+  count, its change-log cursors and its canonical program, and says it
+  returns no rows.
+- `services/format.ts`: Format leaves a program as written.
+- Tests: two in `test-rrflowql-script.mjs` (joining, offsets, CANCEL, no
+  end), one in `test-query-view.mjs` (bindings).
+
+Live proof on the engine at `a724c89` (`rrd-proof/query-programs`): one
+script through Connectome's `readScript` and `programBindings`, sent as the
+native commands send it. A program defined `note` and wrote two rows
+(committed, 3 mutations, cursors 3 to 5), including a title holding `;`; the
+next query read both rows back; a `CANCEL` program came back aborted and the
+read after it still held two rows; a missing binding was refused before
+sending; `BEGIN; PROJECT *; COMMIT;` was refused by the engine at byte 7,
+the place of `PROJECT`.
+
+Ledger: Writing data and schema from the query editor, engine has it to
+partial (the binding JSON is typed by hand). Not native stays 231 of 348;
+partial 63 to 64, engine has it 72 to 71.

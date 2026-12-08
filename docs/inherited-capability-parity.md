@@ -17,8 +17,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 93 | the native client already does it, equal or better |
-| partial | 63 | part is native; the stated part is not |
-| engine has it, no native UI | 72 | an engine operation exists; no native screen uses it |
+| partial | 64 | part is native; the stated part is not |
+| engine has it, no native UI | 71 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 88 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -27,7 +27,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 27 | 5 | 1 | 2 | 1 | 1 |
+| Query studio | 27 | 6 | 0 | 2 | 1 | 1 |
 | Explorer and records | 27 | 12 | 1 | 0 | 1 | 2 |
 | Designer and schema | 6 | 16 | 9 | 9 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
@@ -126,7 +126,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: A new project's console opens with three read-only scripts written from its schema: rrflowQL basics, Graph queries and Search queries (src/features/query/services/starters.ts, src/features/query/hooks/useStarterTabs.ts; scripts/test-query-view.mjs checks the engine's tokenizer accepts every query). They replace the other database's welcome scripts.
   - Gap: None.
 
-### Partial (5)
+### Partial (6)
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
@@ -144,12 +144,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/query/components/results/RunSummary.tsx: rows, truncation, the round trip measured in the window, the engine's own time when the query asked for EXPLAIN ANALYZE, and the canonical query; Combined headers carry rows and round trip.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
   - Second reader: (2026-11-18) Half of this is already native and the other half is not in the engine. Row count: query-rows.tsx shows returned_rows and a truncated badge (native-equal). Duration: the engine does not report it for a normal query. QueryExecutionSnapshot.analysis is Option and crates/compute/rrd-query/src/execute/run.rs:84 sets it only when explain_analyze is true (`plan.logical.explain_analyze.then_some(fusion.analysis)`); elapsed_micros lives only inside that analysis. So 'engine-has-ui-missing' is wrong for duration.
-
-### Engine has it, no native UI (1)
-
 - **Writing data and schema from the query editor.** The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.
-  - Native: rrflowQL transaction programs ('BEGIN; TABLE ...; DROP TABLE ...; MUTATE $binding; COMMIT;' or CANCEL) are served as query-transaction-execute (POST /v1/query/transactions). The native client now sends them (rrd_query_program, RrdSessionClient.queryProgram), and Schema > Design tables uses it; typed changes also go through previewChange and commitChange.
-  - Gap: UI: the Query view does not send a program typed in the editor, and has no way to give MUTATE's typed bindings. Engine: record writes are typed bindings, not query text, so INSERT/UPDATE/DELETE-style statements stay out.
+  - Native: A script may hold BEGIN; …; COMMIT; (or CANCEL;) programs between its queries. Each is sent whole as one transaction program (src/editor/rrflowql/engine/script.ts joins it; src/features/query/services/execute.ts runs it): TABLE and DROP TABLE change the schema, and MUTATE $name applies the typed mutation that Variables holds under that name (services/program.ts). The result shows committed or aborted, the mutation count, the change-log cursors and the canonical program; a commit refreshes the schema the editor completes from. A live run defined a table and wrote two rows in one program, read them back in the next query, cancelled a third, and showed the engine's refusal of a statement a program cannot hold at its place (rrd-proof/query-programs).
+  - Gap: UI: a binding's mutation is typed as JSON in Variables; there is no form that builds one from a row. Engine: writes are typed bindings, not statements, so INSERT, UPDATE and DELETE text stays out; a refusal arrives wrapped as Query("…") text.
 
 ### Engine cannot do it (2)
 

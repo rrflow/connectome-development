@@ -21,7 +21,7 @@ import {
 } from "../../services/graph";
 import { openGraphLabelEditorModal } from "../GraphLabelsModal";
 import { type ExpandDirection, GraphSidebar } from "./GraphSidebar";
-import type { PreviewProps } from "./preview";
+import { type PreviewProps, runNote } from "./preview";
 import { RunSummary } from "./RunSummary";
 
 const NO_LABELS: Record<string, string[]> = {};
@@ -144,11 +144,11 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 		return (
 			<Text
 				pl="md"
-				c="red"
+				c={run.program ? undefined : "red"}
 				ff="mono"
 				style={{ whiteSpace: "pre-wrap" }}
 			>
-				{run.refusal?.reason}
+				{runNote(run)}
 			</Text>
 		);
 	}

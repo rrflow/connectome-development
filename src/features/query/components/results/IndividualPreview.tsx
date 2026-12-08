@@ -25,7 +25,7 @@ export function IndividualPreview({ runs, selected }: PreviewProps) {
 			className={classes.combinedStack}
 		>
 			<RunSummary run={run} />
-			{run.result ? (
+			{run.result || run.program ? (
 				<CodeEditor
 					value={contents}
 					readOnly

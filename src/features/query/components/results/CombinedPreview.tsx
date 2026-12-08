@@ -5,15 +5,19 @@ import { rrflowql } from "~/editor/rrflowql";
 import { useInspector } from "~/providers/Inspector";
 import { referenceLinks } from "../../services/reference-links";
 import type { QueryRun } from "../../state/results";
-import { type PreviewProps, rowCount, runJson } from "./preview";
+import { type PreviewProps, programDescription, rowCount, runJson } from "./preview";
 import classes from "./ResultPane.module.scss";
 
 /** One line per query, read as a note: `-------- Query 2 (4 rows, 1.2 ms) --------`. */
 function header(index: number, run: QueryRun, empty: boolean): string {
-	const detail = run.result
-		? `${rowCount(run)} ${rowCount(run) === 1 ? "row" : "rows"}, ${run.roundTripMs.toFixed(1)} ms`
-		: "refused";
-	return `-------- Query ${index + 1} (${detail})${empty ? " no rows" : ""} --------`;
+	const program = programDescription(run);
+	const detail = program
+		? `${program}, ${run.roundTripMs.toFixed(1)} ms`
+		: run.result
+			? `${rowCount(run)} ${rowCount(run) === 1 ? "row" : "rows"}, ${run.roundTripMs.toFixed(1)} ms`
+			: "refused";
+	const what = program ? "Program" : "Query";
+	return `-------- ${what} ${index + 1} (${detail})${empty ? " no rows" : ""} --------`;
 }
 
 /** A query that ran and returned no rows. */

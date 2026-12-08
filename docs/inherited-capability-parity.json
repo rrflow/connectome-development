@@ -510,10 +510,10 @@
 		{
 			"area": "query-studio",
 			"name": "Writing data and schema from the query editor",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.",
-			"native": "rrflowQL transaction programs ('BEGIN; TABLE ...; DROP TABLE ...; MUTATE $binding; COMMIT;' or CANCEL) are served as query-transaction-execute (POST /v1/query/transactions). The native client now sends them (rrd_query_program, RrdSessionClient.queryProgram), and Schema > Design tables uses it; typed changes also go through previewChange and commitChange.",
-			"gap": "UI: the Query view does not send a program typed in the editor, and has no way to give MUTATE's typed bindings. Engine: record writes are typed bindings, not query text, so INSERT/UPDATE/DELETE-style statements stay out.",
+			"native": "A script may hold BEGIN; …; COMMIT; (or CANCEL;) programs between its queries. Each is sent whole as one transaction program (src/editor/rrflowql/engine/script.ts joins it; src/features/query/services/execute.ts runs it): TABLE and DROP TABLE change the schema, and MUTATE $name applies the typed mutation that Variables holds under that name (services/program.ts). The result shows committed or aborted, the mutation count, the change-log cursors and the canonical program; a commit refreshes the schema the editor completes from. A live run defined a table and wrote two rows in one program, read them back in the next query, cancelled a third, and showed the engine's refusal of a statement a program cannot hold at its place (rrd-proof/query-programs).",
+			"gap": "UI: a binding's mutation is typed as JSON in Variables; there is no form that builds one from a row. Engine: writes are typed bindings, not statements, so INSERT, UPDATE and DELETE text stays out; a refusal arrives wrapped as Query(\"…\") text.",
 			"dependsOn": "Explorer/designer areas (record and schema editing); engine catalogue operation for query transactions",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",

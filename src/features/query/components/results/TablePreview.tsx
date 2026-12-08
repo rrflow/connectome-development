@@ -7,7 +7,7 @@ import { Pagination } from "~/components/Pagination";
 import { usePagination } from "~/components/Pagination/hook";
 import { iconTable } from "~/shared/assets/icons";
 import type { ColumnSort } from "~/shared/types";
-import type { PreviewProps } from "./preview";
+import { type PreviewProps, runNote } from "./preview";
 import { RunSummary } from "./RunSummary";
 
 /** Columns that say what a row is and what it links, shown first in this order. */
@@ -65,11 +65,11 @@ export function TablePreview({ runs, selected }: PreviewProps) {
 			{!run.result ? (
 				<Text
 					pl="md"
-					c="red"
+					c={run.program ? undefined : "red"}
 					ff="mono"
 					style={{ whiteSpace: "pre-wrap" }}
 				>
-					{run.refusal?.reason}
+					{runNote(run)}
 				</Text>
 			) : rows.length === 0 ? (
 				<Center

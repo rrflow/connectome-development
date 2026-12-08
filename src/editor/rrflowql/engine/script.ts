@@ -8,6 +8,10 @@
  * the engine only ever reads rrflowQL. Strings follow the engine's tokenizer: a
  * `"` opens one and the next unescaped `"` closes it, across lines.
  *
+ * A transaction program is one request, not one per statement: from a query
+ * that reads `BEGIN` through the next one that reads `COMMIT` or `CANCEL`, the
+ * queries are joined back into one, separators kept, and marked a program.
+ *
  * Offsets are UTF-16 code units, as editors count them. This module imports
  * nothing, so Node runs it as written.
  */
@@ -20,6 +24,8 @@ export interface ScriptRange {
 export interface ScriptQuery extends ScriptRange {
 	/** The query as the engine is sent it: its notes blanked, whitespace trimmed. */
 	text: string;
+	/** A `BEGIN; …; COMMIT;` transaction program, sent whole as one request. */
+	program?: true;
 }
 
 export interface Script {
@@ -77,7 +83,39 @@ export function readScript(source: string): Script {
 		}
 		start = end + 1;
 	}
-	return { masked: text, queries, notes, separators };
+	return { masked: text, queries: joinPrograms(text, queries, separators), notes, separators };
+}
+
+const PROGRAM_END = new Set(["commit", "cancel"]);
+
+/**
+ * Joins each `BEGIN` … `COMMIT` or `CANCEL` run of queries into one program,
+ * its separators put back. A program with no end runs to the end of the
+ * script, and the engine says what is missing.
+ */
+function joinPrograms(masked: string, queries: ScriptQuery[], separators: number[]): ScriptQuery[] {
+	const joined: ScriptQuery[] = [];
+	for (let index = 0; index < queries.length; index++) {
+		const first = queries[index];
+		if (first.text.toLowerCase() !== "begin") {
+			joined.push(first);
+			continue;
+		}
+		let last = index;
+		while (last + 1 < queries.length && !PROGRAM_END.has(queries[last].text.toLowerCase())) {
+			last++;
+		}
+		const to = queries[last].to;
+		const closing = separators.find((at) => at >= to);
+		const end = closing === undefined ? to : closing + 1;
+		const characters = masked.slice(first.from, end).split("");
+		for (const at of separators) {
+			if (at >= first.from && at < end) characters[at - first.from] = ";";
+		}
+		joined.push({ from: first.from, to, text: characters.join("").trimEnd(), program: true });
+		index = last;
+	}
+	return joined;
 }
 
 /** The query `position` is in or touches, else the nearest one before it. */
