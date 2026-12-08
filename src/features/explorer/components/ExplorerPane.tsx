@@ -36,13 +36,13 @@ import { plural } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
-import { useTableRows } from "../hooks/useTableRows";
+import { useTableCount, useTableRows } from "../hooks/useTableRows";
 import {
 	engineOrders,
 	isQueryableName,
 	needsRegistration,
-	READ_LIMIT,
 	rowSource,
+	windowStart,
 } from "../services/row-query";
 import { SelectionMenu } from "./SelectionMenu";
 import classes from "./style.module.scss";
@@ -59,7 +59,8 @@ export interface ExplorerPaneProps {
 /**
  * One table's records as the engine holds them now: a grid of typed cells,
  * a WHERE filter the engine checks, a sort the engine applies where it can,
- * pages over the rows read,
+ * an exact row count from the engine, pages over every row (read in windows
+ * with OFFSET),
  * selection, and the actions each row offers.
  */
 export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneProps) {
@@ -87,18 +88,23 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 		engineOrders(sort[0], BUILT_IN_FIELDS[family], declaredProperties(table, family))
 			? { field: sort[0], descending: sort[1] === "desc" }
 			: undefined;
-	const rows = useTableRows(readable ? source : undefined, table.name, applied, order);
+	const start = (pagination.currentPage - 1) * pagination.pageSize;
+	const offset = windowStart(start);
+	const rows = useTableRows(readable ? source : undefined, table.name, applied, order, offset);
+	const counted = useTableCount(readable ? source : undefined, table.name, applied);
 	const view = rows.data;
 	const read = view?.rows ?? [];
-	const count = view?.returned_rows ?? 0;
-	const more = view ? view.truncated || count >= READ_LIMIT : false;
+	const returned = view?.returned_rows ?? 0;
+	// Without the engine's count, page over what the window holds and say so.
+	const count = counted.data ?? offset + returned;
+	const more =
+		counted.data === undefined && view !== undefined && (view.truncated || returned > 0);
 	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
 	const ordered = useMemo(
 		() => (sort && !order ? sortRows(read, sort[0], sort[1] === "desc") : read),
 		[read, sort, order],
 	);
-	const start = (pagination.currentPage - 1) * pagination.pageSize;
-	const page = ordered.slice(start, start + pagination.pageSize);
+	const page = ordered.slice(start - offset, start - offset + pagination.pageSize);
 	const chosen = read.filter((row) => selected.has(row.identity));
 	const refusal = rows.isError
 		? (queryRefusal(rows.error)?.reason ?? describeRrdError(rows.error))
@@ -117,6 +123,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 
 	useEventSubscription(RecordsChangedEvent, () => {
 		rows.refetch();
+		counted.refetch();
 	});
 
 	const select = (identities: string[], on: boolean) =>
@@ -188,7 +195,10 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 						</ActionButton>
 					)}
 					<ActionButton
-						onClick={() => rows.refetch()}
+						onClick={() => {
+							rows.refetch();
+							counted.refetch();
+						}}
 						label="Refresh records"
 					>
 						<Icon path={iconRefresh} />
@@ -208,8 +218,10 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 						lineClamp={1}
 						title={
 							more
-								? `The read holds the first ${count} rows ${order ? `ordered by ${order.field}` : "in identity order"}; rrflowQL cannot count a table yet.`
-								: undefined
+								? `The engine did not count this table${counted.error ? `: ${describeRrdError(counted.error)}` : ""}. Pages cover the rows read so far.`
+								: sort && !order && count > read.length
+									? `${sort[0]} is not a column the engine orders by, so the sort orders rows ${formatCount(offset + 1)} to ${formatCount(offset + read.length)} only.`
+									: undefined
 						}
 					>
 						{rows.isPending && readable
@@ -243,6 +255,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 					table={table}
 					schema={schema}
 					view={view}
+					offset={offset}
 				/>
 				{!readable ? (
 					<Unreadable

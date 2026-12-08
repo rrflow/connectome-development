@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 91 | the native client already does it, equal or better |
-| partial | 63 | part is native; the stated part is not |
+| native | 93 | the native client already does it, equal or better |
+| partial | 61 | part is native; the stated part is not |
 | engine has it, no native UI | 73 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 89 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
@@ -28,7 +28,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
 | Query studio | 27 | 5 | 1 | 2 | 1 | 1 |
-| Explorer and records | 25 | 13 | 1 | 1 | 1 | 2 |
+| Explorer and records | 27 | 11 | 1 | 1 | 1 | 2 |
 | Designer and schema | 6 | 16 | 9 | 9 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
@@ -157,7 +157,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/query/components/MiniQueryView.tsx keeps its layout over the converted panes, with a workspace that answers it needs an RRFlow engine the page can reach. The runner never started in the shipped app (tools/mini-embed.html lacks its meta tag).
   - Gap: Engine: RRFlow has no browser deployment for an embedded page to reach. Owner decision recorded 2026-12-01: keep the layout until then.
 - **Query language expressiveness available to the user.** In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.
-  - Native: rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). The parser at engine main a724c89 also has OFFSET, GROUP, NEAREST and EACH keywords (rrflow/ql/src/syntax/parser.rs); those were not run here.
+  - Native: rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). OFFSET and COUNT(*) run (verified live on 2026-12-08, 2,500 rows). The parser at engine main a724c89 also has GROUP BY with SUM, MIN, MAX and AVG, NEAREST and EACH (rrflow/ql/src/syntax/parser.rs, projection.rs); those were not run here.
   - Gap: This row needs a full re-read against the current parser: its earlier claim of no ORDER BY was wrong by 2026-12-08, and NEAREST may now cover nearest-neighbour search in rrflowQL. Unverified here: aggregates, subqueries, outer joins.
 
 ### Missing (1)
@@ -270,24 +270,24 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: The table's query indexes are not listed (rrd_storage query_indexes). There is no DEFINE text: the registry entry is the definition.
   - Second reader: (2026-11-18) A native path does exist and the classifier did not read it: src/features/runtime/models/models-tab.tsx lines 232-235 show a 'Table properties' block with JSON.stringify(table.properties) for the selected table, routed at /runtime/$id/knowledge/models. It is raw JSON of the schema entry, not reachable from the Tables view, and does not include query indexes.
 - **Clear table.** Context menu 'Clear table' deletes every record in the table after a confirmation (Shift-click skips it), then refreshes open record lists.
-  - Native: 'Clear table' reads the table and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.
-  - Gap: Engine: no retire-by-kind. A table is cleared here only when one read holds it (up to 1,000 rows) and one change carries it (up to 4,096 mutations); otherwise the view says why.
+  - Native: 'Clear table' asks the engine for the table's count, reads every row in 1,000-row OFFSET windows at one valid time, and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.
+  - Gap: Engine: no retire-by-kind. One change carries up to 4,096 mutations, so a larger table cannot be cleared here; the view gives the count and says why. Not run live as a clear.
 - **Explorer empty state.** With no table chosen: an introduction panel with a description, a sample snippet, 'Create table' and a 'Learn more' link that opens the repository page.
   - Native: With no table chosen: the introduction panel, an rrflowQL snippet that reads the first record table, 'Open the schema' and 'Learn more' (src/features/explorer/components/ExplorerView.tsx).
   - Gap: No 'Create table' (Designer package).
   - Second reader: (2026-11-18) Native auto-selects the first table, and with zero tables prints only 'The engine listed zero tables for this project.' There is no create action, no sample, and no documentation link, so an empty project is a dead end. The inherited state offered 'Create table' and 'Learn more'.
 - **Pagination.** Bottom bar: previous / next page buttons, a page number box (Enter or blur jumps, value clamped to the valid range), 'of N pages', and a page-size picker (10, 25, 50, 100 per page; default 25). Changing size returns to page 1; switching tables returns to page 1; buttons show a loading state.
-  - Native: Previous and next, the page box and 'of N pages', and 10, 25, 50 or 100 per page (default 25) over the rows read; changing size or table returns to page 1.
-  - Gap: Engine: rrflowQL has no OFFSET or continuation, so the Explorer pages within one read of up to 1,000 rows in identity order; rows past it are not reachable here.
+  - Native: Previous and next, the page box and 'of N pages', and 10, 25, 50 or 100 per page (default 25) over every row the filter admits. Pages come from windows of 1,000 rows read with OFFSET (src/features/explorer/services/row-query.ts tableRowsQuery, windowStart; src/features/explorer/hooks/useTableRows.ts); every page size divides the window, so a page never spans two reads. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = "odd"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.
+  - Gap: None for paging. A window that passes the engine's output limit (524,267 bytes on the live run) is cut short and the read line says which rows are missing; the engine still decodes every version of the table for each window (5,000 keys for 2,500 rows on the live run).
 - **Row count.** Header shows the table's total row count ('1,234 rows', 'loading...' while reading); the count respects the active filter and drives the page count; a failed count shows 0.
-  - Native: The header shows the rows read, exact when the read holds the table, and '1,000+ rows' with the reason when it does not; it follows the filter.
-  - Gap: Engine: no COUNT in rrflowQL and no count operation.
+  - Native: The header shows the engine's exact count: FROM <source>:<table> ... PROJECT COUNT(*), with the WHERE filter when one is set (tableCountQuery, readCount in src/features/explorer/services/row-query.ts; useTableCount in src/features/explorer/hooks/useTableRows.ts). If the engine refuses the count, the header shows the rows read with '+' and the refusal. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = "odd"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.
+  - Gap: None.
 - **Filter records by a where clause.** 'Filter records' toggles a text box; the clause is validated as you type and the box turns red when invalid; a valid clause (debounced 500 ms) narrows both the rows and the count; hiding the box removes the filter.
   - Native: 'Filter records' opens a box whose text is sent as rrflowQL's WHERE condition with the read (debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it.
   - Gap: Engine: WHERE takes field <op> literal joined by AND, and MATCH; no OR, NOT, IN or parentheses. Validation is the engine's, one round trip per change.
 - **Selection menu: select all, invert, clear.** An 'N selected' button opens a menu: 'Select all records' (every record matching the filter, across pages), 'Invert selection' (against the whole table), 'Clear selection'.
   - Native: 'N selected' opens Select all records, Invert selection and Clear selection over the rows read ({E}/components/SelectionMenu.tsx).
-  - Gap: Engine paging: 'all' means the rows the read holds (up to 1,000).
+  - Gap: Engine paging: 'all' means the 1,000-row window on screen, not every row the filter admits.
 - **Geometry cells and the geography drawer.** Point cells show DMS coordinates (with a fallback and a 'Null Island' label), other geometries show their type name; clicking opens a resizable 'Geography explorer' drawer with a Leaflet map of the shape and either a longitude/latitude label or an editable GeoJSON text that redraws the map.
   - Native: A geo row's point or box shows in degrees with a marker (src/components/GeographyMap/shape.ts, GeographyLink); clicking opens the resizable 'Geography explorer' drawer with the map, the coordinates and the GeoJSON (GeographyDrawer, GeographyMap). Smoke: the location table.
   - Gap: Read-only: the inherited GeoJSON text could be edited and redrawn. Engine: points and boxes only. The map tiles come from openstreetmap.org, as before.
@@ -296,7 +296,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: The editor's JSON text marks no links; Ctrl/Cmd-click inside it opens nothing.
 - **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
   - Native: Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/features/explorer/services/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').
-  - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so their sort covers the first 1,000 rows read. UI: no paging past the first 1,000 rows (OFFSET exists in the parser but was not tried here).
+  - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so a sort on one orders only the 1,000-row window on screen, and the row-count tooltip says which rows. Sorts the engine runs cover every page.
 - **Remove table.** Context menu 'Remove table' drops the table and all its data after confirmation, resyncs the schema, and deselects the table if it was open.
   - Native: Not in the Explorer's menu. Schema > Design tables drops a table with DROP TABLE (src/features/runtime/designer/designer-view.tsx), refused by the engine while the table holds live rows.
   - Gap: UI: no 'Remove table' in the Explorer's table menu. Engine: the refusal message misstates the reason (see Designer > Remove table).

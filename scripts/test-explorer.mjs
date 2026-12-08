@@ -10,7 +10,10 @@ import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyM
 import {
 	engineOrders,
 	READ_LIMIT,
+	readCount,
+	tableCountQuery,
 	tableRowsQuery,
+	windowStart,
 } from "../src/features/explorer/services/row-query.ts";
 import {
 	declaredProperties,
@@ -238,4 +241,48 @@ test("a point reads in degrees, minutes and seconds, whole numbers included", ()
 		`51° 30' 25.9" N, 0° 07' 39.4" W`,
 	);
 	assert.equal(degreesText({ latitude: 0, longitude: 0 }), "0° N, 0° E (Null Island)");
+});
+
+// The reads below are the ones a live RRD (engine a724c89) answered on
+// 2026-12-08: 2,500 rows counted, 1,250 counted under a filter, and each
+// window of 1,000 read in order with OFFSET.
+test("a table is counted with COUNT(*) and read in OFFSET windows", () => {
+	const at = 1796690922422;
+	assert.equal(
+		tableCountQuery("record", "item", "", at),
+		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT COUNT(*)",
+	);
+	assert.equal(
+		tableCountQuery("record", "item", ' tag = "odd" ', at),
+		'FROM record:item AT VALID 1796690922422 KNOWN HEAD WHERE tag = "odd" PROJECT COUNT(*)',
+	);
+	assert.equal(
+		tableRowsQuery("record", "item", "", 1000, at, { field: "n", descending: false }, 1000),
+		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT * ORDER BY n LIMIT 1000 OFFSET 1000",
+	);
+	assert.equal(
+		tableRowsQuery("record", "item", "", 5, at, { field: "n", descending: true }, 2497),
+		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT * ORDER BY n DESC LIMIT 5 OFFSET 2497",
+	);
+	assert.doesNotMatch(tableRowsQuery("record", "item", "", 10, at, undefined, 0), /OFFSET/);
+});
+
+test("the count is read from the engine's typed total, never guessed", () => {
+	const view = (rows) => ({ rows });
+	const total = (type, value) => [row("aggregate:all", { count: { type, value } })];
+	assert.equal(readCount(view(total("unsigned", "2500"))), 2500);
+	assert.equal(readCount(view(total("integer", "0"))), 0);
+	assert.equal(readCount(view(total("string", "2500"))), undefined);
+	assert.equal(readCount(view(total("unsigned", "99999999999999999999"))), undefined);
+	assert.equal(readCount(view([])), undefined);
+});
+
+test("every page size lands inside one window", () => {
+	assert.equal(windowStart(0), 0);
+	assert.equal(windowStart(999), 0);
+	assert.equal(windowStart(1000), 1000);
+	assert.equal(windowStart(2475), 2000);
+	for (const size of [10, 25, 50, 100]) {
+		assert.equal(READ_LIMIT % size, 0, `page size ${size} divides the window`);
+	}
 });

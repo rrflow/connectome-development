@@ -1,3 +1,5 @@
+import type { RrdQueryView } from "~/rrflow/client/query-views";
+
 /**
  * The rrflowQL source that reads the rows of each table model, and the read
  * the Explorer runs for a table. The engine still parses, authorizes and
@@ -21,10 +23,12 @@ const ROW_SOURCES: Record<string, string> = {
 const REGISTERED_SOURCES = new Set(["record", "relation", "event"]);
 
 /**
- * Most rows one read holds. rrflowQL has no COUNT, so the Explorer pages and
- * counts within this read and says so when the table holds more. A sort on a
- * column the engine can order is part of the read (ORDER BY), so the rows read
- * are the first in that order; any other sort orders the rows read.
+ * Most rows one read holds. The Explorer reads a table in windows of this
+ * many rows with OFFSET and counts the whole table with COUNT(*), so every
+ * row is reachable. A sort on a column the engine can order is part of the
+ * read (ORDER BY), so the windows follow that order; any other sort orders the
+ * rows of the current window only. Every page size divides this, so a page
+ * never spans two windows.
  */
 export const READ_LIMIT = 1000;
 
@@ -55,10 +59,38 @@ export function tableRowsQuery(
 	limit = READ_LIMIT,
 	now = Date.now(),
 	order?: RowOrder,
+	offset = 0,
 ): string {
-	const where = filter.trim() ? ` WHERE ${filter.trim()}` : "";
 	const by = order ? ` ORDER BY ${order.field}${order.descending ? " DESC" : ""}` : "";
-	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where} PROJECT *${by} LIMIT ${limit}`;
+	const skip = offset > 0 ? ` OFFSET ${offset}` : "";
+	return `${readHead(source, table, filter, now)} PROJECT *${by} LIMIT ${limit}${skip}`;
+}
+
+/**
+ * How many current rows the table holds that `filter` admits: one row whose
+ * `count` is the exact total. rrflowQL refuses LIMIT, OFFSET and ORDER BY on a
+ * total without GROUP BY, so this read carries none.
+ */
+export function tableCountQuery(source: string, table: string, filter = "", now = Date.now()) {
+	return `${readHead(source, table, filter, now)} PROJECT COUNT(*)`;
+}
+
+function readHead(source: string, table: string, filter: string, now: number): string {
+	const where = filter.trim() ? ` WHERE ${filter.trim()}` : "";
+	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where}`;
+}
+
+/** The total a COUNT(*) read returned, or undefined when it holds none. */
+export function readCount(view: RrdQueryView): number | undefined {
+	const value = view.rows[0]?.typed.count;
+	if (!value || (value.type !== "unsigned" && value.type !== "integer")) return undefined;
+	const count = Number(value.value);
+	return Number.isSafeInteger(count) ? count : undefined;
+}
+
+/** The first row of the READ_LIMIT window that holds row `start`. */
+export function windowStart(start: number): number {
+	return Math.floor(Math.max(0, start) / READ_LIMIT) * READ_LIMIT;
 }
 
 /** A column the engine orders the read by. */

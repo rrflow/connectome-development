@@ -17,7 +17,13 @@ import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { READ_LIMIT, rowSource, tableRowsQuery } from "../services/row-query";
+import {
+	READ_LIMIT,
+	readCount,
+	rowSource,
+	tableCountQuery,
+	tableRowsQuery,
+} from "../services/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 interface Pending {
@@ -87,7 +93,10 @@ export function useRecordActions() {
 		change.propose(mutations);
 	};
 
-	/** Retires every row of a table, when one read holds them all. */
+	/**
+	 * Retires every row of a table, when one change can hold them all. The
+	 * engine counts the rows first; the rows are then read in windows.
+	 */
 	const clearTable = async (table: TableDeclaration) => {
 		const source = rowSource(table.model);
 		const what = {
@@ -103,14 +112,31 @@ export function useRecordActions() {
 			return;
 		}
 		try {
-			const view = await client.query(tableRowsQuery(source, table.name));
-			if (view.truncated || view.returned_rows >= READ_LIMIT) {
+			const now = Date.now();
+			const total = readCount(
+				await client.query(tableCountQuery(source, table.name, "", now)),
+			);
+			if (total === undefined) {
 				change.fail(
-					`${table.name} holds more than the ${READ_LIMIT} rows one read lists, and the engine has no retire-by-table, so it cannot be cleared here.`,
+					`The engine did not count ${table.name}, so it cannot be cleared here.`,
 				);
 				return;
 			}
-			retireRows(table, view.rows, what);
+			if (total > MAX_CHANGE_MUTATIONS) {
+				change.fail(
+					`${table.name} holds ${total} records. One change retires at most ${MAX_CHANGE_MUTATIONS}, and the engine has no retire-by-table, so it cannot be cleared here.`,
+				);
+				return;
+			}
+			const rows: RrdQueryRowView[] = [];
+			while (rows.length < total) {
+				const view = await client.query(
+					tableRowsQuery(source, table.name, "", READ_LIMIT, now, undefined, rows.length),
+				);
+				if (view.returned_rows === 0) break;
+				rows.push(...view.rows);
+			}
+			retireRows(table, rows, what);
 		} catch (failure) {
 			change.fail(failure instanceof Error ? failure.message : String(failure));
 		}

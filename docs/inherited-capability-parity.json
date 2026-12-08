@@ -526,7 +526,7 @@
 			"name": "Query language expressiveness available to the user",
 			"status": "engine cannot do it",
 			"what": "In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.",
-			"native": "rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). The parser at engine main a724c89 also has OFFSET, GROUP, NEAREST and EACH keywords (rrflow/ql/src/syntax/parser.rs); those were not run here.",
+			"native": "rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). OFFSET and COUNT(*) run (verified live on 2026-12-08, 2,500 rows). The parser at engine main a724c89 also has GROUP BY with SUM, MIN, MAX and AVG, NEAREST and EACH (rrflow/ql/src/syntax/parser.rs, projection.rs); those were not run here.",
 			"gap": "This row needs a full re-read against the current parser: its earlier claim of no ORDER BY was wrong by 2026-12-08, and NEAREST may now cover nearest-neighbour search in rrflowQL. Unverified here: aggregates, subqueries, outer joins.",
 			"dependsOn": "Engine query language roadmap",
 			"inheritedPaths": ["src/connection/connection.tsx"],
@@ -643,9 +643,9 @@
 			"name": "Clear table",
 			"status": "partial",
 			"what": "Context menu 'Clear table' deletes every record in the table after a confirmation (Shift-click skips it), then refreshes open record lists.",
-			"native": "'Clear table' reads the table and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.",
-			"gap": "Engine: no retire-by-kind. A table is cleared here only when one read holds it (up to 1,000 rows) and one change carries it (up to 4,096 mutations); otherwise the view says why.",
-			"dependsOn": "Native change preview/commit UI; engine paging or bulk retire",
+			"native": "'Clear table' asks the engine for the table's count, reads every row in 1,000-row OFFSET windows at one valid time, and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.",
+			"gap": "Engine: no retire-by-kind. One change carries up to 4,096 mutations, so a larger table cannot be cleared here; the view gives the count and says why. Not run live as a clear.",
+			"dependsOn": "Engine bulk retire",
 			"inheritedPaths": ["src/components/TablesPane/index.tsx"],
 			"skeptic": ""
 		},
@@ -715,11 +715,11 @@
 		{
 			"area": "explorer-records",
 			"name": "Pagination",
-			"status": "partial",
+			"status": "native",
 			"what": "Bottom bar: previous / next page buttons, a page number box (Enter or blur jumps, value clamped to the valid range), 'of N pages', and a page-size picker (10, 25, 50, 100 per page; default 25). Changing size returns to page 1; switching tables returns to page 1; buttons show a loading state.",
-			"native": "Previous and next, the page box and 'of N pages', and 10, 25, 50 or 100 per page (default 25) over the rows read; changing size or table returns to page 1.",
-			"gap": "Engine: rrflowQL has no OFFSET or continuation, so the Explorer pages within one read of up to 1,000 rows in identity order; rows past it are not reachable here.",
-			"dependsOn": "Engine paging decision (keyset contract or continuation); query parameters in rrd_query",
+			"native": "Previous and next, the page box and 'of N pages', and 10, 25, 50 or 100 per page (default 25) over every row the filter admits. Pages come from windows of 1,000 rows read with OFFSET (src/features/explorer/services/row-query.ts tableRowsQuery, windowStart; src/features/explorer/hooks/useTableRows.ts); every page size divides the window, so a page never spans two reads. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = \"odd\"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.",
+			"gap": "None for paging. A window that passes the engine's output limit (524,267 bytes on the live run) is cut short and the read line says which rows are missing; the engine still decodes every version of the table for each window (5,000 keys for 2,500 rows on the live run).",
+			"dependsOn": "none",
 			"inheritedPaths": [
 				"src/components/Pagination/index.tsx",
 				"src/components/Pagination/hook.tsx",
@@ -731,11 +731,11 @@
 		{
 			"area": "explorer-records",
 			"name": "Row count",
-			"status": "partial",
+			"status": "native",
 			"what": "Header shows the table's total row count ('1,234 rows', 'loading...' while reading); the count respects the active filter and drives the page count; a failed count shows 0.",
-			"native": "The header shows the rows read, exact when the read holds the table, and '1,000+ rows' with the reason when it does not; it follows the filter.",
-			"gap": "Engine: no COUNT in rrflowQL and no count operation.",
-			"dependsOn": "Engine count capability",
+			"native": "The header shows the engine's exact count: FROM <source>:<table> ... PROJECT COUNT(*), with the WHERE filter when one is set (tableCountQuery, readCount in src/features/explorer/services/row-query.ts; useTableCount in src/features/explorer/hooks/useTableRows.ts). If the engine refuses the count, the header shows the rows read with '+' and the refusal. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = \"odd\"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.",
+			"gap": "None.",
+			"dependsOn": "none",
 			"inheritedPaths": [
 				"src/features/explorer/hooks/useTableRows.ts",
 				"src/features/explorer/components/ExplorerPane.tsx"
@@ -748,7 +748,7 @@
 			"status": "partial",
 			"what": "Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.",
 			"native": "Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/features/explorer/services/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').",
-			"gap": "Engine: a schemaless table's undeclared properties cannot be ordered by, so their sort covers the first 1,000 rows read. UI: no paging past the first 1,000 rows (OFFSET exists in the parser but was not tried here).",
+			"gap": "Engine: a schemaless table's undeclared properties cannot be ordered by, so a sort on one orders only the 1,000-row window on screen, and the row-count tooltip says which rows. Sorts the engine runs cover every page.",
 			"dependsOn": "Engine ORDER BY",
 			"inheritedPaths": [
 				"src/components/DataTable/index.tsx",
@@ -802,7 +802,7 @@
 			"status": "partial",
 			"what": "An 'N selected' button opens a menu: 'Select all records' (every record matching the filter, across pages), 'Invert selection' (against the whole table), 'Clear selection'.",
 			"native": "'N selected' opens Select all records, Invert selection and Clear selection over the rows read ({E}/components/SelectionMenu.tsx).",
-			"gap": "Engine paging: 'all' means the rows the read holds (up to 1,000).",
+			"gap": "Engine paging: 'all' means the 1,000-row window on screen, not every row the filter admits.",
 			"dependsOn": "Row selection; engine paging",
 			"inheritedPaths": ["src/features/explorer/components/ExplorerPane.tsx"],
 			"skeptic": ""

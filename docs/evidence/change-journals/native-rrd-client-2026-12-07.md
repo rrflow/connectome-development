@@ -304,3 +304,55 @@ Engine findings (not fixed here, engine work):
 Ledger: 11 rows changed (designer 8, explorer 2, query studio 1). Not native
 stays 233 of 348; partial 55 to 63, engine-has-it 78 to 73, engine-cannot 92
 to 89.
+
+## Increment 7, 2026-12-08: Explorer counts every row and pages past 1,000
+
+Owning outcome: the Explorer reaches every row of a table, not the first
+1,000, and shows the engine's exact count.
+
+Starting revision: `a7fe9eef`.
+
+Changed:
+
+- `src/features/explorer/services/row-query.ts`: `tableRowsQuery` takes an
+  `offset` and adds `OFFSET`; new `tableCountQuery` (`PROJECT COUNT(*)`, with
+  the filter, no LIMIT, OFFSET or ORDER BY), `readCount` (the typed `count`
+  total, never a guess) and `windowStart` (1,000-row windows; every page size
+  divides it).
+- `src/features/explorer/hooks/useTableRows.ts`: the row read takes the
+  window offset; new `useTableCount`.
+- `src/features/explorer/components/ExplorerPane.tsx`: pages over the count;
+  each page reads the window that holds it; if the engine refuses the count,
+  the header falls back to the rows read with `+` and the refusal; a sort the
+  engine cannot run says which rows it orders.
+- `src/features/explorer/components/TableSummary.tsx`: says when a window hit
+  the engine's output limit and which rows it holds.
+- `src/features/explorer/hooks/useRecordActions.tsx`: Clear table counts
+  first, refuses above 4,096 with the count, and reads every row in windows.
+- `scripts/test-explorer.mjs`: 3 new tests; the expected strings are the
+  queries the live RRD answered.
+
+Verification:
+
+- `node --experimental-strip-types --test scripts/test-explorer.mjs`: 15 pass.
+- All 44 `check` commands pass; `vite build` passes.
+- Live RRD (`a724c89`, debug), 2,500 rows written as 10 programs of 250
+  (a program takes at most 256 bindings): `COUNT(*)` 2,500; with
+  `WHERE tag = "odd"` 1,250; `ORDER BY n LIMIT 1000 OFFSET 0`, `1000`,
+  `2000` returned rows 0-999, 1000-1999, 2000-2499;
+  `ORDER BY n DESC LIMIT 5 OFFSET 2497` returned 2, 1, 0; `COUNT(*) LIMIT 5`
+  refused at parse. Evidence:
+  `connectome-native-client/rrd-proof/explorer-paging/`.
+- Not run: the Explorer in a window (no webkit); Clear table end to end.
+
+Engine findings (not fixed here):
+
+- `LIMIT 5000` returned 1,873 rows with `truncated: true` at 524,267 output
+  bytes: the output cap, not the LIMIT, bounds a read.
+- Every window decoded all 5,000 version keys of the table whatever its
+  OFFSET (and so did `COUNT(*)`): paging and counting cost a full scan.
+- A transaction program takes at most 256 mutation bindings.
+
+Ledger: Pagination and Row count partial to native; Clear table, Column
+sorting, Selection menu and Query language expressiveness texts updated. Not
+native 233 to 231 of 348; native 91 to 93, partial 63 to 61.
