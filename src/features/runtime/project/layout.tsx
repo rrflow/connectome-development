@@ -10,7 +10,7 @@ import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { InspectorHost } from "~/providers/Inspector";
 import { connectionProject } from "~/rrflow/instances";
-import { describeRrdError, isUnreachable, RrdRuntimeClient } from "~/rrflow/runtime";
+import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { iconBook, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { GlossaryDrawer } from "~/shared/ui/glossary/GlossaryDrawer";
@@ -22,6 +22,8 @@ import { WorkspaceShell } from "../shell/shell";
 import type { RuntimeLens } from "../types";
 import { ConnectionMenu } from "./connection-menu";
 import { ProjectContext, type ProjectContextValue } from "./context";
+import { EngineDriftNotice } from "./engine-drift";
+import { useEngineReconnect } from "./use-reconnect";
 import { ViewGate } from "./view-gate";
 
 /**
@@ -141,6 +143,7 @@ export function ProjectLayout({ id }: { id: string }) {
 		flightCount,
 	]);
 	useEffect(() => () => clear(id), [id, clear]);
+	const { unreachable, nextTryAt } = useEngineReconnect(query, sessionKey);
 
 	if (connection?.target !== "runtime") {
 		return <Navigate to="/overview" />;
@@ -159,7 +162,6 @@ export function ProjectLayout({ id }: { id: string }) {
 		return <AppRedirect to={`${prefix}/${opening.tabs[0].path}`} />;
 	}
 
-	const unreachable = query.isError && isUnreachable(query.error);
 	const localProject = connectionProject(connection);
 
 	const value: ProjectContextValue = {
@@ -250,7 +252,9 @@ export function ProjectLayout({ id }: { id: string }) {
 								>
 									{/* A cached handshake must not claim a connection the engine no longer answers. */}
 									{unreachable
-										? "Unreachable"
+										? query.isFetching
+											? "Reconnecting"
+											: "Unreachable"
 										: handshake
 											? "RRD connected"
 											: query.isError
@@ -303,6 +307,13 @@ export function ProjectLayout({ id }: { id: string }) {
 									? "Nothing answered at the address it last served. It usually stops when Connectome or the computer closes. Start it to open this project again."
 									: "Nothing answered at this engine's address. Check that it is running and reachable, then reconnect."}
 							</Text>
+							<Text size="sm">
+								{query.isFetching
+									? "Trying again now."
+									: nextTryAt !== null
+										? `Connectome tries again on its own at ${new Date(nextTryAt).toLocaleTimeString()}, and keeps trying, waiting up to 30 seconds between tries.`
+										: "Connectome keeps trying on its own."}
+							</Text>
 							{localProject && (
 								<Group>
 									<Button
@@ -326,6 +337,7 @@ export function ProjectLayout({ id }: { id: string }) {
 						</Stack>
 					</Alert>
 				)}
+				{handshake && <EngineDriftNotice service={handshake.service} />}
 				{query.isError && !unreachable && (
 					<Alert
 						color="red"

@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { TablesPane } from "~/components/TablesPane";
 import { tableEntry } from "~/components/TablesPane/entries";
 import { useSetting } from "~/hooks/app/config";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { iconModel } from "~/shared/assets/icons";
 import { DESIGNER_HOVER_FOCUS } from "~/shared/config/constants";
@@ -89,7 +90,7 @@ export function SchemaDiagram({
 	onDesign?: (table?: string) => void;
 }) {
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});

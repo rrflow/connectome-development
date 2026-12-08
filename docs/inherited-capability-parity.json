@@ -3093,10 +3093,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Automatic reconnect with unlimited attempts and backoff",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "When the socket drops the client retries forever (attempts -1, delay multiplier 1.2, no jitter), state shows 'Reconnecting...', and the authentication callback re-runs on each reconnect so the user is signed back in without action.",
-			"native": "Partial only. src-tauri/src/rrd/client.rs: session lease renewed or replaced automatically (SESSION_RENEWAL_MARGIN 60 s, refresh()). src-tauri/src/rrd/client/live.rs: RECONNECT_ATTEMPTS 3, RECONNECT_BACKOFF 500 ms, then an 'ended' event. src/features/runtime/live/use-live-changes.ts: on 'ended' sets status stopped and never reopens. layout.tsx handshake query retry:false. Engine: health-live/health-ready (public), session-renew, subscription-open with resume.",
-			"gap": "UI: no automatic re-handshake while Unreachable (user must press Reconnect or Start the engine); no automatic reopen of the live stream after 'ended' with retryable=true; no 'Reconnecting' state. Native: live reconnect stops after 3 attempts; needs unbounded backoff or a restart signal. Engine: nothing missing.",
+			"native": "src/features/runtime/project/use-reconnect.ts asks an unreachable engine again after a wait that doubles from 1 s to 30 s with no limit on tries (src/rrflow/connection/reconnect.ts, scripts/test-reconnect.mjs); the badge reads Reconnecting while a try runs and the alert says when the next starts. A refusal is not retried. src/features/runtime/live/use-live-changes.ts reopens the change stream after a retryable end, from the last cursor it read, with the same waits and a Reconnecting state. src/features/runtime/session/session.tsx reopens the session when the engine serves the same instance at a new address, which an engine restart does. Live proof: process/live.rs a_restarted_engine_keeps_its_instance_and_the_stream_resumes_on_a_new_session (the stream ends retryable, the instance is kept, a new session resumes after the cursor with nothing repeated).",
+			"gap": "None in Connectome. The native layer's own live reconnect (src-tauri/src/rrd/client/live.rs, 3 tries) still ends the stream after its tries; the window now reopens it. Engine: none.",
 			"dependsOn": "Native RRD client; state store for handshake status",
 			"inheritedPaths": ["src/connection/connection.tsx"],
 			"skeptic": ""
@@ -3104,10 +3104,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Manual Reconnect",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Menu item 'Reconnect' in the connection menu and command-palette entry 'Reconnect to database' (bindable to a key) reopen the connection.",
-			"native": "layout.tsx 'Reconnect' button (query.refetch(), loading state); connections-view.tsx 'Check again' re-asks every saved project.",
-			"gap": "UI: command-palette 'reconnect' (id 'reconnect', binding:true) still calls the inherited openConnection; needs a native command that refetches the handshake and reopens the session for the current project. Engine: none.",
+			"native": "The project top bar's Reconnect button (src/features/runtime/project/layout.tsx) and the palette command 'Reconnect to the engine' (src/providers/Commands/project-commands.tsx, intent reconnect-engine) both ask the engine's handshake again; the intent also restarts the automatic waits from one second (src/features/runtime/project/use-reconnect.ts). The session reopens on its own once the handshake answers (src/features/runtime/session/session.tsx).",
+			"gap": "None. Engine: none.",
 			"dependsOn": "Import rewiring of providers/Commands/commands.tsx",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",
@@ -3164,10 +3164,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Version display and unsupported / preview version warnings",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Shows the server version in the status menu; raises a 10 s 'Preview version detected' warning for -alpha/-beta servers; shows an orange 'Unsupported database version' badge with recommended vs current version when the server is older than the build's RRFLOW_ENGINE_VERSION; hides version-gated views (useAvailableViews) and picks the query-language build by version.",
-			"native": "Version is displayed: connections-view.tsx 'Engine version' column, capabilities-view.tsx, instance.tsx 'Verified engine identity'; About.tsx shows the pinned RRFLOW_ENGINE_VERSION and revision. No native code compares the two. Engine: capabilities-read returns implementation_version.",
-			"gap": "UI: no warning when the connected engine's implementation_version differs from the pinned engine version/revision the SDK was generated from, and no pre-release notice. Author a comparison in the project layout (badge + hover card as today). Engine: nothing missing.",
+			"native": "The version shows in the connections list, the capabilities view and About. src/features/runtime/project/engine-drift.tsx warns in the project layout when the connected engine reports another version than the pinned one, or offers a capability the pinned engine does not, lacks one, or offers it at another status (src/rrflow/connection/engine-drift.ts, scripts/test-engine-drift.mjs, compared against src/rrflow/fixtures/engine-offer.json). Live proof: process/offer.rs asserts the pinned engine reports the version Connectome was built against and the offer golden matches it.",
+			"gap": "Engine: the handshake carries the product version (frozen at 1.0.0 in pre-release) but no source revision, so two engine builds of one version compare equal. Listed in rrd-endpoints-needed.md.",
 			"dependsOn": "Project layout top bar",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",
@@ -3343,10 +3343,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Schema synchronisation into a shared store",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "After connecting or switching database, and on 'Sync schema' (menu item and command), the app reads root/namespace/database structure and every table's fields, indexes and events into one store that all views share. Supports syncing only named tables, clearing one level, a syncing flag, skipping the store update when nothing changed, and a 'Some tables failed to sync' notification.",
-			"native": "The Explorer, the record inspector and the Schema view read client.schema() under ['rrd-schema', sessionKey] and share it; src-tauri/src/rrd.rs rrd_schema returns the first 256 tables with table/record/relation/event properties. Engine: data-schema-read returns the whole DataSchemaRegistry.",
-			"gap": "Native: rrd_schema cuts at 256 tables with no paging, and drops the organisation block (domains, categories, tags) and migration. UI: schema is not refreshed when the change stream reports a put_schema (use-live-changes.ts invalidates only the database key); no command-palette 'Sync schema'; no per-kind partial refresh (not needed if the whole registry is one read). Users, accesses, functions and params in the inherited store have no engine counterpart on the public surface. Engine: none for reading.",
+			"native": "Every view reads one cached schema per session under schemaQueryKey (src/rrflow/client/schema-views.ts): Explorer, inspector, Schema, designer, import, database file and Query. rrd_schema returns the whole registry with domains, categories, tags and migration (src-tauri/src/rrd.rs schema_view). src/features/runtime/live/use-live-changes.ts reads the schema again when a live batch holds a change whose target is 'schema'; the palette command 'Read the schema again' (intent refresh-schema) reads it on request. Live proof: process/designer.rs asserts a committed TABLE program reaches the change stream as one put_schema change with target 'schema' and the new revision.",
+			"gap": "None. Users, accesses, functions and params in the inherited store are separate rows. Engine: none.",
 			"dependsOn": "Native RRD client (rrd_schema paging); designer/explorer areas that consume the store",
 			"inheritedPaths": [
 				"src/shared/util/connection/schema.tsx",
@@ -4731,10 +4731,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Parse value text into a typed value (variables, record bodies, geometry text, import 'any' columns)",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Text typed by the user in the variables pane, GraphQL variables pane, record creator/inspector body, geography editor, embed URL 'variables' parameter and import 'any' columns is parsed as a the inherited query language value (objects, arrays, record ids, datetimes, durations, uuids, geometry, numbers). tryParseParams requires an object and silently falls back to {} with a log warning.",
-			"native": "src/rrflow/model.ts parseValue(type, text): typed scalar parse for null/bool/integer/unsigned/decimal/string/digest; throws 'a list/map is built item by item'. No UI caller (grep: model.ts is imported only for types by vectors/quantization-tab.tsx and by scripts/check-value-model.mjs).",
-			"gap": "UI: no native value editor. Need (a) a scalar field editor driven by the schema's property type using model.parseValue, (b) a list/map builder or a JSON-with-type-tags text editor that parses to QueryValue, (c) a parameters editor for queries. model.ts cannot parse a whole value from free text; author parseJsonValue(text, schema?) so a pasted JSON object becomes a QueryValue map (integers beyond 2^53 kept exact). Engine: no value-literal grammar and none needed if JSON is the text form.",
+			"native": "Variables: src/features/query/components/VariablesPane.tsx parses JSON text to typed values (src/rrflow/client/query-parameters.ts parseParameters/toQueryValue, with {type,value} tags and integers past 2^53 kept as digits). Record bodies: src/providers/Inspector/RecordEditor.tsx through typedProperties (src/rrflow/client/mutations.ts), which parses each field by its declared type with model.parseValue and names the field in the error. Import columns: src/features/runtime/import/plan.ts coerces each cell by the column's declared type.",
+			"gap": "Geometry text has no counterpart: the query value contract has no geometry type (src/rrflow/model.ts VALUE_TYPES), so a place cannot be typed as a value. Engine work.",
 			"dependsOn": "Query parameters on rrd_query; change preview/commit UI for record bodies; data-schema-read for property types.",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
@@ -4859,10 +4859,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Typed record references and table targets as query parameters",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "The UI builds RecordId(table, id), StringRecordId('table:id') and Table(name) values and binds them as parameters ($table, $record, $content) so ids of any type (string, number, uuid, array, object) are addressed safely; selection sets convert id strings back to record ids.",
-			"native": "model.ts reference(kind,id) -> DataReference, referenceKey, parseReferenceKey (ids are canonical strings only). Engine ExecuteQuery.parameters accepts up to 128 values of null/bool/integer/unsigned/string (query.rs:121-137). src-tauri/src/rrd/client.rs:476 hard-codes 'parameters: Default::default()'; RrdQueryRequest is {query} only.",
-			"gap": "Client: rrd_query, rrd_query_export and rrd_live_open take no parameters; add a parameters map (typed, integers as strings) to the request structs and session.ts. Without it every literal must be spliced into query text, and negative, decimal and non-plain string values cannot be expressed safely. UI: none of the native builders use model.reference(). Engine: record ids are strings only (no numeric/array/object ids); a source or kind cannot be a parameter ($param is accepted only for AT VALID/KNOWN and filter values).",
+			"native": "rrd_query, rrd_query_export and rrd_live_open take a parameters map (src-tauri/src/rrd/client/query.rs with_parameters; src/rrflow/session.ts query(query, parameters)); the Query editor's Variables pane sends them typed. Live proof: process/language.rs a_query_parameter_is_bound_refused_unbound_and_typed_by_the_contract.",
+			"gap": "Engine: a record reference is not a value type (ids travel as strings), and a source or table cannot be a parameter ($name is accepted only for values, AT VALID and KNOWN). Connectome: none until the engine takes them.",
 			"dependsOn": "Query parameters in the native client.",
 			"inheritedPaths": [
 				"src/vendor/rrflow-client.ts",
@@ -4884,10 +4884,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Import column type coercion",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "CSV/JSON import converts each cell by a chosen column type: any (parse as value, fall back to raw), null, bool, bytes, datetime, duration, float/decimal/number, int, object, array, set, string, uuid, record; the id column becomes RecordId(table, value) or a parsed record id.",
-			"native": "model.ts parseValue(type, text) covers null,bool,integer,unsigned,decimal,string,digest (exact i64/u64 range checks) and value.list/value.map builders; put_record / put_relation mutations via session.ts previewChange/commitChange (no UI caller). Engine has no import operation (reference section 14) but accepts up to 4096 mutations per transaction.",
-			"gap": "UI: no native import. Column coercion maps to model.parseValue per schema property type; object/array columns need the JSON value parser; datetime -> unsigned ms; duration -> integer ms; uuid -> string; bytes/set have no engine type (set -> list). Decimal is kept exact (inherited used Number()). Engine: no bulk import op; batches go through transaction preview/commit at 4096 mutations and one pending change per connection. Detailed flow belongs to the import/export audit area.",
+			"native": "src/features/runtime/import/plan.ts coerces each CSV or JSON cell by the target property's declared type with model.parseValue (exact integer ranges, decimals kept exact), object and array cells through toQueryValue, and refuses a cell that does not fit, naming row and column (scripts/test-import-plan.mjs). Rows are written through change preview and commit in batches the engine accepts; proven on a live engine in journal Increment 3.",
+			"gap": "Column types the engine has no value for (datetime, duration, uuid, bytes, set) are read as their declared property type's text; there is no separate type for them. Engine: none needed for import.",
 			"dependsOn": "Change preview/commit UI; JSON value parser; rrd_schema.",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""

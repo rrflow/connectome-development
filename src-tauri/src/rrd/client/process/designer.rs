@@ -1,9 +1,12 @@
 //! The table designer's writes, through the console's own command against a
 //! live engine: a `TABLE` program commits, the schema view shows the table,
 //! a `CANCEL` program changes nothing, a program the rows refute is refused
-//! whole, and `DROP TABLE` removes an empty table.
+//! whole, and `DROP TABLE` removes an empty table. A committed schema change
+//! reaches the change stream with target `schema`, which is what tells an
+//! open window to read the schema again.
 
 use super::*;
+use crate::rrd::client::RrdChangesRequest;
 use rrd_contract::TransactionState;
 
 fn program(text: &str) -> RrdQueryProgramRequest {
@@ -46,6 +49,14 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
         assert!(!names(&unchanged).contains(&"designer_note".to_owned()));
         assert_eq!(unchanged["schema_revision"], before["schema_revision"]);
 
+        let head = client
+            .changes(RrdChangesRequest {
+                after_cursor: 0,
+                limit: 1,
+            })
+            .await
+            .expect("changefeed head")
+            .head_cursor;
         let created = client
             .query_program(program(
                 "BEGIN; TABLE designer_note document (title string REQUIRED, rank integer); COMMIT;",
@@ -69,6 +80,28 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
             Value::Bool(true)
         );
         assert_ne!(after["schema_revision"], before["schema_revision"]);
+        let reported = client
+            .changes(RrdChangesRequest {
+                after_cursor: head,
+                limit: 16,
+            })
+            .await
+            .expect("the changes the program committed");
+        let schema_changes: Vec<_> = reported
+            .changes
+            .iter()
+            .filter(|change| change.mutation.target == "schema")
+            .collect();
+        assert_eq!(
+            schema_changes.len(),
+            1,
+            "one committed schema program is one schema change on the stream"
+        );
+        assert_eq!(schema_changes[0].mutation.operation, "put_schema");
+        assert_eq!(
+            schema_changes[0].mutation.properties["revision"],
+            after["schema_revision"].to_string()
+        );
 
         // The fixture's document table holds rows without this field, so a
         // new required field is refused and nothing changes.

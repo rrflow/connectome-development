@@ -38,3 +38,8 @@ export interface RrdSchemaView {
 		tags: { category: string; tag: string }[];
 	}[];
 }
+
+/** The schema registry every view reads; one cached read per session. */
+export function schemaQueryKey(sessionKey: string) {
+	return ["rrd-schema", sessionKey] as const;
+}

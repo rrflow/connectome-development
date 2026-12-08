@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import { DropTableModal } from "~/shared/ui/change/DropTableModal";
@@ -45,7 +46,7 @@ export function TableDesigner({
 }) {
 	const queries = useQueryClient();
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});
@@ -82,7 +83,7 @@ export function TableDesigner({
 	}, [initial, opened, tables, schema.data]);
 	const changed = (result: RrdQueryProgramResult) => {
 		setLast(result);
-		void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
+		void queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
 		RecordsChangedEvent.dispatch(null);
 	};
 

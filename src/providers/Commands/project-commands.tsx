@@ -1,6 +1,7 @@
 import {
 	iconDownload,
 	iconModel,
+	iconRefresh,
 	iconTable,
 	iconTransfer,
 	iconUpload,
@@ -11,7 +12,8 @@ import type { CommandCategory } from "./types";
 /**
  * The open project's views that the palette reaches directly: its records,
  * the schema diagram, the table designer, file import, the database file,
- * backups, and each table in the Explorer.
+ * backups, reconnecting to the engine, reading the schema again, and each
+ * table in the Explorer.
  */
 export function projectCommands(project: string, tables: string[]): CommandCategory {
 	const at = (view: string) =>
@@ -58,6 +60,20 @@ export function projectCommands(project: string, tables: string[]): CommandCateg
 				aliases: ["Backups", "Restore"],
 				icon: iconTransfer,
 				action: at("system/backups"),
+			},
+			{
+				id: "reconnect-engine",
+				name: "Reconnect to the engine",
+				aliases: ["Reconnect", "Retry connection"],
+				icon: iconRefresh,
+				action: intent("reconnect-engine"),
+			},
+			{
+				id: "refresh-schema",
+				name: "Read the schema again",
+				aliases: ["Sync schema", "Refresh schema", "Reload tables"],
+				icon: iconRefresh,
+				action: intent("refresh-schema"),
 			},
 			...tables.map((table) => ({
 				id: `explore-table-${table}`,

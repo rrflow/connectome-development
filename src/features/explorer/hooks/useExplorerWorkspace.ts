@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
 
 /** What the Explorer works on, given by the route that mounts it. */
@@ -25,7 +26,7 @@ export function useExplorerWorkspace(): ExplorerWorkspace {
 export function useSchema() {
 	const { client, sessionKey } = useExplorerWorkspace();
 	return useQuery<RrdSchemaView>({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});

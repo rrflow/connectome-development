@@ -14,6 +14,7 @@ import { usePanelMinSize } from "~/hooks/ui/panels";
 import { useInspector } from "~/providers/Inspector";
 import { writeFamily } from "~/rrflow/client/mutations";
 import { rowSource, tableRowsQuery } from "~/rrflow/client/row-query";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import {
 	iconAPI,
 	iconDelete,
@@ -306,7 +307,7 @@ function Explorer() {
 				onDropped={() => {
 					if (dropping === activeTable) setActiveTable(undefined);
 					setDropping(null);
-					void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
+					void queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
 					RecordsChangedEvent.dispatch(null);
 				}}
 			/>

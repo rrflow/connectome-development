@@ -16,6 +16,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { adapter } from "~/adapter";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
@@ -39,7 +40,7 @@ const SHOWN_REFUSALS = 5;
 export function DumpView({ client, sessionKey }: { client: RrdSessionClient; sessionKey: string }) {
 	const queries = useQueryClient();
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});
@@ -126,7 +127,7 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 				(table, done, total) => setRunning(`${table}: change ${done} of ${total}`),
 			);
 			setOutcome(result);
-			await queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
+			await queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
 			await queries.invalidateQueries({ queryKey: databaseQueryKey(sessionKey) });
 			if (result.tables.some((table) => table.outcome.committedChanges > 0)) {
 				RecordsChangedEvent.dispatch(null);

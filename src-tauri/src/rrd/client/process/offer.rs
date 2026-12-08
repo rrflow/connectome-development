@@ -23,6 +23,13 @@ fn the_view_registry_golden_matches_the_engine() {
         )
         .expect("public client");
         let capabilities = client.capabilities().await.expect("capabilities");
+        // Connectome warns when a connected engine reports another version
+        // than the one it was built against; the pinned engine must not.
+        assert_eq!(
+            capabilities.implementation_version,
+            pinned_contract_version(),
+            "the pinned engine reports the version Connectome was built against"
+        );
         let catalogue = client.endpoint_catalogue().await.expect("catalogue");
         let mut operations: Vec<String> = catalogue
             .endpoints
@@ -69,4 +76,21 @@ fn the_view_registry_golden_matches_the_engine() {
         checked_in, golden,
         "src/rrflow/fixtures/engine-offer.json differs from what this engine offers"
     );
+}
+
+/// The product version Cargo.lock pins for `rrd-contract`, which the renderer
+/// shows as the engine it was built against (vite.config.ts `pinnedEngine`).
+fn pinned_contract_version() -> String {
+    let lock =
+        std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.lock"))
+            .expect("read Cargo.lock");
+    lock.split("[[package]]")
+        .find(|block| block.contains("\nname = \"rrd-contract\"\n"))
+        .and_then(|block| {
+            block
+                .lines()
+                .find_map(|line| line.strip_prefix("version = \""))
+                .map(|rest| rest.trim_end_matches('"').to_owned())
+        })
+        .expect("Cargo.lock pins rrd-contract")
 }

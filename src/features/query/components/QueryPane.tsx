@@ -33,6 +33,7 @@ import {
 	sourceProperties,
 } from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSchemaView } from "~/rrflow/session";
 import {
 	iconAutoFix,
@@ -172,7 +173,7 @@ export function QueryPane({
 
 	// Property names come from the schema read, which the Explorer and designer share.
 	const declarations = useQuery<RrdSchemaView>({
-		queryKey: ["rrd-schema", workspace.sessionKey],
+		queryKey: schemaQueryKey(workspace.sessionKey),
 		queryFn: () => (workspace.client as NonNullable<typeof workspace.client>).schema(),
 		enabled: Boolean(workspace.client),
 		retry: false,

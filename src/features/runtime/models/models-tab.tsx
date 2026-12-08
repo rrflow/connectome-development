@@ -14,8 +14,9 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
-import type { RuntimeLens } from "../types";
+import { type RuntimeLens } from "../types";
 
 // Presentation examples for the engine's existing native query grammar.
 // Execution, type checking, authorization and budgets remain in RrdEngine.
@@ -60,7 +61,7 @@ export function ModelsTab({
 	onOpenLens: (lens: RuntimeLens) => void;
 }) {
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});

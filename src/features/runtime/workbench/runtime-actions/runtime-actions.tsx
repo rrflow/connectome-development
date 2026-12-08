@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState } from "react";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { databaseQueryKey } from "../../types";
 
@@ -63,7 +64,7 @@ export function WorkbenchRuntimeActions({
 			switch (action) {
 				case "schema": {
 					const data = await client.schema();
-					if (alive.current) queryClient.setQueryData(["rrd-schema", sessionKey], data);
+					if (alive.current) queryClient.setQueryData(schemaQueryKey(sessionKey), data);
 					message = `Schema ${data.schema_revision ?? "not installed"}; ${data.tables.length} tables; cursor ${data.known_at_cursor}.`;
 					break;
 				}

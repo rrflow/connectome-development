@@ -139,14 +139,18 @@ function EngineObservation({ client, sessionKey }: RuntimeLensProps) {
 								? "teal"
 								: live.status.state === "connecting"
 									? "gray"
-									: "red"
+									: live.status.state === "reconnecting"
+										? "yellow"
+										: "red"
 						}
 					>
 						{live.status.state === "live"
 							? "Following live changes"
 							: live.status.state === "connecting"
 								? "Connecting to live changes"
-								: `Live changes stopped: ${live.status.reason}`}
+								: live.status.state === "reconnecting"
+									? `Reconnecting to live changes (try ${live.status.attempt}): ${live.status.reason}`
+									: `Live changes stopped: ${live.status.reason}`}
 					</Badge>
 				}
 			>

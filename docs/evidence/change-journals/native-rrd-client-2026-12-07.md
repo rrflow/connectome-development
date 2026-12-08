@@ -1233,3 +1233,67 @@ checks pass (17 Explorer tests among them); `vite build` passes.
 Not run: Playwright browser smoke tests (no browsers can be downloaded here).
 Not pushed: GitHub write access to connectome-development is still not granted
 to this session.
+
+## Increment 32: reconnect, schema refresh from the change stream, engine drift
+
+Starting revision: 87833126 (this branch after Increment 31), engine pin
+72630086.
+
+What changed:
+
+- One schema cache key. `schemaQueryKey(sessionKey)` in
+  `src/rrflow/client/schema-views.ts` replaces the literal key in 13 files, so
+  one invalidation reaches every view that reads the schema.
+- Automatic reconnect. `src/features/runtime/project/use-reconnect.ts` asks an
+  unreachable engine again after a wait from `src/rrflow/connection/reconnect.ts`
+  (1 s doubling to 30 s, 20 % spread, no limit on tries); the project badge
+  reads Reconnecting while a try runs and the alert names the next try. A
+  refusal is not retried.
+- Live changes reopen. `use-live-changes.ts` reopens the stream after a
+  retryable end, from the last cursor it delivered, with the same waits; the
+  engine tab shows "Reconnecting to live changes (try N)". A live batch with a
+  change whose target is `schema` reads the schema again.
+- Session after an engine restart. `session.tsx` opens a session once per
+  endpoint, and also when the stored session's instance is the instance the
+  handshake reports, which an engine restart at a new address produces.
+- Palette: "Reconnect to the engine" (intent `reconnect-engine`) and "Read the
+  schema again" (intent `refresh-schema`).
+- Engine drift. `src/rrflow/connection/engine-drift.ts` lists the differences
+  between the connected engine's version and capabilities and the pinned offer
+  (`src/rrflow/fixtures/engine-offer.json`); `engine-drift.tsx` shows them in the
+  project layout.
+
+Live proof at 72630086 (desktop process tests, `-- --ignored`):
+
+- `process/designer.rs`: a committed TABLE program reaches the change stream
+  as exactly one change, target `schema`, operation `put_schema`, carrying the
+  new schema revision.
+- `process/offer.rs`: the engine reports the `rrd-contract` version Connectome
+  is built against (read from `Cargo.lock`).
+- `process/live.rs`
+  `a_restarted_engine_keeps_its_instance_and_the_stream_resumes_on_a_new_session`:
+  the stream ends with a message and `retryable`; the instance id is kept; the
+  old client fails if the address moved; a new session reads after the
+  delivered cursor and gets the later commit and not the earlier one.
+
+A first version of the restart test reopened on the old connection and failed
+with a transport error: the engine serves the same instance at a new address.
+The test now proves the path the window takes (new session, resume after the
+cursor), and `session.tsx` gained the same-instance rule.
+
+Ledger: rows 215, 216, 220, 232 and 339 native; 328 and 337 partial with the
+engine limits named (no geometry value type; record references and sources
+cannot be parameters). Not native: 172 of 348 (was 177): 51 partial, 31 with an
+engine operation and no screen, 5 missing, 85 needing engine work.
+
+New engine gap: the handshake reports the product version (frozen at 1.0.0)
+but no source revision, so two builds compare equal. Recorded in
+rrd-endpoints-needed.md.
+
+Commands: 55 checks pass (`test-reconnect.mjs` 4, `test-engine-drift.mjs` 3
+new); `vite build` passes; `cargo fmt --check`, `cargo clippy --all-targets -D
+warnings` pass; `cargo test` 91 passed; live process suite `process:: -- --ignored` 36 of 36
+passed at 72630086 (508 s).
+
+Not run: Playwright browser smoke tests (no browsers here). Not pushed: the
+session cannot push to connectome-development.

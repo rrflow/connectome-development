@@ -17,6 +17,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { declaredProperties, relationEnds, writeFamily } from "~/rrflow/client/mutations";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { QueryValueType } from "~/rrflow/model";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
@@ -54,7 +55,7 @@ export function ImportView({
 	initial?: string;
 }) {
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});

@@ -5,6 +5,7 @@ import { QueryView } from "~/features/query";
 import { databaseQuery } from "~/features/runtime/api/queries";
 import { useProject } from "~/features/runtime/project/context";
 import { databaseQueryKey } from "~/features/runtime/types";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { iconQuery } from "~/shared/assets/icons";
 
 /** The Query view over this project's engine session and schema. */
@@ -23,7 +24,7 @@ function ProjectQuery() {
 			// A program run in the editor can add or drop tables.
 			onProgramCommitted: async () => {
 				await queries.invalidateQueries({ queryKey: databaseQueryKey(sessionKey) });
-				await queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
+				await queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
 			},
 		}),
 		[connection.id, client, sessionKey, schema],

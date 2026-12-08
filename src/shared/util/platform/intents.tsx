@@ -6,6 +6,8 @@ const INTENT_REGISTRY = {
 	"open-connections": null,
 	"open-settings": null,
 	"toggle-serving": null,
+	"reconnect-engine": null,
+	"refresh-schema": null,
 	"open-serving-console": null,
 	"increase-window-scale": null,
 	"decrease-window-scale": null,
