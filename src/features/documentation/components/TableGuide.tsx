@@ -5,6 +5,7 @@ import { CodeBlock } from "~/components/CodeBlock";
 import { useSetting } from "~/hooks/app/config";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
+import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { documentedTables, guideEntries } from "../services/guide";
@@ -27,7 +28,7 @@ export interface TableGuideProps {
  * requests its model supports.
  */
 export function TableGuide({ client, sessionKey, endpoint, instance }: TableGuideProps) {
-	const [saved] = useSetting("behavior", "docsLanguage");
+	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
 	const language = exampleLanguage(saved);
 	const remembered = useInterfaceStore((state) => state.docsTable);
 	const remember = useInterfaceStore((state) => state.setDocsTable);
@@ -58,17 +59,27 @@ export function TableGuide({ client, sessionKey, endpoint, instance }: TableGuid
 			title="Your data"
 			description="How to read and write one of this project's tables. Each request is built from the engine's contract against the table's schema."
 			rightSection={
-				<Select
-					aria-label="Table"
-					placeholder="No table to document"
-					data={tables.names}
-					value={table}
-					onChange={(next) => next && remember(next)}
-					allowDeselect={false}
-					searchable
-					disabled={tables.names.length === 0}
-					w={220}
-				/>
+				<Group gap="sm">
+					<Select
+						aria-label="Example language"
+						data={EXAMPLE_LANGUAGES.map(({ value, label }) => ({ value, label }))}
+						value={language}
+						onChange={(next) => next && setSaved(next as CodeLang)}
+						allowDeselect={false}
+						w={160}
+					/>
+					<Select
+						aria-label="Table"
+						placeholder="No table to document"
+						data={tables.names}
+						value={table}
+						onChange={(next) => next && remember(next)}
+						allowDeselect={false}
+						searchable
+						disabled={tables.names.length === 0}
+						w={220}
+					/>
+				</Group>
 			}
 		>
 			{(schema.isPending || (table !== null && calls.isPending)) && (

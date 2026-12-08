@@ -74,16 +74,17 @@ test("the guide and the reference follow one language, and another table asks ag
 	await openDocumentation(page);
 	await expect(article(page, "rows")).toContainText("curl -s -X POST");
 
-	await page.getByRole("textbox", { name: "Example language", exact: true }).click();
+	// The guide and the reference each carry the selector; they are one setting.
+	const languages = page.getByRole("textbox", { name: "Example language", exact: true });
+	await expect(languages).toHaveCount(2);
+	await languages.first().click();
 	await page.getByRole("option", { name: "Python", exact: true }).click();
 	await expect(article(page, "rows")).toContainText("from rrd_client import RequestOptions");
 	await expect(article(page, "rows")).toContainText('client.call("query-execute", payload');
 	await expect(article(page, "write-commit")).toContainText("deadline_unix_ms=");
 	await expect(article(page, "rows")).not.toContainText("curl");
 	// One setting holds the language, so the reference's selector shows it too.
-	await expect(page.getByRole("textbox", { name: "Example language", exact: true })).toHaveValue(
-		"Python",
-	);
+	await expect(languages.last()).toHaveValue("Python");
 
 	const picker = page.getByRole("textbox", { name: "Table", exact: true });
 	await picker.click();
