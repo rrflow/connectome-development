@@ -3680,10 +3680,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Import CSV into a table",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Pick a .csv: table name autocompletes from existing tables and defaults to the file name when it is a valid identifier; 'With headers' switch; one-character delimiter field; a per-column list with editable name (locked when headers are on) and type; parse errors shown inline; preview note 'will create or update N(+) records' from the first 1000 rows; import streams the file in 100 KiB chunks, skipping empty lines, one INSERT per chunk.",
-			"native": "Engine: put_record / put_relation mutations through transaction-preview/commit (crates/transport/rrd-contract/src/transaction.rs enum TransactionMutation; 1..=4096 mutations per transaction). Native client: session.previewChange/commitChange (session.ts:1372,1380), value builders and parseValue in src/rrflow/model.ts. No UI caller.",
-			"gap": "UI: the whole importer must be re-authored on the native model — file pick, papaparse preview (papaparse is not an inherited-client dependency and can stay), column mapping to RRFlow value types, canonical-id validation (^[a-z0-9][a-z0-9._-]*$, <=128 bytes), batching into previews of <=4096 put_record mutations, commit per batch, and a real per-batch result. Constraints that change behaviour: one pending change per connection, preview key budget 10,000, valid time must be chosen, a strict table rejects unknown columns, and the target kind may need a put_schema first. previewChange is typed loosely (RrdMutation) and should take model.ts TransactionMutation. Engine: works today, but there is no bulk path, so large files mean many transactions.",
+			"native": "src/features/runtime/import/import-view.tsx (Schema view, 'Import rows' tab) picks a record or relation table from rrd_schema, reads a .csv with headers through papaparse (src/features/runtime/import/plan.ts parseFile), maps the id column and each column's type, previews how many rows are ready and which rows are refused before sending, and writes changes of 256 rows through previewChange and commitChange (src/features/runtime/import/run.ts runImport). Proven on a live RRD with Connectome's own plan.ts and run.ts: 4 of 6 CSV rows written, one refused in the client (id not canonical) and one by the engine (title not unique).",
+			"gap": "UI: no 'without headers' switch, no delimiter field (papaparse detects it), no column renaming, and no import into a table the schema does not declare yet (a new table needs a schema edit, which waits on rrd_schema passing the full registry). Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "Typed previewChange; native schema read; value model (model.ts)",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""
@@ -3691,10 +3691,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Import JSON and NDJSON into a table",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Pick a .json (array or single object) or .ndjson (one object per line, each line must be an object): same table/column/type form as CSV; invalid JSON or a non-object line shows the parser error; import sends batches of 1000 rows and stops at the first failing batch.",
-			"native": "Same as CSV: put_record/put_relation via session.previewChange/commitChange; no UI.",
-			"gap": "UI: as CSV. Additional native limit: model.ts parseValue cannot parse lists or maps from text, and integers built in the webview must be safe integers, so nested JSON objects/arrays need a JSON->QueryValue converter (value.list/value.map exist as builders) that is not authored. Engine: none beyond the missing bulk path.",
+			"native": "src/features/runtime/import/import-view.tsx reads a .json array or single object and .ndjson/.jsonl lines (src/features/runtime/import/plan.ts parseFile, unreadable lines listed); JSON numbers, booleans, arrays and objects become typed values through toQueryValue, with numbers and booleans re-read as the declared type (src/features/runtime/import/plan.ts cellValue). Same write path and live proof as CSV.",
+			"gap": "None in the client. Not rendered in a window here (no webkit).",
 			"dependsOn": "CSV import work; JSON->typed value converter",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""
@@ -3704,8 +3704,8 @@
 			"name": "Import: column type detection and conversion",
 			"status": "engine cannot do it",
 			"what": "Each column's type is inferred from the previewed rows (single non-null type, else string) and can be changed to one of 16 kinds: any, null, bool, bytes, datetime, decimal, duration, float, int, number, object, string, uuid, set, array, record; 'any' parses the cell as a query-language value; an 'id' column becomes the record id; Start import is disabled until the table is named, every column has a unique non-empty name and a valid type.",
-			"native": "Engine value types are null, bool, integer, unsigned, decimal, string, digest, list, map only (reference section 12; src/rrflow/model.ts VALUE_TYPES). model.ts header maps Uuid -> string, Duration -> ms integer, Decimal -> decimal text, RecordId -> DataReference.",
-			"gap": "Engine: no float, datetime, duration, uuid, bytes or set value type and no typed record link, so 7 of the 16 inherited kinds cannot be stored as themselves. A native importer must store float as decimal text, datetime/duration as unsigned milliseconds, uuid as string, set as list, bytes as digest or an object reference, and record links as a relation or a reference string, and must say so in the UI. Inference, the type picker, id handling and the validity gate are unauthored UI.",
+			"native": "src/features/runtime/import/import-view.tsx offers the engine's nine value types per column, suggested from the table's declared properties, else from the first row's JSON (src/features/runtime/import/plan.ts suggestTypes); list and map cells are read as JSON text.",
+			"gap": "Engine: no float, datetime, duration, uuid, bytes or set value type and no typed record link, so 7 of the 16 inherited kinds cannot be stored as themselves; the importer stores them only as the nine types the operator picks. UI: no warning naming the lossy mapping per column.",
 			"dependsOn": "Owner decision on lossy type mapping, or engine value types (float/datetime/bytes)",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""
@@ -3713,10 +3713,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Import rows as graph relationships",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "'Insert as a relationship' switch, enabled only when columns named 'in' and 'out' both have type record; switches the insert to relation rows and changes the preview text to 'create' instead of 'create or update'; auto-resets when the columns stop qualifying.",
-			"native": "Engine: put_relation mutation with from/to references; DataRelationSchema allowed kinds, unique_pair, max_outgoing/incoming (reference section 12). Native: only via previewChange/commitChange, no UI.",
-			"gap": "UI: map two columns to from/to references (kind + id each) and emit put_relation; relation schema constraints will reject rows the inherited import accepted, so rejections must be reported per row. No engine change.",
+			"native": "For a relation table, src/features/runtime/import/import-view.tsx maps the from kind and id column and the to kind and id column and writes put_relation. Proven live: 4 NDJSON rows into cites, 2 written, one refused for a missing endpoint and one for a repeated pair, each named by row.",
+			"gap": "None in the client. Engine wording: the refusal for an endpoint that never existed says 'endpoint deletion requires CASCADE', which misleads, and every refusal arrives wrapped as Query(\"...\"), a debug format.",
 			"dependsOn": "CSV/JSON import work",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""
@@ -3724,10 +3724,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Import: partial-failure reporting",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "After a data import: 'Import partially failed — failed N, inserted M, error: …' warning, or 'Import failed — failed N' error; a CSV parse error in any chunk aborts with 'Import failed'; schema is re-synced afterwards; a spinner notification runs for the whole import.",
-			"native": "Native errors carry {message, retryable, query?} (RrdCommandError in src/rrflow/session.ts); commit returns RrdCommitReceiptView; preview returns the prospective state before anything is written.",
-			"gap": "Native can be better than inherited (preview shows what will change before commit; each batch is atomic; a receipt per batch) but nothing is authored. UI must count committed vs refused batches and surface the engine's refusal text. No engine change.",
+			"native": "Rows the client cannot write are listed before anything is sent, with the row number and reason. Each change is atomic; src/features/runtime/import/run.ts retries a refused change one row at a time, so the other rows still land and every engine refusal names its row and the engine's words. The result shows rows written, changes committed, the last commit cursor and each refusal (tested by scripts/test-import-plan.mjs; live evidence above).",
+			"gap": "None in the client. Retrying row by row costs one preview per row of a refused change.",
 			"dependsOn": "CSV/JSON import work",
 			"inheritedPaths": ["src/shell/components/App/modals/data/data-import.tsx"],
 			"skeptic": ""
@@ -3862,10 +3862,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Connection-menu entry points for import/export and schema sync",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.",
-			"native": "Native runtime routes have no import, export or backup entry. previewChange and commitChange now have a caller (src/shared/ui/change/useChange.ts, for the Explorer's and the inspector's writes); exportQuery, saveArtifact, createBackup and restoreBackup still have none outside the Query view's export.",
-			"gap": "UI: once the native import, export and backups views exist they need entry points in the runtime shell and the command palette (the 'Database' command group is only built for inherited connections). Schema sync is unnecessary natively (schema is read per query with a revision). No engine change.",
+			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab.",
+			"gap": "UI: no command palette entry and no export or backups view to point to. Schema sync is unnecessary natively. Engine: none.",
 			"dependsOn": "Native import view, export button, backups view",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",

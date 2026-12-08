@@ -118,10 +118,67 @@ rows with an engine operation and no native screen, the largest such group.
 
 Still owed in this area, with what RRD lacks:
 
-- Table and field editing (create table, fields, mode, save/apply): the engine
-  has `put_schema` inside `query-transaction-execute`, but Connectome's native
-  client exposes no schema-write command; that is client work in `src-tauri`,
-  which cannot be compiled here.
+- Table and field editing (create table, fields, mode, save/apply): the native
+  preview and commit path already takes `put_schema`
+  (`src-tauri/src/rrd/view/effect.rs`, used by the process test in
+  `src-tauri/src/rrd/client/process/values.rs`), but `put_schema` replaces the
+  whole registry and `rrd_schema` returns only a reshaped, 256-table view without
+  domains, organisation or the migration text. An editor that writes from that
+  view could drop what it cannot see, so `rrd_schema` must pass the full
+  registry first; that is a `src-tauri` change, which cannot be compiled here.
 - Indexes, domains and tags in the definition: `rrd_schema` drops them.
 - Remove or clear a table, table and field permissions, defaults, assertions,
   events/triggers, per-field flags: RRD has no operation for them.
+
+## Increment 3, 2026-12-08: native file import
+
+The import area had 5 rows with an engine operation and no native screen; every
+one is buildable on `previewChange` and `commitChange` with no Rust change.
+
+- `src/features/runtime/import/plan.ts` (pure): reads CSV (papaparse, headers),
+  a JSON array or single object, and NDJSON/JSONL, listing unreadable lines;
+  turns each row into one `put_record` or `put_relation` with typed values
+  (`cellValue`: text through `parseValue`, list and map text as JSON, JSON values
+  through `toQueryValue`); refuses in the client, by row, an id that is not
+  canonical, a missing or repeated id, a bad cell or a bad relation end; cuts
+  the rest into changes of 256 (never past 4096).
+- `src/features/runtime/import/run.ts` (pure): previews and commits each change
+  as previewed, discards a refused preview, and retries a refused change one row
+  at a time so the good rows land and each refusal names its row.
+- `src/features/runtime/import/import-view.tsx`: the "Import rows" tab of the
+  Schema view. Table from `rrd_schema`, file, id column, from/to kind and column
+  for a relation, per-column write and type (suggested from the schema, else the
+  first row), empty cells left out by default, the plan's counts and client
+  refusals, progress, then rows written, changes, last cursor and every refusal.
+- `scripts/test-import-plan.mjs`: 8 tests, all pass; added to `pnpm check`.
+- Live RRD (engine `main` `a724c89`, debug build): Connectome's own `plan.ts` and
+  `run.ts` ran under Node against the daemon, with only the Tauri bridge
+  replaced by the same begin, preview and commit routes the native process uses.
+  Schema: `note` (title required, unique) and `cites` note to note (unique pair).
+  - `notes.csv`, 6 rows in changes of 2: row 4 refused in the client (id `Bad Id`
+    not canonical); change [3, 5] refused by the engine, retried row by row: row
+    3 written, row 5 refused ("title is not unique for overlapping validity
+    windows"); 4 rows written. Read back: alpha, beta, epsilon, gamma.
+  - `cites.ndjson`, 4 rows in one change: refused, retried: c1 and c2 written,
+    c3 refused (endpoint `note/nobody`), c4 refused (repeated pair). Read back:
+    c1, c2.
+  - Evidence: `connectome-native-client/rrd-proof/import/` in the project folder
+    (inputs, driver, `evidence.json`); it holds no credential.
+- Ledger: JSON/NDJSON, relationships and partial-failure reporting to native;
+  CSV and the menu entry to partial; type conversion stays engine-cannot.
+  Not native: 236 to 233 of 348.
+- Not run: the view in a window (no `webkit2gtk-4.1`).
+
+Engine findings from the run, for the engine's POA&M, not fixed here:
+
+- Every data refusal arrives as `Query("...")`, a Rust debug format, in the
+  error message.
+- A relation to a record that never existed is refused with "endpoint deletion
+  requires CASCADE or an explicit atomic relation retirement", which describes a
+  deletion that did not happen.
+- A unique-property violation is found at commit, not at preview, so a preview
+  shows a change the commit will refuse.
+
+Still owed for import: a delimiter and no-header choice for CSV, importing into
+a table the schema does not declare (waits on the full registry in
+`rrd_schema`), a per-column warning for lossy types, and a palette command.
