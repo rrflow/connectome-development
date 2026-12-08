@@ -1089,3 +1089,30 @@ engine call is new, so no live run.
 Ledger: 3 rows to native (live queries, file tabs, value formatting), 1 to
 partial (sidebar appearance), 3 rewritten without a status change. Not
 native 184 to 181 of 348.
+
+## Increment 28, 2026-12-08: rrflowQL words read in the place the engine reads them
+
+- `classify` (`src/editor/rrflowql/engine/classify.ts`) takes a script's
+  separators, so each statement starts where `readScript` ends the last one.
+  A transaction program's BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL
+  are keywords at a statement's start only; a TABLE statement reads kind,
+  model, `(field type REQUIRED UNIQUE, …)`, `FROM a | b TO c`, UNIQUE PAIR,
+  MAX OUT/IN and OPEN in the order `schema.rs` reads them.
+- Queries: SELECT, totals (COUNT/SUM/MIN/MAX/AVG followed by `(`) with AS,
+  GROUP BY, NEAREST TO … METRIC … FUSE field MATCH … RRF, MATCH ALL/ANY,
+  traversal TO targets, pattern START EACH, STEP and EDGE WHERE, and the
+  vector and pattern families. A word in a field's place stays a field
+  (`PROJECT group, max, to`).
+- Read from `rrflow/ql/src/syntax` at RRFlow main (a724c89): `parser.rs`,
+  `nearest.rs`, `projection.rs`, `schema.rs`, `parse.rs`. The engine
+  Connectome pins (97bc9f9) has none of NEAREST, GROUP BY, totals, patterns
+  or TABLE statements (`git grep` of its `rrflow/ql/src`), so these run only
+  once the pin moves.
+- The word sets moved to `keywords.ts` to keep `classify.ts` under the
+  400-line gate. `layout` also breaks a SELECT's FROM, NEAREST and GROUP.
+- `scripts/check-rrflowql.mjs`: 3 new checks (173 in all).
+
+Commands: all 52 checks pass; `vite build` passes. Not proven: the
+highlighting seen in a browser.
+
+Ledger: "Syntax highlighting" partial to native. Not native 181 to 180 of 348.

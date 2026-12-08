@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 144 | the native client already does it, equal or better |
-| partial | 53 | part is native; the stated part is not |
+| native | 145 | the native client already does it, equal or better |
+| partial | 52 | part is native; the stated part is not |
 | engine has it, no native UI | 38 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -36,7 +36,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Connection layer | 13 | 0 | 6 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 7 | 5 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 24 | 7 | 6 | 5 | 0 | 2 |
-| Value model and query utilities | 18 | 8 | 6 | 3 | 0 | 0 |
+| Value model and query utilities | 19 | 7 | 6 | 3 | 0 | 0 |
 
 ## Query studio
 
@@ -1179,7 +1179,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Value model and query utilities
 
-### Native (18)
+### Native (19)
 
 - **Typed cell rendering: null / undefined / bool / number / string.** In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.
   - Native: src/components/DataTable/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.
@@ -1222,6 +1222,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Deep value equality.** Graph preview de-duplicates edges and the designer detects schema changes with a value-aware deep equality that understands record ids and other client value classes.
   - Native: The two uses are met without a value-equality helper: the result graph keeps one node per row identity (src/features/query/services/graph.ts), and the designer decides a table changed by comparing canonical TABLE statements (src/features/runtime/designer/program.ts draftChanged).
   - Gap: None.
+- **Syntax highlighting of queries and code.** rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.
+  - Native: src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.
+  - Gap: None in the editor. The client's pinned engine (97bc9f9, 2026-12-02) predates NEAREST, GROUP BY, totals, patterns and TABLE statements; the editor follows RRFlow main, so these run only once the pin moves.
 - **Ctrl/Cmd-click a record id in editor text to inspect it.** In result text, live messages and the inspector content editor, record ids are underlined (title 'Cmd/Ctrl + Click to open record') and a modifier-click opens that record in the Inspector.
   - Native: The Query view's editor marks kind:id addresses and a Ctrl/Cmd-click opens the record in the inspector (rrflowqlRecordLinks from src/editor/languages/records.tsx in QueryPane.tsx); the JSON results mark every string that names a record the same way (src/features/query/services/reference-links.ts in CombinedPreview.tsx and IndividualPreview.tsx); table cells link records too.
   - Gap: None.
@@ -1241,7 +1244,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: None for the dependency footprint.
   - Second reader: The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale.
 
-### Partial (8)
+### Partial (7)
 
 - **Duration cells and per-statement duration header.** Duration values render with a clock icon in monospace; the combined result view prints '-------- Query N (duration) --------' with each statement's execution time ('<100us' when empty).
   - Native: src/features/query/components/results/RunSummary.tsx shows every query's round trip measured in the window and, when the query asked for EXPLAIN ANALYZE, the engine's own time (execution.analysis.elapsed_micros). The query-lab this row described was removed.
@@ -1269,9 +1272,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: model.ts: canonicalId()/isCanonicalId enforce ^[a-z0-9][a-z0-9._-]*$ <=128 bytes. Builders guard instead of escaping: src/rrflow/client/row-query.ts isQueryableName, src/rrflow/client/references.ts and src/features/query/services/starters.ts PLAIN_NAME /^[A-Za-z_][A-Za-z0-9_-]*$/, the designer's FIELD_NAME /^[A-Za-z0-9_.]+$/ (src/features/runtime/designer/program.ts).
   - Gap: Names that are not plain cannot be queried from the UI; the Explorer says a table cannot be read rather than showing no rows. The rules still disagree (leading digit, '.', uppercase, '_'); author one name predicate from the engine's tokenizer and use it in every builder. Engine: no quoting form for identifiers.
   - Second reader: The need (any valid name works in a generated query) is not met. Canonical ids allow dots and a leading digit (crates/kernel/rrd-core/src/ident.rs:21-33), and the engine tokenizer accepts dotted words (syntax/parse.rs:254-266). The native guards are narrower: QUERYABLE_NAME in tables/row-query.ts and PLAIN_NAME in query-lab.tsx are /^[A-Za-z_][A-Za-z0-9_-]*$/, so a dotted or digit-leading table gets 'This table's name cannot be written in a row query, so no rows were read' (tables-view.tsx) and no starter query. A digit-leading kind also cannot be addressed in the engine, because the tokenizer reads the digits as a number (parse.rs:245) and there is no quoting.
-- **Syntax highlighting of queries and code.** rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.
-  - Native: src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx).
-  - Gap: UI: KEYWORDS in src/editor/rrflowql/engine/classify.ts omits words the engine's parser reads (rrflow/ql/src: BEGIN, MUTATE, COMMIT, CANCEL, TABLE, DROP, SELECT, NEAREST, FUSE, RRF, GROUP and others), so transaction programs and schema statements draw them as plain words. Several are contextual (GROUP, MAX, TO, OPEN can be property names), so they need a context-aware classifier, not a longer list.
 
 ### Engine has it, no native UI (6)
 

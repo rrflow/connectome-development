@@ -4895,10 +4895,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Syntax highlighting of queries and code",
-			"status": "partial",
+			"status": "native",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
-			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx).",
-			"gap": "UI: KEYWORDS in src/editor/rrflowql/engine/classify.ts omits words the engine's parser reads (rrflow/ql/src: BEGIN, MUTATE, COMMIT, CANCEL, TABLE, DROP, SELECT, NEAREST, FUSE, RRF, GROUP and others), so transaction programs and schema statements draw them as plain words. Several are contextual (GROUP, MAX, TO, OPEN can be property names), so they need a context-aware classifier, not a longer list.",
+			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
+			"gap": "None in the editor. The client's pinned engine (97bc9f9, 2026-12-02) predates NEAREST, GROUP BY, totals, patterns and TABLE statements; the editor follows RRFlow main, so these run only once the pin moves.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/text/highlighting.tsx",

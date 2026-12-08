@@ -8,12 +8,18 @@
 
 import { classify } from "./classify.ts";
 
-/** The clauses that start a new line. `FROM` opens the query and `ON` belongs to its `JOIN`. */
+/**
+ * The clauses that start a new line. `FROM` breaks only after `SELECT`'s list,
+ * since a query's first token never breaks; `ON` belongs to its `JOIN`.
+ */
 const LINE_BREAKS = new Set([
+	"FROM",
 	"JOIN",
 	"AT",
 	"WHERE",
+	"NEAREST",
 	"PROJECT",
+	"GROUP",
 	"ORDER",
 	"LIMIT",
 	"OFFSET",
