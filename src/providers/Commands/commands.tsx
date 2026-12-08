@@ -7,7 +7,6 @@ import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing
 import { useConnectionList } from "~/hooks/connection/connection";
 import {
 	iconBalance,
-	iconBook,
 	iconCog,
 	iconCommand,
 	iconConsole,
@@ -24,7 +23,6 @@ import {
 	iconRoutes,
 	iconSearch,
 	iconServer,
-	iconStar,
 	iconStop,
 	iconTextBoxMinus,
 	iconTextBoxPlus,
@@ -296,18 +294,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 						binding: ["mod", ","],
 						action: intent("open-settings"),
 					},
-					{
-						id: "open-changelog",
-						name: "View release changelogs",
-						icon: iconStar,
-						action: intent("open-changelog"),
-					},
-					{
-						id: "open-desktop-download",
-						name: "Download Desktop App",
-						icon: iconDownload,
-						action: intent("open-desktop-download"),
-					},
 					...optional(
 						isDesktop && {
 							id: "check-updates",
@@ -347,19 +333,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 							}),
 						},
 					),
-				],
-			},
-			{
-				name: "Search",
-				commands: [
-					{
-						id: "open-docs",
-						name: "Search documentation for:",
-						icon: iconBook,
-						binding: ["mod", "j"],
-						action: intent("open-documentation"),
-						forward: true,
-					},
 				],
 			},
 		);

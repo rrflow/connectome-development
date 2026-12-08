@@ -698,3 +698,45 @@ result mode's gap now names only pause. Not native 220 to 219 of 348.
 
 Checks: the 48 `check` commands and `vite build` pass. Not run: the Tauri
 window, and the PNG in a browser.
+
+## Increment 15, 2026-12-08: dead inherited code removed, stale rows corrected
+
+Found by bundling `src/startup/connectome.tsx` with esbuild and listing the
+`src` files its metafile never reaches, then searching every remaining file
+under `src` and `scripts` for an import of each.
+
+Deleted, 25 files and 1,740 lines that nothing imported, with the six
+stylesheets beside them: the inherited driver list (it drew the inherited
+logo), the inherited changelog and documentation modals and their changelog
+reader, the version constants for the inherited 2.0 and 3.0
+(`config/versions.tsx`) and the dataset-URL helper that used them
+(`text/language.tsx`), the save box and its hooks, the hover icon, the policy
+hook, the colour helpers, and nine unused components (BetaBadge,
+BrutalistButton, FancyRadio, FloatingButton, HighlightedText, PropertyValue,
+RadioSelect, Tile, the placeholder feature).
+
+Fixed, controls that did nothing: the palette's "View release changelogs",
+"Download Desktop App" and "Search documentation for:" dispatched intents
+nothing handled; they are removed, with the toolbar's "See what's new"
+button, its store state and its feature flag. The desktop File menu's
+"Import Database" and "Export Database" named commands that do not exist;
+they now run "Import rows from a file" and "Save or restore the database as
+a file". Twelve intents that nothing dispatched or handled are out of the
+registry.
+
+Corrected rows (each re-read against the code, not the earlier text): Query
+execution plumbing (parameters reach the engine through `with_parameters`;
+the "hard-coded Default::default()" text described code that is gone), Build
+and dependency footprint (the packages and vendor module are gone), and four
+rows that described the removed query lab (history, live queries, run
+selection, durations), now pointing at the Query view.
+
+Live check of what a user can write, engine `a724c89`
+(`rrd-proof/expressiveness`, 15 queries on 12 rows): OR, NOT and IN on
+strings, GROUP BY with SUM, COUNT, AVG, MIN, MAX and aliases, aggregates
+without GROUP BY, ORDER BY with OFFSET and LIMIT, JOIN and a graph walk ran
+with the right rows. Refused: `WHERE rank = 1` on an integer field (a bare
+number is read as unsigned), HAVING, subqueries, computed projections,
+function calls, a comment inside one query, LEFT JOIN.
+
+Ledger: not native 219 to 214 of 348.

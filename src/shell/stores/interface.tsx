@@ -9,8 +9,6 @@ export type InterfaceStore = {
 	showAvailableUpdate: boolean;
 	showTableCreator: boolean;
 	showAccessSignup: boolean;
-	showChangelogAlert: boolean;
-	hasReadChangelog: boolean;
 	overlaySidebar: boolean;
 	docsTable: string;
 
@@ -22,8 +20,6 @@ export type InterfaceStore = {
 	closeTableCreator: () => void;
 	openAccessSignup: () => void;
 	closeAccessSignup: () => void;
-	showChangelog: () => void;
-	readChangelog: () => void;
 	setOverlaySidebar: (overlaySidebar: boolean) => void;
 	setDocsTable: (table: string) => void;
 };
@@ -38,8 +34,6 @@ export const useInterfaceStore = create<InterfaceStore>((set) => ({
 	editingConnectionId: "",
 	showTableCreator: false,
 	showAccessSignup: false,
-	showChangelogAlert: false,
-	hasReadChangelog: false,
 	showQueryVariables: false,
 	showGraphqlVariables: false,
 	overlaySidebar: false,
@@ -81,16 +75,6 @@ export const useInterfaceStore = create<InterfaceStore>((set) => ({
 	closeAccessSignup: () =>
 		set(() => ({
 			showAccessSignup: false,
-		})),
-
-	showChangelog: () =>
-		set(() => ({
-			showChangelogAlert: true,
-		})),
-
-	readChangelog: () =>
-		set(() => ({
-			hasReadChangelog: true,
 		})),
 
 	setOverlaySidebar: (overlaySidebar) =>

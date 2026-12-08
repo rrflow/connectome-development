@@ -526,8 +526,8 @@
 			"name": "Query language expressiveness available to the user",
 			"status": "engine cannot do it",
 			"what": "In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.",
-			"native": "rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). OFFSET and COUNT(*) run (verified live on 2026-12-08, 2,500 rows). The parser at engine main a724c89 also has GROUP BY with SUM, MIN, MAX and AVG, NEAREST and EACH (rrflow/ql/src/syntax/parser.rs, projection.rs); those were not run here.",
-			"gap": "This row needs a full re-read against the current parser: its earlier claim of no ORDER BY was wrong by 2026-12-08, and NEAREST may now cover nearest-neighbour search in rrflowQL. Unverified here: aggregates, subqueries, outer joins.",
+			"native": "Run live on 2026-12-08 against engine a724c89 (rrd-proof/expressiveness, 15 queries on 12 rows): WHERE with OR, NOT and IN on strings (3 of 3 rows right); SELECT ... GROUP BY team with SUM, COUNT(*), AVG, MIN, MAX and AS aliases (3 groups, totals 78, 66, 54, ordered by the alias); aggregates without GROUP BY; ORDER BY with OFFSET and LIMIT; JOIN ... ON; a graph walk with traverse. The Query view sends these as written.",
+			"gap": "Engine, refused live: WHERE rank = 1 on an integer field ('filter value for \"rank\" does not match accepted types [Null, Integer]': a bare number is read as unsigned, so a user must bind an integer $parameter; recorded as POAM-102 in the measurement-build PR); HAVING; a subquery; a computed projection (points * 2); a function call (string::uppercase); a '--' comment inside one query (the Query view's script strips notes before sending); LEFT JOIN. Not tried: NEAREST, multiple joins.",
 			"dependsOn": "Engine query language roadmap",
 			"inheritedPaths": ["src/connection/connection.tsx"],
 			"skeptic": ""
@@ -3405,10 +3405,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Query execution plumbing shared by every inherited view",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Runs multi-statement text with bound variables, streams results per statement with each statement's duration and success flag, offers first-result and single-record helpers, runs the active tab's query with its variables, stores the response per tab, appends to query history (up to a length limit), and shows 'You must be connected' when offline.",
-			"native": "session.ts query(query) -> rrd_query {query} only; client.rs execute_query hard-codes parameters: Default::default(). Engine: query-execute takes up to 128 typed parameters but one statement per request, text-typed display cells, no per-statement timings.",
-			"gap": "Engine: no multi-statement batch. Native: parameters are not exposed by rrd_query (the engine supports them); typed values never reach the webview. UI: native query lab exists (features/runtime/query-lab) but has no variables pane. Owned in detail by the query-studio area.",
+			"native": "src/features/query/services/execute.ts runQueries: the editor's script runs query by query with only the parameters each names (session.ts query(query, parameters) -> rrd_query; src-tauri/src/rrd/client/query.rs with_parameters), one result per query in order, each with its round trip measured in the window (RunSummary.tsx), every run added to the project's history (addHistoryEntry, HistoryDrawer.tsx), and 'This window holds no session for the project's engine.' when there is none (execute.ts:226). Mutation programs go through rrd_query_program.",
+			"gap": "Engine: no batch read at one cursor (see Multi-statement execution); the engine's own elapsed time only with EXPLAIN ANALYZE (see Result summary). The earlier text here (parameters hard-coded to Default::default()) described code that is gone.",
 			"dependsOn": "Query studio area; native rrd_query parameters",
 			"inheritedPaths": ["src/connection/connection.tsx", "src/stores/database.tsx"],
 			"skeptic": ""
@@ -4146,10 +4146,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Query history",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Every run is recorded per connection (id, text, timestamp, origin), capped at 50 entries, queries over 7500 characters are not recorded; history drawer re-opens or removes entries.",
-			"native": "None in the native lab (query-lab.tsx keeps only the last mutation). Engine keeps an audit log (audit-read) but it is not a personal query history.",
-			"gap": "UI: authored history for the Query lab (same caps, per project) with re-run and delete. Engine: none.",
+			"native": "Duplicate of the Query history row in query-studio: src/features/query/components/HistoryDrawer.tsx lists every run per project. The query-lab this row described was removed.",
+			"gap": "None. The engine's audit log could back a fuller history later.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
 				"src/shell/stores/config.tsx (addHistoryEntry)",
@@ -4574,8 +4574,8 @@
 			"name": "Duration cells and per-statement duration header",
 			"status": "partial",
 			"what": "Duration values render with a clock icon in monospace; the combined result view prints '-------- Query N (duration) --------' with each statement's execution time ('<100us' when empty).",
-			"native": "src/features/runtime/query-lab/query-answer.tsx Analysis(): shows execution.analysis.elapsed_micros plus provider scans, operators, memory, spills, pushdowns; ReadPaths shows keys examined against budget. Duration as a stored value type: engine has none (model.ts header: contract carries *_ms integers).",
-			"gap": "Timing: native shows more, but only when the query ends with EXPLAIN ANALYZE (execution.analysis is null otherwise and the UI says 'attached no run analysis'). Need wall-clock elapsed for every run (client-measured in rrd_query or always-on engine field). Duration as a value: not-applicable in RRFlow (integer milliseconds); a typed cell should format *_ms properties as durations.",
+			"native": "src/features/query/components/results/RunSummary.tsx shows every query's round trip measured in the window and, when the query asked for EXPLAIN ANALYZE, the engine's own time (execution.analysis.elapsed_micros). The query-lab this row described was removed.",
+			"gap": "Engine: no elapsed time unless EXPLAIN ANALYZE is requested. Duration as a stored value type is not an RRFlow type (integer milliseconds); formatting *_ms properties as durations is not done.",
 			"dependsOn": "rrd_query returning elapsed time for every query.",
 			"inheritedPaths": [
 				"src/components/DataTable/ValueCell.tsx",
@@ -4804,10 +4804,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Detect LIVE statements in a multi-statement query",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "After a run, the indexes of LIVE SELECT statements are found so their returned UUIDs are subscribed and the tab is marked live; unsupported protocols show 'Live queries unsupported'.",
-			"native": "rrflowQL has no LIVE or KILL statement and one statement per request. Live reads are a separate operation: session.ts openLive({kind:'query', query}) / closeLive, Rust client/live.rs; src/features/runtime/live/use-live-changes.ts uses the changes stream only.",
-			"gap": "The need (keep a query's result live) is met by openLive with stream kind 'query', but no native view calls it with a query: only the changefeed stream is used. UI: add 'Follow live' to the Query lab that opens a live query (query must use KNOWN HEAD and be untruncated) and applies rows added/updated/removed. No statement detection is needed.",
+			"native": "Live mode in the Query view follows each query of the script with its parameters through openLive (src/features/query/services/execute.ts, results/LivePreview.tsx); no statement detection is needed because rrflowQL has no LIVE statement. The query-lab this row described was removed.",
+			"gap": "None.",
 			"dependsOn": "Live query UI in Query lab (query studio area).",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
@@ -4938,10 +4938,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Run selection / multi-cursor statements; select statement at cursor",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Mod-Enter runs the selected text if there is a selection; with several cursors each cursor's statement (or selection) is joined with ';' and run as one batch; a command selects the statement the cursor is in.",
-			"native": "range.ts getQueryRange returns the whole trimmed document ('The engine takes one query per request'). query-editor.tsx binds Mod-Enter/Ctrl-Enter to run the whole text. Engine: one statement per request, trailing tokens are an error, no ';' separator, no comments.",
-			"gap": "Engine: no multi-statement request, so several queries cannot be kept in one editor and run together or individually; a user keeping a scratch file of queries loses that. Either the engine accepts a batch (one result set per statement) or the UI authors a multi-query document model (blank-line or tab separated blocks, each sent as its own request, results stacked). UI today: selection-run is absent natively; with a document model, 'run block at cursor' and 'run selection' return. Comments in query text are also unavailable (tokenizer has no comment rule).",
+			"native": "The editor holds a script of ';'-separated queries with '--' notes (src/editor/rrflowql/engine/script.ts); a selection runs only what is selected (QueryPane.tsx:122-123), and Mod-E selects the query the cursor is in (getScriptQueryRange, range.ts:17). The single-query editor this row described was removed.",
+			"gap": "Engine: each query is its own request at its own read (see Multi-statement execution). Multi-cursor running was not checked.",
 			"dependsOn": "Engine batch or UI multi-block document; owned jointly with the query studio audit.",
 			"inheritedPaths": [
 				"src/editor/languages/query.tsx",
@@ -4988,10 +4988,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Build and dependency footprint tied to the inherited client",
-			"status": "partial",
+			"status": "native",
 			"what": "The app bundles the inherited client ^2.0.2, @the inherited client/wasm ^3.0.3, @the inherited client/ql-wasm v2 (0.2.0-beta.11) and v3 (0.3.1); vite.config.ts has a manual chunk for them, excludes them from optimizeDeps and serves their .wasm files; compare-versions selects the parser.",
-			"native": "Native path needs none of them: src/rrflow/model.ts imports only types from @rrflow/rrd-client (package.json:84, pinned to engine b099b5bc); src/editor/rrflowql/engine imports nothing. src-tauri: grep for inherited/cbor in *.rs, *.toml, *.json finds nothing, so there is no Rust-side the inherited client dependency to remove. Tauri plugins registered in main.rs (fs, os, shell, dialog, process, deep-link, localhost:24454, single-instance, log, updater) are not the inherited client-specific; which of them only the inherited views use was not determined here.",
-			"gap": "Removal is blocked until every capability above has its native counterpart: 43 call sites of getRRFlowQL() and 52 importers of the vendor module. Order: (1) typed cells + value formatter/parser in model.ts, (2) parameters in rrd_query, (3) native result table, record link, geo panel, (4) rewire importers, (5) delete v2.tsx/v3.tsx/contract.tsx/index.tsx, vendor/rrflow-client.ts, connection/rrflow.tsx, drop the four packages and the vite wasm rules, compare-versions if unused elsewhere. leaflet, react-leaflet, geo-coordinates-parser, dayjs, papaparse are not the inherited client code and stay if their features are carried. scripts/check-dependency-authority.mjs exists; whether it already forbids new importers was not read.",
+			"native": "Gone: package.json holds none of the inherited client, its wasm or its ql-wasm packages; src/vendor and src/connection do not exist; getRRFlowQL has no callers; vite.config.ts keeps a generic .wasm asset rule only. @rrflow/rrd-client is pinned to engine 97bc9f9d (package.json:85). compare-versions stays for the desktop updater (src/adapter/desktop.tsx). On 2026-12-08, 25 inherited files that nothing imported were deleted (1,740 lines, among them the driver list with the inherited logo, the inherited changelog and documentation modals, and the version constants for the inherited 2.0 and 3.0).",
+			"gap": "None for the dependency footprint.",
 			"dependsOn": "All rows above; dependency-ownership guard (listed as missing by the owner's paste).",
 			"inheritedPaths": [
 				"src/vendor/rrflow-client.ts",
@@ -4999,7 +4999,7 @@
 				"src/shared/util/rrflowql/v3.tsx",
 				"src/connection/rrflow.tsx"
 			],
-			"skeptic": "The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first."
+			"skeptic": "The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale."
 		}
 	],
 	"missedCapabilities": [

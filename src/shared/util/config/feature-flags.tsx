@@ -18,9 +18,6 @@ export const schema = {
 	syntax_themes: {
 		options: [false, true],
 	},
-	changelog: {
-		options: ["auto", "hidden", "read", "unread"],
-	},
 } satisfies FeatureFlagSchema;
 
 export const featureFlags = new FeatureFlags({
@@ -28,13 +25,11 @@ export const featureFlags = new FeatureFlags({
 	schema,
 	defaults: {
 		development: {
-			changelog: "hidden",
 			feature_flags: true,
 			themes: true,
 			syntax_themes: true,
 		},
 		preview: {
-			changelog: "hidden",
 			themes: true,
 		},
 		production: {
