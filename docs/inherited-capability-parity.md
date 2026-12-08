@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 124 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
+| native | 126 | the native client already does it, equal or better |
+| partial | 50 | part is native; the stated part is not |
 | engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -27,7 +27,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 29 | 4 | 0 | 2 | 1 | 1 |
+| Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
 | Explorer and records | 33 | 8 | 0 | 0 | 0 | 2 |
 | Designer and schema | 13 | 15 | 3 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
@@ -36,11 +36,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Connection layer | 12 | 0 | 7 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 6 | 5 | 5 | 10 | 0 | 1 |
 | Configuration model and constants | 14 | 6 | 16 | 5 | 0 | 3 |
-| Value model and query utilities | 11 | 8 | 13 | 3 | 0 | 0 |
+| Value model and query utilities | 12 | 7 | 13 | 3 | 0 | 0 |
 
 ## Query studio
 
-### Native (29)
+### Native (30)
 
 - **Query editor with rrflowQL highlighting.** Type a query in a CodeMirror editor with rrflowQL token highlighting (keywords, source family, kind, field, parameter, string, number, bool, null, invalid tokens).
   - Native: src/features/query/components/QueryPane.tsx uses rrflowql({ script: true }) from ~/editor/rrflowql: notes and separators are tokens of the script, and each query is highlighted as the engine reads it. scrollPastEnd, the line-number setting and autoCollapseDepth are kept.
@@ -94,6 +94,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Query history.** Every executed query up to 7,500 characters is recorded per connection with timestamp and originating tab name, newest first, capped at 50; drawer with search, relative time, 500-character preview, 'Open in new tab', 'Open in current tab', 'Remove from history', 'Clear history'; a warning icon in the editor header when the query is too long to be recorded.
   - Native: Every run's queries are recorded per project (src/features/query/services/execute.ts) and listed by src/features/query/components/HistoryDrawer.tsx. Smoke: '... every run is in the history'.
   - Gap: None. The engine's audit log could back a fuller history later.
+- **Result mode: Table.** Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.
+  - Native: src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export. A result whose columns hold a geo row's point or box gains a 'location' column before them (src/components/DataTable/columns.ts withLocation), whose cell opens the place in the Geography explorer, as in the Explorer.
+  - Gap: Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.
 - **Typed result cells in the webview.** Results keep their types (numbers, booleans, nested lists/maps, references) so views can render, copy and export them faithfully.
   - Native: The native client returns each row's values typed beside the display text (Connectome PR 125); ValueCell (src/components/DataTable/ValueCell.tsx), the JSON results and exports read the typed values.
   - Gap: None.
@@ -132,14 +135,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: A new project's console opens with three read-only scripts written from its schema: rrflowQL basics, Graph queries and Search queries (src/features/query/services/starters.ts, src/features/query/hooks/useStarterTabs.ts; scripts/test-query-view.mjs checks the engine's tokenizer accepts every query). They replace the other database's welcome scripts.
   - Gap: None.
 
-### Partial (4)
+### Partial (3)
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
   - Gap: Engine: only null, boolean, integer, unsigned and string are accepted as parameters, so the lists, maps and decimals the inherited pane allowed are refused.
-- **Result mode: Table.** Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.
-  - Native: src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export.
-  - Gap: No geometry link in the Query view's table: it shows a geo row's longitude and latitude as columns; the Explorer opens geo rows on a map.
 - **Result summary: row count and duration.** Each statement shows 'N results in <duration>' (server-reported), and the combined header shows the duration.
   - Native: src/features/query/components/results/RunSummary.tsx: rows, truncation, the round trip measured in the window, the engine's own time when the query asked for EXPLAIN ANALYZE, and the canonical query; Combined headers carry rows and round trip.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
@@ -1179,7 +1179,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Value model and query utilities
 
-### Native (11)
+### Native (12)
 
 - **Typed cell rendering: null / undefined / bool / number / string.** In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.
   - Native: src/components/DataTable/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.
@@ -1196,6 +1196,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Object cell hover preview.** Object values show 'Object(n keys)'; hovering shows the object pretty-printed in the inherited query language syntax, clamped to 10 lines.
   - Native: ValueCell shows '{n fields}' and the map's JSON on hover, from the typed value.
   - Gap: None.
+- **Geography map rendering.** Leaflet map with OpenStreetMap tiles renders the geometry as GeoJSON, auto-fits bounds to the shape, default centre London zoom 15, scroll-wheel zoom off, default marker icons, and a dark 'Failed to parse value' overlay when the text is not a geometry.
+  - Native: src/components/GeographyMap/index.tsx draws a GeoShape (point or box, src/components/GeographyMap/shape.ts geoJsonOf) with leaflet and react-leaflet; no query-language text is parsed and no WASM is loaded. The map credits its tiles ('Map tiles © OpenStreetMap contributors, loaded from openstreetmap.org'), so the third-party tile source is stated in the UI.
+  - Gap: Plotting many geo rows on one map is not offered (it was not inherited either). Not rendered in a window here (no webkit).
+  - Second reader: Same limit as the drawer: the engine's geo value is Point or BoundingBox only (data.rs:426-434), while the inherited map renders arbitrary GeoJSON geometry. No native map exists; leaflet and react-leaflet are still in package.json:123,131 only for the inherited components.
 - **Detect LIVE statements in a multi-statement query.** After a run, the indexes of LIVE SELECT statements are found so their returned UUIDs are subscribed and the tab is marked live; unsupported protocols show 'Live queries unsupported'.
   - Native: Live mode in the Query view follows each query of the script with its parameters through openLive (src/features/query/services/execute.ts, results/LivePreview.tsx); no statement detection is needed because rrflowQL has no LIVE statement. The query-lab this row described was removed.
   - Gap: None.
@@ -1218,24 +1222,20 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: None for the dependency footprint.
   - Second reader: The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale.
 
-### Partial (8)
+### Partial (7)
 
 - **Duration cells and per-statement duration header.** Duration values render with a clock icon in monospace; the combined result view prints '-------- Query N (duration) --------' with each statement's execution time ('<100us' when empty).
   - Native: src/features/query/components/results/RunSummary.tsx shows every query's round trip measured in the window and, when the query asked for EXPLAIN ANALYZE, the engine's own time (execution.analysis.elapsed_micros). The query-lab this row described was removed.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested. Duration as a stored value type is not an RRFlow type (integer milliseconds); formatting *_ms properties as durations is not done.
   - Second reader: Execution time is not shown for an ordinary run. crates/compute/rrd-query/src/execute/run.rs:84 attaches analysis only when the query says EXPLAIN ANALYZE (`plan.logical.explain_analyze.then_some(fusion.analysis)`), and src/features/runtime/query-lab/query-answer.tsx prints 'The engine attached no run analysis to this result' otherwise. The inherited view printed a duration for every statement. Duration as a value type has no engine counterpart (QueryValue in crates/transport/rrd-contract/src/query.rs:10-20), so duration cells are lost, not enhanced.
 - **UUID, bytes and file-reference cells.** Uuid cells show the uuid in monospace with an icon; byte values show 'Bytes(n)'; file references show the file path with a file icon.
-  - Native: Engine value types have no uuid, bytes or file type; uuid is a string. ValueCell shows a digest monospace, shortened, with the whole on hover.
-  - Gap: No copy action on a digest cell. Object references have no native view.
+  - Native: Engine value types have no uuid, bytes or file type; uuid is a string. ValueCell shows a digest monospace, shortened, with the whole on hover. A digest cell has a copy button that copies the whole digest (ValueCell.tsx).
+  - Gap: Object references have no native view.
   - Second reader: The file-reference half has an engine counterpart that no native view shows. crates/transport/rrd-contract/src/transaction.rs:85 defines PublishObjectReference (sha256, length, media_type, receipt with backend/key). In the UI, ROW_SOURCES in src/features/runtime/tables/row-query.ts has no entry for the object model, so tables-view.tsx falls to 'Connectome has no row query for tables of the object model'; models-tab.tsx:46 only names the model. rrflowQL has no object source family (classify.ts FAMILIES), so the read path for object references still needs identifying. Uuid as string and no bytes type are correct.
 - **Geography explorer drawer.** Clicking a geometry opens a right-hand drawer, resizable 500-1500px, titled 'Geography explorer', with a map on top and 'Contents' below: for a point, a 'Longitude: x, Latitude: y' label (4 decimals); for other shapes an editable code editor holding the value text. Editing the text live-updates the map. Close button; clicks do not propagate to the row.
-  - Native: No native geography view: grep for leaflet/GeographyMap in src/features/runtime and src/routes/runtime finds nothing; only models-tab.tsx:34,45 and tables/row-query.ts:17 name the geo model. Engine can read geo rows (geo:<kind> source) and write them (put_geo).
-  - Gap: UI: author a native geography panel in the inspector column showing point or bounding box from a geo row, with coordinates text and the subject record link. The inherited 'edit text to preview another shape' scratchpad has no native equivalent; a native version should parse GeoJSON locally (no WASM) for preview. Engine: only point/bbox are storable.
+  - Native: src/components/GeographyDrawer/index.tsx: the resizable 'Geography explorer' drawer with the map, the point's or box's coordinates and its GeoJSON, titled with the record and field it locates, opened from any 'location' cell in the Explorer's and the Query view's tables (GeographyLink, RowCell.tsx; shape from the engine's longitude/latitude or southwest/northeast columns in GeographyMap/shape.ts).
+  - Gap: Read-only: the inherited scratchpad that redrew edited text has no native counterpart, and the record it locates is named as text, not a link. Engine: only points and boxes are storable.
   - Second reader: The engine does read and write geo rows (Source::Geo in crates/compute/rrd-query/src/execute/rows.rs:155, PutGeo in transaction.rs:74), and no native geography view exists. But DataGeoValue (crates/transport/rrd-contract/src/data.rs:426-434) is only Point or BoundingBox. The inherited drawer edits any geometry text (lines, polygons, multi-shapes, collections), which the engine cannot store, so 'engine has it' is true only for points and boxes.
-- **Geography map rendering.** Leaflet map with OpenStreetMap tiles renders the geometry as GeoJSON, auto-fits bounds to the shape, default centre London zoom 15, scroll-wheel zoom off, default marker icons, and a dark 'Failed to parse value' overlay when the text is not a geometry.
-  - Native: None in native views (see previous). Engine supplies longitude/latitude or southwest/northeast decimals per geo row.
-  - Gap: UI: re-author GeographyMap to take a DataGeoValue (point or bounding box) or GeoJSON directly instead of the inherited query language text, removing the WASM parse. leaflet/react-leaflet/geo-coordinates-parser are not the inherited client code and can stay. Note the map fetches third-party tiles at runtime; state it in the UI or make the tile source configurable. A native map could also plot many geo rows at once (enhancement).
-  - Second reader: Same limit as the drawer: the engine's geo value is Point or BoundingBox only (data.rs:426-434), while the inherited map renders arbitrary GeoJSON geometry. No native map exists; leaflet and react-leaflet are still in package.json:123,131 only for the inherited components.
 - **Data table: columns, ordering, sorting, index badge.** Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.
   - Native: The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).
   - Gap: UI: header sort in the Query and Tables views. Engine: undeclared properties of schemaless tables cannot be ordered by.

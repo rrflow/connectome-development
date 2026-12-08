@@ -1,7 +1,7 @@
 import { Box, Center, Divider, Stack, Text } from "@mantine/core";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { DataTable } from "~/components/DataTable";
-import { sortRows } from "~/components/DataTable/columns";
+import { sortRows, withLocation } from "~/components/DataTable/columns";
 import { Icon } from "~/components/Icon";
 import { Pagination } from "~/components/Pagination";
 import { usePagination } from "~/components/Pagination/hook";
@@ -34,11 +34,11 @@ export function TablePreview({ runs, selected }: PreviewProps) {
 
 	const columns = useMemo(() => {
 		const all = run?.result?.columns ?? [];
-		return [
+		return withLocation([
 			"identity",
 			...LEADING.filter((column) => all.includes(column)),
 			...all.filter((column) => !LEADING.includes(column)),
-		];
+		]);
 	}, [run]);
 
 	const ordered = useMemo(

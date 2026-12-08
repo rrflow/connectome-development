@@ -5,7 +5,12 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellValue, sortRows, tableColumns } from "../src/components/DataTable/columns.ts";
+import {
+	cellValue,
+	sortRows,
+	tableColumns,
+	withLocation,
+} from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
 import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
 import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
@@ -170,6 +175,29 @@ test("a table shows id, then the joined ends, then the rest alphabetically, then
 		"latitude",
 	];
 	assert.deepEqual(tableColumns(geo, []), ["id", "subject", "location", "field"]);
+	// The Query view keeps the columns the query projected and adds the place before them.
+	assert.deepEqual(withLocation(["identity", "id", "longitude", "latitude", "field"]), [
+		"identity",
+		"id",
+		"location",
+		"longitude",
+		"latitude",
+		"field",
+	]);
+	const box = [
+		"southwest_longitude",
+		"southwest_latitude",
+		"northeast_longitude",
+		"northeast_latitude",
+	];
+	assert.deepEqual(withLocation(["id", ...box]), ["id", "location", ...box]);
+	assert.deepEqual(withLocation(["id", "longitude"]), ["id", "longitude"]);
+	assert.deepEqual(withLocation(["id", "location", "longitude", "latitude"]), [
+		"id",
+		"location",
+		"longitude",
+		"latitude",
+	]);
 });
 
 test("rows sort by a column's plain value, missing last, numbers by size", () => {

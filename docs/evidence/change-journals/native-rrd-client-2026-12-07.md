@@ -984,3 +984,29 @@ Ledger: Index marker on column headers to native; the table-badge part of
 "Data table: columns, ordering, sorting, index badge" and the stale
 "no selective export" in "Migration: export database hand-off" corrected.
 Not native 201 to 200 of 348.
+
+## Increment 25, 2026-12-08: places in query results, digest copy, map credit
+
+- `src/components/DataTable/columns.ts` `withLocation`: a query result whose
+  columns hold a geo row's point (`longitude`, `latitude`) or box (the four
+  `southwest_*`/`northeast_*` columns) gains a `location` column before
+  them; `TablePreview.tsx` uses it, so the place opens in the Geography
+  explorer from the Query view as it does from the Explorer. The columns the
+  query projected stay. `scripts/test-explorer.mjs`: 4 new assertions.
+- `RowCell.tsx`: the drawer's title names the row itself when the query did
+  not project the subject columns (before, it read `: field`).
+- `ValueCell.tsx`: a digest cell has a copy button for the whole digest.
+- `GeographyMap/index.tsx`: the map shows its tile credit ("Map tiles ©
+  OpenStreetMap contributors, loaded from openstreetmap.org"); before, the
+  attribution control was turned off, so the third-party tile source was
+  stated nowhere.
+- Ledger rows "Geography explorer drawer" and "Geography map rendering" said
+  there was no native geography view; `GeographyDrawer`, `GeographyLink` and
+  a `GeographyMap` that draws a point or box exist. Corrected.
+
+No engine call is new. Not proven: a geo query run live through the Query
+view, and the cells clicked in a browser (no browser here).
+
+Ledger: Result mode: Table and Geography map rendering to native; the
+geography drawer stays partial (read-only, subject named as text). Not
+native 200 to 198 of 348.

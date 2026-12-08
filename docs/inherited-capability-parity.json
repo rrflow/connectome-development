@@ -295,10 +295,10 @@
 		{
 			"area": "query-studio",
 			"name": "Result mode: Table",
-			"status": "partial",
+			"status": "native",
 			"what": "Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.",
-			"native": "src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export.",
-			"gap": "No geometry link in the Query view's table: it shows a geo row's longitude and latitude as columns; the Explorer opens geo rows on a map.",
+			"native": "src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export. A result whose columns hold a geo row's point or box gains a 'location' column before them (src/components/DataTable/columns.ts withLocation), whose cell opens the place in the Geography explorer, as in the Explorer.",
+			"gap": "Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "Typed result cells",
 			"inheritedPaths": [
 				"src/features/query/components/results/TablePreview.tsx",
@@ -4589,8 +4589,8 @@
 			"name": "UUID, bytes and file-reference cells",
 			"status": "partial",
 			"what": "Uuid cells show the uuid in monospace with an icon; byte values show 'Bytes(n)'; file references show the file path with a file icon.",
-			"native": "Engine value types have no uuid, bytes or file type; uuid is a string. ValueCell shows a digest monospace, shortened, with the whole on hover.",
-			"gap": "No copy action on a digest cell. Object references have no native view.",
+			"native": "Engine value types have no uuid, bytes or file type; uuid is a string. ValueCell shows a digest monospace, shortened, with the whole on hover. A digest cell has a copy button that copies the whole digest (ValueCell.tsx).",
+			"gap": "Object references have no native view.",
 			"dependsOn": "Typed result cells.",
 			"inheritedPaths": ["src/components/DataTable/ValueCell.tsx"],
 			"skeptic": "The file-reference half has an engine counterpart that no native view shows. crates/transport/rrd-contract/src/transaction.rs:85 defines PublishObjectReference (sha256, length, media_type, receipt with backend/key). In the UI, ROW_SOURCES in src/features/runtime/tables/row-query.ts has no entry for the object model, so tables-view.tsx falls to 'Connectome has no row query for tables of the object model'; models-tab.tsx:46 only names the model. rrflowQL has no object source family (classify.ts FAMILIES), so the read path for object references still needs identifying. Uuid as string and no bytes type are correct."
@@ -4651,8 +4651,8 @@
 			"name": "Geography explorer drawer",
 			"status": "partial",
 			"what": "Clicking a geometry opens a right-hand drawer, resizable 500-1500px, titled 'Geography explorer', with a map on top and 'Contents' below: for a point, a 'Longitude: x, Latitude: y' label (4 decimals); for other shapes an editable code editor holding the value text. Editing the text live-updates the map. Close button; clicks do not propagate to the row.",
-			"native": "No native geography view: grep for leaflet/GeographyMap in src/features/runtime and src/routes/runtime finds nothing; only models-tab.tsx:34,45 and tables/row-query.ts:17 name the geo model. Engine can read geo rows (geo:<kind> source) and write them (put_geo).",
-			"gap": "UI: author a native geography panel in the inspector column showing point or bounding box from a geo row, with coordinates text and the subject record link. The inherited 'edit text to preview another shape' scratchpad has no native equivalent; a native version should parse GeoJSON locally (no WASM) for preview. Engine: only point/bbox are storable.",
+			"native": "src/components/GeographyDrawer/index.tsx: the resizable 'Geography explorer' drawer with the map, the point's or box's coordinates and its GeoJSON, titled with the record and field it locates, opened from any 'location' cell in the Explorer's and the Query view's tables (GeographyLink, RowCell.tsx; shape from the engine's longitude/latitude or southwest/northeast columns in GeographyMap/shape.ts).",
+			"gap": "Read-only: the inherited scratchpad that redrew edited text has no native counterpart, and the record it locates is named as text, not a link. Engine: only points and boxes are storable.",
 			"dependsOn": "Native geography map; native inspector; rrd_query on geo source (exists).",
 			"inheritedPaths": [
 				"src/components/GeographyDrawer/index.tsx",
@@ -4663,10 +4663,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Geography map rendering",
-			"status": "partial",
+			"status": "native",
 			"what": "Leaflet map with OpenStreetMap tiles renders the geometry as GeoJSON, auto-fits bounds to the shape, default centre London zoom 15, scroll-wheel zoom off, default marker icons, and a dark 'Failed to parse value' overlay when the text is not a geometry.",
-			"native": "None in native views (see previous). Engine supplies longitude/latitude or southwest/northeast decimals per geo row.",
-			"gap": "UI: re-author GeographyMap to take a DataGeoValue (point or bounding box) or GeoJSON directly instead of the inherited query language text, removing the WASM parse. leaflet/react-leaflet/geo-coordinates-parser are not the inherited client code and can stay. Note the map fetches third-party tiles at runtime; state it in the UI or make the tile source configurable. A native map could also plot many geo rows at once (enhancement).",
+			"native": "src/components/GeographyMap/index.tsx draws a GeoShape (point or box, src/components/GeographyMap/shape.ts geoJsonOf) with leaflet and react-leaflet; no query-language text is parsed and no WASM is loaded. The map credits its tiles ('Map tiles © OpenStreetMap contributors, loaded from openstreetmap.org'), so the third-party tile source is stated in the UI.",
+			"gap": "Plotting many geo rows on one map is not offered (it was not inherited either). Not rendered in a window here (no webkit).",
 			"dependsOn": "Native geo cell / geography panel.",
 			"inheritedPaths": ["src/components/GeographyMap/index.tsx"],
 			"skeptic": "Same limit as the drawer: the engine's geo value is Point or BoundingBox only (data.rs:426-434), while the inherited map renders arbitrary GeoJSON geometry. No native map exists; leaflet and react-leaflet are still in package.json:123,131 only for the inherited components."
