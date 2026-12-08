@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ApiReference } from "~/features/runtime/api-reference";
+import { useMemo } from "react";
+import { DocumentationView } from "~/features/documentation";
 import { useProject } from "~/features/runtime/project/context";
 import { iconAPI } from "~/shared/assets/icons";
 
@@ -9,18 +10,19 @@ export const Route = createFileRoute("/runtime/$id/system/api")({
 			label: "API reference",
 			order: 9,
 			icon: iconAPI,
-			hint: "Every operation this engine serves, with an example in each language.",
+			hint: "How to read and write this project's tables, and every operation this engine serves, with an example in each language.",
 		},
 	},
 	component: View,
 });
 
+/** The Documentation view over this project's engine and session. */
 function View() {
-	const { endpoint, handshake, connection } = useProject();
-	return (
-		<ApiReference
-			endpoint={endpoint}
-			instance={handshake?.service.instance.id ?? connection.runtimeInstance}
-		/>
+	const { endpoint, handshake, connection, client, session, sessionKey } = useProject();
+	const instance = handshake?.service.instance.id ?? connection.runtimeInstance;
+	const workspace = useMemo(
+		() => ({ client, sessionKey, endpoint, instance, hasSession: Boolean(session) }),
+		[client, sessionKey, endpoint, instance, session],
 	);
+	return <DocumentationView workspace={workspace} />;
 }
