@@ -2,7 +2,6 @@ import type { SelectionRange } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { Button, Center, Group, Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { isMini } from "~/adapter";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
@@ -246,28 +245,17 @@ export function ResultPane({ activeTab, selection, editor, corners }: ResultPane
 							label="Change result mode"
 							openDelay={300}
 						>
-							{isMini ? (
-								<ActionButton
-									label="Change result mode"
-									variant="light"
-									h={30}
-									w={30}
-								>
-									<Icon path={activeMode?.icon ?? iconHelp} />
-								</ActionButton>
-							) : (
-								<Button
-									size="xs"
-									aria-label="Change result mode"
-									variant="light"
-									color="obsidian"
-									leftSection={
-										activeMode && <Icon path={activeMode.icon ?? iconHelp} />
-									}
-								>
-									{activeMode?.label ?? "Unknown"}
-								</Button>
-							)}
+							<Button
+								size="xs"
+								aria-label="Change result mode"
+								variant="light"
+								color="obsidian"
+								leftSection={
+									activeMode && <Icon path={activeMode.icon ?? iconHelp} />
+								}
+							>
+								{activeMode?.label ?? "Unknown"}
+							</Button>
 						</Tooltip>
 					</ListMenu>
 

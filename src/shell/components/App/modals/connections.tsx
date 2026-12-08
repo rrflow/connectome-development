@@ -13,13 +13,14 @@ import clsx from "clsx";
 import { useState } from "react";
 import { Entry, type EntryProps } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
-import { useConnectionAndView, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
+import { useAbsoluteLocation, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
 import { useConnectionLabels, useConnectionOverview } from "~/hooks/connection/connection";
 import { useBoolean } from "~/hooks/state/boolean";
 import { useKeyNavigation } from "~/hooks/state/keys";
 import { useStable } from "~/hooks/state/stable";
 import { iconServer } from "~/shared/assets/icons";
 import type { Connection } from "~/shared/types";
+import { projectOfPath } from "~/shared/util/connection/connection";
 import { Y_SLIDE_TRANSITION } from "~/shared/util/text/helpers";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
 import classes from "../style.module.scss";
@@ -29,14 +30,15 @@ export function ConnectionsModal() {
 
 	const [search, setSearch] = useState("");
 	const [label, setLabel] = useState("");
-	const [connection] = useConnectionAndView();
+	const [path] = useAbsoluteLocation();
+	const connection = projectOfPath(path);
 	const navigateConnection = useConnectionNavigator();
 	const labels = useConnectionLabels();
 
 	const showLabels = labels.length > 0;
 	const showAll = label === "";
 
-	const { sandbox, isEmpty, userConnections } = useConnectionOverview({
+	const { isEmpty, userConnections } = useConnectionOverview({
 		search,
 		labels: showAll ? undefined : [label],
 		labelMode: "any",
@@ -166,16 +168,6 @@ export function ConnectionsModal() {
 						>
 							No connections found
 						</Text>
-					)}
-
-					{sandbox && (
-						<ConnectionEntry
-							connection={sandbox}
-							active={connection ?? ""}
-							selected={selected}
-							onClose={openedHandle.close}
-							onConnect={activateConnection}
-						/>
 					)}
 
 					{userConnections.length > 0 && (

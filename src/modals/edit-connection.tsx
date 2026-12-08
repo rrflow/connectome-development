@@ -10,7 +10,7 @@ import { Form } from "~/components/Form";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useStable } from "~/hooks/state/stable";
 import { Connection } from "~/shared/types";
-import { getActiveConnection, isConnectionValid } from "~/shared/util/connection/connection";
+import { isConnectionValid } from "~/shared/util/connection/connection";
 import { useConfigStore } from "~/shell/stores/config";
 
 export function openConnectionEditModal(connection: Connection) {
@@ -38,13 +38,6 @@ function ConnectionEditor({ value }: ConnectionEditorProps) {
 
 	const handleSave = useStable(() => {
 		updateConnection(connection);
-		// Only an active inherited connection is reopened. Its client loads on
-		// demand, so the RRFlow pages that open this editor never load it.
-		if (getActiveConnection() === connection.id) {
-			import("~/connection/connection").then(({ openConnection }) =>
-				openConnection({ connection }),
-			);
-		}
 		closeModal("connection-edit");
 	});
 

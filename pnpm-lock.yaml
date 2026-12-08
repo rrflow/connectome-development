@@ -119,15 +119,6 @@ importers:
       '@sigma/node-border':
         specifier: ^3.0.0
         version: 3.0.0(sigma@3.0.2(graphology-types@0.24.8))
-      '@surrealdb/ql-wasm-v2':
-        specifier: npm:@surrealdb/ql-wasm@0.2.0-beta.11
-        version: '@surrealdb/ql-wasm@0.2.0-beta.11'
-      '@surrealdb/ql-wasm-v3':
-        specifier: npm:@surrealdb/ql-wasm@0.3.1
-        version: '@surrealdb/ql-wasm@0.3.1'
-      '@surrealdb/wasm':
-        specifier: ^3.0.3
-        version: 3.0.3(surrealdb@2.0.3(tslib@2.8.1)(typescript@5.9.3))
       '@tanstack/react-query':
         specifier: ^5.37.1
         version: 5.95.2(react@18.3.1)
@@ -173,9 +164,6 @@ importers:
       clsx:
         specifier: ^2.1.0
         version: 2.1.1
-      cm6-graphql:
-        specifier: ^0.1.1
-        version: 0.1.1(@codemirror/autocomplete@6.20.1)(@codemirror/language@6.12.3)(@codemirror/lint@6.9.5)(@codemirror/state@6.6.0)(@codemirror/view@6.40.0)(@lezer/highlight@1.2.3)(graphql@16.13.2)
       codemirror:
         specifier: ^6.0.1
         version: 6.0.2
@@ -209,9 +197,6 @@ importers:
       graphology-layout-forceatlas2:
         specifier: ^0.10.1
         version: 0.10.1(graphology-types@0.24.8)
-      graphql:
-        specifier: ^16.9.0
-        version: 16.13.2
       idb:
         specifier: ^8.0.0
         version: 8.0.3
@@ -260,9 +245,6 @@ importers:
       sigma:
         specifier: ^3.0.0
         version: 3.0.2(graphology-types@0.24.8)
-      surrealdb:
-        specifier: ^2.0.2
-        version: 2.0.3(tslib@2.8.1)(typescript@5.9.3)
       use-immer:
         specifier: ^0.9.0
         version: 0.9.0(immer@10.2.0)(react@18.3.1)
@@ -1310,21 +1292,6 @@ packages:
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
-  '@surrealdb/cbor@2.0.0-alpha.4':
-    resolution: {integrity: sha512-l/hNZ3ZCOJq8rzwx1y5ZV/8b2bYCWdhGqRVY33Pu50NAHyAW5qLsMn3ZBkZow77mAKwNCsbDsRGnyYEuU95mjw==}
-    engines: {node: '>=18.0.0'}
-
-  '@surrealdb/ql-wasm@0.2.0-beta.11':
-    resolution: {integrity: sha512-7z9wpksZ8YxM46KiH66ZDBFj4DBfIbVJs80O20inFqqrHVDRqaEM++7LqxtIRpaRzqyhxhYFhyCO5n5+cqbJ4g==}
-
-  '@surrealdb/ql-wasm@0.3.1':
-    resolution: {integrity: sha512-0fRDqhibbbzSrSIw4ertFsN7xgOI8nBx0CipDnMeCYN8Vb9Sc5/ZMahpS2ZTQt1po+k1TmayjlH5CHtx41Iegw==}
-
-  '@surrealdb/wasm@3.0.3':
-    resolution: {integrity: sha512-7tUOiQB2eZY80oNKfLvwqZLgANun04ubKXqfanAZmAnwJMB/nKetk7eh6dRd+PFzmLla1Ns2m6Fku+H/DSFjbA==}
-    peerDependencies:
-      surrealdb: ^2.0.1
-
   '@tanstack/history@1.162.5':
     resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
     engines: {node: '>=20.19'}
@@ -1705,17 +1672,6 @@ packages:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
 
-  cm6-graphql@0.1.1:
-    resolution: {integrity: sha512-vN0oaZEnqz5clXJGd18zrsCOuGpIi6iZN67ns7w1KQu45SZPQ2photb03WEi7COzdoc6Zl212/WH4XI5D7LECg==}
-    peerDependencies:
-      '@codemirror/autocomplete': 6.2.0
-      '@codemirror/language': 6.2.1
-      '@codemirror/lint': 6.2.1
-      '@codemirror/state': 6.2.0
-      '@codemirror/view': 6.2.1
-      '@lezer/highlight': ^1.0.0
-      graphql: ^16.5.0 || ^17.0.0-alpha.2
-
   codemirror@6.0.2:
     resolution: {integrity: sha512-VhydHotNW5w1UGK0Qj96BwSk/Zqbp9WbnyK2W/eVMv4QyF41INRGpjUhFJY7/uDNuudSc33a/PKr4iDqRduvHw==}
 
@@ -1842,9 +1798,6 @@ packages:
 
   dayjs@1.11.20:
     resolution: {integrity: sha512-YbwwqR/uYpeoP4pu043q+LTDLFBLApUP6VxRihdfNTqu4ubqMlGDLd6ErXhEgsyvY0K6nCs7nggYumAN+9uEuQ==}
-
-  debounce-promise@3.1.2:
-    resolution: {integrity: sha512-rZHcgBkbYavBeD9ej6sP56XfG53d51CD4dnaw989YX/nZ/ZJfgRx/9ePKmTNiUiyQvh4mtrMoS3OAWW+yoYtpg==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -2043,16 +1996,6 @@ packages:
     peerDependencies:
       graphology-types: '>=0.24.0'
 
-  graphql-language-service@5.5.0:
-    resolution: {integrity: sha512-9EvWrLLkF6Y5e29/2cmFoAO6hBPPAZlCyjznmpR11iFtRydfkss+9m6x+htA8h7YznGam+TtJwS6JuwoWWgb2Q==}
-    hasBin: true
-    peerDependencies:
-      graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
-
-  graphql@16.13.2:
-    resolution: {integrity: sha512-5bJ+nf/UCpAjHM8i06fl7eLyVC9iuNAjm9qzkiu2ZGhM0VscSvS6WDPfAwkdkBuoXGM9FJSbKl6wylMwP9Ktig==}
-    engines: {node: ^12.22.0 || ^14.16.0 || ^16.0.0 || >=17.0.0}
-
   htmlparser2@6.1.0:
     resolution: {integrity: sha512-gyyPk6rgonLFEDGoeRgQNaEUvdJ4ktTmmUh/h2t7s+M8oPpIPxgNACWa+6ESR57kXstwqPiCut0V8NRpcwgU7A==}
 
@@ -2218,9 +2161,6 @@ packages:
 
   nth-check@2.1.1:
     resolution: {integrity: sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==}
-
-  nullthrows@1.1.1:
-    resolution: {integrity: sha512-2vPPEi+Z7WqML2jZYddDIfy5Dqb0r2fze2zTxNNknZaFpVHU3mFB3R+DWeJWGVx0ecvttSGlJTI+WG+8Z4cDWw==}
 
   object-assign@4.1.1:
     resolution: {integrity: sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==}
@@ -2503,12 +2443,6 @@ packages:
   style-mod@4.1.3:
     resolution: {integrity: sha512-i/n8VsZydrugj3Iuzll8+x/00GH2vnYsk1eomD8QiRrSAeW6ItbCQDtfXCeJHd0iwiNagqjQkvpvREEPtW3IoQ==}
 
-  surrealdb@2.0.3:
-    resolution: {integrity: sha512-60dXe7K+7M5EUr6VyIgd/SEUCKFXqc54JHUhCTG8IDlqp7pmuuQQWs2wpgulp2oSXpy+9jwKhgNR/mP3wrEgfw==}
-    peerDependencies:
-      tslib: ^2.6.3
-      typescript: ^5.0.0
-
   svgo@3.3.3:
     resolution: {integrity: sha512-+wn7I4p7YgJhHs38k2TNjy1vCfPIfLIJWR5MnCStsN8WuuTcBnRKcMHQLMM2ijxGZmDoZwNv8ipl5aTTen62ng==}
     engines: {node: '>=14.0.0'}
@@ -2652,10 +2586,6 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  uuidv7@1.2.1:
-    resolution: {integrity: sha512-4kPkK3/XTQW9Hbm4CaqfICn+kY9LJtDVEOfgsRRra/+n2Ofg4NqzRFceAkxvQ/Ud/6BpHOPzj8cirqM7TzTN5Q==}
-    hasBin: true
-
   valibot@1.3.1:
     resolution: {integrity: sha512-sfdRir/QFM0JaF22hqTroPc5xy4DimuGQVKFrzF1YfGwaS1nJot3Y8VqMdLO2Lg27fMzat2yD3pY5PbAYO39Gg==}
     peerDependencies:
@@ -2716,9 +2646,6 @@ packages:
         optional: true
       terser:
         optional: true
-
-  vscode-languageserver-types@3.17.5:
-    resolution: {integrity: sha512-Ld1VelNuX9pdF39h2Hgaeb5hEZM2Z3jUrrMgWQAu82jMtZp7p3vJT3BzToKtZI7NgQssZje5o0zryOrhQvzQAg==}
 
   vue@3.5.31:
     resolution: {integrity: sha512-iV/sU9SzOlmA/0tygSmjkEN6Jbs3nPoIPFhCMLD2STrjgOU8DX7ZtzMhg4ahVwf5Rp9KoFzcXeB1ZrVbLBp5/Q==}
@@ -3631,16 +3558,6 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@surrealdb/cbor@2.0.0-alpha.4': {}
-
-  '@surrealdb/ql-wasm@0.2.0-beta.11': {}
-
-  '@surrealdb/ql-wasm@0.3.1': {}
-
-  '@surrealdb/wasm@3.0.3(surrealdb@2.0.3(tslib@2.8.1)(typescript@5.9.3))':
-    dependencies:
-      surrealdb: 2.0.3(tslib@2.8.1)(typescript@5.9.3)
-
   '@tanstack/history@1.162.5': {}
 
   '@tanstack/query-core@5.95.2': {}
@@ -4071,17 +3988,6 @@ snapshots:
 
   clsx@2.1.1: {}
 
-  cm6-graphql@0.1.1(@codemirror/autocomplete@6.20.1)(@codemirror/language@6.12.3)(@codemirror/lint@6.9.5)(@codemirror/state@6.6.0)(@codemirror/view@6.40.0)(@lezer/highlight@1.2.3)(graphql@16.13.2):
-    dependencies:
-      '@codemirror/autocomplete': 6.20.1
-      '@codemirror/language': 6.12.3
-      '@codemirror/lint': 6.9.5
-      '@codemirror/state': 6.6.0
-      '@codemirror/view': 6.40.0
-      '@lezer/highlight': 1.2.3
-      graphql: 16.13.2
-      graphql-language-service: 5.5.0(graphql@16.13.2)
-
   codemirror@6.0.2:
     dependencies:
       '@codemirror/autocomplete': 6.20.1
@@ -4211,8 +4117,6 @@ snapshots:
   date-fns@4.1.0: {}
 
   dayjs@1.11.20: {}
-
-  debounce-promise@3.1.2: {}
 
   debug@4.4.3:
     dependencies:
@@ -4404,15 +4308,6 @@ snapshots:
       graphology-types: 0.24.8
       obliterator: 2.0.5
 
-  graphql-language-service@5.5.0(graphql@16.13.2):
-    dependencies:
-      debounce-promise: 3.1.2
-      graphql: 16.13.2
-      nullthrows: 1.1.1
-      vscode-languageserver-types: 3.17.5
-
-  graphql@16.13.2: {}
-
   htmlparser2@6.1.0:
     dependencies:
       domelementtype: 2.3.0
@@ -4561,8 +4456,6 @@ snapshots:
   nth-check@2.1.1:
     dependencies:
       boolbase: 1.0.0
-
-  nullthrows@1.1.1: {}
 
   object-assign@4.1.1: {}
 
@@ -4871,13 +4764,6 @@ snapshots:
 
   style-mod@4.1.3: {}
 
-  surrealdb@2.0.3(tslib@2.8.1)(typescript@5.9.3):
-    dependencies:
-      '@surrealdb/cbor': 2.0.0-alpha.4
-      tslib: 2.8.1
-      typescript: 5.9.3
-      uuidv7: 1.2.1
-
   svgo@3.3.3:
     dependencies:
       commander: 7.2.0
@@ -4979,8 +4865,6 @@ snapshots:
     dependencies:
       react: 18.3.1
 
-  uuidv7@1.2.1: {}
-
   valibot@1.3.1(typescript@5.9.3):
     optionalDependencies:
       typescript: 5.9.3
@@ -5035,8 +4919,6 @@ snapshots:
       '@types/node': 22.20.1
       fsevents: 2.3.3
       sass: 1.98.0
-
-  vscode-languageserver-types@3.17.5: {}
 
   vue@3.5.31(typescript@5.9.3):
     dependencies:

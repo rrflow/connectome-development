@@ -12,44 +12,14 @@ export const schema = {
 	feature_flags: {
 		options: [false, true],
 	},
-	graphql_view: {
-		options: [false, true],
-	},
-	designer_view: {
-		options: [false, true],
-	},
-	auth_view: {
-		options: [false, true],
-	},
-	functions_view: {
-		options: [false, true],
-	},
-	parameters_view: {
-		options: [false, true],
-	},
-	apidocs_view: {
-		options: [false, true],
-	},
 	themes: {
 		options: [false, true],
 	},
 	syntax_themes: {
 		options: [false, true],
 	},
-	database_version_check: {
-		options: [false, true],
-	},
-	highlight_tool: {
-		options: [false, true],
-	},
 	changelog: {
 		options: ["auto", "hidden", "read", "unread"],
-	},
-	sidebar_customization: {
-		options: [false, true],
-	},
-	v3_migration_tooling: {
-		options: [false, true],
 	},
 } satisfies FeatureFlagSchema;
 
@@ -60,40 +30,15 @@ export const featureFlags = new FeatureFlags({
 		development: {
 			changelog: "hidden",
 			feature_flags: true,
-			graphql_view: false,
-			designer_view: true,
-			auth_view: true,
-			functions_view: true,
-			parameters_view: true,
-			apidocs_view: true,
-			highlight_tool: true,
 			themes: true,
 			syntax_themes: true,
-			sidebar_customization: true,
-			v3_migration_tooling: true,
 		},
 		preview: {
-			graphql_view: false,
-			designer_view: true,
-			auth_view: true,
-			functions_view: true,
-			parameters_view: true,
-			apidocs_view: true,
 			changelog: "hidden",
 			themes: true,
-			sidebar_customization: true,
-			v3_migration_tooling: true,
 		},
 		production: {
-			graphql_view: false,
-			designer_view: true,
-			auth_view: true,
-			functions_view: true,
-			parameters_view: true,
-			apidocs_view: false, // TODO fix api docs
-			database_version_check: true,
 			themes: true,
-			v3_migration_tooling: true,
 		},
 	},
 	overrides: (flag) => {

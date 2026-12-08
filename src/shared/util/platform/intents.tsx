@@ -34,16 +34,6 @@ const INTENT_REGISTRY = {
 	"open-saved-queries": "project-query",
 	"open-query-history": "project-query",
 	"explore-table": "project-tables",
-	"run-graphql-query": "graphql",
-	"format-graphql-query": "graphql",
-	"toggle-graphql-variables": "graphql",
-	"infer-graphql-variables": "graphql",
-	"design-table": "designer",
-	"focus-table": "designer",
-	"create-user": "authentication",
-	"create-access": "authentication",
-	"register-user": "authentication",
-	"docs-switch-language": "documentation",
 } satisfies IntentMap;
 
 export type IntentType = keyof typeof INTENT_REGISTRY;

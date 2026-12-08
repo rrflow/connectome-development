@@ -1,63 +1,17 @@
-import { compareVersions } from "compare-versions";
 import { unique } from "radash";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { GLOBAL_PAGES, SANDBOX, VIEW_PAGES } from "~/shared/config/constants";
-import {
-	Connection,
-	GlobalCondition,
-	GlobalPage,
-	GlobalPageInfo,
-	ViewCondition,
-	ViewPage,
-	ViewPageInfo,
-} from "~/shared/types";
+import { GLOBAL_PAGES } from "~/shared/config/constants";
+import { Connection, GlobalCondition, GlobalPage, GlobalPageInfo } from "~/shared/types";
 import { useFeatureFlags } from "~/shared/util/config/feature-flags";
 import { fuzzyMatch } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
-import { useConnectionAndView } from "../app/routing";
-
-/**
- * Returns whether Connectome is connected to a database
- */
-export function useIsConnected() {
-	return useDatabaseStore((s) => s.currentState === "connected");
-}
-
-/**
- * Returns whether Connectome is connecting to a database
- */
-export function useIsConnecting() {
-	return useDatabaseStore(
-		(s) => s.currentState === "connecting" || s.currentState === "retrying",
-	);
-}
 
 /**
  * Return a list of all connections
  */
 export function useConnectionList() {
 	return useConfigStore((s) => s.connections);
-}
-
-/**
- * Select fields from the active connection
- *
- * @param selector A function to select fields from the connection
- */
-export function useConnection<T>(selector: (con?: Connection) => T): T {
-	const [connection] = useConnectionAndView();
-
-	return useConfigStore(
-		useShallow((s) => {
-			if (connection === SANDBOX) {
-				return selector(s.sandbox);
-			}
-
-			return selector(s.connections.find((c) => c.id === connection));
-		}),
-	);
 }
 
 /**
@@ -83,15 +37,6 @@ export function useConnectionLabels() {
 }
 
 /**
- * Returns information about the active connection view
- */
-export function useView() {
-	const [, view] = useConnectionAndView();
-
-	return view ? VIEW_PAGES[view] : null;
-}
-
-/**
  * Returns a mapping of available global pages
  */
 export function useAvailablePages(): Partial<Record<GlobalPage, GlobalPageInfo>> {
@@ -112,33 +57,6 @@ export function useAvailablePages(): Partial<Record<GlobalPage, GlobalPageInfo>>
 }
 
 /**
- * Returns a mapping of available views based on the current connection
- */
-export function useAvailableViews(): Partial<Record<ViewPage, ViewPageInfo>> {
-	const [flags] = useFeatureFlags();
-	const version = useDatabaseStore((s) => s.version) || null;
-
-	const connection = useConnection((c) => c?.id ?? "");
-
-	return useMemo(() => {
-		const draft = { ...VIEW_PAGES } as const;
-		const condition: ViewCondition = {
-			connection,
-			flags,
-			version,
-		};
-
-		for (const { id, disabled } of Object.values(draft)) {
-			if (disabled?.(condition)) {
-				delete draft[id];
-			}
-		}
-
-		return draft;
-	}, [flags, connection, version]);
-}
-
-/**
  * Returns a list of all saved query tags
  */
 export function useSavedQueryTags() {
@@ -147,25 +65,6 @@ export function useSavedQueryTags() {
 	return useMemo(() => {
 		return unique(queries.flatMap((q) => q.tags));
 	}, [queries]);
-}
-
-/**
- * Returns whether the current database version is an alpha or beta version
- */
-export function useIsAlphaOrBeta() {
-	const version = useDatabaseStore((s) => s.version);
-
-	return version.includes("-alpha") || version.includes("-beta");
-}
-
-/**
- * Returns whether the current database version is at least the minimum version
- */
-export function useMinimumVersion(minimum: string) {
-	const version = useDatabaseStore((s) => s.version);
-	const isGreater = !version || compareVersions(version, minimum) >= 0;
-
-	return [isGreater, version] as const;
 }
 
 export type FilterMode = "any" | "all";
@@ -178,7 +77,7 @@ export interface ConnectionFilter {
 }
 
 /**
- * Retrieve the filtered sandbox and user connections for the overview
+ * Retrieve the filtered user connections for the overview
  */
 export function useConnectionOverview({
 	search = "",
@@ -187,9 +86,7 @@ export function useConnectionOverview({
 	labelInclude = true,
 }: ConnectionFilter) {
 	const connections = useConnectionList();
-	const sandboxInfo = useConfigStore((s) => s.sandbox);
-
-	const [userConnections, sandbox, isEmpty] = useMemo(() => {
+	const [userConnections, isEmpty] = useMemo(() => {
 		const userConnections = filterConnections(
 			connections,
 			search,
@@ -198,15 +95,13 @@ export function useConnectionOverview({
 			labelInclude,
 		);
 
-		const [sandbox] = filterConnections([sandboxInfo], search, labels, labelMode, labelInclude);
-		const isEmpty = !sandbox && userConnections.length === 0;
+		const isEmpty = userConnections.length === 0;
 
-		return [userConnections, sandbox, isEmpty] as const;
-	}, [connections, sandboxInfo, search, labels, labelMode, labelInclude]);
+		return [userConnections, isEmpty] as const;
+	}, [connections, search, labels, labelMode, labelInclude]);
 
 	return {
 		isEmpty,
-		sandbox,
 		userConnections,
 	};
 }

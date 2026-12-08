@@ -1,7 +1,6 @@
 import type {
 	Authentication,
 	Connection,
-	ConnectionSchema,
 	ConnectomeConfig,
 	ConnectomeSettings,
 	QueryTab,
@@ -19,7 +18,6 @@ export function createBaseConfig(): ConnectomeConfig {
 		configVersion: CONFIG_VERSION,
 		previousVersion: import.meta.env.VERSION,
 		connections: [],
-		sandbox: createSandboxConnection(settings),
 		activeResource: "/overview",
 		savedQueries: [],
 		lastPromptedVersion: null,
@@ -48,7 +46,6 @@ export function createBaseSettings(): ConnectomeSettings {
 			docsLanguage: "cli",
 			versionCheckTimeout: 5,
 			queryQuickClose: true,
-			strictSandbox: false,
 			sidekickPanel: false,
 			recordDiagnostics: false,
 			diagnosticsHistorySize: 300,
@@ -74,7 +71,6 @@ export function createBaseSettings(): ConnectomeSettings {
 			defaultDiagramHoverFocus: "none",
 			sidebarMode: "wide",
 			queryOrientation: "vertical",
-			sidebarViews: {},
 			disableAnimations: false,
 		},
 		templates: {
@@ -161,46 +157,5 @@ export function createBaseQuery(settings: ConnectomeSettings, type: QueryType): 
 		resultMode: settings.appearance.defaultResultMode,
 		emptyResultMode: settings.appearance.defaultEmptyResultMode,
 		showVariables: false,
-	};
-}
-
-export function createSandboxConnection(settings: ConnectomeSettings): Connection {
-	const base = createBaseConnection(settings);
-
-	return {
-		...base,
-		id: "sandbox",
-		name: "Sandbox",
-		lastNamespace: "sandbox",
-		lastDatabase: "sandbox",
-		authentication: {
-			...base.authentication,
-			protocol: "mem",
-			mode: "none",
-		},
-	};
-}
-
-export function createConnectionSchema(): ConnectionSchema {
-	return {
-		root: {
-			namespaces: [],
-			defaults: {},
-			accesses: [],
-			users: [],
-		},
-		namespace: {
-			databases: [],
-			accesses: [],
-			users: [],
-		},
-		database: {
-			tables: [],
-			accesses: [],
-			users: [],
-			functions: [],
-			models: [],
-			params: [],
-		},
 	};
 }

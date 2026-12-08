@@ -104,8 +104,4 @@ function applyToConnections(config: any, cb: (con: any) => void) {
 			cb(con);
 		}
 	}
-
-	if (config.sandbox && isObject(config.sandbox)) {
-		cb(config.sandbox);
-	}
 }

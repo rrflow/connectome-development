@@ -15,7 +15,6 @@ import {
 	SIDEBAR_MODES,
 	SYNTAX_THEMES,
 	THEMES,
-	VIEW_PAGES,
 } from "~/shared/config/constants";
 import { type ConnectomeConfig, Flags, type Listable, Selectable } from "~/shared/types";
 import { optional } from "../text/helpers";
@@ -92,7 +91,7 @@ export class FlagSetController<K extends string, T extends Flags<K>> {
  * Compute available preferences based on the current state
  */
 export function useComputedPreferences(): PreferenceSection[] {
-	const [{ themes, syntax_themes, sidebar_customization }] = useFeatureFlags();
+	const [{ themes, syntax_themes }] = useFeatureFlags();
 
 	return useMemo(() => {
 		const sections: PreferenceSection[] = [];
@@ -338,28 +337,6 @@ export function useComputedPreferences(): PreferenceSection[] {
 							},
 						}),
 					},
-					...optional<Preference>(
-						sidebar_customization && {
-							id: "customize-sidebar-views",
-							name: "Customise sidebar views",
-							description: "Show or hide individual views in the sidebar",
-							controller: new FlagSetController({
-								default: true,
-								title: (n) => `${n} views enabled`,
-								options: Object.values(VIEW_PAGES).map((mode) => ({
-									label: mode.name,
-									value: mode.id,
-									icon: mode.icon,
-								})),
-								reader: (config) => {
-									return config.settings.appearance.sidebarViews;
-								},
-								writer: (config, value) => {
-									config.settings.appearance.sidebarViews = value;
-								},
-							}),
-						},
-					),
 				],
 			},
 			{
@@ -539,27 +516,10 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 				],
 			},
-			{
-				id: "sandbox",
-				name: "Sandbox",
-				preferences: [
-					{
-						id: "strict-sandbox",
-						name: "Strict mode",
-						description: "Enable strict sandbox mode",
-						controller: new CheckboxController({
-							reader: (config) => config.settings.behavior.strictSandbox,
-							writer: (config, value) => {
-								config.settings.behavior.strictSandbox = value;
-							},
-						}),
-					},
-				],
-			},
 		);
 
 		return sections;
-	}, [sidebar_customization, syntax_themes, themes]);
+	}, [syntax_themes, themes]);
 }
 
 function nodef<T extends string>(items: Selectable<T>[]) {

@@ -259,27 +259,6 @@
 		"author": "n/a"
 	},
 	{
-		"name": "@surrealdb/ql-wasm",
-		"licenseType": "n/a",
-		"link": "git+https://github.com/surrealdb/surrealql.wasm.git",
-		"installedVersion": "0.2.0-beta.11",
-		"author": "Tobie Morgan Hitchcock https://surrealdb.com"
-	},
-	{
-		"name": "@surrealdb/ql-wasm",
-		"licenseType": "n/a",
-		"link": "git+https://github.com/surrealdb/surrealql.wasm.git",
-		"installedVersion": "0.3.1",
-		"author": "Tobie Morgan Hitchcock https://surrealdb.com"
-	},
-	{
-		"name": "@surrealdb/wasm",
-		"licenseType": "Apache-2.0",
-		"link": "git+https://github.com/surrealdb/surrealdb.js.git",
-		"installedVersion": "3.0.3",
-		"author": "n/a"
-	},
-	{
 		"name": "@tanstack/react-query",
 		"licenseType": "MIT",
 		"link": "git+https://github.com/TanStack/query.git",
@@ -378,13 +357,6 @@
 		"author": "Luke Edwards luke.edwards05@gmail.com https://lukeed.com"
 	},
 	{
-		"name": "cm6-graphql",
-		"licenseType": "MIT",
-		"link": "https://registry.npmjs.org/cm6-graphql/-/cm6-graphql-0.1.1.tgz",
-		"installedVersion": "0.1.1",
-		"author": "n/a"
-	},
-	{
 		"name": "codemirror",
 		"licenseType": "MIT",
 		"link": "git+https://github.com/codemirror/CodeMirror.git",
@@ -460,13 +432,6 @@
 		"link": "git+https://github.com/graphology/graphology.git",
 		"installedVersion": "0.10.1",
 		"author": "Guillaume Plique http://github.com/Yomguithereal"
-	},
-	{
-		"name": "graphql",
-		"licenseType": "MIT",
-		"link": "git+https://github.com/graphql/graphql-js.git",
-		"installedVersion": "16.13.2",
-		"author": "n/a"
 	},
 	{
 		"name": "idb",
@@ -578,13 +543,6 @@
 		"licenseType": "MIT",
 		"link": "http://github.com/jacomyal/sigma.js.git",
 		"installedVersion": "3.0.2",
-		"author": "n/a"
-	},
-	{
-		"name": "surrealdb",
-		"licenseType": "Apache-2.0",
-		"link": "git+https://github.com/surrealdb/surrealdb.js.git",
-		"installedVersion": "2.0.3",
 		"author": "n/a"
 	},
 	{

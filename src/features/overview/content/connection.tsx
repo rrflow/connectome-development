@@ -23,14 +23,7 @@ import { useConfirmation } from "~/providers/Confirmation";
 import { connectionProject } from "~/rrflow/instances";
 import { projectRows, rowControls } from "~/rrflow/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
-import {
-	iconCopy,
-	iconDatabase,
-	iconDelete,
-	iconDotsVertical,
-	iconEdit,
-} from "~/shared/assets/icons";
-import { SANDBOX } from "~/shared/config/constants";
+import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
 import { Connection } from "~/shared/types";
 import { newId, ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
@@ -52,8 +45,7 @@ export function StartConnection({
 	const { protocol, hostname } = connection.authentication;
 
 	const containerRef = useRef<HTMLDivElement>(null);
-	const isSandbox = connection.id === SANDBOX;
-	const isManaged = isSandbox || connection.instance;
+	const isManaged = !!connection.instance;
 	const target = protocol === "mem" ? "In-Memory" : protocol === "indxdb" ? "IndexDB" : hostname;
 
 	const handleConnect = useStable(() => {
@@ -139,8 +131,8 @@ export function StartConnection({
 								variant="light"
 							>
 								<Icon
-									size={isSandbox ? "lg" : "md"}
-									path={isSandbox ? iconDatabase : USER_ICONS[connection.icon]}
+									size="md"
+									path={USER_ICONS[connection.icon]}
 								/>
 							</ThemeIcon>
 							<Stack gap={0}>
@@ -166,9 +158,7 @@ export function StartConnection({
 										<Group gap="xs">{labels}</Group>
 									)}
 								</Group>
-								<Text truncate>
-									{isSandbox ? "Offline RRFlow sandbox" : target}
-								</Text>
+								<Text truncate>{target}</Text>
 							</Stack>
 						</Group>
 						{!isManaged && (

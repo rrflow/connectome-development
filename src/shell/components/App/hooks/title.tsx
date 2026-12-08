@@ -1,7 +1,6 @@
 import { useLayoutEffect } from "react";
 import { adapter } from "~/adapter";
 import { useSetting } from "~/hooks/app/config";
-import { useConnection, useView } from "~/hooks/connection/connection";
 import { useInterfaceStore } from "~/shell/stores/interface";
 
 const NAME =
@@ -11,18 +10,12 @@ const NAME =
  * Synchronize the title of the window with the current view
  */
 export function useTitleSync() {
-	const connection = useConnection((c) => c?.name);
-	const viewName = useView()?.name;
 	const [pinned] = useSetting("behavior", "windowPinned");
 
 	useLayoutEffect(() => {
 		const segments: string[] = [];
 
-		if (connection) {
-			segments.push(`${connection} -`);
-		}
-
-		segments.push(`${NAME} ${viewName || ""}`);
+		segments.push(NAME);
 
 		if (pinned) {
 			segments.push("(Pinned)");
@@ -32,5 +25,5 @@ export function useTitleSync() {
 
 		adapter.setWindowTitle(title);
 		useInterfaceStore.getState().setWindowTitle(title);
-	}, [viewName, connection, pinned]);
+	}, [pinned]);
 }

@@ -1,22 +1,14 @@
 import type { MantineColor, MantineColorScheme } from "@mantine/core";
-import { satisfies } from "compare-versions";
 import {
-	iconAPI,
-	iconAuth,
-	iconBraces,
 	iconChat,
 	iconCheck,
 	iconChevronUp,
 	iconCombined,
-	iconDatabase,
 	iconDataTable,
-	iconDesigner,
 	iconErrorCircle,
 	iconExplorer,
 	iconEye,
 	iconEyeOff,
-	iconFunction,
-	iconGraphql,
 	iconHelp,
 	iconLive,
 	iconPause,
@@ -26,10 +18,7 @@ import {
 	iconRoutes,
 	iconSearch,
 	iconTable,
-	iconTransfer,
-	iconVariable,
 	iconWarning,
-	iconXml,
 } from "~/shared/assets/icons";
 import {
 	CIcon,
@@ -67,14 +56,11 @@ import type {
 	SidebarMode,
 	SyntaxTheme,
 	TableVariant,
-	ViewPage,
-	ViewPageInfo,
 } from "../types";
 
 export type StructureTab = "graph" | "builder";
 export type ProtocolOption = Selectable<Protocol> & { remote: boolean };
 
-export const SANDBOX = "sandbox";
 export const MAX_HISTORY_SIZE = 50;
 export const MAX_HISTORY_QUERY_LENGTH = 7500;
 export const MAX_LIVE_MESSAGES = 50;
@@ -202,59 +188,6 @@ export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
 		id: "/overview",
 		name: "Overview",
 		icon: iconExplorer,
-	},
-	"/mini/new": {
-		id: "/mini/new",
-		name: "Embed Connectome",
-		icon: iconXml,
-	},
-};
-
-export const VIEW_PAGES: Record<ViewPage, ViewPageInfo> = {
-	graphql: {
-		id: "graphql",
-		name: "GraphQL",
-		icon: iconGraphql,
-		disabled: ({ flags }) => !flags.graphql_view,
-	},
-	designer: {
-		id: "designer",
-		name: "Data model",
-		icon: iconDesigner,
-		anim: import("~/shared/assets/animation/designer.json").then((x) => x.default),
-		disabled: ({ flags }) => !flags.designer_view,
-	},
-	authentication: {
-		id: "authentication",
-		name: "Authentication",
-		icon: iconAuth,
-		anim: import("~/shared/assets/animation/auth.json").then((x) => x.default),
-		disabled: ({ flags }) => !flags.auth_view,
-	},
-	parameters: {
-		id: "parameters",
-		name: "Parameters",
-		icon: iconVariable,
-		disabled: ({ flags }) => !flags.parameters_view,
-	},
-	functions: {
-		id: "functions",
-		name: "Functions",
-		icon: iconFunction,
-		disabled: ({ flags }) => !flags.functions_view,
-	},
-	documentation: {
-		id: "documentation",
-		name: "Runtime API",
-		icon: iconAPI,
-		disabled: ({ flags }) => !flags.apidocs_view,
-	},
-	migrations: {
-		id: "migrations",
-		name: "3.0 Migration",
-		icon: iconTransfer,
-		disabled: ({ flags, version }) =>
-			!flags.v3_migration_tooling || !version || !satisfies(version, ">=2.6.1 <3.0.0-0"),
 	},
 };
 

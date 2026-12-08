@@ -1,6 +1,3 @@
-import { adapter } from "~/adapter";
-import { MiniAdapter } from "~/adapter/mini";
-import { SANDBOX } from "~/shared/config/constants";
 import type { Authentication, AuthLevel, Connection } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { connectionUri, fastParseJwt } from "../text/helpers";
@@ -11,10 +8,6 @@ import { connectionUri, fastParseJwt } from "../text/helpers";
  * FIXME: Completely repulsive hack, please lord forgive me for I have sinned
  */
 export function getActiveConnection() {
-	if (adapter instanceof MiniAdapter) {
-		return SANDBOX;
-	}
-
 	const parts = location.pathname.split("/");
 
 	parts.shift();
@@ -47,12 +40,8 @@ export function getActiveProjectConnection() {
  * Returns the currently active connection
  */
 export function getConnection() {
-	const { connections, sandbox } = useConfigStore.getState();
+	const { connections } = useConfigStore.getState();
 	const activeConnection = getActiveConnection();
-
-	if (activeConnection === SANDBOX) {
-		return sandbox;
-	}
 
 	return connections.find((con) => con.id === activeConnection);
 }
@@ -61,11 +50,7 @@ export function getConnection() {
  * Returns a connection by its ID
  */
 export function getConnectionById(connection: string) {
-	const { connections, sandbox } = useConfigStore.getState();
-
-	if (connection === SANDBOX) {
-		return sandbox;
-	}
+	const { connections } = useConfigStore.getState();
 
 	return connections.find((con) => con.id === connection);
 }

@@ -102,22 +102,18 @@ export function ConnectionAddressDetails({
 		queryKey: ["connect-status", { protocol, hostname }],
 		enabled: !!protocol && !!hostname,
 		queryFn: async ({ signal }) => {
-			// The reachability probe still uses the inherited client (sprint 009 D2
-			// replaces it with RRFlow readiness); it loads on demand so the pages
-			// that open this form do not load that client.
-			const { createRRFlow } = await import("~/connection/rrflow");
-			const test = await createRRFlow();
-
+			// Reachability is RRD's public liveness operation (`health-live`). RRD
+			// speaks HTTP, so a WebSocket scheme is probed over its HTTP pair.
 			await sleep(500);
 			if (signal.aborted) return;
 
+			const scheme = protocol === "wss" ? "https" : protocol === "ws" ? "http" : protocol;
 			try {
-				await test.connect(connectionUri(protocol, hostname));
-				return true;
+				const origin = new URL(connectionUri(scheme as Protocol, hostname)).origin;
+				const response = await fetch(new URL("/v1/health/live", origin), { signal });
+				return response.ok;
 			} catch {
 				return false;
-			} finally {
-				test.close();
 			}
 		},
 	});
