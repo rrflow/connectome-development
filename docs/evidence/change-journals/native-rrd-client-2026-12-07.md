@@ -935,3 +935,21 @@ browser here).
 
 Ledger: Connection-menu entry points to native. Not native 203 to 202 of
 348.
+
+## Increment 23, 2026-12-08: straight edges in the query graph, and a stale parameters row
+
+- `GraphSidebar.tsx`, `GraphPreview.tsx`: a "Straight edges" checkbox
+  beside "Stray records", kept per connection in
+  `Connection.graphStraightEdges`, which the type already declared and
+  nothing read. The canvas redraws with straight or curved edges.
+- Ledger row "Parameters: use in queries": its gap asked for a parameters
+  panel with `$` completion. Both already exist (`VariablesPane.tsx`,
+  `rrflowqlParameterCompletion` wired in `QueryPane.tsx`); the row now says
+  so. It stays partial: the engine has no stored parameter, so one is sent
+  with each query.
+
+No engine call is new. Not proven: the checkbox clicked in a browser (no
+browser here).
+
+Ledger: Result mode: Graph to native (pause has no counterpart: the layout
+does not run on). Not native 202 to 201 of 348.

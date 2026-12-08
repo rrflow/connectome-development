@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 122 | the native client already does it, equal or better |
-| partial | 53 | part is native; the stated part is not |
+| native | 123 | the native client already does it, equal or better |
+| partial | 52 | part is native; the stated part is not |
 | engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
@@ -27,7 +27,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
+| Query studio | 29 | 4 | 0 | 2 | 1 | 1 |
 | Explorer and records | 32 | 8 | 0 | 0 | 1 | 2 |
 | Designer and schema | 13 | 15 | 3 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
@@ -40,7 +40,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Query studio
 
-### Native (28)
+### Native (29)
 
 - **Query editor with rrflowQL highlighting.** Type a query in a CodeMirror editor with rrflowQL token highlighting (keywords, source family, kind, field, parameter, string, number, bool, null, invalid tokens).
   - Native: src/features/query/components/QueryPane.tsx uses rrflowql({ script: true }) from ~/editor/rrflowql: notes and separators are tokens of the script, and each query is highlighted as the engine reads it. scrollPastEnd, the line-number setting and autoCollapseDepth are kept.
@@ -104,6 +104,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/query/components/results/CombinedPreview.tsx lists every query's rows under its own header; 'Empty results' (show, hide, collapse) replaces NONE for queries that returned no rows, which is rrflowQL's counterpart.
   - Gap: None.
   - Second reader: (2026-11-18) 'Not-applicable' with no evidence does not show the need is met. The need is to run several statements and read all results together, and to control how empty/NONE results show. rrflowQL parses exactly one Query (ast.rs has a single Query struct, no statement list), so multi-statement runs are impossible natively; nothing replaces them (no tabs, no history, no batch). Null handling is also lost: QueryValue::Null exists in the engine but src-tauri/src/rrd/view.rs RowView.values is BTreeMap<String,String>, so the webview cannot tell null from text.
+- **Result mode: Graph.** Draw the records found in a result as a force-directed graph: nodes for every record id in the result; edges fetched between them; node colours per table; labels from configurable per-table properties ('Configure labels' modal with table search and property tag input, stored per connection); sidebar with record/edge/stray counts, per-table and per-edge-type visibility toggles, 'Stray records' and 'Straight edges' checkboxes; pause/resume layout; hide a node; expand a node along chosen edge types and direction; reset; zoom/fit and PNG/SVG export in the graph component.
+  - Native: src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit, a 'Straight edges' checkbox kept per connection beside 'Stray records' (GraphSidebar.tsx; Connection.graphStraightEdges), labels per kind kept per connection (GraphLabelsModal.tsx), and PNG and SVG export from the shared canvas (Save as image).
+  - Gap: Pause and resume layout have no counterpart: the native layout is computed once and does not run on, so there is nothing to pause. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.
 - **Result mode: Live (live queries).** A query containing LIVE SELECT starts subscriptions; the tab is marked live; a banner 'Click here to open Live Mode' appears in other modes; Live mode lists incoming messages newest first (max 50) with action badge CREATE/UPDATE/DELETE/CLOSE, relative time refreshed every 30 s, live query id, expandable formatted body; right-click: 'Copy live query id', 'Kill live query'; 'Stop listening' button; 'Waiting for live query messages… / Listening…' and 'No live queries currently active' empty states; error if the protocol cannot do live queries; subscriptions are cancelled on re-run and on tab close.
   - Native: In Live mode each query is followed with its parameters (client.openLive): its first result is the run's result, then rows added, updated (before and after) and removed, and ended, newest first, capped at 500 (src/features/query/components/results/LivePreview.tsx, src/features/query/state/results.ts); Stop listening and closing the tab close the subscriptions. Smoke: 'Live mode follows a query'.
   - Gap: None.
@@ -129,7 +132,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: A new project's console opens with three read-only scripts written from its schema: rrflowQL basics, Graph queries and Search queries (src/features/query/services/starters.ts, src/features/query/hooks/useStarterTabs.ts; scripts/test-query-view.mjs checks the engine's tokenizer accepts every query). They replace the other database's welcome scripts.
   - Gap: None.
 
-### Partial (5)
+### Partial (4)
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
@@ -137,9 +140,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Result mode: Table.** Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.
   - Native: src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export.
   - Gap: No geometry link in the Query view's table: it shows a geo row's longitude and latitude as columns; the Explorer opens geo rows on a map.
-- **Result mode: Graph.** Draw the records found in a result as a force-directed graph: nodes for every record id in the result; edges fetched between them; node colours per table; labels from configurable per-table properties ('Configure labels' modal with table search and property tag input, stored per connection); sidebar with record/edge/stray counts, per-table and per-edge-type visibility toggles, 'Stray records' and 'Straight edges' checkboxes; pause/resume layout; hide a node; expand a node along chosen edge types and direction; reset; zoom/fit and PNG/SVG export in the graph component.
-  - Native: src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit.
-  - Gap: Image export is native (Save as image on the shared canvas). Pause: the layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.
 - **Result summary: row count and duration.** Each statement shows 'N results in <duration>' (server-reported), and the combined header shows the duration.
   - Native: src/features/query/components/results/RunSummary.tsx: rows, truncation, the round trip measured in the window, the engine's own time when the query asked for EXPLAIN ANALYZE, and the canonical query; Combined headers carry rows and round trip.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
@@ -579,8 +579,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 ### Partial (1)
 
 - **Parameters: use in queries.** A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.
-  - Native: Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts).
-  - Gap: Client: none. UI: a parameters panel in the Query lab (name, type, value; $ completion from it), optionally pre-filled from the saved parameter set. Engine: none for scalars; there is no stored parameter (no DEFINE PARAM equivalent).
+  - Native: Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts). In the Query view, the Variables pane holds each tab's parameters as one typed object (VariablesPane.tsx), and the editor completes $name from it (rrflowqlParameterCompletion in src/editor/rrflowql/codemirror/complete.ts, wired in QueryPane.tsx).
+  - Gap: Engine: no stored parameter (no DEFINE PARAM equivalent), so a parameter has to be supplied with each query; the Variables pane does that per tab. Engine: only null, boolean, integer, unsigned and string parameter values are accepted.
   - Second reader: Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/editor/rrflowql/engine/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing.
 
 ### Engine cannot do it (31)

@@ -357,10 +357,10 @@
 		{
 			"area": "query-studio",
 			"name": "Result mode: Graph",
-			"status": "partial",
+			"status": "native",
 			"what": "Draw the records found in a result as a force-directed graph: nodes for every record id in the result; edges fetched between them; node colours per table; labels from configurable per-table properties ('Configure labels' modal with table search and property tag input, stored per connection); sidebar with record/edge/stray counts, per-table and per-edge-type visibility toggles, 'Stray records' and 'Straight edges' checkboxes; pause/resume layout; hide a node; expand a node along chosen edge types and direction; reset; zoom/fit and PNG/SVG export in the graph component.",
-			"native": "src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit.",
-			"gap": "Image export is native (Save as image on the shared canvas). Pause: the layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.",
+			"native": "src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit, a 'Straight edges' checkbox kept per connection beside 'Stray records' (GraphSidebar.tsx; Connection.graphStraightEdges), labels per kind kept per connection (GraphLabelsModal.tsx), and PNG and SVG export from the shared canvas (Save as image).",
+			"gap": "Pause and resume layout have no counterpart: the native layout is computed once and does not run on, so there is nothing to pause. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.",
 			"dependsOn": "Typed result cells; graph component ownership (designer/explorer area)",
 			"inheritedPaths": [
 				"src/features/query/components/results/GraphPreview.tsx",
@@ -2454,8 +2454,8 @@
 			"name": "Parameters: use in queries",
 			"status": "partial",
 			"what": "A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.",
-			"native": "Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts).",
-			"gap": "Client: none. UI: a parameters panel in the Query lab (name, type, value; $ completion from it), optionally pre-filled from the saved parameter set. Engine: none for scalars; there is no stored parameter (no DEFINE PARAM equivalent).",
+			"native": "Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts). In the Query view, the Variables pane holds each tab's parameters as one typed object (VariablesPane.tsx), and the editor completes $name from it (rrflowqlParameterCompletion in src/editor/rrflowql/codemirror/complete.ts, wired in QueryPane.tsx).",
+			"gap": "Engine: no stored parameter (no DEFINE PARAM equivalent), so a parameter has to be supplied with each query; the Variables pane does that per tab. Engine: only null, boolean, integer, unsigned and string parameter values are accepted.",
 			"dependsOn": "Query-studio area (variables pane) shares this exact client change",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",
