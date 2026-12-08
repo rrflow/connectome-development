@@ -45,12 +45,17 @@ import {
 } from "~/shared/assets/icons";
 import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
+import { getSetting } from "~/shared/util/config/config";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { formatScript } from "../services/format";
 import { readQuery, writeQuery } from "../services/strategy";
+
+/** The Editors preferences, read each time a completion is asked for. */
+const suggestKinds = () => getSetting("behavior", "tableSuggest");
+const suggestParameters = () => getSetting("behavior", "variableSuggest");
 
 const SERIALIZE = {
 	history: historyField,
@@ -194,8 +199,8 @@ export function QueryPane({
 			rrflowql({ script: true }),
 			rrflowqlLinting(updateValid, { script: true }),
 			rrflowqlRecordLinks(openLink),
-			rrflowqlSourceCompletion(kinds),
-			rrflowqlParameterCompletion(variableNames),
+			rrflowqlSourceCompletion(kinds, suggestKinds),
+			rrflowqlParameterCompletion(variableNames, suggestParameters),
 			rrflowqlFieldCompletion(readFields),
 			// Mod-Enter runs through the window's "Run query" command, wherever focus is;
 			// here it only stops the base keymap inserting a blank line.

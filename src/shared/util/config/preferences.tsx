@@ -204,17 +204,6 @@ export function useComputedPreferences(): PreferenceSection[] {
 				name: "Connection",
 				preferences: [
 					{
-						id: "version-check-timeout",
-						name: "Version check timeout",
-						description: "The maximum time to wait for a version check",
-						controller: new NumberController({
-							reader: (config) => config.settings.behavior.versionCheckTimeout,
-							writer: (config, value) => {
-								config.settings.behavior.versionCheckTimeout = value;
-							},
-						}),
-					},
-					{
 						id: "record-diagnostics",
 						name: "Record diagnostics",
 						description: "Record diagnostics for the connection",
@@ -244,8 +233,9 @@ export function useComputedPreferences(): PreferenceSection[] {
 				preferences: [
 					{
 						id: "suggest-table-names",
-						name: "Suggest table names",
-						description: "Automatically suggest table names",
+						name: "Suggest families and kinds",
+						description:
+							"Offer record:, relation: and the schema's kinds as you type a source",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.tableSuggest,
 							writer: (config, value) => {
@@ -255,8 +245,8 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "suggest-param-names",
-						name: "Suggest param names",
-						description: "Automatically suggest variable names",
+						name: "Suggest parameter names",
+						description: "Offer the $names your variables give a value as you type $",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.variableSuggest,
 							writer: (config, value) => {
@@ -296,22 +286,11 @@ export function useComputedPreferences(): PreferenceSection[] {
 					{
 						id: "record-inspector",
 						name: "Record inspector",
-						description: "Show line numbers in the record inspector",
+						description: "Show line numbers in the record editor's contents",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.appearance.inspectorLineNumbers,
 							writer: (config, value) => {
 								config.settings.appearance.inspectorLineNumbers = value;
-							},
-						}),
-					},
-					{
-						id: "function-editor",
-						name: "Function editor",
-						description: "Show line numbers in the functions view editor",
-						controller: new CheckboxController({
-							reader: (config) => config.settings.appearance.functionLineNumbers,
-							writer: (config, value) => {
-								config.settings.appearance.functionLineNumbers = value;
 							},
 						}),
 					},

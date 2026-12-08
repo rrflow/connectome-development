@@ -10,6 +10,7 @@ import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
+import { useSetting } from "~/hooks/app/config";
 import {
 	BUILT_IN_FIELDS,
 	declaredProperties,
@@ -71,6 +72,7 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 		[tables],
 	);
 	const editing = editor?.mode === "edit" ? editor.reference : null;
+	const [lineNumbers] = useSetting("appearance", "inspectorLineNumbers");
 	const [table, setTable] = useState("");
 	const [id, setId] = useState("");
 	const [from, setFrom] = useState("");
@@ -279,7 +281,7 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 						right={0}
 						bottom={0}
 						autoFocus
-						lineNumbers
+						lineNumbers={lineNumbers}
 						value={body}
 						onChange={edit}
 						extensions={extensions}

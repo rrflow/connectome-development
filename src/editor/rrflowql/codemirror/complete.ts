@@ -16,8 +16,12 @@ const LOOK_BEHIND = 256;
  *
  * @param kinds The kinds per family, read when a completion is asked for.
  */
-export const rrflowqlSourceCompletion = (kinds: () => Record<string, string[]>): Extension => {
-	const autocomplete: CompletionSource = (context) => {
+export function sourceCompletions(
+	kinds: () => Record<string, string[]>,
+	enabled: () => boolean = () => true,
+): CompletionSource {
+	return (context) => {
+		if (!enabled()) return null;
 		const from = Math.max(0, context.pos - LOOK_BEHIND);
 		const before = context.state.sliceDoc(from, context.pos);
 		const kind = KIND.exec(before);
@@ -43,16 +47,29 @@ export const rrflowqlSourceCompletion = (kinds: () => Record<string, string[]>):
 		}
 		return null;
 	};
-	return rrflowqlLanguage.data.of({ autocomplete });
-};
+}
+
+/**
+ * The source completion as an editor extension.
+ *
+ * @param enabled Whether to offer anything, read when a completion is asked for.
+ */
+export const rrflowqlSourceCompletion = (
+	kinds: () => Record<string, string[]>,
+	enabled?: () => boolean,
+): Extension => rrflowqlLanguage.data.of({ autocomplete: sourceCompletions(kinds, enabled) });
 
 /**
  * Completes `$name` with the parameters that have a value.
  *
  * @param names The parameter names, without `$`, read when asked.
  */
-export const rrflowqlParameterCompletion = (names: () => string[]): Extension => {
-	const autocomplete: CompletionSource = (context) => {
+export function parameterCompletions(
+	names: () => string[],
+	enabled: () => boolean = () => true,
+): CompletionSource {
+	return (context) => {
+		if (!enabled()) return null;
 		const match = context.matchBefore(/\$[\w.]*/);
 		if (!match) return null;
 		return {
@@ -61,8 +78,17 @@ export const rrflowqlParameterCompletion = (names: () => string[]): Extension =>
 			options: names().map((name) => ({ label: `$${name}`, type: "variable" })),
 		};
 	};
-	return rrflowqlLanguage.data.of({ autocomplete });
-};
+}
+
+/**
+ * The parameter completion as an editor extension.
+ *
+ * @param enabled Whether to offer anything, read when a completion is asked for.
+ */
+export const rrflowqlParameterCompletion = (
+	names: () => string[],
+	enabled?: () => boolean,
+): Extension => rrflowqlLanguage.data.of({ autocomplete: parameterCompletions(names, enabled) });
 
 /** Where a field name can be typed: after WHERE, AND, OR, NOT, PROJECT, BY or ON, a comma, or `(`. */
 const FIELD = /(?:(?<![\w:.-])(?:where|and|or|not|project|by|on)\s+|,\s*|\(\s*)([\w.]*)$/i;

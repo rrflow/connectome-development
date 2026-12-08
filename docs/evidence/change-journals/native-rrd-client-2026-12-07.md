@@ -1010,3 +1010,53 @@ view, and the cells clicked in a browser (no browser here).
 Ledger: Result mode: Table and Geography map rendering to native; the
 geography drawer stays partial (read-only, subject named as text). Not
 native 200 to 198 of 348.
+
+## Increment 26, 2026-12-08: the ledger may not cite removed code; dead preferences wired or removed
+
+The next item was "header sort in the Query and Tables views" (ledger row
+"Data table: columns, ordering, sorting, index badge"). Reading the tree
+showed both files it named, `query-rows.tsx` and `table-rows.tsx`, were
+removed on this branch (commits 3c16a06c and 1d0de55e) and both grids already
+sort. 35 rows cited files this branch removed, mostly the old Query lab, so
+their status described a screen nobody can open.
+
+- `scripts/render-capability-parity.mjs` `missingPaths`: `--check` now fails
+  when a row's native or gap text names a path under `src`, `scripts`,
+  `tests`, `docs` or `tools`, or a bare `.ts`/`.tsx` file name, that
+  `git ls-files` does not hold. Engine Rust paths outside `src-tauri` and the
+  dated second-reader notes are not checked.
+  `scripts/test-capability-parity.mjs`: 2 tests. Before the rewrite it
+  reported 35 rows.
+- The 35 rows were rewritten against the current code, each claim naming a
+  file that exists: Query view tabs, variables, result modes, empty-result
+  display, JSON results, saved queries, record links, format, lint, pinned
+  tables, graph label options, starter tabs, Explorer selection and filter.
+  The mini embed and Highlight Tool rows now say they were removed (commit
+  f2eb8e18). "Syntax highlighting" went from native to partial: the
+  editor's keyword set omits program and clause words the engine's parser
+  reads (BEGIN, MUTATE, COMMIT, CANCEL, TABLE, DROP, SELECT, NEAREST, FUSE,
+  RRF, GROUP; read from `rrflow/ql/src`).
+- Preferences with no consumer: "Suggest table names" and "Suggest param
+  names" now gate completion in both rrflowQL editors
+  (`complete.ts` `sourceCompletions`, `parameterCompletions` take an
+  `enabled` reader; renamed "Suggest families and kinds" and "Suggest
+  parameter names"); "Record inspector" line numbers now reach the record
+  editor. Removed: "Version check timeout", "Function editor" line numbers
+  and `resultWordWrap`, which nothing read.
+  `scripts/test-rrflowql-script.mjs`: 1 new test (6 assertions).
+- Removed the orphan `MiniQueryView.module.scss`.
+
+Found, not fixed: `src/shared/util/config/migrator.tsx` migrates old config
+keys, which the pre-release no-migration rule forbids; it needs its own
+increment.
+
+Commands: all 52 checks pass; `vite build` passes. No engine call is new, so
+no live run. Not proven: the preferences toggled in a browser.
+
+Ledger: 16 rows to native (starter queries, query tabs, variables, result
+modes, result format, empty results, saved queries, pinned tables, graph
+labels, editor preferences, row selection, WHERE filter validation, format,
+value equality, record links, combined/individual views), 1 native to
+partial (syntax highlighting), 5 re-statused within not-native (enforce
+schema, diagram options, query validation and Highlight Tool to partial; mini
+embed layout to engine cannot do it). Not native 198 to 184 of 348.

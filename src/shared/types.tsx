@@ -279,7 +279,6 @@ export interface ConnectomeBehaviorSettings {
 	querySelectionExecutionWarning: boolean;
 	windowPinned: boolean;
 	docsLanguage: CodeLang;
-	versionCheckTimeout: number;
 	queryQuickClose: boolean;
 	sidekickPanel: boolean;
 	recordDiagnostics: boolean;
@@ -293,8 +292,6 @@ export interface ConnectomeAppearanceSettings {
 	editorScale: number;
 	queryLineNumbers: boolean;
 	inspectorLineNumbers: boolean;
-	functionLineNumbers: boolean;
-	resultWordWrap: boolean;
 	autoCollapseDepth: number;
 	defaultResultMode: ResultMode;
 	defaultEmptyResultMode: EmptyResultMode;

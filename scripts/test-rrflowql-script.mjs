@@ -5,9 +5,14 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CompletionContext } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
-import { fieldsAt } from "../src/editor/rrflowql/codemirror/complete.ts";
+import {
+	fieldsAt,
+	parameterCompletions,
+	sourceCompletions,
+} from "../src/editor/rrflowql/codemirror/complete.ts";
 import { rrflowql } from "../src/editor/rrflowql/codemirror/language.ts";
 import { queryAt, readScript } from "../src/editor/rrflowql/engine/script.ts";
 
@@ -151,4 +156,39 @@ test("field names complete where a query names a field, from the sources it read
 	assert.equal(fieldsAt("FROM record:missing WHERE ", fields), null);
 	// A word that only ends in a clause keyword is not one.
 	assert.equal(fieldsAt("FROM record:prompt WHERE title = $band ", fields), null);
+});
+
+/** What a completion source offers at the end of `text`. */
+function offered(source, text) {
+	const context = new CompletionContext(EditorState.create({ doc: text }), text.length, true);
+	return source(context)?.options.map((option) => option.label) ?? null;
+}
+
+test("the Editors preferences turn kind and parameter suggestions off", () => {
+	const kinds = () => ({ record: ["document", "note"] });
+	const names = () => ["at", "cursor"];
+	assert.deepEqual(offered(sourceCompletions(kinds), "FROM record:d"), ["document", "note"]);
+	assert.ok(offered(sourceCompletions(kinds), "FROM rec").includes("record"));
+	assert.deepEqual(offered(parameterCompletions(names), "AT VALID $"), ["$at", "$cursor"]);
+	assert.equal(
+		offered(
+			sourceCompletions(kinds, () => false),
+			"FROM record:d",
+		),
+		null,
+	);
+	assert.equal(
+		offered(
+			sourceCompletions(kinds, () => false),
+			"FROM rec",
+		),
+		null,
+	);
+	assert.equal(
+		offered(
+			parameterCompletions(names, () => false),
+			"AT VALID $",
+		),
+		null,
+	);
 });

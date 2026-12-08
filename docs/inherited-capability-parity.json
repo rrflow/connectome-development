@@ -548,8 +548,8 @@
 			"name": "Mini query view (embed variant of the studio)",
 			"status": "engine cannot do it",
 			"what": "A compact studio for embeds: Query/Variables segmented switch instead of side-by-side panes, optional branding header, corner radius and line numbers from the embed adapter, selection execution always on, icon-only mode switcher, format menu hidden.",
-			"native": "src/features/query/components/MiniQueryView.tsx keeps its layout over the converted panes, with a workspace that answers it needs an RRFlow engine the page can reach. The runner never started in the shipped app (tools/mini-embed.html lacks its meta tag).",
-			"gap": "Engine: RRFlow has no browser deployment for an embedded page to reach. Owner decision recorded 2026-12-01: keep the layout until then.",
+			"native": "None. The embed's view and its page were removed with the inherited client (commit f2eb8e18); the Query view (src/features/query/components/QueryView.tsx) is the one query studio.",
+			"gap": "Engine: RRFlow has no browser deployment for an embedded page to reach. UI: a compact embed of the Query view once one exists.",
 			"dependsOn": "Mini-embed runner area",
 			"inheritedPaths": [
 				"src/features/query/components/MiniQueryView.tsx",
@@ -563,7 +563,7 @@
 			"name": "Table list with count badge and variant icons",
 			"status": "native",
 			"what": "Left pane lists every table of the database, shows a total count badge, an icon per variant (normal, view, relation), sorts normal then view then relation, and highlights the active table. Clicking a table opens its records. Shows 'Not connected', 'No tables found' or 'Unsupported auth mode' when empty.",
-			"native": "src/components/TablesPane/index.tsx, now client-free, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/features/explorer/services/table-entries.ts), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.",
+			"native": "src/components/TablesPane/index.tsx, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/components/TablesPane/entries.ts tableEntry and its order), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.",
 			"gap": "None. Fifteen engine models in four groups replace the three inherited variants.",
 			"dependsOn": "none",
 			"inheritedPaths": [
@@ -1270,10 +1270,10 @@
 		{
 			"area": "designer-schema",
 			"name": "General: enforce schema (schemafull / schemaless)",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Checkbox 'Enforce schema' switches the table between SCHEMAFULL and SCHEMALESS.",
-			"native": "Engine DataTableSchema.mode strict|schemaless (data.rs DataSchemaMode); shown read-only as 'Mode' badge in tables-view.tsx TableDetail.",
-			"gap": "UI: mode toggle in the native editor that also adds/removes the specialised record/relation/event schema, because the engine rejects a strict table without one and a schemaless table with one (transaction.rs:295-306). Engine: none.",
+			"native": "The table designer (src/features/runtime/designer/table-editor.tsx, program.ts) writes TABLE statements with an Open switch: an open table accepts properties it does not declare (allow_additional_properties), which is what a schemaless table was for. The table's mode (strict or schemaless) is shown in the schema view's table detail (src/features/runtime/models/table-detail.tsx).",
+			"gap": "UI: a table whose mode is schemaless cannot be edited; the designer says so and refuses (program.ts draftFromTable, 'its mode is …'), because a TABLE statement declares a strict table. Engine: no statement switches a table's mode.",
 			"dependsOn": "put_schema write path",
 			"inheritedPaths": [
 				"src/providers/Designer/elements/general.tsx",
@@ -1579,8 +1579,8 @@
 			"name": "Diagram node appearance modes (Fields / Summary / Simple)",
 			"status": "engine has it, no native UI",
 			"what": "'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.",
-			"native": "None in native code (graph.tsx nodes are sized circles).",
-			"gap": "UI: table nodes with the three modes using property name + value_type + required, counts of properties / query indexes / constraints (RrdModelView has property_count, required_property_count, constraint_count), strict vs schemaless border, relation from/to line. Engine: none.",
+			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) draws each table as a node coloured by model, with a hover card naming it; clicking a table shows its full definition (properties, types, required, constraints) beside the diagram. Nodes do not show their fields.",
+			"gap": "UI: node modes that draw properties with value_type and required (Fields), counts of properties, query indexes and constraints (Summary), or icon and name (Simple); a strict or schemaless border; a relation's from and to on its node. Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/nodes/BaseTableNode.tsx",
@@ -2485,8 +2485,8 @@
 			"name": "GraphQL: query editor",
 			"status": "engine cannot do it",
 			"what": "GraphQL editor with syntax highlighting, schema-aware completion and validation from the introspected schema, line numbers, a red 'Invalid query' badge when the text does not parse, and the query text saved per connection (50 ms debounce; only valid text is stored).",
-			"native": "No native GraphQL editor. The engine's lowerable surface is narrow (lowering.rs): exactly one root field, root arguments allowed, no fragments, mutations, subscriptions, directives, projection aliases or arguments; 64 KiB document (schema.rs MAX_GRAPHQL_DOCUMENT_BYTES).",
-			"gap": "UI: native GraphQL editor (cm6-graphql + graphql are generic packages, not the the inherited client client, and could stay under the ownership guard) with per-project draft persistence. Engine: execution operation. Native Query lab does not persist its text at all (useState in query-lab.tsx), so persistence would be new on the native side.",
+			"native": "No GraphQL editor. The engine's lowerable surface is narrow (lowering.rs): exactly one root field, root arguments allowed, no fragments, mutations, subscriptions, directives, projection aliases or arguments; 64 KiB document (schema.rs MAX_GRAPHQL_DOCUMENT_BYTES). The rrflowQL editor in the Query view keeps its text per tab across restarts (src/features/query/components/QueryPane.tsx).",
+			"gap": "Engine: no GraphQL execution operation. UI once it exists: a GraphQL tab beside the rrflowQL tabs, saved the same way.",
 			"dependsOn": "GraphQL: availability gating",
 			"inheritedPaths": [
 				"src/features/graphql/QueryPane/index.tsx",
@@ -2554,8 +2554,8 @@
 			"name": "GraphQL: run query",
 			"status": "engine cannot do it",
 			"what": "Run with the round send button on the divider (gradient when valid, disabled when query or variables are invalid or GraphQL is not enabled, spinner while running), Ctrl/Cmd+Enter or F9 in the editor; Enter and Shift+( re-open completions. The command-palette 'Run query' entry exists but its intent handler is an empty function, so it does nothing. Alt+Space 'fill all fields' is defined but not installed, and handleFillFields is a TODO stub.",
-			"native": "Engine: lower_graphql / bind_graphql (lowering.rs:113,194) produce the same BoundQuery as rrflowQL and support operationName selection, but nothing executes them outside compute/rrd-query/tests. Native Query lab has the equivalent run affordances for rrflowQL: Run button with loading/disabled and Mod-Enter/Ctrl-Enter (components/query-editor.tsx, query-lab.tsx) - no F9.",
-			"gap": "Engine: graphql-execute operation. Client: rrd_graphql command (document, operation_name, variables) returning the existing QueryView. UI: run button + Mod-Enter + F9, a working palette command, and an operation picker when the document holds several operations (the engine requires operationName then; the inherited UI never sends one).",
+			"native": "Engine: lower_graphql / bind_graphql (lowering.rs) produce the same BoundQuery as rrflowQL and support operationName selection, but nothing executes them outside the engine's tests. The Query view has the run affordances for rrflowQL: Run button with loading, Mod-Enter wherever focus is, the palette's Run query, and running the selection (src/features/query/services/execute.ts). No F9.",
+			"gap": "Engine: graphql-execute operation. Client: a graphql method on RrdSessionClient returning the same query view. UI: run, Mod-Enter, and an operation picker when the document holds several operations.",
 			"dependsOn": "GraphQL: availability gating",
 			"inheritedPaths": [
 				"src/features/graphql/GraphqlView/index.tsx",
@@ -2572,8 +2572,8 @@
 			"name": "GraphQL: results and errors",
 			"status": "engine cannot do it",
 			"what": "Results pane shows the response in a read-only highlighted editor; on failure it prints the error JSON in red; before any run it shows 'Execute a GraphQL query to view the results here'. Results are kept per connection and cleared on reset.",
-			"native": "No GraphQL result surface. For the same bound query the native Query lab already renders more: row table with identity column, row count, truncation badge, canonical query (query-rows.tsx) and plan/cost evidence (query-answer.tsx), with the engine's refusal placed on the offending token (codemirror/diagnostics.ts showRefusal).",
-			"gap": "UI: reuse QueryRows/QueryAnswer for GraphQL results plus a raw JSON tab; map Error::Graphql messages inline. Engine: execution operation; a located refusal (offset) for GraphQL errors does not exist (error.rs PARSE_REFUSAL matches rrflowQL parser messages only).",
+			"native": "No GraphQL result surface. The Query view's result modes (combined, individual, table, graph, live: src/features/query/components/results) and its plan and cost (src/features/query/components/plan) would serve a GraphQL result unchanged, since lowering yields the same bound query.",
+			"gap": "Engine: execution operation; a located refusal (offset) for GraphQL errors does not exist (error.rs PARSE_REFUSAL matches rrflowQL parser messages only). UI: none beyond routing the result into the existing modes.",
 			"dependsOn": "GraphQL: run query",
 			"inheritedPaths": [
 				"src/features/graphql/ResultPane/index.tsx",
@@ -3362,8 +3362,8 @@
 			"name": "Schema helper builders and classifiers",
 			"status": "engine cannot do it",
 			"what": "Builds DEFINE FUNCTION / DEFINE PARAM / DEFINE MODEL text with permissions and comments, classifies a table as normal / relation / view, extracts a relation's in and out tables, trims block braces, lists field kinds including record<table>, and decides whether the credentials have schema access.",
-			"native": "Table classification exists natively as the schema 'model' (document, relational, graph_node, graph_relation, ... in rrd_schema output; tables-view.tsx). Functions: engine contract and RrdEngine::execute_function exist but no catalogue operation (capabilities.rs marks outward surfaces Planned). Params and ML models: no engine concept. Schema writes go only through the put_schema mutation; session.ts previewChange/commitChange have no UI caller.",
-			"gap": "Engine: no public function catalogue operations, no stored parameters, no per-object permissions clause. UI: no schema editor over put_schema. Detailed ownership is with the functions, parameters and designer areas.",
+			"native": "Tables are classified by the engine's model (document, relational, graph_node, graph_relation, …) in src/components/TablesPane/entries.ts. Schema writes are native: the designer builds TABLE and DROP TABLE statements in a transaction program (src/features/runtime/designer/program.ts tableStatement, src/rrflow/client/schema-program.ts dropStatement). Functions: engine contract and RrdEngine::execute_function exist but no catalogue operation. Params and ML models: no engine concept.",
+			"gap": "Engine: no public function catalogue operations, no stored parameters, no per-object permissions clause. Detailed ownership is with the functions, parameters and designer areas.",
 			"dependsOn": "Functions/parameters/designer areas; native write path UI",
 			"inheritedPaths": [
 				"src/shared/util/connection/schema.tsx",
@@ -3534,10 +3534,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Sandbox: first-run starter queries",
-			"status": "partial",
+			"status": "native",
 			"what": "On first sandbox open (desktop/browser, not Docker or mini) three query tabs are created automatically: 'RRFlowQL Basics', 'Graph Queries', and a vector tab, chosen by engine version (v2 vs v3 text); existing sample tabs and empty tabs are replaced, user tabs kept.",
-			"native": "src/features/runtime/query-lab/query-lab.tsx `starters()`: starter buttons are generated from the engine's real schema (record kind, relation kind, EXPLAIN ANALYZE variant) and run on click.",
-			"gap": "The need 'give me something runnable' is met and is truthful to the data present. Not carried: (a) starters are buttons, not persisted tabs (native lab has one editor, no tabs); (b) no tutorial text; (c) on an empty engine the lab says there is no starter, where the inherited sandbox could create its own data because its queries wrote. A guided write walkthrough needs the record-editing UI. None of the inherited query text is valid rrflowQL, so it cannot be carried as text.",
+			"native": "An untouched console (no tab with text) gets three starter tabs, rrflowQL basics, Graph queries and Search queries, written from the engine's real schema and a sample row and saved like any tab (src/features/query/hooks/useStarterTabs.ts, src/features/query/services/starters.ts); user tabs are kept. When the schema cannot be read, the console keeps one empty tab.",
+			"gap": "None. The inherited sample text was not rrflowQL and is not carried; the starters read only, so an empty engine gets queries that return no rows rather than data written for it.",
 			"dependsOn": "Native record editing (for a write walkthrough); query tabs if kept",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",
@@ -3649,8 +3649,8 @@
 			"name": "Save-file / open-file plumbing across builds",
 			"status": "partial",
 			"what": "Every export/import uses one adapter call that picks the File System Access picker when available, else a native Tauri dialog on desktop, else a browser download / hidden file input; file type filters (.rrflowql/.sql, .csv, .json, .ndjson); an empty result raises 'File is empty'; a failed write aborts the stream and reports both errors.",
-			"native": "These files do not import the inherited client; src/modals/connection-diagnostics.tsx and native code can keep using adapter.saveFile/openFile. Native artifact saving additionally exists as rrd_artifact_save.",
-			"gap": "Nothing to author; keep these files. Only RRFLOWQL_FILTER's '.sql' extension and the 'RRFlow Schema' label are inherited naming to revisit. Note saveFile's desktop signature omits Response from the content type that the base interface allows.",
+			"native": "adapter.saveFile and adapter.openFile (src/adapter/base.tsx, desktop.tsx, browser.tsx) serve every save and open: the result export (src/features/query/services/export.ts), the table export (src/features/explorer/hooks/useTableExport.ts), the database save and restore (src/features/runtime/dump/dump-view.tsx), graph snapshots (src/shared/ui/graph/SnapshotMenu.tsx) and settings data (src/shell/components/App/settings/tabs/ManageData.tsx).",
+			"gap": "Nothing to author. saveFile's desktop signature omits Response from the content type the base interface allows.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/adapter/base.tsx",
@@ -3737,8 +3737,8 @@
 			"name": "Mini embed: standalone embeddable query runner page",
 			"status": "engine cannot do it",
 			"what": "A separate page (/mini, tools/mini-embed.html) that renders only a query editor and result pane over a private in-browser engine, for embedding in an iframe on any website; no config is saved; it always targets the sandbox.",
-			"native": "Engine: no browser/WASM or in-memory deployment (capabilities.rs lines 215-225, Planned). Native session requires Tauri (every RrdSessionClient method throws outside it) and loopback; a public web page cannot reach an engine.",
-			"gap": "Engine: an embeddable runner needs either the WASM/in-memory profile or a hosted read-only endpoint with CORS and a public query operation; neither exists. UI: no native mini screen. This capability cannot be carried today; removing it is a regression the owner must accept explicitly or defer until the engine gap closes. Observation: tools/mini-embed.html declares <meta name=\"connectome-mini\"> while src/adapter/index.tsx selects meta[name=Connectome-mini]; if that selector is case-sensitive the mini adapter is never chosen and the page is already not working as a mini — not run, so not confirmed.",
+			"native": "None. The embed page and its runner were removed with the inherited client (commit f2eb8e18).",
+			"gap": "Engine: an embeddable runner needs either an in-browser profile or a hosted read-only endpoint with CORS and a public query operation; neither exists. UI: no embed page; the inherited one was removed with the inherited client (commit f2eb8e18), a regression the owner must accept or defer until the engine gap closes.",
 			"dependsOn": "Engine deployment-wasm-browser / deployment-in-memory, or a hosted public read endpoint",
 			"inheritedPaths": [
 				"tools/mini-embed.html",
@@ -3756,8 +3756,8 @@
 			"name": "Mini embed: URL parameters",
 			"status": "engine cannot do it",
 			"what": "The embed is configured entirely by URL: ref, query (dedented), variables (parsed and reformatted; 'Variables could not be parsed' on error), dataset, setup, theme (light/dark/auto), appearance (normal/compact/plain), corners, transparent, orientation (horizontal/vertical), linenumbers, autorun, resultmode; deprecated compact and borderless with console warnings; unknown theme/orientation/result mode/dataset each raise a 'Startup error' notification.",
-			"native": "Native query lab (src/features/runtime/query-lab/query-lab.tsx) takes no URL state, has no variables (rrd_query hard-codes empty parameters), no setup step (queries only read), no result modes.",
-			"gap": "Presentation parameters (theme, orientation, corners, transparent, line numbers, appearance) are plain UI and could be re-authored. Behaviour parameters cannot: 'setup' and 'dataset' write data (no write through query text; no import), 'variables' has no native client path (engine supports up to 128 parameters but no command exposes them), 'resultmode' has no native result modes. Blocked overall by the missing embeddable engine.",
+			"native": "None: the embed was removed (commit f2eb8e18). The Query view already holds what the behaviour parameters needed: typed variables per tab, transaction programs that write through MUTATE bindings, and result modes (src/features/query).",
+			"gap": "Engine: no embeddable browser deployment. Presentation parameters (theme, orientation, corners, line numbers) are plain UI once an embed exists.",
 			"dependsOn": "Mini embed page; query parameters in rrd_query; write path for setup",
 			"inheritedPaths": [
 				"src/adapter/mini.tsx",
@@ -3784,10 +3784,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Mini embed: editor/variables/result layout",
-			"status": "engine has it, no native UI",
+			"status": "engine cannot do it",
 			"what": "Query/Variables segmented switch, resizable split between editor and results in the chosen orientation, optional branded header linking to the repository (hidden in compact/plain), optional line numbers, Ctrl/Cmd+Enter runs the query (or the selection), keybindings active.",
-			"native": "src/shared/ui/QueryEditor.tsx: rrflowQL editor with Mod-Enter/Ctrl-Enter run and engine refusal shown on the named word; query-rows.tsx result table; query-answer.tsx plan/cost. Native adds plan, read evidence and analysis the inherited mini never had.",
-			"gap": "Native lab lacks: variables pane (no client path), run-selection, resizable split/orientation, line-number toggle, result modes. Those overlap the query-studio area; for the mini specifically they are moot until an embeddable engine exists.",
+			"native": "The Query view has every part of the layout: Query and Variables panes in a resizable split in the chosen orientation (src/features/query/components/QueryView.tsx, setting queryOrientation), line numbers (queryLineNumbers), Mod-Enter and running the selection, and the result modes.",
+			"gap": "Engine: no embeddable browser deployment, so there is no embed to lay out. UI: the compact switch and branded header belong to that embed.",
 			"dependsOn": "Query studio parity work; mini embed page",
 			"inheritedPaths": [
 				"src/features/query/components/MiniQueryView.tsx",
@@ -3851,10 +3851,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Highlight Tool modal",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Hidden developer tool (intent 'highlight-tool', sets a feature flag): paste code, pick a language from the DRIVERS list, pick dark/light theme, 'Format' the query, 'Copy to clipboard' as highlighted HTML plus plain text.",
-			"native": "Native: src/components/CodeBlock/index.tsx copies plain code; the query-lab result shows the engine's canonical_query (query-rows.tsx) only after a successful run. No rrflowQL formatter exists in the native client or engine surface.",
-			"gap": "Highlight + copy can be kept on the native rrflowql() editor grammar without the inherited client. 'Format' cannot: there is no rrflowQL formatter (the engine returns canonical_query only as part of executing a query). Either drop Format in the tool, or add an engine/SDK 'canonicalise without executing' call. Languages should come from EXAMPLE_LANGUAGES, not DRIVERS.",
+			"native": "The hidden tool was removed with the inherited client (commit f2eb8e18). Code blocks highlight rrflowQL and the other example languages and copy plain text (src/components/CodeBlock/index.tsx); the Query view formats rrflowQL (src/features/query/services/format.ts over src/editor/rrflowql/engine/format.ts layout).",
+			"gap": "UI: no paste-in tool that copies highlighted HTML. Engine: none.",
 			"dependsOn": "rrflowQL formatter (engine or SDK); constants catalogue split",
 			"inheritedPaths": ["src/shell/components/App/modals/highlight-tool.tsx"],
 			"skeptic": ""
@@ -4057,10 +4057,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Query tabs per connection",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Several named query tabs per connection, saved in config: add (unique name 'New query'), close (activates the neighbour), rename/update, active tab remembered, tab list panel toggle, quick-close-on-hover preference; state survives restart.",
-			"native": "Native lab keeps one unsaved string: src/features/runtime/query-lab/query-lab.tsx:70 (useState). The shell remounts a view on tab change (src/features/runtime/shell/shell.tsx:137 key={route}), so the text is lost when leaving the lab. Engine query-execute needs nothing more.",
-			"gap": "UI: authored per-project query-tab store (id, name, text, parameters, result view) persisted in config, with add/close/rename/activate and a tab list in the Query lab. Engine: none.",
+			"native": "The Query view keeps named tabs per project in the saved config (Connection.queries, src/features/query/components/TabsPane.tsx, TabEntry.tsx): add, close, rename in place, reorder, the active tab remembered, the tab list shown or hidden (queryTabList); each tab's text, variables and result mode survive a restart.",
+			"gap": "None.",
 			"dependsOn": "RRD-only connection model (where tabs live).",
 			"inheritedPaths": [
 				"src/shared/types.tsx (QueryTab, QueryType)",
@@ -4088,10 +4088,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Query variables per tab",
-			"status": "partial",
+			"status": "native",
 			"what": "Each tab stores a variables document and whether the variables pane is shown; variables are sent with the query; 'Suggest param names' preference.",
-			"native": "Engine accepts parameters: crates/transport/rrd-contract/src/query.rs:104 and 121 (max 128, protocol.rs:14). Native client sends none: rrd_query request is {query} only and client.rs hard-codes parameters: Default::default(). Lab has no variables pane (query-lab.tsx).",
-			"gap": "Native client: add parameters to rrd_query / rrd_query_export / live query requests and RrdSessionClient.query. UI: variables pane (typed null/bool/integer/unsigned/string per the engine), saved per tab, $name suggestions. Engine: none (lists, maps, decimals as parameters are not accepted by the engine).",
+			"native": "Each tab keeps a JSON variables document and whether its pane shows (QueryTab.variables, showVariables; src/features/query/components/VariablesPane.tsx). Values become the contract's typed values (src/rrflow/client/query-parameters.ts) and each query is sent only the parameters it names (src/features/query/services/execute.ts). 'Infer variables from query' lists a query's $names; $names complete as you type.",
+			"gap": "None in the client. Which value types the engine accepts as a parameter is the engine's to say, and it refuses the others in its own words.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (QueryTab.variables, showVariables)",
@@ -4102,10 +4102,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Result view modes and their defaults",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Per tab: Combined, Individual, Graph, Table, Live; preference 'Default result mode'; mini-embed resultmode parameter validated against the list.",
-			"native": "Native lab shows one table plus the plan: src/features/runtime/query-lab/query-rows.tsx and query-answer.tsx:161. Native client has live queries (RrdSessionClient.openLive {kind:'query'}) but only the changes stream is used (features/runtime/live/use-live-changes.ts). Engine: query-live-poll, subscription-open.",
-			"gap": "UI: add Graph (rows as nodes/edges using the existing sigma graph) and Live (openLive query with added/updated/removed rows) views to the lab and a saved default. Combined/Individual are not applicable: the engine runs one statement per request. Engine: none.",
+			"native": "Each tab picks Combined, Individual, Table, Graph or Live (src/features/query/components/results/ResultPane.tsx and the previews beside it); 'Default result mode' sets a new tab's mode (defaultResultMode). Live opens the engine's live query (client.openLive kind 'query' in src/features/query/services/execute.ts).",
+			"gap": "None.",
 			"dependsOn": "Native query tabs; native query result table.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (RESULT_MODES)",
@@ -4118,10 +4118,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Result format (RRFlowQL vs JSON) and word wrap",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Per tab and as default: render results as RRFlowQL text or JSON; resultWordWrap setting.",
-			"native": "Cells reach the webview as display text cut at 2048 bytes (QueryView rows values: Record<string,string>, src/features/runtime/query-lab/query-rows.tsx:66-74 shows them truncated with a title). The typed QueryValue exists in the engine and in src/rrflow/model.ts but is not delivered on reads.",
-			"gap": "Native client: return typed QueryValue (or full JSON) for a row on demand. UI: JSON view / copy of a row and of the whole result, wrap toggle. resultWordWrap has no consumer today (dead setting). Engine: none.",
+			"native": "Rows reach the client typed (RrdQueryRowView.typed) and are shown as JSON with exact integers (src/rrflow/client/query-values.ts plainValue, src/features/query/components/results/preview.ts runJson) in the Combined and Individual modes, which wrap lines; the result can be exported (src/features/query/services/export.ts).",
+			"gap": "None. rrflowQL has no literal text for a list or map value, so there is no rrflowQL rendering to choose; the unused resultWordWrap setting was removed.",
 			"dependsOn": "Native query result table.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (RESULT_FORMATS)",
@@ -4132,10 +4132,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "NONE result display",
-			"status": "not applicable",
+			"status": "native",
 			"what": "Per tab and default: show, hide or collapse NONE results in the combined view.",
-			"native": "One statement, one result set; empty result is stated in words: src/features/runtime/query-lab/query-rows.tsx:34-35.",
-			"gap": "No NONE value and no statement batch in rrflowQL. Remove the mode and preference with the inherited result pane.",
+			"native": "An empty result is the RRFlow counterpart: each tab chooses whether a query that returned no rows is shown, hidden with an 'N queries returned no rows and are hidden' note, or reduced to its header (QueryTab.emptyResultMode, defaultEmptyResultMode; src/features/query/components/results/CombinedPreview.tsx).",
+			"gap": "None.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (NONE_RESULT_MODES)",
@@ -4161,10 +4161,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Saved queries with tags",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Global saved-query library: save/overwrite by id, name, tags, delete, reorder; tag list for filtering.",
-			"native": "Native lab offers only generated starter queries: src/features/runtime/query-lab/query-lab.tsx:27-56.",
-			"gap": "UI: saved rrflowQL library (name, tags, text, parameters) in the Query lab. Existing saved entries are the inherited query language and will not run on RRD; keep them readable or drop them by owner decision. Engine: none.",
+			"native": "The saved-query library (src/features/query/components/SavesDrawer.tsx): save a tab's query under a name with tags, filter by tag and text, open one as a new tab, delete.",
+			"gap": "None found. Reordering saved entries was not checked here.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
 				"src/shell/stores/config.tsx (saveQuery, removeSavedQuery, setSavedQueries)",
@@ -4176,10 +4176,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Pinned tables and list-panel toggles",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Pin/unpin tables per connection (pinned sort first); remember whether the table list is shown in explorer and designer and the tab list in query.",
-			"native": "No pin or panel memory in src/features/runtime (grep for pin returns nothing); tables come from rrd_schema / rrd_database (tables-view.tsx, models-tab.tsx).",
-			"gap": "UI: pinned kinds/tables per project in the native Tables and Records views, and remembered panel state. Engine: none.",
+			"native": "Tables are pinned per project (Connection.pinnedTables) and sort first in the Explorer and the schema diagram's list (src/components/TablesPane/index.tsx onTogglePin, src/features/explorer/components/ExplorerView.tsx, src/features/runtime/models/schema-diagram.tsx); whether the table list shows is remembered for the Explorer and the designer (explorerTableList, designerTableList) and the tab list for the Query view (queryTabList).",
+			"gap": "None.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/shell/stores/config.tsx (toggleTablePin)",
@@ -4190,10 +4190,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Diagram options and defaults",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.",
-			"native": "Native graph is a ForceAtlas2 sigma graph with hover/selection dimming and colour-by only: src/features/runtime/graph/graph.tsx:14-15, 99-107; colorBy in project/layout.tsx:87. No ELK table diagram, no layout options. Engine supplies schema via data-schema-read.",
-			"gap": "UI: a native schema diagram (kinds as nodes with properties, relations as edges from DataRelationSchema allowed from/to) carrying these seven options and their defaults. Engine: none for display.",
+			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) and its hover focus (defaultDiagramHoverFocus, also switched on the diagram's toolbar) from the settings, and lays out by force on the shared graph canvas.",
+			"gap": "UI: layout algorithm, direction and strategy (the inherited layered layout) and node modes. Engine: none for display.",
 			"dependsOn": "Designer view audit; native Models/Tables views.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (DESIGNER_*)",
@@ -4205,10 +4205,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Result-graph label options",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Per connection: which property labels each table's nodes show, show stray (unlinked) nodes, straight edges.",
-			"native": "Native graph has its own label logic (src/features/runtime/graph/labels.ts exists) but no saved per-kind label choice or stray/straight toggles (graph.tsx grep).",
-			"gap": "UI: saved per-kind label properties and the two toggles for the native graph. Engine: none.",
+			"native": "The Query view's Graph mode saves per project which properties label each kind's nodes (Connection.graphLabels; src/features/query/components/GraphLabelsModal.tsx), whether stray (unlinked) nodes show (graphShowStray) and whether edges are straight (graphStraightEdges), in src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx.",
+			"gap": "None.",
 			"dependsOn": "Result graph mode in the Query lab.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (graphLabels, graphShowStray, graphStraightEdges)"
@@ -4347,8 +4347,8 @@
 			"name": "Version-based gating",
 			"status": "native",
 			"what": "Views and features switch on the server version: migrations view only for >=2.6.1 <3.0.0, SDB_2_0_0 / SDB_3_0_0 thresholds, alpha/beta detection, 'Version check timeout' preference, database_version_check flag.",
-			"native": "Native negotiates protocol and capabilities instead of versions: src/rrflow/runtime.ts handshake (rejects protocol != rrd v1 or instance mismatch), src/features/runtime/project/view-gate.tsx, engine version shown in connections-view.tsx:214-216 and About.tsx:38-42.",
-			"gap": "UI: remove versions.tsx, the migrations entry, useMinimumVersion/useIsAlphaOrBeta and the timeout preference with their inherited consumers. The handshake timeout is fixed natively (4 s connect / 15 s total) and not user-settable: add a setting only if the owner wants one. Engine: none.",
+			"native": "Native negotiates protocol and capabilities instead of versions: src/rrflow/runtime.ts handshake (rejects a protocol other than rrd v1 or an instance mismatch) and the view gate (src/features/runtime/project/view-gate.tsx). The inherited version helpers, the migrations entry and the unused 'Version check timeout' preference are removed.",
+			"gap": "None. The handshake timeout is fixed natively (4 s connect / 15 s total) and not user-settable.",
 			"dependsOn": "Migration, functions and designer view removal.",
 			"inheritedPaths": [
 				"src/shared/util/config/versions.tsx",
@@ -4393,10 +4393,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Editor preferences",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Suggest table names, suggest param names, auto-collapse depth, line numbers for query editor / record inspector / function editor, query validation (lint), execute selection (+ warning), query panel orientation, enter-to-confirm in confirmation dialogs.",
-			"native": "Native editor loads only the language: src/shared/ui/QueryEditor.tsx:26-43 uses rrflowql() without rrflowqlLinting (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker but is only used by inherited panels), passes no lineNumbers, has no completion source, always runs the whole text (query-lab.tsx:78-80). Engine refusals are shown in place (showRefusal). enterConfirms is shared (providers/Confirmation/index.tsx:69,113).",
-			"gap": "UI: add to the native editor: tokenizer lint (already written), line numbers setting, completion of source families/kinds/properties from rrd_schema and of $parameters, run-selection with its warning, editor/result orientation. tableSuggest and variableSuggest have no consumer anywhere today. Engine: none.",
+			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/shared/ui/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/components/CodeEditor/index.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/providers/Confirmation/index.tsx). The function-editor line-number preference was removed: there is no function editor.",
+			"gap": "None.",
 			"dependsOn": "Native query tabs; query variables.",
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx (editors, line-numbers, query-view, behavior sections)",
@@ -4676,8 +4676,8 @@
 			"name": "Data table: columns, ordering, sorting, index badge",
 			"status": "partial",
 			"what": "Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.",
-			"native": "The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).",
-			"gap": "UI: header sort in the Query and Tables views. Engine: undeclared properties of schemaless tables cannot be ordered by.",
+			"native": "Header click sorts in both grids (src/components/DataTable/index.tsx): the Explorer through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts), proven on a live RRD (engine main a724c89): ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; the Query view's Table mode sorts the rows returned (src/features/query/components/results/TablePreview.tsx). Columns put identity and the relation ends first. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).",
+			"gap": "Engine: ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'), so the Explorer sorts those columns over the rows read only, and says so under the grid.",
 			"dependsOn": "rrflowQL ORDER BY (engine); query-index-list client method; native query result table.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
 			"skeptic": ""
@@ -4685,10 +4685,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Data table: row selection, select-all, context menu, active row, click to inspect",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Optional checkbox per row and a header checkbox with indeterminate state (select all on page); right-click a row fires a context menu (explorer supplies copy id / copy as JSON / delete etc.); the active record's row is highlighted; clicking any cell of a row with an id opens that record in the Inspector.",
-			"native": "query-rows.tsx and table-rows.tsx have no selection, no context menu, no row click. records-tab.tsx has RecordRow onSelect -> InspectorPanel but that is a separate list, not the result table. Engine: retire_data via transaction-preview/commit supports bulk retire (up to 4096 mutations); previewChange/commitChange exist in session.ts with no UI caller.",
-			"gap": "UI: native result table needs row click -> inspector, multi-select with select-all/indeterminate, and a row context menu (copy identity, copy row as JSON, retire selected through previewChange/commitChange). Engine: nothing for selection; hard delete does not exist (retire at valid time replaces DELETE).",
+			"native": "src/components/DataTable/index.tsx: a checkbox per row and a header checkbox with its indeterminate state, a context menu per row, and a click that opens the row's record in the inspector. The Explorer (src/features/explorer/components/ExplorerPane.tsx) uses all of them: inspect, edit, duplicate, copy record ID, copy as JSON, query this record and retire from the row menu, and retiring the selected records through a previewed change.",
+			"gap": "None. Hard delete does not exist: a retire at valid time replaces DELETE, and earlier versions stay in history.",
 			"dependsOn": "Native query result table; native record inspector by identity; change preview/commit UI.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
 			"skeptic": ""
@@ -4761,10 +4761,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Validate a query without running it",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Function bodies are parse-checked before saving and before auto-format; returns the parser's error message or nothing.",
-			"native": "src/editor/rrflowql/engine/scan.ts scan() reproduces the engine tokenizer's five lexical refusals; src/editor/rrflowql/codemirror/lint.ts rrflowqlLinting (250 ms, honours behavior.queryErrorChecker); src/editor/rrflowql/codemirror/diagnostics.ts showRefusal places the engine's parse refusal (UTF-16 offset + reason) on the token; used by src/shared/ui/QueryEditor.tsx. Engine: parser refusals come only from query-execute; EXPLAIN CONTRACT exists in the grammar.",
-			"gap": "UI: rrflowqlLinting is not installed in the native QueryEditor (query-editor.tsx uses rrflowql() + showRefusal only), so as-you-type lexical errors appear only in inherited editors. Wire it. Full grammar validation needs a round trip: no parse-only operation exists; whether 'EXPLAIN CONTRACT' binds without executing was not traced. Locating refusals depends on string-matching the engine's debug text (error.rs PARSE_REFUSAL) which is fragile. Engine: add a structured parse-error (offset, reason) to the error contract, and optionally a validate/plan-only operation.",
+			"native": "Both rrflowQL editors lint as you type (src/editor/rrflowql/codemirror/lint.ts, honouring queryErrorChecker) with the engine tokenizer's lexical refusals (src/editor/rrflowql/engine/scan.ts); the Query view dims its Run button while the text is invalid; the engine's parse refusal is placed on its token after a run (src/editor/rrflowql/codemirror/diagnostics.ts showRefusal).",
+			"gap": "Engine: no parse-only or plan-only operation, so full grammar validation needs a round trip that runs the query; refusals are located by matching the engine's message text (error.rs PARSE_REFUSAL), not a structured offset. Function bodies: no function editor (functions area).",
 			"dependsOn": "Structured query error in rrd-contract (engine); QueryEditor wiring.",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
@@ -4775,10 +4775,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Validate a WHERE filter before applying it",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "The explorer's filter box is validated as a WHERE clause as the user types; an invalid filter is flagged and not sent.",
-			"native": "No filter box in native Tables (table-rows.tsx runs a fixed tableRowsQuery) or Records (records-tab.tsx has a title/identity text search over the sampled graph, line 430). Engine WHERE: field op literal joined by AND only; operators = != < <= > >= MATCH.",
-			"gap": "UI: add a filter row to the native table view that builds WHERE from field + operator + typed value (structured builder avoids free-text validation entirely; literals must go as parameters since negative/decimal literals are not accepted in query text). Engine: WHERE has no OR, NOT, parentheses, IN, CONTAINS, IS NULL, so inherited filters using those cannot be expressed: engine-gap for those forms.",
+			"native": "The Explorer's filter box (src/features/explorer/components/ExplorerPane.tsx) sends the clause as the read's WHERE after a 500 ms pause; the engine checks it, and a refused filter turns the box red and shows the engine's reason instead of rows.",
+			"gap": "None in the client. What a filter can say is the engine's WHERE grammar.",
 			"dependsOn": "Query parameters on rrd_query; engine WHERE expressiveness.",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
@@ -4789,10 +4789,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Format / pretty-print a query",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "The query editor's Format action (whole document or selection), function-body auto-format on save/load, and the Highlight Tool's Format button reformat query text; pretty flag toggles multi-line layout.",
-			"native": "src/editor/rrflowql/engine/format.ts layout(source, pretty): clause-per-line whitespace layout over the engine's own token reading, never rewrites tokens, works on refused queries too. Grep finds no caller of layout anywhere in src or scripts.",
-			"gap": "UI: no Format button or keybinding in the native Query lab (query-lab.tsx / query-editor.tsx) or the Records console. Wire layout() to a Format action and to the Highlight Tool (replacing getRRFlowQL().formatQuery, which today would mangle or reject rrflowQL because it is a the inherited query language formatter). layout does not normalise keyword case or indentation; the engine's canonical_query (returned on every result and shown in query-rows.tsx) is the canonical form and could be offered as 'use canonical text'. Engine: none.",
+			"native": "The Query view's Format action formats the whole script or the queries the selection touches (src/features/query/services/format.ts, intent format-query), and the shared editor's formatQuery does the same (src/shared/ui/QueryEditor.tsx), both over src/editor/rrflowql/engine/format.ts layout(), which never rewrites tokens and works on refused text too.",
+			"gap": "None. layout does not normalise keyword case; the engine's canonical_query on a result is the canonical form.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
@@ -4850,8 +4850,8 @@
 			"name": "Identifier escaping in generated queries",
 			"status": "partial",
 			"what": "Table, namespace, database, user, access, index, event and field names typed or picked by the user are escaped (backticks / angle brackets) when the UI builds statements, so names with spaces or symbols work.",
-			"native": "model.ts: canonicalId()/isCanonicalId enforce ^[a-z0-9][a-z0-9._-]*$ <=128 bytes ('escapeIdent: none. rrflowQL names are canonical ids'). Native query builders guard instead of escaping: tables/row-query.ts isQueryableName /^[A-Za-z_][A-Za-z0-9_-]*$/, query-lab.tsx PLAIN_NAME.",
-			"gap": "Names that are not plain cannot be queried from the UI at all (the views skip them). The three name rules disagree: model.ts canonical id allows a leading digit and '.', forbids uppercase; row-query/query-lab regex allows uppercase and '_' first, forbids '.' and leading digits; the engine's field/parameter rule is ASCII alphanumerics, '_' and '.'. Author one name predicate from the engine's tokenizer/contract and use it in all builders; tables whose names fail it must be shown with an explicit reason rather than silently lacking rows. Engine: no quoting form for identifiers.",
+			"native": "model.ts: canonicalId()/isCanonicalId enforce ^[a-z0-9][a-z0-9._-]*$ <=128 bytes. Builders guard instead of escaping: src/rrflow/client/row-query.ts isQueryableName, src/rrflow/client/references.ts and src/features/query/services/starters.ts PLAIN_NAME /^[A-Za-z_][A-Za-z0-9_-]*$/, the designer's FIELD_NAME /^[A-Za-z0-9_.]+$/ (src/features/runtime/designer/program.ts).",
+			"gap": "Names that are not plain cannot be queried from the UI; the Explorer says a table cannot be read rather than showing no rows. The rules still disagree (leading digit, '.', uppercase, '_'); author one name predicate from the engine's tokenizer and use it in every builder. Engine: no quoting form for identifiers.",
 			"dependsOn": "",
 			"inheritedPaths": ["src/vendor/rrflow-client.ts"],
 			"skeptic": "The need (any valid name works in a generated query) is not met. Canonical ids allow dots and a leading digit (crates/kernel/rrd-core/src/ident.rs:21-33), and the engine tokenizer accepts dotted words (syntax/parse.rs:254-266). The native guards are narrower: QUERYABLE_NAME in tables/row-query.ts and PLAIN_NAME in query-lab.tsx are /^[A-Za-z_][A-Za-z0-9_-]*$/, so a dotted or digit-leading table gets 'This table's name cannot be written in a row query, so no rows were read' (tables-view.tsx) and no starter query. A digit-leading kind also cannot be addressed in the engine, because the tokenizer reads the digits as a number (parse.rs:245) and there is no quoting."
@@ -4873,10 +4873,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Deep value equality",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Graph preview de-duplicates edges and the designer detects schema changes with a value-aware deep equality that understands record ids and other client value classes.",
-			"native": "model.ts has referenceKey (string identity for a reference) and byteOrder; no QueryValue equality function. Native rows carry row.identity strings (query-rows.tsx keys rows by identity).",
-			"gap": "UI: add valueEquals(QueryValue, QueryValue) to model.ts (structural, exact integers, map key order independent) for schema-diff and graph de-duplication in native designer/graph work. References compare by referenceKey. Engine: none.",
+			"native": "The two uses are met without a value-equality helper: the result graph keeps one node per row identity (src/features/query/services/graph.ts), and the designer decides a table changed by comparing canonical TABLE statements (src/features/runtime/designer/program.ts draftChanged).",
+			"gap": "None.",
 			"dependsOn": "",
 			"inheritedPaths": ["src/vendor/rrflow-client.ts"],
 			"skeptic": ""
@@ -4895,10 +4895,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Syntax highlighting of queries and code",
-			"status": "native",
+			"status": "partial",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
-			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage, buildTree over classify(); roles keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation/word, RecordId and Invalid nodes); used by src/shared/ui/QueryEditor.tsx and by highlighting.tsx.",
-			"gap": "None for highlighting. Consequence to record: inherited views that show the inherited query language (result text, record bodies, DEFINE statements, docs snippets) are already highlighted by the rrflowQL tokenizer, so the inherited query language-specific tokens there are drawn as plain words today. KEYWORDS in classify.ts omits SELECT, MATCH is contextual, and BEGIN/MUTATE/COMMIT/CANCEL are absent (transaction program is not reachable over HTTP); add SELECT to the keyword set since the parser accepts it.",
+			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx).",
+			"gap": "UI: KEYWORDS in src/editor/rrflowql/engine/classify.ts omits words the engine's parser reads (rrflow/ql/src: BEGIN, MUTATE, COMMIT, CANCEL, TABLE, DROP, SELECT, NEAREST, FUSE, RRF, GROUP and others), so transaction programs and schema statements draw them as plain words. Several are contextual (GROUP, MAX, TO, OPEN can be property names), so they need a context-aware classifier, not a longer list.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/text/highlighting.tsx",
@@ -4909,10 +4909,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Ctrl/Cmd-click a record id in editor text to inspect it",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "In result text, live messages and the inspector content editor, record ids are underlined (title 'Cmd/Ctrl + Click to open record') and a modifier-click opens that record in the Inspector.",
-			"native": "src/editor/rrflowql/engine/record-id.ts recordIds(): a RecordId span exists only for reference:reference tokens, and classify.ts assigns role 'reference' only after START (traversal anchor). So in the inherited query language-formatted result text no RecordId node is produced: this inherited feature is effectively already inert except for 'START kind:id'. Native QueryEditor (query-editor.tsx) does not install rrflowqlRecordLinks.",
-			"gap": "UI: install a record-link extension in the native query editor for the START anchor (opens the Records inspector), and provide links in the native result table instead of in text (see record-link cell). Engine: none.",
+			"native": "The Query view's editor marks kind:id addresses and a Ctrl/Cmd-click opens the record in the inspector (rrflowqlRecordLinks from src/editor/languages/records.tsx in QueryPane.tsx); the JSON results mark every string that names a record the same way (src/features/query/services/reference-links.ts in CombinedPreview.tsx and IndividualPreview.tsx); table cells link records too.",
+			"gap": "None.",
 			"dependsOn": "Native RecordLink; inspector by identity.",
 			"inheritedPaths": [
 				"src/editor/languages/records.tsx",
@@ -4952,10 +4952,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Combined / individual result text views with NONE-result folding",
-			"status": "partial",
+			"status": "native",
 			"what": "Results can be shown as one read-only highlighted document with a header per statement, or one statement at a time; statements returning NONE can be shown, hidden (with an 'N NONE results hidden' note) or collapsed (folded); failed statements show the error in red monospace scaled by the editor-scale setting.",
-			"native": "query-lab.tsx: one statement, one result; QueryRows table plus QueryAnswer plan/evidence; refusal shown in an Alert and on the token via showRefusal. No NONE result exists (reads only).",
-			"gap": "Per-statement folding has no meaning with one statement per request. The remaining user need, a copyable text/JSON rendering of the result, is the 'Format a value' gap. Error text scaling with editorScale is not applied natively (Alert uses fixed size).",
+			"native": "Combined shows every query's rows as one JSON document with a header per query; Individual shows one query at a time with its summary; a query that returned no rows is shown, hidden with a count, or reduced to its header (src/features/query/components/results/CombinedPreview.tsx, IndividualPreview.tsx). A refusal shows in red monospace scaled by the editor-scale setting.",
+			"gap": "None.",
 			"dependsOn": "Native value formatter; typed result cells.",
 			"inheritedPaths": [
 				"src/features/query/components/results/CombinedPreview.tsx",

@@ -5,6 +5,7 @@
 //
 //   node scripts/render-capability-parity.mjs          rewrite the Markdown
 //   node scripts/render-capability-parity.mjs --check  fail if it is stale
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const JSON_PATH = "docs/inherited-capability-parity.json";
@@ -95,6 +96,40 @@ export function renderParity(data, header) {
 	return `${out.join("\n")}\n`;
 }
 
+/** A path under one of this repository's own folders, as a row cites it. */
+const REPO_PATH = /\b(?:src|src-tauri|scripts|tests|docs|tools)\/[\w./$~-]*\w\.\w+/g;
+/** A bare TypeScript file name, as a row cites it. */
+const FILE_NAME = /(?<![\w./-])[\w-]+(?:\.[\w-]+)*\.tsx?\b/g;
+
+/**
+ * The files a row's native or gap text names that this repository does not
+ * hold, so a claim cannot keep citing code that was removed. The second
+ * reader's note is dated history and is not checked.
+ *
+ * @param data The ledger.
+ * @param files Every tracked path in this repository.
+ */
+export function missingPaths(data, files) {
+	const names = new Set(files.map((file) => file.slice(file.lastIndexOf("/") + 1)));
+	const held = new Set(files);
+	const out = [];
+	for (const row of data.capabilities) {
+		const text = `${row.native} ${row.gap}`;
+		const missing = new Set();
+		for (const path of text.match(REPO_PATH) ?? []) {
+			// A Rust path outside src-tauri is the engine's (crate-relative), not this repository's.
+			if (path.endsWith(".rs") && !path.startsWith("src-tauri/")) continue;
+			if (!held.has(path) && !files.some((file) => file.startsWith(`${path}/`)))
+				missing.add(path);
+		}
+		for (const name of text.match(FILE_NAME) ?? []) {
+			if (!names.has(name)) missing.add(name);
+		}
+		if (missing.size > 0) out.push({ name: row.name, missing: [...missing] });
+	}
+	return out;
+}
+
 const isMain = process.argv[1]?.endsWith("render-capability-parity.mjs");
 if (isMain) {
 	const data = JSON.parse(readFileSync(JSON_PATH, "utf8"));
@@ -102,6 +137,14 @@ if (isMain) {
 	const header = current.slice(0, current.indexOf("\n## Totals"));
 	const next = renderParity(data, header);
 	if (process.argv.includes("--check")) {
+		const files = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n");
+		const stale = missingPaths(data, files);
+		for (const row of stale) {
+			console.error(
+				`${row.name}: cites ${row.missing.join(", ")}, which this repository does not hold`,
+			);
+		}
+		if (stale.length > 0) process.exit(1);
 		if (next !== current) {
 			console.error(`${MD_PATH} is stale: run node scripts/render-capability-parity.mjs`);
 			process.exit(1);
