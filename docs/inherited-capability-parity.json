@@ -2588,7 +2588,7 @@
 			"status": "engine cannot do it",
 			"what": "Parameters and Functions appear in the sidebar's schema group (flags parameters_view / functions_view default true), GraphQL in the query group (flag off); each has an introduction page with a snippet and a 'Learn more' button opening the Connectome repository URL; the documentation view carries 'Functions' and 'Params' topics with per-language snippets (which still show the inherited client client calls).",
 			"native": "Native routes are files under src/routes/runtime/$id/** (none for functions, parameters or graphql) and availability comes from src/rrflow/views.ts VIEW_NEEDS. The native API reference (features/runtime/api-reference) documents catalogue operations, which today contain no function or GraphQL operation.",
-			"gap": "UI: add route files (menu is generated from routes) for Functions and, if kept, GraphQL; write introductions describing RRFlow functions (JS/WASM, receipts, transaction bindings) rather than DEFINE FUNCTION. Docs topics belong to the documentation-view audit. Other dependents that name these objects and must be audited in their own areas: data-export modal options 'functions'/'params' (shell/components/App/modals/data/data-export.tsx) and migration labels 'db-param'/'db-function' (features/migration/MigrationView/types.tsx).",
+			"gap": "UI: add route files (the menu is generated from routes) for Functions and, if kept, GraphQL; write introductions describing RRFlow functions (JS/WASM, receipts, transaction bindings) rather than DEFINE FUNCTION. The inherited data-export options and migration labels that named these objects were removed with the inherited client (commit f2eb8e18). Engine: no function or GraphQL catalogue operation.",
 			"dependsOn": "All engine operations above; documentation, import/export and migration area audits",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx",
@@ -3041,7 +3041,7 @@
 			"name": "Docs: unreachable inherited topic files",
 			"status": "not applicable",
 			"what": "Nine topic components exist but are commented out of buildDocumentation or never imported, so no user can reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.",
-			"native": "Not rendered by the inherited view (content/index.tsx lines 6-7, 16, 59-64, 83-93, 125-134, 215-232, 246-250 are comments or absent imports), so there is no user-facing behaviour to match.",
+			"native": "The inherited topic files were never rendered (commented out of the inherited documentation view) and were removed with it, so there is no user-facing behaviour to match. The native API reference is src/features/runtime/api-reference.",
 			"gap": "No regression possible from removing them. The subjects they intended are worth native guides because the engine really has them: error handling (RrdCommandError with retryable and located parse refusals), graph traversal (traverse:<relation> START ... DIRECTION ... DEPTH), and index management (query-index-ensure/list).",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -3416,10 +3416,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Live query subscriptions from a query tab",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Detects live statements in a run, subscribes to each returned id, pushes every create/update/delete message into the tab's live panel with a timestamp, marks the tab live, cancels previous subscriptions on re-run, and warns when the protocol (HTTP) cannot carry live queries.",
-			"native": "session.ts openLive({kind:'query', query}, onEvent) / closeLive and rrd_live_open exist (rows added/updated/removed, 8 subscriptions, reconnect); the only UI caller is use-live-changes.ts with {kind:'changes'}. Engine: subscription-open (live_query) + /v1/ws, query-live-poll.",
-			"gap": "UI: no view opens a live query; needs a live toggle and delta panel in the native query lab. Native: live query takes no parameters. Engine: query must use KNOWN HEAD and an untruncated snapshot.",
+			"native": "A tab in Live mode opens the engine's live query with the parameters each query names (client.openLive kind 'query' in src/features/query/services/execute.ts) and shows rows added, updated and removed as they arrive (src/features/query/components/results/LivePreview.tsx); the session client reconnects a dropped stream (src-tauri/src/rrd/client/live.rs).",
+			"gap": "None in the Query view. The stream's reconnect stops after 3 attempts (RECONNECT_ATTEMPTS in live.rs; see Automatic reconnect with unlimited attempts and backoff), and a connection holds at most 8 live queries.",
 			"dependsOn": "Query studio area",
 			"inheritedPaths": ["src/connection/connection.tsx"],
 			"skeptic": ""
@@ -4072,10 +4072,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "File-backed query tabs",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Open a query file from the OS or File > Open: a tab of type 'file' whose text is the file; edits write back; re-opening focuses the existing tab; 'Open in explorer'; size-limit error toast; allowed-file list pruned on start; files are excluded from config backups.",
-			"native": "The Tauri commands are still registered (main.rs generate_handler, per the surface reference) but nothing under src/features/runtime calls them; queryOpenRequest uses getConnection(), which returns nothing on /runtime routes (src/shared/util/connection/connection.tsx:13-27), so opening a file there shows 'Connection required'.",
-			"gap": "UI: wire file tabs into the native Query lab (open, save back, reveal) and make the OS open-resource handler target the open project. Engine: none.",
+			"native": "Desktop: 'Open query file...' (palette and app menu, src/providers/Commands/query-commands.tsx) and files opened from the system open as file tabs in the open project, or focus the tab already holding that file (src/adapter/desktop.tsx); the tab reads and writes the file (src/features/query/services/strategy.ts) and can reveal it in the file manager (TabEntry.tsx). With no project open it says 'Open a project before opening query files'.",
+			"gap": "None on desktop. The browser build has no file tabs.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (QueryType 'file')",
@@ -4361,10 +4361,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Sidebar appearance and per-view hiding",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).",
-			"native": "The app sidebar and its modes still wrap native routes (screens/index.tsx:24-57). The native area rail and tabs (shell.tsx) have no hide/reorder setting and ignore sidebarViews.",
-			"gap": "UI: sidebarViews is keyed by ViewPage; re-author it over generated area/tab paths so a user can hide native areas or tabs, or state that hiding is dropped. Engine: none.",
+			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx).",
+			"gap": "UI: no way to hide or reorder native areas or tabs; the inherited per-view checklist (sidebarViews) is gone. Re-author hiding over the generated area and tab paths, or state that hiding is dropped. Engine: none.",
 			"dependsOn": "View catalogue replacement.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (SIDEBAR_MODES)",
@@ -4470,8 +4470,8 @@
 			"name": "Schema value-kind and table-type catalogues",
 			"status": "engine cannot do it",
 			"what": "RRFLOW_KINDS (any, array, bool, datetime, decimal, duration, float, int, number, object, string, record, geometry) for field typing in the import modal; GEOMETRY_TYPES; SCHEMA_MODES (schemaless/schemafull) in the table modal; TABLE_VARIANT_ICONS (normal, relation, view); TableType ANY/NORMAL/RELATION.",
-			"native": "Native value model: src/rrflow/model.ts VALUE_TYPES = null,bool,integer,unsigned,decimal,string,digest,list,map; table mode strict|schemaless and 15 logical models in DataTableSchema (shown read-only by features/runtime/models/models-tab.tsx and tables/tables-view.tsx via rrd_schema).",
-			"gap": "Engine: no float, datetime, duration, uuid, bytes, record-link or geometry property types (time is u64; geometry only through put_geo), no 'any' or union kinds, no table views beyond the materialized_view index kind. UI: authored catalogue from the engine's own lists (value types, logical models, strict/schemaless, model icons) and a schema editor through previewChange put_schema, which has no caller today. GEOMETRY_TYPES has no consumer.",
+			"native": "Native value model: src/rrflow/model.ts VALUE_TYPES = null,bool,integer,unsigned,decimal,string,digest,list,map; the designer's own catalogues FIELD_TYPES and TABLE_MODELS (src/features/runtime/designer/program.ts) for TABLE statements; table mode strict|schemaless and the engine's logical models shown by src/features/runtime/models/table-detail.tsx and the model icons in src/components/TablesPane/entries.ts.",
+			"gap": "Engine: no float, datetime, duration, uuid, bytes, record-link or geometry property types (time is u64; geometry only through put_geo), no 'any' or union kinds, no table views beyond the materialized_view index kind.",
 			"dependsOn": "Designer and import/export audits; native change preview/commit UI.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (RRFLOW_KINDS, GEOMETRY_TYPES, SCHEMA_MODES, TABLE_VARIANT_ICONS)",
@@ -4710,10 +4710,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Format a value as the inherited query language or JSON (result format toggle, copy, id text)",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Every result view, the inspector body, 'copy as JSON', 'copy id', record-id labels and variable normalisation format a decoded value either as the inherited query language literal text or as JSON, compact or pretty. The per-query 'resultFormat' (json | sql) setting and the defaultResultFormat preference select which.",
-			"native": "src/rrflow/model.ts display()/plain(): one fixed plain-text form (checked against the engine by scripts/check-value-model.mjs and client/process/values.rs). No JSON/pretty formatter for QueryValue and no format toggle in src/features/runtime/query-lab/*. InspectorObject 'Raw' depth (components/inspector.tsx) JSON.stringifys the view object only.",
-			"gap": "UI: no raw/JSON view of a query result, no result-format toggle, no copy-row-as-JSON, no copy-result. Author in src/rrflow/model.ts: formatValue(QueryValue, {json, pretty}) with exact integers, and a 'Rows | JSON' switch plus copy in the native result pane. Client: rrd_query must return typed values (today display text only, cut at 2048 bytes, so JSON cannot be reconstructed). Engine: none.",
+			"native": "Values reach the client typed and are formatted as JSON with exact integers (src/rrflow/client/query-values.ts plainValue, plainRow): the Query view's Combined and Individual modes, the Explorer's 'Copy as JSON' and 'Copy record ID' (src/features/explorer/hooks/useRecordActions.tsx), and the result export (src/features/query/services/export.ts). Record ids read kind:id everywhere (src/rrflow/model.ts referenceKey).",
+			"gap": "None. rrflowQL has no literal text for list and map values, so there is no rrflowQL rendering to toggle to.",
 			"dependsOn": "Typed result cells in QueryView.",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/contract.tsx",

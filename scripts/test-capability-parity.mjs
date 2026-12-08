@@ -21,14 +21,18 @@ test("a removed path or file name is reported, a folder or engine path is not", 
 		capabilities: [
 			row(
 				"src/features/runtime/query-lab/query-lab.tsx; src/features/query; src/engine/security.rs",
-				"Wire it in table-rows.tsx.",
+				"Wire it in table-rows.tsx and components/inspector.tsx, beside query/components/QueryPane.tsx.",
 			),
 		],
 	};
 	assert.deepEqual(missingPaths(data, files), [
 		{
 			name: "Row",
-			missing: ["src/features/runtime/query-lab/query-lab.tsx", "table-rows.tsx"],
+			missing: [
+				"src/features/runtime/query-lab/query-lab.tsx",
+				"table-rows.tsx",
+				"components/inspector.tsx",
+			],
 		},
 	]);
 });

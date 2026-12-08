@@ -1060,3 +1060,32 @@ value equality, record links, combined/individual views), 1 native to
 partial (syntax highlighting), 5 re-statused within not-native (enforce
 schema, diagram options, query validation and Highlight Tool to partial; mini
 embed layout to engine cannot do it). Not native 198 to 184 of 348.
+
+## Increment 27, 2026-12-08: the ledger check reads file names, not only full paths
+
+- `scripts/render-capability-parity.mjs --check` now also checks bare and
+  partial `.ts`/`.tsx` names in a row's native and gap text: a name with a
+  folder must end a tracked file's path, a bare name must be a tracked
+  file's basename. `scripts/test-capability-parity.mjs` covers it.
+- It flagged 5 rows citing files the inherited client's removal deleted.
+  Rewritten from the current code: Sidebar entries (route files and the
+  removed export options), unreachable Docs topics (removed with their
+  view), Sidebar appearance (modes native via `sidebarMode`, per-view hiding
+  gone, so partial), Schema value-kind
+  catalogues (`VALUE_TYPES` in `src/rrflow/model.ts`, the designer's
+  `FIELD_TYPES`/`TABLE_MODELS`, `table-detail.tsx`), and value formatting
+  (`query-values.ts` `plainValue`, Explorer "Copy as JSON"/"Copy record ID",
+  `export.ts`).
+- Two rows found stale while reading: live queries from a query tab
+  (`execute.ts` `client.openLive` kind query with parameters,
+  `LivePreview.tsx`, `live.rs` reconnect, `RECONNECT_ATTEMPTS` 3,
+  `MAX_LIVE_SUBSCRIPTIONS` 8) and file-backed query tabs (`strategy.ts`,
+  `desktop.tsx` "Open a project before opening query files",
+  `query-commands.tsx` "Open query file...", `TabEntry.tsx` reveal).
+
+Commands: all 52 checks pass; `vite build` passes; `--check` exits 0. No
+engine call is new, so no live run.
+
+Ledger: 3 rows to native (live queries, file tabs, value formatting), 1 to
+partial (sidebar appearance), 3 rewritten without a status change. Not
+native 184 to 181 of 348.

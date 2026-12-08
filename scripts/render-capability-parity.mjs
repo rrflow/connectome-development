@@ -98,8 +98,8 @@ export function renderParity(data, header) {
 
 /** A path under one of this repository's own folders, as a row cites it. */
 const REPO_PATH = /\b(?:src|src-tauri|scripts|tests|docs|tools)\/[\w./$~-]*\w\.\w+/g;
-/** A bare TypeScript file name, as a row cites it. */
-const FILE_NAME = /(?<![\w./-])[\w-]+(?:\.[\w-]+)*\.tsx?\b/g;
+/** A TypeScript file named bare or by the end of its path, as a row cites it. */
+const FILE_NAME = /(?<![\w./$-])(?:[\w$-]+\/)*[\w-]+(?:\.[\w-]+)*\.tsx?\b/g;
 
 /**
  * The files a row's native or gap text names that this repository does not
@@ -123,7 +123,11 @@ export function missingPaths(data, files) {
 				missing.add(path);
 		}
 		for (const name of text.match(FILE_NAME) ?? []) {
-			if (!names.has(name)) missing.add(name);
+			if (/^(?:src|src-tauri|scripts|tests|docs|tools)\//.test(name)) continue;
+			const found = name.includes("/")
+				? files.some((file) => file.endsWith(`/${name}`))
+				: names.has(name);
+			if (!found) missing.add(name);
 		}
 		if (missing.size > 0) out.push({ name: row.name, missing: [...missing] });
 	}

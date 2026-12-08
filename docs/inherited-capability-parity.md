@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 141 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
-| engine has it, no native UI | 42 | an engine operation exists; no native screen uses it |
+| native | 144 | the native client already does it, equal or better |
+| partial | 53 | part is native; the stated part is not |
+| engine has it, no native UI | 38 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -33,10 +33,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
-| Connection layer | 12 | 0 | 7 | 6 | 0 | 4 |
+| Connection layer | 13 | 0 | 6 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 7 | 5 | 4 | 10 | 0 | 1 |
-| Configuration model and constants | 23 | 6 | 8 | 5 | 0 | 2 |
-| Value model and query utilities | 17 | 8 | 7 | 3 | 0 | 0 |
+| Configuration model and constants | 24 | 7 | 6 | 5 | 0 | 2 |
+| Value model and query utilities | 18 | 8 | 6 | 3 | 0 | 0 |
 
 ## Query studio
 
@@ -674,7 +674,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Engine: execution operation; a located refusal (offset) for GraphQL errors does not exist (error.rs PARSE_REFUSAL matches rrflowQL parser messages only). UI: none beyond routing the result into the existing modes.
 - **Sidebar entries, flags and reference text.** Parameters and Functions appear in the sidebar's schema group (flags parameters_view / functions_view default true), GraphQL in the query group (flag off); each has an introduction page with a snippet and a 'Learn more' button opening the Connectome repository URL; the documentation view carries 'Functions' and 'Params' topics with per-language snippets (which still show the inherited client client calls).
   - Native: Native routes are files under src/routes/runtime/$id/** (none for functions, parameters or graphql) and availability comes from src/rrflow/views.ts VIEW_NEEDS. The native API reference (features/runtime/api-reference) documents catalogue operations, which today contain no function or GraphQL operation.
-  - Gap: UI: add route files (menu is generated from routes) for Functions and, if kept, GraphQL; write introductions describing RRFlow functions (JS/WASM, receipts, transaction bindings) rather than DEFINE FUNCTION. Docs topics belong to the documentation-view audit. Other dependents that name these objects and must be audited in their own areas: data-export modal options 'functions'/'params' (shell/components/App/modals/data/data-export.tsx) and migration labels 'db-param'/'db-function' (features/migration/MigrationView/types.tsx).
+  - Gap: UI: add route files (the menu is generated from routes) for Functions and, if kept, GraphQL; write introductions describing RRFlow functions (JS/WASM, receipts, transaction bindings) rather than DEFINE FUNCTION. The inherited data-export options and migration labels that named these objects were removed with the inherited client (commit f2eb8e18). Engine: no function or GraphQL catalogue operation.
 
 ### Missing (3)
 
@@ -807,12 +807,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Engine has no ML model import or execution (reference section 14: 'no ML model import'). Nearest: embedding-builtin-activate and task-embedding-execute, listed in the native reference.
   - Gap: inheritedML has no RRFlow counterpart. The neighbouring user need (embeddings/vector search) is covered by the vector and embedding operations and the native Vectors view; no article needed for parity.
 - **Docs: unreachable inherited topic files.** Nine topic components exist but are commented out of buildDocumentation or never imported, so no user can reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.
-  - Native: Not rendered by the inherited view (content/index.tsx lines 6-7, 16, 59-64, 83-93, 125-134, 215-232, 246-250 are comments or absent imports), so there is no user-facing behaviour to match.
+  - Native: The inherited topic files were never rendered (commented out of the inherited documentation view) and were removed with it, so there is no user-facing behaviour to match. The native API reference is src/features/runtime/api-reference.
   - Gap: No regression possible from removing them. The subjects they intended are worth native guides because the engine really has them: error handling (RrdCommandError with retryable and located parse refusals), graph traversal (traverse:<relation> START ... DIRECTION ... DEPTH), and index management (query-index-ensure/list).
 
 ## Connection layer
 
-### Native (12)
+### Native (13)
 
 - **Open the connection automatically when a connection route is entered, close it when left.** Navigating to /c/<connection> opens the client connection without any click; leaving closes it. Also reopened when the active connection is saved in the edit modal and at mini-embed startup.
   - Native: src/features/runtime/project/layout.tsx ProjectLayout (useQuery 'rrd-runtime-handshake' -> RrdRuntimeClient.handshake on mount; nativeSession query client.current()); src/features/runtime/session/session.tsx SessionPanel (canAutoOpen effect opens the session once per visit from the saved credential, never after the operator disconnected: closedByOperator set). Engine: health-live, health-ready, capabilities-read, session-create.
@@ -847,6 +847,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Query execution plumbing shared by every inherited view.** Runs multi-statement text with bound variables, streams results per statement with each statement's duration and success flag, offers first-result and single-record helpers, runs the active tab's query with its variables, stores the response per tab, appends to query history (up to a length limit), and shows 'You must be connected' when offline.
   - Native: src/features/query/services/execute.ts runQueries: the editor's script runs query by query with only the parameters each names (session.ts query(query, parameters) -> rrd_query; src-tauri/src/rrd/client/query.rs with_parameters), one result per query in order, each with its round trip measured in the window (RunSummary.tsx), every run added to the project's history (addHistoryEntry, HistoryDrawer.tsx), and 'This window holds no session for the project's engine.' when there is none (execute.ts:226). Mutation programs go through rrd_query_program.
   - Gap: Engine: no batch read at one cursor (see Multi-statement execution); the engine's own elapsed time only with EXPLAIN ANALYZE (see Result summary). The earlier text here (parameters hard-coded to Default::default()) described code that is gone.
+- **Live query subscriptions from a query tab.** Detects live statements in a run, subscribes to each returned id, pushes every create/update/delete message into the tab's live panel with a timestamp, marks the tab live, cancels previous subscriptions on re-run, and warns when the protocol (HTTP) cannot carry live queries.
+  - Native: A tab in Live mode opens the engine's live query with the parameters each query names (client.openLive kind 'query' in src/features/query/services/execute.ts) and shows rows added, updated and removed as they arrive (src/features/query/components/results/LivePreview.tsx); the session client reconnects a dropped stream (src-tauri/src/rrd/client/live.rs).
+  - Gap: None in the Query view. The stream's reconnect stops after 3 attempts (RECONNECT_ATTEMPTS in live.rs; see Automatic reconnect with unlimited attempts and backoff), and a connection holds at most 8 live queries.
 - **Connected / disconnected / database-activated events and per-session cache isolation.** Views subscribe to global events to reset themselves when the connection opens, closes or the database changes; reset also clears every tab's stored responses.
   - Native: layout.tsx sessionKey = '<id>:<instance>:<connected_at>' is part of every view's query key (context.tsx: 'Changes whenever the session does, so cached reads never cross sessions'); session.tsx sets the session query data on connect/disconnect.
   - Gap: None. The three inherited event buses become unused once ExplorerView is replaced.
@@ -855,7 +858,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Not proven live: the session close on Save needs the desktop app (Tauri), which this environment cannot build without installing webkit2gtk; the modal itself was type-checked and built, not clicked in a browser.
   - Second reader: The gap is real but two details are wrong. The status says the engine has it, while the evidence itself says no engine operation is involved; this is Connectome-only work. And runtimeInstance is written outside create-connection: src/components/ActionBar/served-connection.ts updateConnection sets runtimeInstance for a served project. Duplicate and remove today exist only on the inherited overview card (src/features/overview/content/connection.tsx, which lists runtime profiles) and edit only through the inherited modals/edit-connection; connections-view.tsx has no edit, duplicate or remove. Removing the inherited code would leave no way to edit or delete a runtime connection.
 
-### Engine has it, no native UI (7)
+### Engine has it, no native UI (6)
 
 - **Automatic reconnect with unlimited attempts and backoff.** When the socket drops the client retries forever (attempts -1, delay multiplier 1.2, no jitter), state shows 'Reconnecting...', and the authentication callback re-runs on each reconnect so the user is signed back in without action.
   - Native: Partial only. src-tauri/src/rrd/client.rs: session lease renewed or replaced automatically (SESSION_RENEWAL_MARGIN 60 s, refresh()). src-tauri/src/rrd/client/live.rs: RECONNECT_ATTEMPTS 3, RECONNECT_BACKOFF 500 ms, then an 'ended' event. src/features/runtime/live/use-live-changes.ts: on 'ended' sets status stopped and never reopens. layout.tsx handshake query retry:false. Engine: health-live/health-ready (public), session-renew, subscription-open with resume.
@@ -876,9 +879,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Connection diagnostics recorder.** 'Diagnostics' (menu and command) opens a modal: enable/stop recording (a saved setting, with a history-size setting), a newest-first list of every client call (query, live query, version, sign up, sign in, authenticate, open, close, health, use, import, export) with coloured type badge, success/failure, duration and relative time; multi-select filter by type with a count; click an entry for a timeline of progress updates and the final result or error as JSON; 'Export diagnostics' saves everything as connection-diagnostics.json.
   - Native: Server-side equivalent exists: engine audit-read / audit-export; session.ts RrdAuditRecordView {sequence, at, principal, action, resource, request_id, operation_id, phase authorized|completed, decision allowed|denied|failed, status_code, hash chain}; a native audit view exists under src/features/runtime/activity (directory listed, not read line by line). exportAudit and saveArtifact have no UI caller. No native record of the client's own calls.
   - Gap: Native: no per-command trace (operation id, start, duration, retryable error) emitted from the Rust client to the webview. UI: no recorder toggle, type filter, per-call detail or JSON export for client calls; audit export button is not wired. The audit trail does not carry request/response bodies or durations, so it does not replace the timeline by itself. Engine: none required.
-- **Live query subscriptions from a query tab.** Detects live statements in a run, subscribes to each returned id, pushes every create/update/delete message into the tab's live panel with a timestamp, marks the tab live, cancels previous subscriptions on re-run, and warns when the protocol (HTTP) cannot carry live queries.
-  - Native: session.ts openLive({kind:'query', query}, onEvent) / closeLive and rrd_live_open exist (rows added/updated/removed, 8 subscriptions, reconnect); the only UI caller is use-live-changes.ts with {kind:'changes'}. Engine: subscription-open (live_query) + /v1/ws, query-live-poll.
-  - Gap: UI: no view opens a live query; needs a live toggle and delta panel in the native query lab. Native: live query takes no parameters. Engine: query must use KNOWN HEAD and an untruncated snapshot.
 
 ### Engine cannot do it (6)
 
@@ -1021,7 +1021,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Configuration model and constants
 
-### Native (23)
+### Native (24)
 
 - **Create a connection.** Page /connections/create: pick RRD runtime or Enterprise control plane; name + icon; Local HTTP / Remote HTTPS; host; optional expected instance id; optional SSH host; labels; control-plane host + token (password field); Apply template menu (served engram, saved templates, Manage templates); ?runtime=<url> prefill; validity check disables Save; durable save (persistCurrentConfig) with error alert; navigates to the right route per target; Back to last savepoint.
   - Native: src/features/create-connection/index.tsx (CreateConnectionPage) targets RRD only and now uses RuntimeEndpointDetails: pasted address splitting, inline native endpoint and SSH rules, SSL notice, the live probe, plus credential file and project folder; Save is enabled only when profileProblems is empty (the inherited isConnectionValid fallback is gone from this page); durable save; navigates per target.
@@ -1043,6 +1043,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Query tabs per connection.** Several named query tabs per connection, saved in config: add (unique name 'New query'), close (activates the neighbour), rename/update, active tab remembered, tab list panel toggle, quick-close-on-hover preference; state survives restart.
   - Native: The Query view keeps named tabs per project in the saved config (Connection.queries, src/features/query/components/TabsPane.tsx, TabEntry.tsx): add, close, rename in place, reorder, the active tab remembered, the tab list shown or hidden (queryTabList); each tab's text, variables and result mode survive a restart.
   - Gap: None.
+- **File-backed query tabs.** Open a query file from the OS or File > Open: a tab of type 'file' whose text is the file; edits write back; re-opening focuses the existing tab; 'Open in explorer'; size-limit error toast; allowed-file list pruned on start; files are excluded from config backups.
+  - Native: Desktop: 'Open query file...' (palette and app menu, src/providers/Commands/query-commands.tsx) and files opened from the system open as file tabs in the open project, or focus the tab already holding that file (src/adapter/desktop.tsx); the tab reads and writes the file (src/features/query/services/strategy.ts) and can reveal it in the file manager (TabEntry.tsx). With no project open it says 'Open a project before opening query files'.
+  - Gap: None on desktop. The browser build has no file tabs.
 - **Query variables per tab.** Each tab stores a variables document and whether the variables pane is shown; variables are sent with the query; 'Suggest param names' preference.
   - Native: Each tab keeps a JSON variables document and whether its pane shows (QueryTab.variables, showVariables; src/features/query/components/VariablesPane.tsx). Values become the contract's typed values (src/rrflow/client/query-parameters.ts) and each query is sent only the parameters it names (src/features/query/services/execute.ts). 'Infer variables from query' lists a query's $names; $names complete as you type.
   - Gap: None in the client. Which value types the engine accepts as a parameter is the engine's to say, and it refuses the others in its own words.
@@ -1096,7 +1099,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Client-neutral store actions; native plan/tasks keep their own recovery keys in localStorage (features/runtime/plan/plan.tsx:169-180, tasks/tasks.tsx:546).
   - Gap: UI: openDesignerPanels and the sandbox onboarding keys go with their views; updateChecker defaults false and has no consumer; sidekickPanel has no consumer. Engine: none.
 
-### Partial (6)
+### Partial (7)
 
 - **Diagram options and defaults.** Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.
   - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) and its hover focus (defaultDiagramHoverFocus, also switched on the diagram's toolbar) from the settings, and lays out by force on the shared graph canvas.
@@ -1113,6 +1116,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Overview is native (src/features/overview/index.tsx, 'NATIVE RRFLOW CONTROL SURFACE'); activeResource restore works for /runtime paths (hooks/routing.tsx:14-24). On /runtime routes the app sidebar shows these global entries beside the native area rail.
   - Gap: UI: the Embed entry depends on the mini runner (other audit); when it goes, GLOBAL_PAGES has one entry and can become a route-file-generated list like the project menu. Engine: none for Overview.
   - Second reader: Overview is native and activeResource restore works for any path (shell/components/App/hooks/routing.tsx:13-24; the cited hooks/routing.tsx does not exist). 'Embed Connectome' is not native: /mini/new renders features/embed-builder, which builds an iframe for the inherited mini-embed runner (embedder.tsx uses RESULT_MODES, ORIENTATIONS, dataset and setup script). The mini-embed runner is on the removal list, and there is no RRFlow embed target, so this global page has no native replacement once it is removed.
+- **Sidebar appearance and per-view hiding.** Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).
+  - Native: The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx).
+  - Gap: UI: no way to hide or reorder native areas or tabs; the inherited per-view checklist (sidebarViews) is gone. Re-author hiding over the generated area and tab paths, or state that hiding is dropped. Engine: none.
 - **File type filters and result export formats.** File dialogs: 'RRFlow Schema' (.rrflowql, .sql) for function/migration/data export and import; JSON for config backup and diagnostics; CSV for exporting a query result.
   - Native: Engine export is Parquet for one query (query-export) and JSON lines for audit; native client has exportQuery, exportAudit, saveArtifact (src/rrflow/session.ts) with no caller under src/features/runtime (grep for exportQuery/saveArtifact/csv returns nothing).
   - Gap: UI: Export button in the Query lab (Parquet via exportQuery + saveArtifact; CSV and JSON built in the webview from the rows on screen) and Audit export. Engine: no CSV, no statement dump, no import: CSV/JSON beyond the returned page (export caps 1,024 rows / 512 KiB) and any import are engine gaps.
@@ -1122,7 +1128,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: author the language list from what RRFlow actually ships a client for and drop DRIVERS (all nine links point at the Connectome repo); docsLanguage values outside the native list fall back through exampleLanguage. Engine: none.
   - Second reader: The native reference is built from the live catalogue and reuses docsLanguage (features/runtime/api-reference/index.tsx:63-80), but it offers six languages: cli, js, py, go, java, csharp (examples.ts:13-21). The inherited DRIVERS list had nine. PHP and C have no RRFlow client, but Rust does: the engine ships crates/transport/rrd-client, and the SDK folder has dotnet, go, java, python, typescript. There is no Rust example, and a saved 'rust' choice silently falls back to curl (examples.ts:25-28). The per-language icons and links are not carried, and the palette and highlight tool still read DRIVERS (providers/Commands/commands.tsx, shell/components/App/modals/highlight-tool.tsx).
 
-### Engine has it, no native UI (8)
+### Engine has it, no native UI (6)
 
 - **Connection record shape (the saved profile).** Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.
   - Native: Native code still reads the inherited block: src/features/runtime/project/layout.tsx:59-61 builds the endpoint from connection.authentication.protocol + hostname; src/features/runtime/connections/connections-view.tsx:19 endpointOf does the same; src/features/create-connection/index.tsx:454-463 stores the control-plane token in authentication.token; src/components/ActionBar/served-connection.ts:26-53 writes authentication on every serve. Engine side needs nothing: rrd_connect takes {endpoint, instance, credential_path}.
@@ -1137,15 +1143,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Instance-managed connections (instance.json).** Docker build fetches /instance.json, validates it (ids unique), creates/updates managed connections (name, protocol, hostname, auth mode, ns/db, username/password, default ns/db), marks them LOCAL and non-editable, removes ones no longer listed, shows an error toast on a bad file.
   - Native: No native equivalent file. Public handshake works in a browser (src/rrflow/runtime.ts RrdRuntimeClient, page fetch), authenticated views do not (session.tsx:120-130).
   - Gap: UI: re-author the schema as RRD (id, name, endpoint, expected instance, labels) and applyInstanceConfig onto the new model; passwords in the file have no RRD meaning. Engine: none. Note a hosted (non-desktop) Connectome can only show the handshake, catalogue and API reference.
-- **File-backed query tabs.** Open a query file from the OS or File > Open: a tab of type 'file' whose text is the file; edits write back; re-opening focuses the existing tab; 'Open in explorer'; size-limit error toast; allowed-file list pruned on start; files are excluded from config backups.
-  - Native: The Tauri commands are still registered (main.rs generate_handler, per the surface reference) but nothing under src/features/runtime calls them; queryOpenRequest uses getConnection(), which returns nothing on /runtime routes (src/shared/util/connection/connection.tsx:13-27), so opening a file there shows 'Connection required'.
-  - Gap: UI: wire file tabs into the native Query lab (open, save back, reveal) and make the OS open-resource handler target the open project. Engine: none.
 - **Config migrations and version guard.** configVersion 2; v1 to v2 converts the old connection block; fills missing accessFields, resultFormat, diagram options, query type, diagnostics settings; a config written by a newer app shows a blocking 'Incompatible configuration' modal with Restore backup (if a versioned backup exists) and relaunch.
   - Native: Guard and backup are native-neutral and kept: downgrade.tsx, src-tauri/src/config.rs:60-82, backup written by src/hooks/app/updater.tsx:40. Every migration step in migrator.tsx is about the inherited shape.
   - Gap: UI: replace migrator.tsx with the one conversion the RRD-only model needs (old runtime profile to endpoint/controlToken) or none, by owner decision; bump CONFIG_VERSION so an older build shows the guard instead of misreading the new file; keep downgrade modal. ManageData restore also calls applyMigrations (ManageData.tsx:67).
-- **Sidebar appearance and per-view hiding.** Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).
-  - Native: The app sidebar and its modes still wrap native routes (screens/index.tsx:24-57). The native area rail and tabs (shell.tsx) have no hide/reorder setting and ignore sidebarViews.
-  - Gap: UI: sidebarViews is keyed by ViewPage; re-author it over generated area/tab paths so a user can hide native areas or tabs, or state that hiding is dropped. Engine: none.
 - **Connection diagnostics preferences.** Record diagnostics on/off and history size (default 300) for client RPC events; 'View connection diagnostics' command with JSON export.
   - Native: Native errors surface per call (RrdCommandError {message, retryable, query}) and the handshake error text (layout.tsx:313-329); there is no recorded request log. Engine audit (rrd_audit, activity/audit route) records operations server-side.
   - Gap: UI/native client: an optional client-side request log (operation id, duration, outcome) with size cap and export, or point the user at Activity > Audit. Remove the two settings and the Diagnostic type import with the inherited connection layer. Engine: none.
@@ -1162,8 +1162,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Engine has a GraphQL lowering library (compute/rrd-query/src/graphql/) not wired to any route; the graphql surface is Unavailable for every capability (capabilities.rs).
   - Gap: Engine: a catalogue operation that runs lowered GraphQL (one root field; no mutations, fragments, arguments). UI: native GraphQL lab after that. The inherited view is already off by default in every environment (feature-flags.tsx:71,86,100).
 - **Schema value-kind and table-type catalogues.** RRFLOW_KINDS (any, array, bool, datetime, decimal, duration, float, int, number, object, string, record, geometry) for field typing in the import modal; GEOMETRY_TYPES; SCHEMA_MODES (schemaless/schemafull) in the table modal; TABLE_VARIANT_ICONS (normal, relation, view); TableType ANY/NORMAL/RELATION.
-  - Native: Native value model: src/rrflow/model.ts VALUE_TYPES = null,bool,integer,unsigned,decimal,string,digest,list,map; table mode strict|schemaless and 15 logical models in DataTableSchema (shown read-only by features/runtime/models/models-tab.tsx and tables/tables-view.tsx via rrd_schema).
-  - Gap: Engine: no float, datetime, duration, uuid, bytes, record-link or geometry property types (time is u64; geometry only through put_geo), no 'any' or union kinds, no table views beyond the materialized_view index kind. UI: authored catalogue from the engine's own lists (value types, logical models, strict/schemaless, model icons) and a schema editor through previewChange put_schema, which has no caller today. GEOMETRY_TYPES has no consumer.
+  - Native: Native value model: src/rrflow/model.ts VALUE_TYPES = null,bool,integer,unsigned,decimal,string,digest,list,map; the designer's own catalogues FIELD_TYPES and TABLE_MODELS (src/features/runtime/designer/program.ts) for TABLE statements; table mode strict|schemaless and the engine's logical models shown by src/features/runtime/models/table-detail.tsx and the model icons in src/components/TablesPane/entries.ts.
+  - Gap: Engine: no float, datetime, duration, uuid, bytes, record-link or geometry property types (time is u64; geometry only through put_geo), no 'any' or union kinds, no table views beyond the materialized_view index kind.
 - **Inherited schema type model.** Types describing what the UI knows about a database: ConnectionSchema (root/namespace/database), tables with permissions, kind, view, changefeed; fields with flex, readonly, kind, value, assert, default, permissions; indexes; events (when/then); users with roles and durations; access methods (JWT/RECORD, signin/signup); params; functions; ML models; createConnectionSchema; store slot connectionSchema.
   - Native: Native types: RrdSchemaView / RrdTableView / RrdModelView in src/rrflow/session.ts and DataSchemaRegistry / DataTableSchema in src/rrflow/model.ts (properties {value_type, required}, unique_properties, relation from/to kinds, unique_pair, max_outgoing/incoming, event subject rules).
   - Gap: Engine has no per-table or per-field permissions, defaults, computed values, assertions, readonly/flex flags, DEFINE EVENT triggers, named users/access methods, params or public functions (functions and security administration are engine-only). Each is owned by its view's audit; this type block can be removed only when those views are. UI: nothing new here beyond using the native types.
@@ -1179,7 +1179,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Value model and query utilities
 
-### Native (17)
+### Native (18)
 
 - **Typed cell rendering: null / undefined / bool / number / string.** In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.
   - Native: src/components/DataTable/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.
@@ -1203,6 +1203,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Data table: row selection, select-all, context menu, active row, click to inspect.** Optional checkbox per row and a header checkbox with indeterminate state (select all on page); right-click a row fires a context menu (explorer supplies copy id / copy as JSON / delete etc.); the active record's row is highlighted; clicking any cell of a row with an id opens that record in the Inspector.
   - Native: src/components/DataTable/index.tsx: a checkbox per row and a header checkbox with its indeterminate state, a context menu per row, and a click that opens the row's record in the inspector. The Explorer (src/features/explorer/components/ExplorerPane.tsx) uses all of them: inspect, edit, duplicate, copy record ID, copy as JSON, query this record and retire from the row menu, and retiring the selected records through a previewed change.
   - Gap: None. Hard delete does not exist: a retire at valid time replaces DELETE, and earlier versions stay in history.
+- **Format a value as the inherited query language or JSON (result format toggle, copy, id text).** Every result view, the inspector body, 'copy as JSON', 'copy id', record-id labels and variable normalisation format a decoded value either as the inherited query language literal text or as JSON, compact or pretty. The per-query 'resultFormat' (json | sql) setting and the defaultResultFormat preference select which.
+  - Native: Values reach the client typed and are formatted as JSON with exact integers (src/rrflow/client/query-values.ts plainValue, plainRow): the Query view's Combined and Individual modes, the Explorer's 'Copy as JSON' and 'Copy record ID' (src/features/explorer/hooks/useRecordActions.tsx), and the result export (src/features/query/services/export.ts). Record ids read kind:id everywhere (src/rrflow/model.ts referenceKey).
+  - Gap: None. rrflowQL has no literal text for list and map values, so there is no rrflowQL rendering to toggle to.
 - **Validate a WHERE filter before applying it.** The explorer's filter box is validated as a WHERE clause as the user types; an invalid filter is flagged and not sent.
   - Native: The Explorer's filter box (src/features/explorer/components/ExplorerPane.tsx) sends the clause as the read's WHERE after a 500 ms pause; the engine checks it, and a refused filter turns the box red and shows the engine's reason instead of rows.
   - Gap: None in the client. What a filter can say is the engine's WHERE grammar.
@@ -1270,11 +1273,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx).
   - Gap: UI: KEYWORDS in src/editor/rrflowql/engine/classify.ts omits words the engine's parser reads (rrflow/ql/src: BEGIN, MUTATE, COMMIT, CANCEL, TABLE, DROP, SELECT, NEAREST, FUSE, RRF, GROUP and others), so transaction programs and schema statements draw them as plain words. Several are contextual (GROUP, MAX, TO, OPEN can be property names), so they need a context-aware classifier, not a longer list.
 
-### Engine has it, no native UI (7)
+### Engine has it, no native UI (6)
 
-- **Format a value as the inherited query language or JSON (result format toggle, copy, id text).** Every result view, the inspector body, 'copy as JSON', 'copy id', record-id labels and variable normalisation format a decoded value either as the inherited query language literal text or as JSON, compact or pretty. The per-query 'resultFormat' (json | sql) setting and the defaultResultFormat preference select which.
-  - Native: src/rrflow/model.ts display()/plain(): one fixed plain-text form (checked against the engine by scripts/check-value-model.mjs and client/process/values.rs). No JSON/pretty formatter for QueryValue and no format toggle in src/features/runtime/query-lab/*. InspectorObject 'Raw' depth (components/inspector.tsx) JSON.stringifys the view object only.
-  - Gap: UI: no raw/JSON view of a query result, no result-format toggle, no copy-row-as-JSON, no copy-result. Author in src/rrflow/model.ts: formatValue(QueryValue, {json, pretty}) with exact integers, and a 'Rows | JSON' switch plus copy in the native result pane. Client: rrd_query must return typed values (today display text only, cut at 2048 bytes, so JSON cannot be reconstructed). Engine: none.
 - **Parse value text into a typed value (variables, record bodies, geometry text, import 'any' columns).** Text typed by the user in the variables pane, GraphQL variables pane, record creator/inspector body, geography editor, embed URL 'variables' parameter and import 'any' columns is parsed as a the inherited query language value (objects, arrays, record ids, datetimes, durations, uuids, geometry, numbers). tryParseParams requires an object and silently falls back to {} with a log warning.
   - Native: src/rrflow/model.ts parseValue(type, text): typed scalar parse for null/bool/integer/unsigned/decimal/string/digest; throws 'a list/map is built item by item'. No UI caller (grep: model.ts is imported only for types by vectors/quantization-tab.tsx and by scripts/check-value-model.mjs).
   - Gap: UI: no native value editor. Need (a) a scalar field editor driven by the schema's property type using model.parseValue, (b) a list/map builder or a JSON-with-type-tags text editor that parses to QueryValue, (c) a parameters editor for queries. model.ts cannot parse a whole value from free text; author parseJsonValue(text, schema?) so a pasted JSON object becomes a QueryValue map (integers beyond 2^53 kept exact). Engine: no value-literal grammar and none needed if JSON is the text form.
