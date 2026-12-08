@@ -11,24 +11,20 @@ import {
 	ThemeIcon,
 	UnstyledButton,
 } from "@mantine/core";
-import { useQueryClient } from "@tanstack/react-query";
 import { PropsWithChildren, useRef } from "react";
-import { removeProject } from "~/components/ActionBar/project-actions";
-import { RemovalStatement } from "~/components/ActionBar/project-row";
+import {
+	duplicateConnection,
+	useConnectionRemoval,
+} from "~/components/ActionBar/connection-actions";
 import { Icon } from "~/components/Icon";
 import { Spacer } from "~/components/Spacer";
 import { useStable } from "~/hooks/state/stable";
 import { openConnectionEditModal } from "~/modals/edit-connection";
-import { useConfirmation } from "~/providers/Confirmation";
-import { connectionProject } from "~/rrflow/instances";
-import { projectRows, rowControls } from "~/rrflow/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
 import { Connection } from "~/shared/types";
-import { newId, ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
+import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
-import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
 
 export interface StartConnectionProps extends BoxProps {
 	connection: Connection;
@@ -41,7 +37,6 @@ export function StartConnection({
 	children,
 	...other
 }: PropsWithChildren<StartConnectionProps>) {
-	const { addConnection, removeConnection } = useConfigStore.getState();
 	const { hostname } = connection.authentication;
 
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -57,41 +52,19 @@ export function StartConnection({
 	});
 
 	const handleDuplicate = useStable(() => {
-		addConnection({
-			...connection,
-			id: newId(),
-		});
+		duplicateConnection(connection).catch((cause) =>
+			showErrorNotification({
+				title: `${connection.name} was not copied`,
+				content: describeRrdError(cause),
+			}),
+		);
 	});
 
-	const queryClient = useQueryClient();
-	// A project's connection is removed the way the project manager removes
-	// the project, with the same statement of what happens.
-	const project = connectionProject(connection);
-	const instances = useDatabaseStore((state) => state.instances);
-	const [row] = project ? projectRows([{ project, name: connection.name }], [], instances) : [];
-	// The same rule the manager's row applies: not while it is starting or stopping.
-	const removeBlocked = row && rowControls(row.instance, undefined, false).removeBlocked;
-
-	const handleDelete = useConfirmation({
-		title: row ? "Remove this project from Connectome?" : "Remove connection",
-		message: row ? (
-			<RemovalStatement row={row} />
-		) : (
-			"Are you sure you want to remove this connection?"
-		),
-		dismissText: row ? "Keep project" : undefined,
-		confirmText: row ? "Remove project" : undefined,
-		skippable: !row,
-		onConfirm() {
-			if (!row) return removeConnection(connection.id);
-			removeProject(row.project, queryClient).catch((cause) =>
-				showErrorNotification({
-					title: `${row.name} was not removed`,
-					content: describeRrdError(cause),
-				}),
-			);
-		},
-	});
+	const {
+		remove: handleDelete,
+		blocked: removeBlocked,
+		removesProject,
+	} = useConnectionRemoval(connection);
 
 	const labels = connection?.labels?.map((label, i) => (
 		<Badge
@@ -206,7 +179,9 @@ export function StartConnection({
 												disabled={removeBlocked !== undefined}
 												c="red"
 											>
-												{row ? "Remove project" : "Delete"}
+												{removesProject
+													? "Remove project"
+													: "Remove profile"}
 												{removeBlocked && (
 													<Text size="xs">{removeBlocked}</Text>
 												)}

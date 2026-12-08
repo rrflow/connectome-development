@@ -582,3 +582,72 @@ the export-request row re-read. Not native 229 to 228 of 348.
 
 Checks: the 46 `check` commands and `vite build` pass. Not run: the Tauri
 window (webkit2gtk is not installed here).
+
+## Increment 13, 2026-12-08: saved connections edited, copied and removed natively
+
+Before: a saved runtime profile could be set up only on the create page. The
+Edit connection modal still rendered the inherited address and sign-in
+components (WS, WSS, Memory, IndexedDB; Root, Namespace, Database, Record,
+Token), so the expected instance, SSH host, credential file and project
+folder could not be changed after creation. A pasted full address was not
+split, the plain-HTTP-only-to-loopback rule was stated in text and refused
+only when the project opened, and nothing asked the engine before Save.
+Duplicate copied the query history and saved nothing until the next
+debounced write; the Connections page had no edit, copy or remove.
+
+After:
+
+- `src/rrflow/client/runtime-profile.ts` (new, pure): the native client's own
+  rules before Save, mirrored from `src-tauri/src/rrd/transport.rs`
+  (`rrd_origin`) and `ssh_forward.rs` (`validate_host`,
+  `ForwardTarget::parse`): `splitEndpoint`, `endpointProblem`,
+  `isLoopbackHost`, `loopbackTls`, `sshProblem`, `profileProblems`,
+  `reachChanged`, `copyName`, `duplicateProfile`.
+- `src/components/ConnectionDetails/runtime.tsx` (new):
+  `RuntimeEndpointDetails`, shared by the create page and the edit modal:
+  HTTP on this machine / HTTPS, host with pasted-address splitting, inline
+  rule, an SSL notice with Switch to HTTP, a live probe 500 ms after typing
+  stops (`RrdRuntimeClient.handshake`: Reachable with instance, version and
+  protocol, or Not reachable / Refused with the engine's reason; no probe
+  and no SSH process for a profile with an SSH host), expected instance, SSH
+  host, credential file and project folder.
+- `src/modals/edit-connection.tsx`: re-authored to the RRD profile. Save is
+  disabled with each reason listed, is durable (put back if it cannot be
+  saved), and closes the native session open to the old engine when the
+  endpoint, expected instance or SSH host changed.
+- `src/components/ActionBar/connection-actions.tsx` (new):
+  `duplicateConnection` (new id, free name, empty history, saved at once),
+  `removeProfile` and `useConnectionRemoval` (the last profile of a project
+  Connectome manages removes the project with the manager's statement; any
+  other profile is removed alone after its own session closes).
+- `src/features/runtime/connections/connections-view.tsx`: a menu on every
+  row with Edit, Duplicate and Remove. `overview/content/connection.tsx`
+  uses the same actions. `create-connection/index.tsx` uses the shared
+  fields and `profileProblems`; its `isConnectionValid` fallback is gone.
+- Tests: `scripts/test-runtime-profile.mjs` (7; the SSH and endpoint cases
+  copy the native client's own Rust test cases), added to `check`.
+
+Live proof on two fresh instances, engine at `a724c89`
+(`rrd-proof/saved-connections`, 8 of 8): Connectome's
+own rules and its own `RrdRuntimeClient` handshake, bundled with esbuild,
+walked one profile through the edits the modal makes. The saved profile
+reached A; the endpoint edited to B while still expecting A was refused
+("RRD instance mismatch"); the expected instance edited to B reached B; a
+rename left the engine unchanged (`reachChanged` false); plain HTTP to
+another machine and an SSH host with a `localhost` endpoint were refused
+before Save; a port with no engine was not reachable; the duplicate got a new
+id and the name "Atlas renamed copy" and reached B.
+
+Not proven: the session close on Save, which needs the desktop app (Tauri;
+webkit2gtk is not installed here), and the modal and menus clicked in a
+browser (type-checked and built only).
+
+Ledger: Edit, duplicate and delete a saved connection, missing to native;
+SSL notice, missing to native; Edit a saved connection, Protocol selection
+and endpoint entry, and Live reachability probe, engine has it to native;
+Connection credential validation before save, Create a connection, and
+Protocol list and address field behaviour, partial to native. Not native 228
+to 220 of 348.
+
+Checks: the 47 `check` commands and `vite build` pass. Not run: the Tauri
+window.

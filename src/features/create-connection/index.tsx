@@ -21,12 +21,14 @@ import { adapter } from "~/adapter";
 import { AppLink } from "~/components/AppLink";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
+import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
 import { Icon } from "~/components/Icon";
 import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useLastSavepoint } from "~/hooks/connection/overview";
 import { useStable } from "~/hooks/state/stable";
+import { profileProblems } from "~/rrflow/client/runtime-profile";
 import {
 	iconChart,
 	iconChevronDown,
@@ -39,7 +41,6 @@ import {
 import { Template } from "~/shared/types";
 import { persistCurrentConfig } from "~/shared/util/config/config";
 import { createBaseConnection } from "~/shared/util/config/defaults";
-import { isConnectionValid } from "~/shared/util/connection/connection";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
 import { useConfigStore } from "~/shell/stores/config";
@@ -85,16 +86,8 @@ export function CreateConnectionPage() {
 			);
 		}
 
-		if (connection.target === "runtime" || connection.target === "diagnostics") {
-			return Boolean(
-				connection.name &&
-					connection.authentication.hostname &&
-					["http", "https"].includes(connection.authentication.protocol),
-			);
-		}
-
-		return connection.name && isConnectionValid(connection.authentication);
-	}, [connection.authentication, connection.name, connection.target]);
+		return profileProblems(connection).length === 0;
+	}, [connection]);
 
 	const handleCreate = useStable(async () => {
 		if (saving) return;
@@ -457,59 +450,10 @@ export function CreateConnectionPage() {
 							p="lg"
 							mt="md"
 						>
-							<Stack>
-								<SegmentedControl
-									value={connection.authentication.protocol}
-									onChange={(protocol) =>
-										setConnection((draft) => {
-											draft.authentication.protocol = protocol as
-												| "http"
-												| "https";
-										})
-									}
-									data={[
-										{ value: "http", label: "Local HTTP" },
-										{ value: "https", label: "Remote HTTPS" },
-									]}
-								/>
-								<TextInput
-									label="RRD HTTP host"
-									placeholder="localhost:9477"
-									value={connection.authentication.hostname}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.authentication.hostname = event.target.value;
-										})
-									}
-								/>
-								<Text fz="sm">
-									Plain HTTP is accepted only for loopback. Mesh and other remote
-									endpoints require HTTPS.
-								</Text>
-								<TextInput
-									label="Expected instance ID (optional)"
-									placeholder="rrflow-instance"
-									value={connection.runtimeInstance ?? ""}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.runtimeInstance = event.target.value || undefined;
-										})
-									}
-									description="Reject a reachable endpoint that identifies as another RRD instance."
-								/>
-								<TextInput
-									label="SSH host (optional)"
-									placeholder="devstation"
-									value={connection.runtimeSshHost ?? ""}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.runtimeSshHost =
-												event.target.value.trim() || undefined;
-										})
-									}
-									description="An SSH config host for an engine on another machine. The engine listens on 127.0.0.1 there; Connectome forwards the same port while the project is open. Needs the desktop app."
-								/>
-							</Stack>
+							<RuntimeEndpointDetails
+								value={connection}
+								onChange={setConnection}
+							/>
 						</Paper>
 					)}
 					<Box mt={24}>

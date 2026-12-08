@@ -2058,10 +2058,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Connection credential validation before save",
-			"status": "partial",
+			"status": "native",
 			"what": "'Save changes' in the connection editor is disabled until the connection is valid: protocol and mode set, hostname present (except memory/IndexedDB), username+password for root/namespace/database modes, namespace for namespace mode, namespace+database for database mode, token for token mode, access name for access mode.",
-			"native": "src/features/create-connection/index.tsx:82-100: runtime targets require name, host and http/https; control-plane requires name, host and token. src/features/runtime/session/session.tsx:231 disables 'Open session' until the handshake succeeded and a credential path is set; native side validates the file (client.rs read_credential: regular file, <=16 KiB, non-empty credential, canonical principal).",
-			"gap": "The inherited editor modal (edit-connection.tsx) still renders the the inherited client auth form for every connection, including runtime ones; it must be re-authored to the RRD-only model (endpoint, expected instance, SSH host, credential path) before ConnectionAuthDetails is removed.",
+			"native": "src/rrflow/client/runtime-profile.ts profileProblems applies the native client's own rules before Save (rrd_origin in src-tauri/src/rrd/transport.rs; validate_host and ForwardTarget::parse in ssh_forward.rs): name, http/https, host and port only, plain HTTP only to loopback, SSH alias form and the http://127.0.0.1:<port> endpoint SSH needs. Both the create page and the edit modal (src/modals/edit-connection.tsx) disable Save while any rule fails and name each one; the control-plane profile needs host and token. The credential file itself is checked by the native side when the session opens (client.rs read_credential). Live proof: rrd-proof/saved-connections (8 of 8 steps on two RRD instances).",
+			"gap": "None in the UI. The inherited ConnectionAuthDetails is no longer used by the edit modal.",
 			"dependsOn": "RRD-only connection model (listed as missing in the owner's paste).",
 			"inheritedPaths": [
 				"src/shared/util/connection/connection.tsx (isConnectionValid)",
@@ -3180,10 +3180,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Protocol selection and endpoint entry",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Select with grouped options Remote (HTTP, HTTPS, WS, WSS) and Local (Memory, IndexedDB); hostname field with per-protocol placeholder; pasting 'proto://host' splits it into protocol and host automatically; choosing Memory/IndexedDB forces authentication mode 'none' and disables the host field for Memory.",
-			"native": "src/features/create-connection/index.tsx: SegmentedControl 'Local HTTP' / 'Remote HTTPS', 'RRD HTTP host', 'Expected instance ID', 'SSH host'; parseRuntimeEndpoint only reads the ?runtime= query parameter. WebSocket is not a user choice: the native client opens /v1/ws itself for live streams (src-tauri/src/rrd/client/live.rs). Engine: websocket-connect GET /v1/ws.",
-			"gap": "UI: no paste-a-URL splitting in the host field; validation is name + host + http/https only (the loopback-only-for-http rule is stated in text and enforced later by the transport, not validated in the form). The native form exists only on the create page; the edit modal still renders the inherited address component with Memory/IndexedDB/WS options. Engine: none for http/https. Memory/IndexedDB are a separate item.",
+			"native": "src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails, used by the create page and the edit modal: HTTP on this machine / HTTPS; host field; a pasted full address (https://host:port/path) is split by splitEndpoint into protocol and host, and any path, query or fragment it carried is named as dropped; endpointProblem shows the native rule inline (plain HTTP only to localhost, 127.x or ::1). WebSocket is not a user choice: the native client opens /v1/ws itself for live streams.",
+			"gap": "None for HTTP/HTTPS. Memory and IndexedDB are a separate not-applicable item.",
 			"dependsOn": "RRD-only connection model; native edit-connection form",
 			"inheritedPaths": [
 				"src/components/ConnectionDetails/address.tsx",
@@ -3224,10 +3224,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Live reachability probe while typing the address",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "500 ms after the protocol/host changes, a throwaway client tries to connect; the field shows a spinner, then a green or red pulsing dot with tooltip 'endpoint is reachable / not reachable'. Not shown for Memory/IndexedDB.",
-			"native": "No probe in src/features/create-connection/index.tsx. The comment in address.tsx says 'sprint 009 D2 replaces it with RRFlow readiness'. After saving, connections-view.tsx shows Reachable / Not reachable / Refused per project. Engine: health-live, health-ready, capabilities-read (public); runtime.ts RrdRuntimeClient.handshake().",
-			"gap": "UI: add a debounced RrdRuntimeClient.handshake() probe to the native endpoint field, showing reachable / refused / wrong instance and the engine's identity before Save. Must not start an SSH process for a typed SSH host without an explicit action. Engine: none.",
+			"native": "src/components/ConnectionDetails/runtime.tsx: 500 ms after the protocol, host or expected instance stops changing, RrdRuntimeClient.handshake() (health-live, health-ready, capabilities-read) runs against the typed address and the form shows Reachable with the engine's instance id, implementation, version and protocol, or Not reachable / Refused with the engine's own reason (including an instance mismatch). A profile with an SSH host is not probed while typing, so typing starts no SSH process; it is asked when the project opens.",
+			"gap": "None.",
 			"dependsOn": "Native connection form",
 			"inheritedPaths": [
 				"src/components/ConnectionDetails/address.tsx",
@@ -3238,10 +3238,10 @@
 		{
 			"area": "connection-layer",
 			"name": "SSL notice for a secure protocol on localhost",
-			"status": "missing",
+			"status": "native",
 			"what": "When the host is local and the protocol is HTTPS/WSS, an orange alert explains SSL may not be configured and a button switches to HTTP/WS in one click.",
-			"native": "src/features/create-connection/index.tsx: static text 'Plain HTTP is accepted only for loopback. Mesh and other remote endpoints require HTTPS.' with the Local HTTP / Remote HTTPS toggle defaulting to http on localhost:9477; the rule is enforced natively (transport.rs per the supplied reference).",
-			"gap": "UI: no conditional hint when someone picks HTTPS for a loopback host or HTTP for a remote host; add inline validation. Engine: none.",
+			"native": "src/components/ConnectionDetails/runtime.tsx: loopbackTls (src/rrflow/client/runtime-profile.ts) shows an orange 'HTTPS on this machine' alert with a 'Switch to HTTP' button when HTTPS is chosen for localhost, 127.x or ::1; HTTP to any other host is refused inline with the native rule.",
+			"gap": "None.",
 			"dependsOn": "Native connection form",
 			"inheritedPaths": ["src/components/ConnectionDetails/address.tsx"],
 			"skeptic": "create-connection/index.tsx shows one unconditional sentence ('Plain HTTP is accepted only for loopback. Mesh and other remote endpoints require HTTPS.'). Nothing detects a local host with HTTPS selected and nothing offers a one-click switch beyond the ordinary toggle. The sentence also disagrees with the native client: client.rs loopback_candidates refuses every non-loopback or https endpoint for an authenticated session, so choosing Remote HTTPS leads to a session refusal the form does not warn about."
@@ -3469,10 +3469,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Edit, duplicate and delete a saved connection",
-			"status": "missing",
+			"status": "native",
 			"what": "'Edit connection' (status menu, overview card menu) opens a modal with icon picker, name, address, authentication and labels, validates before Save, and reopens the connection if it is the active one. Overview card also offers duplicate and remove (with confirmation).",
-			"native": "Native fields are editable only at creation: src/features/create-connection/index.tsx (runtimeInstance, runtimeSshHost); the credential path only in session.tsx. grep shows runtimeInstance/runtimeSshHost are written nowhere else. edit-connection.tsx still renders the inherited address and authentication components for every connection, runtime ones included. No engine operation is involved.",
-			"gap": "UI: author a native edit form for a runtime profile (name, icon, labels, endpoint, expected instance, SSH host, credential file, project folder) that refetches the handshake and closes the old session on save. This is the 'editable runtime profiles' gap the skeptic confirmed. Duplicate currently copies lastNamespace/lastDatabase fields that the RRD-only model drops. Engine: none.",
+			"native": "Edit: src/modals/edit-connection.tsx is re-authored to the RRD profile: name and icon, engine (RuntimeEndpointDetails: endpoint, expected instance, SSH host, credential file, project folder, live probe), labels; control-plane profiles get host and token. Save is durable (persistCurrentConfig, the change is put back if it cannot be saved) and, when the endpoint, expected instance or SSH host changed (reachChanged), closes the native session that was open to the old engine; the project layout's handshake key then names the new engine. Duplicate and remove: src/components/ActionBar/connection-actions.tsx duplicateConnection (new id, 'Name copy' / 'Name copy 2', empty query history, saved at once) and useConnectionRemoval (the last profile of a project Connectome manages removes the project with the manager's statement; any other profile is removed alone after its own session is closed). Offered from the overview card menu and from a new menu on every row of the Connections page (src/features/runtime/connections/connections-view.tsx). Live proof: rrd-proof/saved-connections (8 of 8 steps on two RRD instances).",
+			"gap": "Not proven live: the session close on Save needs the desktop app (Tauri), which this environment cannot build without installing webkit2gtk; the modal itself was type-checked and built, not clicked in a browser.",
 			"dependsOn": "RRD-only connection model; removal of ConnectionAuthDetails",
 			"inheritedPaths": [
 				"src/modals/edit-connection.tsx",
@@ -3893,10 +3893,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Create a connection",
-			"status": "partial",
+			"status": "native",
 			"what": "Page /connections/create: pick RRD runtime or Enterprise control plane; name + icon; Local HTTP / Remote HTTPS; host; optional expected instance id; optional SSH host; labels; control-plane host + token (password field); Apply template menu (served engram, saved templates, Manage templates); ?runtime=<url> prefill; validity check disables Save; durable save (persistCurrentConfig) with error alert; navigates to the right route per target; Back to last savepoint.",
-			"native": "src/features/create-connection/index.tsx (CreateConnectionPage) already targets RRD only: setTarget lines 122-144, runtime validity lines 91-97, SSH host lines 511-522; opens /runtime/$id through useConnectionNavigator (src/hooks/app/routing.ts:116-119).",
-			"gap": "UI: values are written into the inherited Authentication block and the draft comes from createBaseConnection (creates a query tab, wss/root defaults). Rewire onto the RRD-only model; drop the isConnectionValid fallback; a pasted full URL is not split into protocol+host here (the inherited address field did that). Engine: none.",
+			"native": "src/features/create-connection/index.tsx (CreateConnectionPage) targets RRD only and now uses RuntimeEndpointDetails: pasted address splitting, inline native endpoint and SSH rules, SSL notice, the live probe, plus credential file and project folder; Save is enabled only when profileProblems is empty (the inherited isConnectionValid fallback is gone from this page); durable save; navigates per target.",
+			"gap": "The saved record still carries the inherited Authentication block; that is the separate 'Connection record shape' item.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/features/create-connection/index.tsx",
@@ -3908,10 +3908,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Edit a saved connection",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Overview card menu > Edit connection opens a modal: name, icon, protocol + address, authentication, labels; Save disabled until valid; reopens the connection when it is the active one.",
-			"native": "Only the credential path is editable natively: src/features/runtime/session/session.tsx:210-229 (TextInput + Browse). No native editor for endpoint, expected instance, SSH host or project directory after creation. Engine/native client accept all of them (rrd_connect, RrdRuntimeClient(endpoint, expectedInstance, sshHost)).",
-			"gap": "UI: author a runtime-profile editor (name, icon, labels, endpoint http/https + host, expected instance, SSH host, credential file, project directory, control-plane host + token). Today a runtime connection opened in this modal shows WS/WSS/Memory/IndexedDB and Root/Namespace/Database/Record/Token modes, and cannot change its instance or SSH host. This is the refuted 'editable runtime profiles' claim. Engine: none.",
+			"native": "src/modals/edit-connection.tsx: name, icon, labels, endpoint http/https + host, expected instance, SSH host, credential file, project folder for a runtime profile; host and token for a control-plane profile; Save disabled with each reason listed; a change of engine closes the old session. Live proof: rrd-proof/saved-connections (8 of 8 steps on two RRD instances).",
+			"gap": "Not proven live in the desktop app (see 'Edit, duplicate and delete a saved connection').",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/modals/edit-connection.tsx",
@@ -3996,10 +3996,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Protocol list and address field behaviour",
-			"status": "partial",
+			"status": "native",
 			"what": "Protocol select grouped Remote (HTTP, HTTPS, WS, WSS) and Local (Memory, IndexedDB); typing 'proto://host' splits it; Memory disables the host field; placeholder per protocol; live reachable/unreachable dot with spinner; localhost + secure protocol shows an SSL notice with a 'Switch to HTTP/WS' button.",
-			"native": "Native has http/https only: src/features/create-connection/index.tsx:472-485; reachability exists after save in src/features/runtime/connections/connections-view.tsx:25-34 (RrdRuntimeClient.handshake). Engine public probe: health-live/health-ready/capabilities-read (Public).",
-			"gap": "UI: in the create/edit form add the live reachability and identity check (handshake: reachable, RRD v1, instance id) and URL paste splitting; replace the SSL notice with the real rule (plain http only to loopback). WS/WSS, Memory and IndexedDB choices are not applicable: the native client speaks HTTP and the engine has no in-browser deployment. Engine: none for the probe.",
+			"native": "src/components/ConnectionDetails/runtime.tsx: HTTP on this machine / HTTPS, pasted-address splitting, inline native rule, live reachability and identity probe with spinner, SSL notice with Switch to HTTP.",
+			"gap": "None. WS/WSS, Memory and IndexedDB are not applicable: the native client speaks HTTP and the engine has no in-browser deployment.",
 			"dependsOn": "Native connection editor.",
 			"inheritedPaths": [
 				"src/components/ConnectionDetails/address.tsx",
