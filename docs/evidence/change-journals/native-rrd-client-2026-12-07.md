@@ -1196,3 +1196,40 @@ designer test passed; `cargo clippy --all-targets -D warnings` and `cargo fmt
 
 Ledger: row 106 (table definition) to native; rows 335 and 340 no longer say
 the pin predates the language. Not native 178 to 177 of 348.
+
+## Increment 31: Connectome main merged in, its engine paging kept as the one path
+
+Connectome main moved from f5c45e58 to 40af1927 while this branch was open:
+#133 pages, orders and counts the Explorer's rows in the engine, #134 removes
+nine Documentation topics nothing rendered, #135 pins engine main 72630086
+(RRFlow #573) and rewrites the goldens. Merged with `git merge origin/main`
+(no rebase, no history rewrite); 18 files conflicted.
+
+What was kept, and why:
+
+- Explorer rows: main's version is the one implementation. It reads the count
+  and the page at one `known_at_cursor`, orders by type with `NULLS LAST`, and
+  sorts nothing on the client. This branch's client-side window and sort
+  (`windowStart`, `engineOrders`, `useTableCount`) are removed, not kept beside
+  it.
+- `services/row-query.ts` moved to `src/rrflow/client/row-query.ts`, where this
+  branch keeps engine-read code; `read-table.ts` now counts once
+  (`countTable` returns the total and its read point) and reads every page
+  through `tablePageQuery` at that point, so export, dump and Clear table read
+  one consistent table. Clear table keeps this branch's
+  `MAX_CHANGE_MUTATIONS` refusal; main's `CLEAR_LIMIT` is dropped.
+- Pin files, lockfiles and goldens: main's side, at 72630086.
+- Ledger: main's "removed on 2026-12-08" wording for the Documentation row;
+  three rows that named the old pin now name 72630086. Counts unchanged:
+  not native 177 of 348.
+
+Commands, at 72630086: engine built from a clone with
+`scripts/build_rrflow.py --profile dev`, receipt verified, staged as the
+sidecar and checked; `cargo test … process:: -- --ignored` 35 of 35 passed
+(451 s), the three goldens matching with no rewrite; `cargo test` 91 passed;
+`cargo clippy --all-targets -D warnings` and `cargo fmt --check` pass; 52
+checks pass (17 Explorer tests among them); `vite build` passes.
+
+Not run: Playwright browser smoke tests (no browsers can be downloaded here).
+Not pushed: GitHub write access to connectome-development is still not granted
+to this session.

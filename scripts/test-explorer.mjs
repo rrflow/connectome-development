@@ -12,6 +12,7 @@ import {
 	withLocation,
 } from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
+import { clampPage, pageCountOf } from "../src/components/Pagination/page.ts";
 import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
 import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
@@ -26,12 +27,11 @@ import {
 } from "../src/rrflow/client/mutations.ts";
 import { endpointQuery } from "../src/rrflow/client/references.ts";
 import {
-	engineOrders,
-	READ_LIMIT,
+	orderFields,
 	readCount,
 	tableCountQuery,
+	tablePageQuery,
 	tableRowsQuery,
-	windowStart,
 } from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
 
@@ -241,27 +241,78 @@ test("the reads name the table, the filter, the limit and the endpoint", () => {
 		tableRowsQuery("record", "document", ' title = "Ada" ', 10, 5),
 		'FROM record:document AT VALID 5 KNOWN HEAD WHERE title = "Ada" PROJECT * LIMIT 10',
 	);
-	assert.match(tableRowsQuery("relation", "links_to"), new RegExp(`LIMIT ${READ_LIMIT}$`));
 	assert.equal(
 		endpointQuery("links_to", "to", { family: "record", kind: "document", id: "a1" }, 50, 7),
 		'FROM relation:links_to AT VALID 7 KNOWN HEAD WHERE to_kind = "document" AND to_id = "a1" PROJECT * LIMIT 50',
 	);
 });
 
-test("a sort the engine can apply is part of the read", () => {
+test("the engine counts a table's rows and reads one ordered page of them at one point", () => {
+	const at = { validAt: 5, knownAt: 42 };
 	assert.equal(
-		tableRowsQuery("record", "note", "", 10, 5, { field: "title", descending: true }),
-		"FROM record:note AT VALID 5 KNOWN HEAD PROJECT * ORDER BY title DESC LIMIT 10",
+		tableCountQuery("record", "document", ' group = "one" OR title = "Ada" ', {
+			validAt: 5,
+			knownAt: "HEAD",
+		}),
+		'FROM record:document AT VALID 5 KNOWN HEAD WHERE group = "one" OR title = "Ada" PROJECT COUNT(*)',
 	);
 	assert.equal(
-		tableRowsQuery("record", "note", "", 10, 5, { field: "id", descending: false }),
-		"FROM record:note AT VALID 5 KNOWN HEAD PROJECT * ORDER BY id LIMIT 10",
+		tablePageQuery("record", "document", "", { order: null, limit: 25, offset: 50 }, at),
+		"FROM record:document AT VALID 5 KNOWN 42 PROJECT * LIMIT 25 OFFSET 50",
 	);
-	const builtIn = ["id", "kind", "valid_from", "valid_to"];
-	assert.equal(engineOrders("valid_from", builtIn, {}), true);
-	assert.equal(engineOrders("title", builtIn, { title: {} }), true);
-	assert.equal(engineOrders("loose", builtIn, { title: {} }), false);
-	assert.equal(engineOrders("bad name", builtIn, { "bad name": {} }), false);
+	// Missing values stay last in either direction, as the Explorer always showed them.
+	assert.equal(
+		tablePageQuery(
+			"relation",
+			"links_to",
+			"weight > 1",
+			{ order: { fields: ["from_kind", "from_id"], descending: true }, limit: 10, offset: 0 },
+			at,
+		),
+		"FROM relation:links_to AT VALID 5 KNOWN 42 WHERE weight > 1 PROJECT * ORDER BY from_kind DESC NULLS LAST, from_id DESC NULLS LAST LIMIT 10 OFFSET 0",
+	);
+	assert.equal(
+		tablePageQuery(
+			"record",
+			"document",
+			"",
+			{ order: { fields: ["title"], descending: false }, limit: 10, offset: 10 },
+			at,
+		),
+		"FROM record:document AT VALID 5 KNOWN 42 PROJECT * ORDER BY title ASC LIMIT 10 OFFSET 10",
+	);
+});
+
+test("a page is never below the first, so a read never starts at a negative offset", () => {
+	// Before its count arrives a table has no rows; page one must stay page one,
+	// or the first read asks the engine for OFFSET -25 and is refused.
+	assert.equal(pageCountOf(0, 25), 1);
+	assert.equal(clampPage(1, pageCountOf(0, 25)), 1);
+	assert.equal(clampPage(0, pageCountOf(8, 25)), 1);
+	assert.equal(clampPage(Number.NaN, pageCountOf(8, 25)), 1);
+	assert.equal(pageCountOf(26, 25), 2);
+	assert.equal(clampPage(5, pageCountOf(26, 25)), 2);
+	for (const total of [0, 1, 25, 26]) {
+		const page = clampPage(1, pageCountOf(total, 25));
+		assert.ok((page - 1) * 25 >= 0, `offset for ${total} rows`);
+	}
+});
+
+test("a column is ordered by the engine fields behind it, when the engine can order them", () => {
+	const declared = { title: "string", rank: "unsigned", score: "decimal", tags: "list" };
+	assert.deepEqual(orderFields("title", "record", declared), ["title"]);
+	assert.deepEqual(orderFields("rank", "record", declared), ["rank"]);
+	assert.deepEqual(orderFields("id", "record", declared), ["id"]);
+	assert.deepEqual(orderFields("valid_from", "record", declared), ["valid_from"]);
+	// A decimal is text to the engine and a list has no order; neither is offered.
+	assert.equal(orderFields("score", "record", declared), null);
+	assert.equal(orderFields("tags", "record", declared), null);
+	// A property the schema does not declare has no type to order by.
+	assert.equal(orderFields("note", "record", declared), null);
+	assert.deepEqual(orderFields("from", "relation", {}), ["from_kind", "from_id"]);
+	assert.deepEqual(orderFields("subject", "event", {}), ["subject_kind", "subject_id"]);
+	assert.deepEqual(orderFields("id", "event", {}), ["cursor"]);
+	assert.equal(orderFields("location", "geo", {}), null);
 });
 
 test("a point reads in degrees, minutes and seconds, whole numbers included", () => {
@@ -273,30 +324,6 @@ test("a point reads in degrees, minutes and seconds, whole numbers included", ()
 	assert.equal(degreesText({ latitude: 0, longitude: 0 }), "0° N, 0° E (Null Island)");
 });
 
-// The reads below are the ones a live RRD (engine a724c89) answered on
-// 2026-12-08: 2,500 rows counted, 1,250 counted under a filter, and each
-// window of 1,000 read in order with OFFSET.
-test("a table is counted with COUNT(*) and read in OFFSET windows", () => {
-	const at = 1796690922422;
-	assert.equal(
-		tableCountQuery("record", "item", "", at),
-		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT COUNT(*)",
-	);
-	assert.equal(
-		tableCountQuery("record", "item", ' tag = "odd" ', at),
-		'FROM record:item AT VALID 1796690922422 KNOWN HEAD WHERE tag = "odd" PROJECT COUNT(*)',
-	);
-	assert.equal(
-		tableRowsQuery("record", "item", "", 1000, at, { field: "n", descending: false }, 1000),
-		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT * ORDER BY n LIMIT 1000 OFFSET 1000",
-	);
-	assert.equal(
-		tableRowsQuery("record", "item", "", 5, at, { field: "n", descending: true }, 2497),
-		"FROM record:item AT VALID 1796690922422 KNOWN HEAD PROJECT * ORDER BY n DESC LIMIT 5 OFFSET 2497",
-	);
-	assert.doesNotMatch(tableRowsQuery("record", "item", "", 10, at, undefined, 0), /OFFSET/);
-});
-
 test("the count is read from the engine's typed total, never guessed", () => {
 	const view = (rows) => ({ rows });
 	const total = (type, value) => [row("aggregate:all", { count: { type, value } })];
@@ -305,16 +332,6 @@ test("the count is read from the engine's typed total, never guessed", () => {
 	assert.equal(readCount(view(total("string", "2500"))), undefined);
 	assert.equal(readCount(view(total("unsigned", "99999999999999999999"))), undefined);
 	assert.equal(readCount(view([])), undefined);
-});
-
-test("every page size lands inside one window", () => {
-	assert.equal(windowStart(0), 0);
-	assert.equal(windowStart(999), 0);
-	assert.equal(windowStart(1000), 1000);
-	assert.equal(windowStart(2475), 2000);
-	for (const size of [10, 25, 50, 100]) {
-		assert.equal(READ_LIMIT % size, 0, `page size ${size} divides the window`);
-	}
 });
 
 // A row exactly as the live RRD returned it on 2026-12-08 (record:item).

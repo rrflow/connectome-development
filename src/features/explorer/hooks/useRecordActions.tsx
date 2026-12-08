@@ -107,21 +107,20 @@ export function useRecordActions() {
 			return;
 		}
 		try {
-			const now = Date.now();
-			const total = await countTable(client, source, table.name, now);
-			if (total === undefined) {
+			const counted = await countTable(client, source, table.name, Date.now());
+			if (counted === undefined) {
 				change.fail(
 					`The engine did not count ${table.name}, so it cannot be cleared here.`,
 				);
 				return;
 			}
-			if (total > MAX_CHANGE_MUTATIONS) {
+			if (counted.total > MAX_CHANGE_MUTATIONS) {
 				change.fail(
-					`${table.name} holds ${total} records. One change retires at most ${MAX_CHANGE_MUTATIONS}, and the engine has no retire-by-table, so it cannot be cleared here.`,
+					`${table.name} holds ${counted.total} records. One change retires at most ${MAX_CHANGE_MUTATIONS}, and the engine has no retire-by-table, so it cannot be cleared here.`,
 				);
 				return;
 			}
-			const rows = await readTable(client, source, table.name, total, now);
+			const rows = await readTable(client, source, table.name, counted);
 			retireRows(table, rows, what);
 		} catch (failure) {
 			change.fail(failure instanceof Error ? failure.message : String(failure));

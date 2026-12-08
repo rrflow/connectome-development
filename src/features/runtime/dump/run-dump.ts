@@ -62,10 +62,12 @@ export async function exportDatabase(
 		const source = rowSource(table.model) as string;
 		const counted = await countTable(client, source, table.name, now);
 		if (counted === undefined) throw new Error(`The engine did not count ${table.name}.`);
-		const read = await readTable(client, source, table.name, counted, now, (done) =>
+		const read = await readTable(client, source, table.name, counted, (done) =>
 			progress(table.name, done),
 		);
-		if (read.length !== counted) short.push({ table: table.name, counted, read: read.length });
+		if (read.length !== counted.total) {
+			short.push({ table: table.name, counted: counted.total, read: read.length });
+		}
 		rows.push(...read.map((row) => dumpRow(row, table.name, table.family)));
 		tables.push({ ...table, rows: read.length });
 	}

@@ -1,24 +1,31 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { RrdQueryView } from "~/rrflow/client/query-views";
 import {
-	READ_LIMIT,
-	type RowOrder,
+	type RowPage,
 	readCount,
 	tableCountQuery,
-	tableRowsQuery,
+	tablePageQuery,
 } from "~/rrflow/client/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
+export interface TableRows {
+	/** How many rows the filter admits now. */
+	total: number;
+	/** One page of them, read at the cursor the count was read at. */
+	view: RrdQueryView;
+}
+
 /**
- * One window of the rows the engine holds now for one table: up to
- * READ_LIMIT rows from `offset`, narrowed by a WHERE filter and, when `order`
- * is given, read in that order.
+ * One page of the rows the engine holds now for a table, narrowed by a WHERE
+ * filter and ordered by the engine, with how many rows the filter admits. The
+ * count is read first at the newest state, and the page at the same valid time
+ * and cursor, so the total and the page always agree.
  */
 export function useTableRows(
 	source: string | undefined,
 	table: string,
 	filter: string,
-	order?: RowOrder,
-	offset = 0,
+	page: RowPage,
 ) {
 	const { client, sessionKey } = useExplorerWorkspace();
 	return useQuery({
@@ -28,40 +35,29 @@ export function useTableRows(
 			source,
 			table,
 			filter,
-			order?.field,
-			order?.descending,
-			offset,
+			page.order?.fields.join(","),
+			page.order?.descending,
+			page.limit,
+			page.offset,
 		],
 		enabled: source !== undefined,
 		placeholderData: keepPreviousData,
 		retry: false,
-		queryFn: () => {
+		queryFn: async (): Promise<TableRows> => {
 			if (!source) throw new Error(`${table} has no row source`);
-			return client.query(
-				tableRowsQuery(source, table, filter, READ_LIMIT, Date.now(), order, offset),
+			const validAt = Date.now();
+			const counted = await client.query(
+				tableCountQuery(source, table, filter, { validAt, knownAt: "HEAD" }),
 			);
-		},
-	});
-}
-
-/**
- * How many current rows the table holds that the filter admits, counted by
- * the engine with COUNT(*). Undefined until the count arrives or when the
- * engine refuses it; the Explorer then pages over the rows it has read.
- */
-export function useTableCount(source: string | undefined, table: string, filter: string) {
-	const { client, sessionKey } = useExplorerWorkspace();
-	return useQuery({
-		queryKey: ["explorer-count", sessionKey, source, table, filter],
-		enabled: source !== undefined,
-		placeholderData: keepPreviousData,
-		retry: false,
-		queryFn: async () => {
-			if (!source) throw new Error(`${table} has no row source`);
-			const view = await client.query(tableCountQuery(source, table, filter));
-			const count = readCount(view);
-			if (count === undefined) throw new Error(`The engine returned no count for ${table}`);
-			return count;
+			const total = readCount(counted);
+			if (total === undefined) throw new Error(`The engine returned no count for ${table}`);
+			const view = await client.query(
+				tablePageQuery(source, table, filter, page, {
+					validAt,
+					knownAt: counted.known_at_cursor,
+				}),
+			);
+			return { total, view };
 		},
 	});
 }

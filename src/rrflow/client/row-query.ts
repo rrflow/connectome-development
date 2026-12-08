@@ -1,9 +1,10 @@
 import type { RrdQueryView } from "./query-views.ts";
 
 /**
- * The rrflowQL source that reads the rows of each table model, and the read
- * the Explorer runs for a table. The engine still parses, authorizes and
- * budgets every query.
+ * The rrflowQL source that reads the rows of each table model, and the reads
+ * the Explorer runs for a table: how many rows its filter admits, and one page
+ * of them in an order. The engine parses, authorizes, budgets, filters, orders,
+ * pages and counts every one of them.
  */
 const ROW_SOURCES: Record<string, string> = {
 	document: "record",
@@ -22,18 +23,43 @@ const ROW_SOURCES: Record<string, string> = {
 /** Sources the schema must register on a table before its rows can be read. */
 const REGISTERED_SOURCES = new Set(["record", "relation", "event"]);
 
-/**
- * Most rows one read holds. The Explorer reads a table in windows of this
- * many rows with OFFSET and counts the whole table with COUNT(*), so every
- * row is reachable. A sort on a column the engine can order is part of the
- * read (ORDER BY), so the windows follow that order; any other sort orders the
- * rows of the current window only. Every page size divides this, so a page
- * never spans two windows.
- */
-export const READ_LIMIT = 1000;
-
 /** A name the query grammar accepts unquoted. */
 const QUERYABLE_NAME = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+
+/**
+ * The engine fields each source gives every row whose values it can order:
+ * one bool, integer, unsigned, string or digest type each.
+ */
+const ORDERED_BUILTINS: Record<string, string[]> = {
+	record: ["id", "valid_from", "valid_to"],
+	relation: ["id", "from_kind", "from_id", "to_kind", "to_id", "valid_from", "valid_to"],
+	event: ["cursor", "at", "actor", "subject_kind", "subject_id"],
+	geo: ["id", "subject_kind", "subject_id", "field", "valid_from", "valid_to", "geometry_kind"],
+};
+
+/** Columns the table shows joined from several engine fields, ordered by those fields. */
+const JOINED_COLUMNS: Record<string, string[]> = {
+	from: ["from_kind", "from_id"],
+	to: ["to_kind", "to_id"],
+	subject: ["subject_kind", "subject_id"],
+};
+
+/** Value types the engine orders. A decimal is text to it, so it is not one of them. */
+const ORDERED_TYPES = new Set(["bool", "integer", "unsigned", "string", "digest"]);
+
+/** One read point: a count and every page of it read the same rows. */
+export interface ReadPoint {
+	validAt: number;
+	/** The engine cursor the read sees; `HEAD` is the newest committed state. */
+	knownAt: number | "HEAD";
+}
+
+export interface RowPage {
+	/** Engine fields to order by, then by identity; none keeps identity order. */
+	order: { fields: string[]; descending: boolean } | null;
+	limit: number;
+	offset: number;
+}
 
 export function rowSource(model: string): string | undefined {
 	return ROW_SOURCES[model];
@@ -49,36 +75,70 @@ export function isQueryableName(name: string): boolean {
 }
 
 /**
- * A table's current rows, at the newest committed state, narrowed by a
- * `filter` written as rrflowQL's WHERE condition.
+ * The engine fields that order the Explorer by `column`, or null when the
+ * engine cannot order it. `declared` maps each declared property to its value
+ * type; a property the schema does not declare has no type to order by. The
+ * `id` column of an event is its cursor.
  */
-export function tableRowsQuery(
+export function orderFields(
+	column: string,
+	source: string,
+	declared: Record<string, string>,
+): string[] | null {
+	const builtins = ORDERED_BUILTINS[source] ?? [];
+	if (column === "id" && source === "event") return ["cursor"];
+	const joined = JOINED_COLUMNS[column];
+	if (joined) return joined.every((field) => builtins.includes(field)) ? joined : null;
+	if (builtins.includes(column)) return [column];
+	return ORDERED_TYPES.has(declared[column] ?? "") ? [column] : null;
+}
+
+const where = (filter: string) => (filter.trim() ? ` WHERE ${filter.trim()}` : "");
+
+/** How many of a table's rows a `filter`, written as rrflowQL's WHERE condition, admits. */
+export function tableCountQuery(
 	source: string,
 	table: string,
-	filter = "",
-	limit = READ_LIMIT,
-	now = Date.now(),
-	order?: RowOrder,
-	offset = 0,
+	filter: string,
+	at: ReadPoint,
 ): string {
-	const by = order ? ` ORDER BY ${order.field}${order.descending ? " DESC" : ""}` : "";
-	const skip = offset > 0 ? ` OFFSET ${offset}` : "";
-	return `${readHead(source, table, filter, now)} PROJECT *${by} LIMIT ${limit}${skip}`;
+	return `FROM ${source}:${table} AT VALID ${at.validAt} KNOWN ${at.knownAt}${where(filter)} PROJECT COUNT(*)`;
 }
 
 /**
- * How many current rows the table holds that `filter` admits: one row whose
- * `count` is the exact total. rrflowQL refuses LIMIT, OFFSET and ORDER BY on a
- * total without GROUP BY, so this read carries none.
+ * One page of the rows a `filter` admits, in the engine's order. Missing
+ * values sort last in either direction, as the Explorer has always shown them.
  */
-export function tableCountQuery(source: string, table: string, filter = "", now = Date.now()) {
-	return `${readHead(source, table, filter, now)} PROJECT COUNT(*)`;
+export function tablePageQuery(
+	source: string,
+	table: string,
+	filter: string,
+	page: RowPage,
+	at: ReadPoint,
+): string {
+	const direction = page.order?.descending ? "DESC NULLS LAST" : "ASC";
+	const order = page.order?.fields.length
+		? ` ORDER BY ${page.order.fields.map((field) => `${field} ${direction}`).join(", ")}`
+		: "";
+	return `FROM ${source}:${table} AT VALID ${at.validAt} KNOWN ${at.knownAt}${where(filter)} PROJECT *${order} LIMIT ${page.limit} OFFSET ${page.offset}`;
 }
 
-function readHead(source: string, table: string, filter: string, now: number): string {
-	const where = filter.trim() ? ` WHERE ${filter.trim()}` : "";
-	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where}`;
+/** A table's current rows, up to `limit`, as a query to open and edit. */
+export function tableRowsQuery(
+	source: string,
+	table: string,
+	filter: string,
+	limit: number,
+	now = Date.now(),
+): string {
+	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where(filter)} PROJECT * LIMIT ${limit}`;
 }
+
+/**
+ * Most rows one read holds when a whole table is read (export, database file,
+ * Clear table): the reads go in pages of this many rows at one read point.
+ */
+export const READ_LIMIT = 1000;
 
 /** The total a COUNT(*) read returned, or undefined when it holds none. */
 export function readCount(view: RrdQueryView): number | undefined {
@@ -86,28 +146,4 @@ export function readCount(view: RrdQueryView): number | undefined {
 	if (!value || (value.type !== "unsigned" && value.type !== "integer")) return undefined;
 	const count = Number(value.value);
 	return Number.isSafeInteger(count) ? count : undefined;
-}
-
-/** The first row of the READ_LIMIT window that holds row `start`. */
-export function windowStart(start: number): number {
-	return Math.floor(Math.max(0, start) / READ_LIMIT) * READ_LIMIT;
-}
-
-/** A column the engine orders the read by. */
-export interface RowOrder {
-	field: string;
-	descending: boolean;
-}
-
-/**
- * Whether the engine can order `source` rows by `column`: a built-in field or
- * a declared property. The engine refuses to order by a property the schema
- * does not declare, so those sorts stay on the rows read.
- */
-export function engineOrders(
-	column: string,
-	builtIn: readonly string[],
-	declared: Record<string, unknown>,
-): boolean {
-	return isQueryableName(column) && (builtIn.includes(column) || column in declared);
 }

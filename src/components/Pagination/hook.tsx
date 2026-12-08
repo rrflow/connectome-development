@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useStable } from "~/hooks/state/stable";
+import { clampPage as clampTo, pageCountOf } from "./page";
 
 export interface PaginationStore {
 	total: number;
@@ -18,27 +19,17 @@ export function usePagination(): PaginationStore {
 	const [total, setTotal] = useState(0);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [pageSize, setPageSize] = useState(25);
-	const pageCount = Math.ceil(total / pageSize);
+	const pageCount = pageCountOf(total, pageSize);
 
 	const previousPage = useStable(() => {
-		const newPage = Math.max(1, currentPage - 1);
-
-		setCurrentPage(newPage);
+		setCurrentPage(clampTo(currentPage - 1, pageCount));
 	});
 
 	const nextPage = useStable(() => {
-		const newPage = Math.min(pageCount, currentPage + 1);
-
-		setCurrentPage(newPage);
+		setCurrentPage(clampTo(currentPage + 1, pageCount));
 	});
 
-	const clampPage = useStable((page: number) => {
-		if (Number.isNaN(page)) {
-			return 1;
-		}
-
-		return Math.min(Math.max(1, page), pageCount);
-	});
+	const clampPage = useStable((page: number) => clampTo(page, pageCount));
 
 	const updateCurrentPage = useStable((page: number) => {
 		setCurrentPage(clampPage(page));

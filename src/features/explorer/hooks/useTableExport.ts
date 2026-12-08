@@ -30,9 +30,9 @@ export function useTableExport() {
 		}
 		try {
 			const now = Date.now();
-			const total = await countTable(client, source, table.name, now);
-			if (total === undefined) throw new Error(`The engine did not count ${table.name}.`);
-			const rows = await readTable(client, source, table.name, total, now);
+			const counted = await countTable(client, source, table.name, now);
+			if (counted === undefined) throw new Error(`The engine did not count ${table.name}.`);
+			const rows = await readTable(client, source, table.name, counted);
 			const text = exportText(
 				rows.map((row) => exportRow(row, family)),
 				format,
@@ -47,9 +47,9 @@ export function useTableExport() {
 			showInfo({
 				title: `Exported ${table.name}`,
 				subtitle:
-					rows.length === total
+					rows.length === counted.total
 						? `${formatCount(rows.length)} rows as ${kind.label}`
-						: `${formatCount(rows.length)} of the ${formatCount(total)} rows the engine counted; the rest changed while reading`,
+						: `${formatCount(rows.length)} of the ${formatCount(counted.total)} rows the engine counted; the read stopped short of the count`,
 			});
 		} catch (failure) {
 			showErrorNotification({

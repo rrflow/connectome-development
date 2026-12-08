@@ -3040,7 +3040,7 @@
 			"area": "migration-docs",
 			"name": "Docs: unreachable inherited topic files",
 			"status": "not applicable",
-			"what": "Nine topic components exist but are commented out of buildDocumentation or never imported, so no user can reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.",
+			"what": "Removed on 2026-12-08: the nine files are deleted, with the commented-out lines that named them. Before that, nine topic components existed but were commented out of buildDocumentation or never imported, so no user could reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.",
 			"native": "The inherited topic files were never rendered (commented out of the inherited documentation view) and were removed with it, so there is no user-facing behaviour to match. The native API reference is src/features/runtime/api-reference.",
 			"gap": "No regression possible from removing them. The subjects they intended are worth native guides because the engine really has them: error handling (RrdCommandError with retryable and located parse refusals), graph traversal (traverse:<relation> START ... DIRECTION ... DEPTH), and index management (query-index-ensure/list).",
 			"dependsOn": "",
@@ -4836,7 +4836,7 @@
 			"status": "native",
 			"what": "On connect, the server version is read and the matching the inherited query language WASM parser (v2 or v3) is loaded; the embed runner loads the one matching its embedded engine; a preview-version warning is shown for alpha/beta servers. getRRFlowQL() throws 'No RRFlowQL instance available' before connect.",
 			"native": "src/editor/rrflowql/engine/* imports nothing and works with no connection; scan.ts is held to the pinned engine by scripts/check-rrflowql.mjs against src/rrflow/fixtures/engine-queries.json; model.ts is held by scripts/check-value-model.mjs and tsc against @rrflow/rrd-client generated from the pinned engine OpenAPI; runtime.ts handshake rejects protocol != rrd v1.",
-			"gap": "The native tooling is pinned to one engine revision (the fixtures name engine 4cb94da, RRFlow main on 2026-12-08). If Connectome connects to an engine at another revision the local tokenizer and value rules may drift with no runtime check beyond protocol version. Add a grammar/contract revision to the handshake comparison and show a notice on mismatch (replaces the preview-version warning).",
+			"gap": "The native tooling is pinned to one engine revision (the fixtures name engine 72630086, RRFlow main on 2026-12-08). If Connectome connects to an engine at another revision the local tokenizer and value rules may drift with no runtime check beyond protocol version. Add a grammar/contract revision to the handshake comparison and show a notice on mismatch (replaces the preview-version warning).",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/index.tsx",
@@ -4898,7 +4898,7 @@
 			"status": "native",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
 			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
-			"gap": "None in the editor. Connectome now pins RRFlow main 4cb94da, which accepts NEAREST, GROUP BY, totals, patterns and TABLE statements.",
+			"gap": "None in the editor. Connectome now pins RRFlow main 72630086, which accepts NEAREST, GROUP BY, totals, patterns and TABLE statements.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/text/highlighting.tsx",
@@ -4990,7 +4990,7 @@
 			"name": "Build and dependency footprint tied to the inherited client",
 			"status": "native",
 			"what": "The app bundles the inherited client ^2.0.2, @the inherited client/wasm ^3.0.3, @the inherited client/ql-wasm v2 (0.2.0-beta.11) and v3 (0.3.1); vite.config.ts has a manual chunk for them, excludes them from optimizeDeps and serves their .wasm files; compare-versions selects the parser.",
-			"native": "Gone: package.json holds none of the inherited client, its wasm or its ql-wasm packages; src/vendor and src/connection do not exist; getRRFlowQL has no callers; vite.config.ts keeps a generic .wasm asset rule only. @rrflow/rrd-client is pinned to engine 4cb94da1 (package.json:85). compare-versions stays for the desktop updater (src/adapter/desktop.tsx). On 2026-12-08, 25 inherited files that nothing imported were deleted (1,740 lines, among them the driver list with the inherited logo, the inherited changelog and documentation modals, and the version constants for the inherited 2.0 and 3.0).",
+			"native": "Gone: package.json holds none of the inherited client, its wasm or its ql-wasm packages; src/vendor and src/connection do not exist; getRRFlowQL has no callers; vite.config.ts keeps a generic .wasm asset rule only. @rrflow/rrd-client is pinned to engine 72630086 (package.json:85). compare-versions stays for the desktop updater (src/adapter/desktop.tsx). On 2026-12-08, 25 inherited files that nothing imported were deleted (1,740 lines, among them the driver list with the inherited logo, the inherited changelog and documentation modals, and the version constants for the inherited 2.0 and 3.0).",
 			"gap": "None for the dependency footprint.",
 			"dependsOn": "All rows above; dependency-ownership guard (listed as missing by the owner's paste).",
 			"inheritedPaths": [

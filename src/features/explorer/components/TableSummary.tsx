@@ -64,7 +64,7 @@ export function TableSummary({ table, schema, view, offset }: TableSummaryProps)
 					{formatCount(view.schema_revision)}; {formatCount(view.keys_examined)} storage
 					keys examined.
 					{view.truncated &&
-						` This read reached the engine's output limit after rows ${formatCount(offset + 1)} to ${formatCount(offset + view.returned_rows)}; the rest of this window is not shown.`}
+						` This read reached the engine's output limit after rows ${formatCount(offset + 1)} to ${formatCount(offset + view.returned_rows)}; the rest of this page is not shown.`}
 				</Text>
 			)}
 		</Group>
