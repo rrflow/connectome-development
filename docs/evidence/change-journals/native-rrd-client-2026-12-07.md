@@ -1399,3 +1399,28 @@ pass. Not exercised in a running window (no browser here).
 
 Not native: 167 of 348 (53 partial, 24 with an engine operation and no
 screen, 5 missing, 85 needing engine work).
+
+### CI fixes on PR #136
+
+- Browser smoke (33 of 44 failing on the PR head): the tests still looked
+  for the "RRD HTTP host" label that the shared runtime endpoint editor
+  renamed "RRD host", and one asserted exactly one handshake although the
+  editor now probes the typed address before Save. Tests updated; the smoke
+  job then passed on GitHub (403c19bc).
+- Merge queue: `live_changes_arrive_in_order_across_renewal_and_replacement`
+  lost its stream once in the queue run (36 of 37). Cause, read in the
+  engine (`rrd/engine/src/engine/session/state.rs`): replacing a session
+  closes the old one on the engine before the client publishes the new
+  lease, and the engine's next poll of the old connection refuses the
+  subscription with `SessionExpired` (FailedPrecondition, subscription
+  target). The client ended the subscription on that refusal. The same order
+  is in the product path, where `lease()` replaces a session renewal cannot
+  save. `src-tauri/src/rrd/client/live.rs` now treats a refusal or a lost
+  socket that coincides with a refresh as the refresh and continues on the
+  new lease; a real refusal comes back there and ends it. The live test
+  helper prints an `Ended` event when one arrives, so a repeat names its
+  reason.
+- Not reproduced locally: the live suite passed 3 times single-module and
+  twice whole-suite in parallel, once with six CPU-bound loops running
+  (37 of 37, 181 s). The fix rests on the engine code read, not on a
+  reproduction.

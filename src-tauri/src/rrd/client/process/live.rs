@@ -21,10 +21,16 @@ fn listener() -> (LiveSink, mpsc::UnboundedReceiver<LiveEventView>) {
 }
 
 async fn next(events: &mut mpsc::UnboundedReceiver<LiveEventView>) -> LiveEventView {
-    tokio::time::timeout(EVENT_TIMEOUT, events.recv())
+    let event = tokio::time::timeout(EVENT_TIMEOUT, events.recv())
         .await
         .expect("a live event arrives in time")
-        .expect("the subscription is still delivering")
+        .expect("the subscription is still delivering");
+    // A subscription that ends says why; a test that was waiting for
+    // something else fails on the next read, so the reason is kept here.
+    if let LiveEventView::Ended { .. } = &event {
+        eprintln!("live subscription ended: {event:?}");
+    }
+    event
 }
 
 /// The next event `pick` accepts; the events it passes over are returned too.
