@@ -1297,3 +1297,42 @@ passed at 72630086 (508 s).
 
 Not run: Playwright browser smoke tests (no browsers here). Not pushed: the
 session cannot push to connectome-development.
+
+## Increment 33: the window's own call log
+
+Starting revision: d926ca92. Owner direction 2026-12-07 asked for UI
+measurements; this is the client half: how long each request to the engine
+takes, seen from the window.
+
+What changed:
+
+- `src/rrflow/connection/call-log.ts`: a bounded, newest-first record of
+  native calls (command, start, duration, answered or failed, failure message,
+  retryable). Arguments and answers are never kept, because they can carry a
+  credential or record data.
+- `src/rrflow/session.ts`: the one `call()` path every native command takes
+  records into it; the error conversion moved to `commandError()` unchanged.
+- `src/features/runtime/activity/calls-view.tsx` and route
+  `/runtime/$id/activity/calls` ("Calls from this window"): Record calls
+  switch, per-request summary (calls, failed, median, slowest), newest-first
+  list, filter by request, failure message on click, Clear, Save as JSON.
+- The two inherited settings that had lost their consumer now drive it
+  (Preferences > Connection: "Record calls", "Calls kept", bounded 10 to
+  10,000), applied by `useCallLogSettings` in the project layout.
+- Palette: "View the calls this window made" (aliases Connection diagnostics,
+  Diagnostics, Call log, Request timings).
+
+Proof: `scripts/test-call-log.mjs` (5 pass) and
+`scripts/test-call-recording.mjs` (2 pass), the second driving the real
+`RrdSessionClient` call path through a stand-in Tauri bridge: an answered and
+a refused command are recorded with outcome and retryable, the profile
+argument appears nowhere in the log, and nothing is recorded while off. 57
+checks pass; `vite build` passes (route tree regenerated).
+
+Not proven: the view in a running window against a live engine. The desktop
+window cannot be driven here (no browser for Playwright), and the Rust side is
+unchanged, so the live process suite does not reach it.
+
+Ledger: 304 and 346 native; 235 partial (no per-call result bodies, by choice;
+no progress timeline). Not native: 170 of 348 (52 partial, 28 with an engine
+operation and no screen, 5 missing, 85 needing engine work).

@@ -205,8 +205,9 @@ export function useComputedPreferences(): PreferenceSection[] {
 				preferences: [
 					{
 						id: "record-diagnostics",
-						name: "Record diagnostics",
-						description: "Record diagnostics for the connection",
+						name: "Record calls",
+						description:
+							"Keep each request this window sends to the engine, with its timing and outcome, under Activity > Calls from this window",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.recordDiagnostics,
 							writer: (config, value) => {
@@ -216,8 +217,8 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "diagnostics-history-size",
-						name: "Diagnostics history size",
-						description: "The maximum number of diagnostics to store in history",
+						name: "Calls kept",
+						description: "How many of the latest calls the log keeps (10 to 10,000)",
 						controller: new NumberController({
 							reader: (config) => config.settings.behavior.diagnosticsHistorySize,
 							writer: (config, value) => {

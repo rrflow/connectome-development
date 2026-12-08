@@ -3389,10 +3389,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Connection diagnostics recorder",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "'Diagnostics' (menu and command) opens a modal: enable/stop recording (a saved setting, with a history-size setting), a newest-first list of every client call (query, live query, version, sign up, sign in, authenticate, open, close, health, use, import, export) with coloured type badge, success/failure, duration and relative time; multi-select filter by type with a count; click an entry for a timeline of progress updates and the final result or error as JSON; 'Export diagnostics' saves everything as connection-diagnostics.json.",
-			"native": "Server-side equivalent exists: engine audit-read / audit-export; session.ts RrdAuditRecordView {sequence, at, principal, action, resource, request_id, operation_id, phase authorized|completed, decision allowed|denied|failed, status_code, hash chain}; a native audit view exists under src/features/runtime/activity (directory listed, not read line by line). exportAudit and saveArtifact have no UI caller. No native record of the client's own calls.",
-			"gap": "Native: no per-command trace (operation id, start, duration, retryable error) emitted from the Rust client to the webview. UI: no recorder toggle, type filter, per-call detail or JSON export for client calls; audit export button is not wired. The audit trail does not carry request/response bodies or durations, so it does not replace the timeline by itself. Engine: none required.",
+			"native": "Activity > Calls from this window (src/features/runtime/activity/calls-view.tsx, route activity/calls, palette 'View the calls this window made', aliases Connection diagnostics and Diagnostics): a Record calls switch saved in settings, a per-request summary (calls, failed, median, slowest), a newest-first list with outcome badge (answered, failed, failed and may retry) and duration, a 'Show only' filter by request with counts, the failure message on click, Clear, and Save as JSON (connection-diagnostics.json). Every native command is recorded at the one call path in src/rrflow/session.ts (src/rrflow/connection/call-log.ts; scripts/test-call-log.mjs, scripts/test-call-recording.mjs). The engine's own audit of every request is Activity > Activity.",
+			"gap": "By choice, a call's arguments and answer are not kept, because they can hold a credential or record data, so there is no per-call result body. Progress updates of a long call (vector map progress, live events) are not shown as a timeline. Not exercised in a running window here: the window cannot be driven in this environment (no browser). Engine: none.",
 			"dependsOn": "Native RRD client instrumentation; audit view export wiring",
 			"inheritedPaths": [
 				"src/modals/connection-diagnostics.tsx",
@@ -4407,10 +4407,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Connection diagnostics preferences",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Record diagnostics on/off and history size (default 300) for client RPC events; 'View connection diagnostics' command with JSON export.",
-			"native": "Native errors surface per call (RrdCommandError {message, retryable, query}) and the handshake error text (layout.tsx:313-329); there is no recorded request log. Engine audit (rrd_audit, activity/audit route) records operations server-side.",
-			"gap": "UI/native client: an optional client-side request log (operation id, duration, outcome) with size cap and export, or point the user at Activity > Audit. Remove the two settings and the Diagnostic type import with the inherited connection layer. Engine: none.",
+			"native": "Preferences > Connection: 'Record calls' and 'Calls kept' (default 300, bounded to 10 to 10,000) drive the window's call log (src/shared/util/config/preferences.tsx; applied by useCallLogSettings in the project layout). The palette command 'View the calls this window made' opens it, and Save as JSON exports it (src/features/runtime/activity/calls-view.tsx).",
+			"gap": "None. Engine: none.",
 			"dependsOn": "Connection layer removal.",
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx (connection section)",
@@ -4977,10 +4977,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Client call diagnostics recording",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Every client call (connect, query, etc.) is wrapped so a diagnostic event is pushed to a bounded history when 'record diagnostics' is on (history size setting).",
-			"native": "Engine: audit-read/audit-export record every authorized operation server-side (session.ts audit(), exportAudit(); src/features/runtime/activity/audit-trail.ts uses audit). No client-side call log in src/rrflow/session.ts (each method is a bare invoke).",
-			"gap": "UI/client: no per-call timing/trace of native commands for the user. Author a small recorder around RrdSessionClient's invoke (command, duration, ok/error, retryable) honouring the same two settings, and a viewer; or state that the audit trail replaces it (server-side, richer, but has no client latency). The inherited viewer for these diagnostics was not located in this audit area.",
+			"native": "src/rrflow/session.ts call() records every native command in src/rrflow/connection/call-log.ts while recording is on: command, start, duration, answered or failed, failure message and whether it may be retried, never the arguments. scripts/test-call-recording.mjs drives the real call path through a stand-in Tauri bridge and checks an answered and a refused command are both recorded and nothing is recorded while off.",
+			"gap": "None. Engine: none.",
 			"dependsOn": "Connection-layer audit area.",
 			"inheritedPaths": ["src/connection/rrflow.tsx"],
 			"skeptic": ""

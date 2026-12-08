@@ -12,7 +12,7 @@ import type { CommandCategory } from "./types";
 /**
  * The open project's views that the palette reaches directly: its records,
  * the schema diagram, the table designer, file import, the database file,
- * backups, reconnecting to the engine, reading the schema again, and each
+ * backups, this window's call log, reconnecting to the engine, reading the schema again, and each
  * table in the Explorer.
  */
 export function projectCommands(project: string, tables: string[]): CommandCategory {
@@ -60,6 +60,13 @@ export function projectCommands(project: string, tables: string[]): CommandCateg
 				aliases: ["Backups", "Restore"],
 				icon: iconTransfer,
 				action: at("system/backups"),
+			},
+			{
+				id: "open-call-log",
+				name: "View the calls this window made",
+				aliases: ["Connection diagnostics", "Diagnostics", "Call log", "Request timings"],
+				icon: iconTransfer,
+				action: at("activity/calls"),
 			},
 			{
 				id: "reconnect-engine",

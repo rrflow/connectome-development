@@ -16,6 +16,7 @@ import { iconBook, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { GlossaryDrawer } from "~/shared/ui/glossary/GlossaryDrawer";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
+import { useCallLogSettings } from "../activity/calls-view";
 import { databaseQuery } from "../api/queries";
 import { SessionPanel } from "../session/session";
 import { WorkspaceShell } from "../shell/shell";
@@ -144,6 +145,7 @@ export function ProjectLayout({ id }: { id: string }) {
 	]);
 	useEffect(() => () => clear(id), [id, clear]);
 	const { unreachable, nextTryAt } = useEngineReconnect(query, sessionKey);
+	useCallLogSettings();
 
 	if (connection?.target !== "runtime") {
 		return <Navigate to="/overview" />;

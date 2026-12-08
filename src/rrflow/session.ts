@@ -5,6 +5,7 @@ import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
 import type { RrdSchemaView } from "./client/schema-views";
+import { callLog } from "./connection/call-log.ts";
 import type { TransactionMutation, VectorQuantizationMethod } from "./model";
 
 /*
@@ -1081,20 +1082,37 @@ export function queryRefusal(error: unknown): RrdQueryError | null {
 	return error instanceof RrdCommandError ? error.query : null;
 }
 
-/** Invokes a native RRD command, turning its error into an `Error`. */
+/** A native command's failure as an `Error`. */
+function commandError(error: unknown): Error {
+	if (typeof error === "object" && error !== null && "message" in error) {
+		const retryable = "retryable" in error && error.retryable === true;
+		const query =
+			"query" in error && typeof error.query === "object" && error.query !== null
+				? (error.query as RrdQueryError)
+				: null;
+		return new RrdCommandError(String(error.message), retryable, query);
+	}
+	return error instanceof Error ? error : new Error(String(error));
+}
+
+/**
+ * Invokes a native RRD command, turning its error into an `Error`, and records
+ * the call in this window's call log when the person has turned it on.
+ */
 async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
+	const startedAt = Date.now();
+	const clock = performance.now();
 	try {
-		return await invoke<T>(command, args);
+		const answer = await invoke<T>(command, args);
+		callLog.record(command, startedAt, performance.now() - clock, null);
+		return answer;
 	} catch (error) {
-		if (typeof error === "object" && error !== null && "message" in error) {
-			const retryable = "retryable" in error && error.retryable === true;
-			const query =
-				"query" in error && typeof error.query === "object" && error.query !== null
-					? (error.query as RrdQueryError)
-					: null;
-			throw new RrdCommandError(String(error.message), retryable, query);
-		}
-		throw error instanceof Error ? error : new Error(String(error));
+		const failure = commandError(error);
+		callLog.record(command, startedAt, performance.now() - clock, {
+			message: failure.message,
+			retryable: isRetryable(failure),
+		});
+		throw failure;
 	}
 }
 

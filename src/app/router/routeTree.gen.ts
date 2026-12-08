@@ -24,6 +24,7 @@ import { Route as RuntimeIdReasoningRouteRouteImport } from './../../routes/runt
 import { Route as RuntimeIdSystemRouteRouteImport } from './../../routes/runtime/$id/system/route'
 import { Route as RuntimeIdWorkbenchRouteRouteImport } from './../../routes/runtime/$id/workbench/route'
 import { Route as RuntimeIdActivityAuditRouteImport } from './../../routes/runtime/$id/activity/audit'
+import { Route as RuntimeIdActivityCallsRouteImport } from './../../routes/runtime/$id/activity/calls'
 import { Route as RuntimeIdActivityStreamRouteImport } from './../../routes/runtime/$id/activity/stream'
 import { Route as RuntimeIdEngineCldRouteImport } from './../../routes/runtime/$id/engine/cld'
 import { Route as RuntimeIdEngineCursorRouteImport } from './../../routes/runtime/$id/engine/cursor'
@@ -128,6 +129,11 @@ const RuntimeIdWorkbenchRouteRoute = RuntimeIdWorkbenchRouteRouteImport.update({
 const RuntimeIdActivityAuditRoute = RuntimeIdActivityAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => RuntimeIdActivityRouteRoute,
+} as any)
+const RuntimeIdActivityCallsRoute = RuntimeIdActivityCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
   getParentRoute: () => RuntimeIdActivityRouteRoute,
 } as any)
 const RuntimeIdActivityStreamRoute = RuntimeIdActivityStreamRouteImport.update({
@@ -309,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id/': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -354,6 +361,7 @@ export interface FileRoutesByTo {
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -402,6 +410,7 @@ export interface FileRoutesById {
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id/': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -451,6 +460,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/workbench'
     | '/runtime/$id/'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/workbench'
     | '/runtime/$id'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -543,6 +554,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/workbench'
     | '/runtime/$id/'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -689,6 +701,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/runtime/$id/activity/audit'
       preLoaderRoute: typeof RuntimeIdActivityAuditRouteImport
+      parentRoute: typeof RuntimeIdActivityRouteRoute
+    }
+    '/runtime/$id/activity/calls': {
+      id: '/runtime/$id/activity/calls'
+      path: '/calls'
+      fullPath: '/runtime/$id/activity/calls'
+      preLoaderRoute: typeof RuntimeIdActivityCallsRouteImport
       parentRoute: typeof RuntimeIdActivityRouteRoute
     }
     '/runtime/$id/activity/stream': {
@@ -906,12 +925,14 @@ declare module '@tanstack/react-router' {
 
 interface RuntimeIdActivityRouteRouteChildren {
   RuntimeIdActivityAuditRoute: typeof RuntimeIdActivityAuditRoute
+  RuntimeIdActivityCallsRoute: typeof RuntimeIdActivityCallsRoute
   RuntimeIdActivityStreamRoute: typeof RuntimeIdActivityStreamRoute
 }
 
 const RuntimeIdActivityRouteRouteChildren: RuntimeIdActivityRouteRouteChildren =
   {
     RuntimeIdActivityAuditRoute: RuntimeIdActivityAuditRoute,
+    RuntimeIdActivityCallsRoute: RuntimeIdActivityCallsRoute,
     RuntimeIdActivityStreamRoute: RuntimeIdActivityStreamRoute,
   }
 
