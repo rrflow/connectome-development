@@ -214,9 +214,39 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					];
 				return null;
 			};
+			// The Explorer's count and its ordered pages, applied as the engine does.
+			const explorerPage = (
+				query: string,
+				rows: { identity: string; values: Record<string, string> }[],
+			) => {
+				if (/ PROJECT COUNT\(\*\)$/.test(query)) {
+					return [
+						{ identity: "aggregate:count", values: { count: String(rows.length) } },
+					];
+				}
+				const keys = (query.match(/ ORDER BY (.+?) LIMIT /)?.[1] ?? "")
+					.split(", ")
+					.filter(Boolean)
+					.map((key) => ({
+						field: key.split(" ")[0],
+						descending: key.includes(" DESC"),
+					}));
+				const ordered = [...rows].sort((a, b) => {
+					for (const { field, descending } of keys) {
+						const order = (a.values[field] ?? "").localeCompare(b.values[field] ?? "");
+						if (order) return descending ? -order : order;
+					}
+					return a.identity.localeCompare(b.identity);
+				});
+				const limit = Number(query.match(/ LIMIT (\d+)/)?.[1] ?? ordered.length);
+				const offset = Number(query.match(/ OFFSET (\d+)$/)?.[1] ?? 0);
+				return ordered.slice(offset, offset + limit);
+			};
 			const isExplorerRead = (query: string) =>
 				/^FROM (record:document|relation:links_to|geo:location) /.test(query) &&
-				/ LIMIT 1000$|WHERE id = |WHERE (from|to)_kind = /.test(query);
+				/ PROJECT COUNT\(\*\)$| LIMIT \d+ OFFSET \d+$|WHERE id = |WHERE (from|to)_kind = /.test(
+					query,
+				);
 			const profileSessions: Record<string, Record<string, unknown> | null> = {};
 			let deferReads = false;
 			const deferred: { command: string; resolve: (value: unknown) => void }[] = [];
@@ -538,22 +568,24 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						if (command === "rrd_query" && isExplorerRead(args.request?.query ?? "")) {
 							const query = args.request?.query ?? "";
 							queryRequests.push(args.request);
-							const rows = (explorerRows(query) ?? []).map((row) => ({
-								...row,
-								typed: Object.fromEntries(
-									Object.entries(row.values).map(([name, value]) => [
-										name,
-										name === "valid_from"
-											? { type: "unsigned", value }
-											: {
-													type: name.endsWith("itude")
-														? "decimal"
-														: "string",
-													value,
-												},
-									]),
-								),
-							}));
+							const rows = explorerPage(query, explorerRows(query) ?? []).map(
+								(row) => ({
+									...row,
+									typed: Object.fromEntries(
+										Object.entries(row.values).map(([name, value]) => [
+											name,
+											name === "valid_from" || name === "count"
+												? { type: "unsigned", value }
+												: {
+														type: name.endsWith("itude")
+															? "decimal"
+															: "string",
+														value,
+													},
+										]),
+									),
+								}),
+							);
 							return {
 								canonical_query: query,
 								schema_revision: 1,

@@ -17,8 +17,11 @@ import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { READ_LIMIT, rowSource, tableRowsQuery } from "../services/row-query";
+import { rowSource, tableCountQuery, tablePageQuery } from "../services/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
+
+/** The most records one Clear table change retires, until the engine retires a table at once. */
+const CLEAR_LIMIT = 1000;
 
 interface Pending {
 	title: string;
@@ -87,7 +90,10 @@ export function useRecordActions() {
 		change.propose(mutations);
 	};
 
-	/** Retires every row of a table, when one read holds them all. */
+	/**
+	 * Retires every row of a table, up to the rows one change carries: the
+	 * engine retires records one by one, not a whole table at once.
+	 */
 	const clearTable = async (table: TableDeclaration) => {
 		const source = rowSource(table.model);
 		const what = {
@@ -103,13 +109,27 @@ export function useRecordActions() {
 			return;
 		}
 		try {
-			const view = await client.query(tableRowsQuery(source, table.name));
-			if (view.truncated || view.returned_rows >= READ_LIMIT) {
+			const validAt = Date.now();
+			const counted = await client.query(
+				tableCountQuery(source, table.name, "", { validAt, knownAt: "HEAD" }),
+			);
+			const count = counted.rows[0]?.typed.count;
+			const total = count?.type === "unsigned" ? Number(count.value) : 0;
+			if (total > CLEAR_LIMIT) {
 				change.fail(
-					`${table.name} holds more than the ${READ_LIMIT} rows one read lists, and the engine has no retire-by-table, so it cannot be cleared here.`,
+					`${table.name} holds ${total} rows, more than the ${CLEAR_LIMIT} one change retires, and the engine has no retire-by-table yet, so it cannot be cleared here.`,
 				);
 				return;
 			}
+			const view = await client.query(
+				tablePageQuery(
+					source,
+					table.name,
+					"",
+					{ order: null, limit: Math.max(total, 1), offset: 0 },
+					{ validAt, knownAt: counted.known_at_cursor },
+				),
+			);
 			retireRows(table, view.rows, what);
 		} catch (failure) {
 			change.fail(failure instanceof Error ? failure.message : String(failure));

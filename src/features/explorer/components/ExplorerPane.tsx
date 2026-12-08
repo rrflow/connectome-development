@@ -5,7 +5,7 @@ import { useContextMenu } from "mantine-contextmenu";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { DataTable } from "~/components/DataTable";
-import { sortRows, tableColumns } from "~/components/DataTable/columns";
+import { tableColumns } from "~/components/DataTable/columns";
 import { Icon } from "~/components/Icon";
 import { LoadingContainer } from "~/components/LoadingContainer";
 import { Pagination } from "~/components/Pagination";
@@ -13,7 +13,12 @@ import { usePagination } from "~/components/Pagination/hook";
 import { ContentPane } from "~/components/Pane";
 import { useEventSubscription } from "~/hooks/state/event";
 import { useInspector } from "~/providers/Inspector";
-import { type TableDeclaration, writeFamily } from "~/rrflow/client/mutations";
+import {
+	declaredProperties,
+	type TableDeclaration,
+	type WriteFamily,
+	writeFamily,
+} from "~/rrflow/client/mutations";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdSchemaView } from "~/rrflow/session";
 import {
@@ -32,7 +37,7 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { useTableRows } from "../hooks/useTableRows";
-import { isQueryableName, needsRegistration, READ_LIMIT, rowSource } from "../services/row-query";
+import { isQueryableName, needsRegistration, orderFields, rowSource } from "../services/row-query";
 import { SelectionMenu } from "./SelectionMenu";
 import classes from "./style.module.scss";
 import { TableSummary } from "./TableSummary";
@@ -47,8 +52,9 @@ export interface ExplorerPaneProps {
 
 /**
  * One table's records as the engine holds them now: a grid of typed cells,
- * a WHERE filter the engine checks, sorting and pages over the rows read,
- * selection, and the actions each row offers.
+ * a WHERE filter, an order and pages the engine applies, how many rows the
+ * filter admits as the engine counts them, selection on the page shown, and
+ * the actions each row offers.
  */
 export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneProps) {
 	const { connection, open } = useExplorerWorkspace();
@@ -68,19 +74,28 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 		!table.properties[source];
 	const readable = source !== undefined && isQueryableName(table.name) && !unregistered;
 	const family = writeFamily(table.model);
-	const rows = useTableRows(readable ? source : undefined, table.name, applied);
-	const view = rows.data;
-	const read = view?.rows ?? [];
-	const count = view?.returned_rows ?? 0;
-	const more = view ? view.truncated || count >= READ_LIMIT : false;
-	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
-	const ordered = useMemo(
-		() => (sort ? sortRows(read, sort[0], sort[1] === "desc") : read),
-		[read, sort],
+	const declared = useMemo(
+		() =>
+			Object.fromEntries(
+				Object.entries(declaredProperties(table, source as WriteFamily)).map(
+					([name, rule]) => [name, rule.value_type as string],
+				),
+			),
+		[table, source],
 	);
-	const start = (pagination.currentPage - 1) * pagination.pageSize;
-	const page = ordered.slice(start, start + pagination.pageSize);
-	const chosen = read.filter((row) => selected.has(row.identity));
+	const sortable = (column: string) =>
+		source !== undefined && orderFields(column, source, declared) !== null;
+	const order = sort && source ? orderFields(sort[0], source, declared) : null;
+	const rows = useTableRows(readable ? source : undefined, table.name, applied, {
+		order: order ? { fields: order, descending: sort?.[1] === "desc" } : null,
+		limit: pagination.pageSize,
+		offset: (pagination.currentPage - 1) * pagination.pageSize,
+	});
+	const view = rows.data?.view;
+	const count = rows.data?.total ?? 0;
+	const page = view?.rows ?? [];
+	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
+	const chosen = page.filter((row) => selected.has(row.identity));
 	const refusal = rows.isError
 		? (queryRefusal(rows.error)?.reason ?? describeRrdError(rows.error))
 		: null;
@@ -88,6 +103,18 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 	useLayoutEffect(() => {
 		pagination.setTotal(count);
 	}, [pagination.setTotal, count]);
+
+	// A shorter table moves a page past its end back to its last page.
+	useLayoutEffect(() => {
+		const last = Math.max(1, Math.ceil(count / pagination.pageSize));
+		if (rows.data && pagination.currentPage > last) pagination.setCurrentPage(last);
+	}, [rows.data, count, pagination.pageSize, pagination.currentPage, pagination.setCurrentPage]);
+
+	// The selection is of rows shown; another page, order or filter shows others.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: each of these replaces the rows shown
+	useLayoutEffect(() => {
+		setSelected(new Set());
+	}, [pagination.currentPage, pagination.pageSize, sort, applied]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new table starts on page one with nothing selected
 	useLayoutEffect(() => {
@@ -135,12 +162,12 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 								count={selected.size}
 								canRetire={chosen.length > 0}
 								onSelectAll={() =>
-									setSelected(new Set(read.map((row) => row.identity)))
+									setSelected(new Set(page.map((row) => row.identity)))
 								}
 								onInvert={() =>
 									setSelected(
 										new Set(
-											read
+											page
 												.map((row) => row.identity)
 												.filter((identity) => !selected.has(identity)),
 										),
@@ -185,17 +212,10 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 						path={iconServer}
 						mr={-6}
 					/>
-					<Text
-						lineClamp={1}
-						title={
-							more
-								? `The read holds the first ${count} rows in identity order; rrflowQL cannot count a table yet.`
-								: undefined
-						}
-					>
+					<Text lineClamp={1}>
 						{rows.isPending && readable
 							? "loading..."
-							: `${formatCount(count)}${more ? "+" : ""} ${plural(count, "row")}`}
+							: `${formatCount(count)} ${plural(count, "row")}`}
 					</Text>
 				</Group>
 			}
@@ -280,6 +300,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 							columns={columns}
 							sorting={sort}
 							onSortingChange={setSort}
+							canSort={sortable}
 							selected={selected}
 							onSelectionChange={(identity, on) => select([identity], on)}
 							onSelectionChangeAll={select}

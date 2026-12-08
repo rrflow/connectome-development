@@ -20,6 +20,8 @@ export interface DataTableProps extends BoxProps {
 	columns: string[];
 	sorting?: ColumnSort | null;
 	onSortingChange?: (sort: ColumnSort | null) => void;
+	/** Whether a column can be sorted; every column when not given. */
+	canSort?: (column: string) => boolean;
 	/** Selected rows by identity. */
 	selected?: Set<string>;
 	onSelectionChange?: (identity: string, isSelected: boolean) => void;
@@ -39,6 +41,7 @@ export function DataTable({
 	columns,
 	sorting,
 	onSortingChange,
+	canSort = () => true,
 	selected,
 	onSelectionChange,
 	onSelectionChangeAll,
@@ -52,8 +55,9 @@ export function DataTable({
 	const some = identities.some((identity) => selected?.has(identity));
 	const every = identities.length > 0 && identities.every((identity) => selected?.has(identity));
 
+	const sorts = (column: string) => onSortingChange !== undefined && canSort(column);
 	const toggleSort = (column: string) => {
-		if (!onSortingChange) return;
+		if (!onSortingChange || !canSort(column)) return;
 		const [current, direction] = sorting ?? [];
 		if (current !== column) onSortingChange([column, "asc"]);
 		else if (direction === "asc") onSortingChange([column, "desc"]);
@@ -95,9 +99,9 @@ export function DataTable({
 								<Group
 									wrap="nowrap"
 									gap="xs"
-									title={onSortingChange ? "Sort by this column" : undefined}
+									title={sorts(column) ? "Sort by this column" : undefined}
 									style={{
-										cursor: onSortingChange ? "pointer" : undefined,
+										cursor: sorts(column) ? "pointer" : undefined,
 										userSelect: "none",
 										WebkitUserSelect: "none",
 									}}
