@@ -33,19 +33,36 @@ const DROPPED_CONNECTION_FIELDS = [
 export function applyMigrations(config: any): ConnectomeConfig {
 	const _version = config.configVersion ?? -1;
 
-	// Connections hold only an RRD address and a control-plane token; signing in
-	// is RRD's own, with the operator credential the native process reads.
+	// Version 3: a profile holds the engine's address as `endpoint` and a
+	// control plane's bearer as `controlToken`. Versions 1 and 2 kept both in
+	// the inherited `authentication` block, which this converts once, for
+	// profiles and templates alike; nothing reads the old block afterwards.
+	// Signing in to RRD is the engine's own, with the operator credential the
+	// native process reads.
+
+	const endpointOf = (block: any) => ({
+		protocol: block?.protocol === "https" || block?.protocol === "wss" ? "https" : "http",
+		host:
+			typeof block?.host === "string"
+				? block.host
+				: typeof block?.hostname === "string"
+					? block.hostname
+					: "",
+	});
 
 	applyToConnections(config, (con) => {
-		const auth = con.authentication ?? {};
-		con.authentication = {
-			protocol: auth.protocol === "https" || auth.protocol === "wss" ? "https" : "http",
-			hostname: typeof auth.hostname === "string" ? auth.hostname : "",
-			token: typeof auth.token === "string" ? auth.token : "",
-		};
-		con.lastNamespace = undefined;
-		con.lastDatabase = undefined;
+		const old = con.authentication;
+		con.endpoint = endpointOf(con.endpoint ?? old);
+		if (typeof old?.token === "string" && old.token) con.controlToken ??= old.token;
+		delete con.authentication;
+		delete con.lastNamespace;
+		delete con.lastDatabase;
 	});
+
+	for (const template of config.settings?.templates?.list ?? []) {
+		template.endpoint = endpointOf(template.endpoint ?? template.values);
+		delete template.values;
+	}
 
 	// Query results are JSON, and zero-row results replace NONE results: the
 	// Query view runs rrflowQL, which has neither value literals nor NONE.

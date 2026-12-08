@@ -1,5 +1,4 @@
 import type {
-	Authentication,
 	Connection,
 	ConnectomeConfig,
 	ConnectomeSettings,
@@ -9,7 +8,7 @@ import type {
 
 import { newId } from "../text/helpers";
 
-export const CONFIG_VERSION = 2;
+export const CONFIG_VERSION = 3;
 
 export function createBaseConfig(): ConnectomeConfig {
 	const settings = createBaseSettings();
@@ -82,14 +81,6 @@ export function createBaseSettings(): ConnectomeSettings {
 	};
 }
 
-export function createBaseAuthentication(): Authentication {
-	return {
-		protocol: "http",
-		hostname: "",
-		token: "",
-	};
-}
-
 export function createBaseConnection(settings: ConnectomeSettings): Connection {
 	const baseTab = createBaseQuery(settings, "config");
 
@@ -105,7 +96,7 @@ export function createBaseConnection(settings: ConnectomeSettings): Connection {
 			},
 		],
 		activeQuery: baseTab.id,
-		authentication: createBaseAuthentication(),
+		endpoint: { protocol: "http", host: "" },
 		pinnedTables: [],
 		queryHistory: [],
 		designerTableList: true,

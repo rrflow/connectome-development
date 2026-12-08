@@ -11,7 +11,7 @@ import { useConfigStore } from "~/shell/stores/config";
 export function resolveServedConnection(engram: ServedEngram) {
 	const { settings, connections, addConnection, updateConnection } = useConfigStore.getState();
 
-	const hostname = engram.endpoint.replace(/^https?:\/\//, "");
+	const host = engram.endpoint.replace(/^https?:\/\//, "");
 	const existing = connections.find(
 		(candidate) =>
 			candidate.target === "runtime" &&
@@ -23,11 +23,7 @@ export function resolveServedConnection(engram: ServedEngram) {
 			id: existing.id,
 			runtimeInstance: engram.instance,
 			runtimeProject: engram.project,
-			authentication: {
-				...existing.authentication,
-				protocol: "http",
-				hostname,
-			},
+			endpoint: { protocol: "http", host },
 		});
 
 		return existing.id;
@@ -43,12 +39,7 @@ export function resolveServedConnection(engram: ServedEngram) {
 		runtimeInstance: engram.instance,
 		runtimeCredential: engram.credential_path,
 		runtimeProject: engram.project,
-		authentication: {
-			...base.authentication,
-			protocol: "http",
-			hostname,
-			token: "",
-		},
+		endpoint: { protocol: "http", host },
 	});
 
 	return base.id;

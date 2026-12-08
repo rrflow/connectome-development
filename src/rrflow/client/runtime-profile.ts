@@ -6,14 +6,14 @@
  * side would refuse only moves the refusal to the moment the project opens.
  */
 
-import type { Connection } from "~/shared/types";
+import type { Connection, Endpoint } from "~/shared/types";
 
 export type EndpointProtocol = "http" | "https";
 
 /** What a pasted address gives: the protocol, the host with its port, and any part dropped. */
 export interface SplitEndpoint {
 	protocol: EndpointProtocol;
-	hostname: string;
+	host: string;
 	/** A path, query or fragment the address carried, which an RRD origin never has. */
 	dropped: string;
 }
@@ -37,7 +37,7 @@ export function splitEndpoint(text: string): SplitEndpoint | null {
 	}
 	if (!url.host) return null;
 	const path = url.pathname === "/" ? "" : url.pathname;
-	return { protocol: scheme, hostname: url.host, dropped: `${path}${url.search}${url.hash}` };
+	return { protocol: scheme, host: url.host, dropped: `${path}${url.search}${url.hash}` };
 }
 
 /** Whether a URL hostname names this machine: `localhost`, `127.0.0.0/8` or `::1`. */
@@ -105,7 +105,7 @@ export function sshProblem(sshHost: string, protocol: string, hostname: string):
 export function profileProblems(profile: Connection): string[] {
 	const problems: string[] = [];
 	if (!profile.name.trim()) problems.push("Give the project a name.");
-	const { protocol, hostname } = profile.authentication;
+	const { protocol, host: hostname } = profile.endpoint;
 	const endpoint = endpointProblem(protocol, hostname);
 	if (endpoint) problems.push(endpoint);
 	const instance = profile.runtimeInstance;
@@ -122,11 +122,16 @@ export function profileProblems(profile: Connection): string[] {
 /** The engine a profile reaches: a change to any part means the open session belongs to the old one. */
 export function reachChanged(before: Connection, after: Connection): boolean {
 	return (
-		before.authentication.protocol !== after.authentication.protocol ||
-		before.authentication.hostname !== after.authentication.hostname ||
+		before.endpoint.protocol !== after.endpoint.protocol ||
+		before.endpoint.host !== after.endpoint.host ||
 		(before.runtimeInstance ?? "") !== (after.runtimeInstance ?? "") ||
 		(before.runtimeSshHost ?? "") !== (after.runtimeSshHost ?? "")
 	);
+}
+
+/** The origin a profile's endpoint names, such as `http://localhost:9477`. */
+export function endpointUrl(endpoint: Endpoint): string {
+	return `${endpoint.protocol}://${endpoint.host}`;
 }
 
 /** A name no saved profile has: `Name copy`, then `Name copy 2`, and so on. */

@@ -13,7 +13,7 @@ export function templateOf(details: Connection, id: string): Template {
 		id,
 		name: details.name,
 		icon: details.icon,
-		values: { ...details.authentication },
+		endpoint: { ...details.endpoint },
 		labels: details.labels?.length ? [...details.labels] : undefined,
 		runtimeInstance: details.runtimeInstance || undefined,
 		runtimeSshHost: details.runtimeSshHost || undefined,
@@ -27,7 +27,7 @@ export function applyTemplate(draft: Connection, template: Template): void {
 	draft.name = template.name;
 	draft.icon = template.icon;
 	draft.labels = template.labels ? [...template.labels] : undefined;
-	draft.authentication = { ...template.values };
+	draft.endpoint = { ...template.endpoint };
 	draft.runtimeInstance = template.runtimeInstance;
 	draft.runtimeSshHost = template.runtimeSshHost;
 	draft.runtimeProject = template.runtimeProject;
@@ -41,10 +41,9 @@ export function servedTemplate(served: ServedEngram): Template {
 		id: "_localhost",
 		name: "Served engram",
 		icon: 0,
-		values: {
+		endpoint: {
 			protocol: secure ? "https" : "http",
-			hostname: served.endpoint.replace(/^https?:\/\//, "").replace(/\/+$/, ""),
-			token: "",
+			host: served.endpoint.replace(/^https?:\/\//, "").replace(/\/+$/, ""),
 		},
 		runtimeInstance: served.instance,
 		runtimeProject: served.project,

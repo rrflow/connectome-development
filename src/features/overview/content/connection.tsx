@@ -37,7 +37,7 @@ export function StartConnection({
 	children,
 	...other
 }: PropsWithChildren<StartConnectionProps>) {
-	const { hostname } = connection.authentication;
+	const { host: hostname } = connection.endpoint;
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	const isManaged = !!connection.instance;

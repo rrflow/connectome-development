@@ -421,7 +421,7 @@
 			"name": "Result mode switcher and defaults",
 			"status": "native",
 			"what": "A menu switches the result pane between Combined, Individual, Graph, Table and Live (icon + description each), stored per tab; 'Default result mode' preference applies to new tabs; mini embeds and URL messages can set the mode.",
-			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/shared/config/constants.tsx, with one config migration (src/shared/util/config/migrator.tsx).",
+			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/shared/config/constants.tsx, with one config migration (src/shared/util/config/migrator.ts).",
 			"gap": "None.",
 			"dependsOn": "Result mode: Table/Individual/Graph/Live",
 			"inheritedPaths": [
@@ -1643,7 +1643,7 @@
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx",
 				"src/shared/util/config/defaults.tsx",
-				"src/shared/util/config/migrator.tsx",
+				"src/shared/util/config/migrator.ts",
 				"src/shared/types.tsx"
 			],
 			"skeptic": ""
@@ -2087,10 +2087,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Credential handling in config backup and templates",
-			"status": "partial",
+			"status": "native",
 			"what": "Settings > Manage data: config backup with 'Include authentication credentials' unchecked by default; when unchecked, username, password, token and access fields are blanked for every connection and template. Connection templates carry default authentication values (mode, user, namespace, etc.) that 'Apply template' copies into a new connection.",
-			"native": "A runtime connection stores only a credential file path (Connection.runtimeCredential, session.tsx:50, 216-220); the secret is read natively per connect (client.rs read_credential) so a backup never contains it. backupConfig still blanks the control-plane token (config.tsx:166-175).",
-			"gap": "UI: the template editor still shows the the inherited client auth form (Templates.tsx ConnectionAuthDetails) and Template.values is the the inherited client Authentication shape; re-author templates onto the RRD connection model, and decide whether the credential path is included in a backup (currently kept, not treated as sensitive).",
+			"native": "No RRD secret is ever in the configuration: a runtime profile stores the operator credential file's path only (Connection.runtimeCredential) and the native process reads the file per connect (client.rs read_credential). backupConfig removes a control plane's controlToken unless 'Include authentication credentials' is ticked. A template carries the engine address and runtime fields (src/shared/util/config/templates.ts) and no token.",
+			"gap": "The credential file's path stays in a backup by design: it is a location, not a secret. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/shell/components/App/settings/tabs/ManageData.tsx",
@@ -3878,10 +3878,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Connection record shape (the saved profile)",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.",
-			"native": "Native code still reads the inherited block: src/features/runtime/project/layout.tsx:59-61 builds the endpoint from connection.authentication.protocol + hostname; src/features/runtime/connections/connections-view.tsx:19 endpointOf does the same; src/features/create-connection/index.tsx:454-463 stores the control-plane token in authentication.token; src/components/ActionBar/served-connection.ts:26-53 writes authentication on every serve. Engine side needs nothing: rrd_connect takes {endpoint, instance, credential_path}.",
-			"gap": "UI: author the RRD-only Connection (endpoint, controlToken, target, runtimeInstance, runtimeCredential, runtimeProject, runtimeSshHost, name, icon, labels, workbench) and rewire every native reader listed above plus hooks/connection/connection.ts:256 (search by hostname), overview/content/connection.tsx:45-50, ManageData strip logic and Template. Existing saved config.json profiles must load into the new shape (the owner's saved projects are in the old shape), which conflicts with the pre-release no-migration rule: owner decision. Engine: none.",
+			"native": "A saved profile is RRD-only (src/shared/types.tsx Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). A version 1 or 2 profile converts once on load (src/shared/util/config/migrator.ts, scripts/test-config-migration.mjs).",
+			"gap": "None. Engine: none.",
 			"dependsOn": "Authored query-tab/history/saved-query store (below) must exist before queries/queryHistory leave the record; native connection editor.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (Connection, Authentication, Template)",
@@ -4028,10 +4028,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Instance-managed connections (instance.json)",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Docker build fetches /instance.json, validates it (ids unique), creates/updates managed connections (name, protocol, hostname, auth mode, ns/db, username/password, default ns/db), marks them LOCAL and non-editable, removes ones no longer listed, shows an error toast on a bad file.",
-			"native": "No native equivalent file. Public handshake works in a browser (src/rrflow/runtime.ts RrdRuntimeClient, page fetch), authenticated views do not (session.tsx:120-130).",
-			"gap": "UI: re-author the schema as RRD (id, name, endpoint, expected instance, labels) and applyInstanceConfig onto the new model; passwords in the file have no RRD meaning. Engine: none. Note a hosted (non-desktop) Connectome can only show the handshake, catalogue and API reference.",
+			"native": "src/shared/config/schemas.tsx InstanceConfigSchema reads RRD profiles (id, name, endpoint {protocol, host}, runtimeInstance, labels); src/adapter/docker.tsx creates or updates them as managed profiles, removes ones no longer listed and shows the parse error. The inherited password and namespace fields have no RRD meaning and are not read.",
+			"gap": "A hosted (non-desktop) Connectome has no native process, so a managed profile shows the handshake, catalogue and API reference and cannot sign in. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/shared/config/schemas.tsx (InstanceConfigSchema)",
@@ -4265,13 +4265,13 @@
 		{
 			"area": "config-model-constants",
 			"name": "Config migrations and version guard",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "configVersion 2; v1 to v2 converts the old connection block; fills missing accessFields, resultFormat, diagram options, query type, diagnostics settings; a config written by a newer app shows a blocking 'Incompatible configuration' modal with Restore backup (if a versioned backup exists) and relaunch.",
-			"native": "Guard and backup are native-neutral and kept: downgrade.tsx, src-tauri/src/config.rs:60-82, backup written by src/hooks/app/updater.tsx:40. Every migration step in migrator.tsx is about the inherited shape.",
-			"gap": "UI: replace migrator.tsx with the one conversion the RRD-only model needs (old runtime profile to endpoint/controlToken) or none, by owner decision; bump CONFIG_VERSION so an older build shows the guard instead of misreading the new file; keep downgrade modal. ManageData restore also calls applyMigrations (ManageData.tsx:67).",
+			"native": "CONFIG_VERSION is 3 (src/shared/util/config/defaults.tsx), so an older build shows the Incompatible configuration guard (downgrade.tsx, src-tauri/src/config.rs) rather than misreading the file. migrator.ts holds one conversion, the inherited authentication block to endpoint and controlToken for profiles and templates, beside the normalisations the native Query view and schema diagram settings need; Settings > Manage data restore runs the same function. Tested by scripts/test-config-migration.mjs.",
+			"gap": "None. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
-				"src/shared/util/config/migrator.tsx",
+				"src/shared/util/config/migrator.ts",
 				"src/shared/util/config/defaults.tsx (CONFIG_VERSION)",
 				"src/shared/util/config/downgrade.tsx"
 			],

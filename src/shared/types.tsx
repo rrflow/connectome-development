@@ -85,15 +85,14 @@ export type Assign<T, O extends object> = Omit<T, keyof O> & O;
 export type Flags<T extends string> = Partial<Record<T, boolean>>;
 
 /**
- * Where an RRD engine listens. Signing in is RRD's own: the operator
- * credential file the native process reads (`runtimeCredential`), never a
- * password held by this window. `token` is the bearer a control-plane
- * connection presents.
+ * Where an RRD engine or a control plane listens: the protocol and the host
+ * with its port. Signing in to RRD is the engine's own, with the operator
+ * credential file the native process reads (`runtimeCredential`); this window
+ * holds no password.
  */
-export interface Authentication {
+export interface Endpoint {
 	protocol: Protocol;
-	hostname: string;
-	token: string;
+	host: string;
 }
 
 export type WorkbenchRunKind =
@@ -250,7 +249,9 @@ export interface Connection {
 	queries: QueryTab[];
 	activeQuery: string;
 	queryHistory: HistoryQuery[];
-	authentication: Authentication;
+	endpoint: Endpoint;
+	/** The bearer a control-plane profile presents. */
+	controlToken?: string;
 	pinnedTables: string[];
 	designerTableList: boolean;
 	explorerTableList: boolean;
@@ -266,7 +267,7 @@ export interface Template {
 	name: string;
 	icon: number;
 	/** The engine's address. */
-	values: Authentication;
+	endpoint: Endpoint;
 	labels?: string[];
 	runtimeInstance?: string;
 	runtimeSshHost?: string;

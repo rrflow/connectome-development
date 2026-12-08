@@ -1,6 +1,4 @@
-import type { Authentication } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
-import { rrdOrigin } from "../text/helpers";
 
 /**
  * Returns the currently active connection
@@ -62,18 +60,4 @@ export function getActiveQuery() {
 	const connection = getConnection();
 
 	return connection?.queries.find((q) => q.id === connection.activeQuery);
-}
-
-/**
- * Whether the connection names an RRD endpoint: an HTTP origin with a host.
- * Signing in happens at the engine, with the operator credential.
- */
-export function isConnectionValid(auth: Authentication | undefined) {
-	if (!auth?.hostname) return false;
-	try {
-		rrdOrigin(auth.protocol, auth.hostname);
-		return true;
-	} catch {
-		return false;
-	}
 }

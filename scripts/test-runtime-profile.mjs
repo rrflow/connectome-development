@@ -25,19 +25,19 @@ const profile = (overrides = {}) => ({
 	activeQuery: "q1",
 	queryHistory: [{ id: "h1" }],
 	pinnedTables: [],
-	authentication: { protocol: "http", hostname: "localhost:9477", token: "" },
+	endpoint: { protocol: "http", host: "localhost:9477" },
 	...overrides,
 });
 
 test("a pasted address is split, and what an origin never has is reported", () => {
 	assert.deepEqual(splitEndpoint("https://rrd.example.com:9477/v1/health?x=1"), {
 		protocol: "https",
-		hostname: "rrd.example.com:9477",
+		host: "rrd.example.com:9477",
 		dropped: "/v1/health?x=1",
 	});
 	assert.deepEqual(splitEndpoint("  HTTP://127.0.0.1:9477/ "), {
 		protocol: "http",
-		hostname: "127.0.0.1:9477",
+		host: "127.0.0.1:9477",
 		dropped: "",
 	});
 	assert.equal(splitEndpoint("localhost:9477"), null);
@@ -103,7 +103,7 @@ test("a profile lists every reason it cannot be saved", () => {
 			name: " ",
 			runtimeInstance: " rrd-1",
 			runtimeSshHost: "devstation",
-			authentication: { protocol: "http", hostname: "rrd.example.com", token: "" },
+			endpoint: { protocol: "http", host: "rrd.example.com" },
 		}),
 	);
 	assert.equal(problems.length, 4);
@@ -129,7 +129,7 @@ test("a change to the endpoint, instance or SSH host means the open session is t
 			before,
 			profile({
 				runtimeInstance: "rrd-1",
-				authentication: { protocol: "http", hostname: "localhost:9478", token: "" },
+				endpoint: { protocol: "http", host: "localhost:9478" },
 			}),
 		),
 		true,
@@ -146,10 +146,10 @@ test("a copy gets a new id, a free name and an empty history, and shares nothing
 	assert.equal(copy.name, "Atlas copy");
 	assert.deepEqual(copy.queryHistory, []);
 	assert.deepEqual(copy.queries, original.queries);
-	assert.deepEqual(copy.authentication, original.authentication);
+	assert.deepEqual(copy.endpoint, original.endpoint);
 	copy.labels.push("changed");
-	copy.authentication.hostname = "elsewhere";
+	copy.endpoint.host = "elsewhere";
 	assert.deepEqual(original.labels, ["dev"]);
-	assert.equal(original.authentication.hostname, "localhost:9477");
+	assert.equal(original.endpoint.host, "localhost:9477");
 	assert.equal(original.queryHistory.length, 1);
 });
