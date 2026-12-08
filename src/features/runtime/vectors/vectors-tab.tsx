@@ -443,10 +443,10 @@ export function VectorsTab({
 						</Group>
 					) : (
 						<GraphCanvas
+							snapshotName="Similarity map"
 							h="100%"
 							nodes={canvasNodes}
 							edges={canvasEdges}
-							directed={false}
 							groupOf={mapGroups.groupOf}
 							groups={mapGroups.groups}
 							legendTitle={`Color: ${colorOption?.label ?? "Kind"}`}

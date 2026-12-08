@@ -2,6 +2,7 @@ import { historyField } from "@codemirror/commands";
 import { EditorState, Prec, type SelectionRange } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
 import { Button, Group, HoverCard, Paper, rem, Text, ThemeIcon, Transition } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { trim } from "radash";
 import { useMemo, useRef, useState } from "react";
 import { type HtmlPortalNode, OutPortal } from "react-reverse-portal";
@@ -15,6 +16,7 @@ import {
 	getScriptQueryRange,
 	readScript,
 	rrflowql,
+	rrflowqlFieldCompletion,
 	rrflowqlLinting,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
@@ -24,8 +26,15 @@ import { useIntent } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
 import { useInspector } from "~/providers/Inspector";
-import { inferParameters, parseParameters, sourceKinds } from "~/rrflow/client/query-parameters";
+import {
+	inferParameters,
+	parseParameters,
+	sourceKinds,
+	sourceProperties,
+} from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
+import type { RrdSchemaView } from "~/rrflow/session";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -37,12 +46,17 @@ import {
 } from "~/shared/assets/icons";
 import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
+import { getSetting } from "~/shared/util/config/config";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { formatScript } from "../services/format";
 import { readQuery, writeQuery } from "../services/strategy";
+
+/** The Editors preferences, read each time a completion is asked for. */
+const suggestKinds = () => getSetting("behavior", "tableSuggest");
+const suggestParameters = () => getSetting("behavior", "variableSuggest");
 
 const SERIALIZE = {
 	history: historyField,
@@ -157,6 +171,19 @@ export function QueryPane({
 
 	const kinds = useStable(() => sourceKinds(schema?.tables ?? []));
 
+	// Property names come from the schema read, which the Explorer and designer share.
+	const declarations = useQuery<RrdSchemaView>({
+		queryKey: schemaQueryKey(workspace.sessionKey),
+		queryFn: () => (workspace.client as NonNullable<typeof workspace.client>).schema(),
+		enabled: Boolean(workspace.client),
+		retry: false,
+	});
+	const fields = useMemo(
+		() => sourceProperties(declarations.data?.tables ?? []),
+		[declarations.data],
+	);
+	const readFields = useStable(() => fields);
+
 	const openLink = useStable((link: string) => {
 		const reference = parseReference(link);
 		if (reference) useInspector.getState().inspect(reference);
@@ -173,8 +200,9 @@ export function QueryPane({
 			rrflowql({ script: true }),
 			rrflowqlLinting(updateValid, { script: true }),
 			rrflowqlRecordLinks(openLink),
-			rrflowqlSourceCompletion(kinds),
-			rrflowqlParameterCompletion(variableNames),
+			rrflowqlSourceCompletion(kinds, suggestKinds),
+			rrflowqlParameterCompletion(variableNames, suggestParameters),
+			rrflowqlFieldCompletion(readFields),
 			// Mod-Enter runs through the window's "Run query" command, wherever focus is;
 			// here it only stops the base keymap inserting a blank line.
 			Prec.highest(

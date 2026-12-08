@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { RecordReference } from "~/rrflow/client/references";
 import { referenceQuery } from "~/rrflow/client/references";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { useConfigStore } from "~/shell/stores/config";
 import { RecordEditor } from "./RecordEditor";
@@ -35,7 +36,7 @@ export function InspectorHost({
 	// read the same schema under the same key.
 	const active = useInspector((state) => state.history.length > 0 || state.editor !== null);
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		enabled: active,
 		retry: false,

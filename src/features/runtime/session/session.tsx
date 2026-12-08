@@ -88,23 +88,27 @@ export function SessionPanel({
 		onSettled: () => queryClient.setQueryData(sessionQueryKey(connection.id), null),
 	});
 
-	// Reopen the session from the saved credential once per visit, unless the
-	// operator closed it or another instance's session is open.
-	const attempted = useRef(false);
+	// Reopen the session from the saved credential once per address, unless
+	// the operator closed it or another instance's session is open. A session
+	// held for this same instance at an old address is the engine having
+	// restarted elsewhere, which a restart does; that one is reopened too.
+	const attempted = useRef<string | null>(null);
 	const { mutate: openSession } = connect;
+	const instance = handshake?.service.instance.id;
+	const moved = foreign !== null && foreign.instance === instance;
 	const canAutoOpen =
 		isTauri() &&
 		ready &&
 		!session &&
-		!foreign &&
+		(!foreign || moved) &&
 		Boolean(handshake) &&
 		Boolean(credentialPath) &&
 		!closedByOperator.has(connection.id);
 	useEffect(() => {
-		if (!canAutoOpen || attempted.current) return;
-		attempted.current = true;
+		if (!canAutoOpen || attempted.current === endpoint) return;
+		attempted.current = endpoint;
 		openSession();
-	}, [canAutoOpen, openSession]);
+	}, [canAutoOpen, endpoint, openSession]);
 
 	const browse = async () => {
 		const selected = await open({

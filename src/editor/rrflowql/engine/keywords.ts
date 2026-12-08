@@ -1,0 +1,137 @@
+/*
+ * The words the engine's parser reads, for `classify`.
+ *
+ * Read from `rrflow/ql/src/syntax` at RRFlow main: `parser.rs`, `nearest.rs`,
+ * `projection.rs`, `schema.rs` and `parse.rs`. This module imports nothing.
+ */
+
+/**
+ * The words the engine's query parser reads as keywords, in any case
+ * (`rrflow/ql/src/syntax/parser.rs`, `nearest.rs`, `projection.rs`). Where a
+ * word could also be a property name, the place it stands in decides: a word
+ * in a field's place is a field.
+ */
+export const KEYWORDS = new Set([
+	"SELECT",
+	"FROM",
+	"JOIN",
+	"ON",
+	"AT",
+	"VALID",
+	"KNOWN",
+	"HEAD",
+	"WHERE",
+	"AND",
+	"OR",
+	"NOT",
+	"IN",
+	"NEAREST",
+	"TO",
+	"METRIC",
+	"COSINE",
+	"DOT",
+	"EUCLIDEAN",
+	"MANHATTAN",
+	"FUSE",
+	"RRF",
+	"PROJECT",
+	"AS",
+	"COUNT",
+	"SUM",
+	"MIN",
+	"MAX",
+	"AVG",
+	"GROUP",
+	"ORDER",
+	"BY",
+	"ASC",
+	"DESC",
+	"NULLS",
+	"FIRST",
+	"LAST",
+	"LIMIT",
+	"OFFSET",
+	"EXPLAIN",
+	"CONTRACT",
+	"ANALYZE",
+	"START",
+	"EACH",
+	"STEP",
+	"EDGE",
+	"DIRECTION",
+	"DEPTH",
+	"OUTGOING",
+	"INCOMING",
+	"BOTH",
+]);
+
+/**
+ * The words that open a statement of a transaction program
+ * (`rrflow/ql/src/syntax/parse.rs` `parse_transaction_program`) or a query.
+ */
+export const STATEMENT_KEYWORDS = new Set([
+	"BEGIN",
+	"TABLE",
+	"DROP",
+	"MUTATE",
+	"COMMIT",
+	"CANCEL",
+	"SELECT",
+	"FROM",
+]);
+
+/** The words a TABLE or DROP TABLE statement reads (`rrflow/ql/src/syntax/schema.rs`). */
+export const SCHEMA_KEYWORDS = new Set([
+	"TABLE",
+	"FROM",
+	"TO",
+	"REQUIRED",
+	"UNIQUE",
+	"PAIR",
+	"MAX",
+	"OUT",
+	"IN",
+	"OPEN",
+]);
+
+/** The source families a query reads from as `family:name`, in any case. */
+export const FAMILIES = new Set([
+	"record",
+	"relation",
+	"event",
+	"series",
+	"geo",
+	"vector",
+	"traverse",
+	"claim",
+]);
+// A pattern names no type: `FROM pattern START …`.
+export const BARE_FAMILIES = new Set(["pattern", "claim"]);
+
+// Totals a projection reads when a `(` follows them.
+export const AGGREGATES = new Set(["COUNT", "SUM", "MIN", "MAX", "AVG"]);
+export const METRICS = new Set(["COSINE", "DOT", "EUCLIDEAN", "MANHATTAN"]);
+
+// Keywords that open a clause of the parser's grammar.
+export const CLAUSES = new Set([
+	"SELECT",
+	"FROM",
+	"JOIN",
+	"ON",
+	"AT",
+	"WHERE",
+	"NEAREST",
+	"PROJECT",
+	"GROUP",
+	"ORDER",
+	"LIMIT",
+	"OFFSET",
+	"EXPLAIN",
+	"START",
+	"STEP",
+	"DIRECTION",
+	"DEPTH",
+]);
+// Words that join or negate conditions inside WHERE.
+export const CONDITION_WORDS = new Set(["AND", "OR", "NOT", "IN"]);
+export const VALUE_WORDS = ["TRUE", "FALSE", "NULL"];

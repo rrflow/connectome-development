@@ -167,9 +167,6 @@ export function backupConfig({ stripSensitive, connections }: ConfigBackupOption
 		for (const connection of config.connections ?? []) {
 			connection.authentication = {
 				...connection.authentication,
-				username: "",
-				password: "",
-				accessFields: [],
 				token: "",
 			};
 		}
@@ -177,9 +174,6 @@ export function backupConfig({ stripSensitive, connections }: ConfigBackupOption
 		for (const template of config.settings?.templates?.list ?? []) {
 			template.values = {
 				...template.values,
-				username: "",
-				password: "",
-				accessFields: [],
 				token: "",
 			};
 		}

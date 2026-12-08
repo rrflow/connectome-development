@@ -1,7 +1,6 @@
 import { createContext, useContext } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { RrdDatabaseView, RrdSessionClient } from "~/rrflow/session";
-import { SANDBOX } from "~/shared/config/constants";
 import type { Connection, QueryTab } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 
@@ -23,6 +22,8 @@ export interface QueryWorkspace {
 	schema: RrdDatabaseView | null | undefined;
 	/** Why nothing can run here, said wherever a result would be. */
 	unavailable: string | null;
+	/** Called after a transaction program commits, so schema reads refresh. */
+	onProgramCommitted?: () => Promise<void> | void;
 }
 
 export const QueryWorkspaceContext = createContext<QueryWorkspace | null>(null);
@@ -37,13 +38,7 @@ export function useQueryWorkspace(): QueryWorkspace {
 export function useWorkspaceConnection<T>(selector: (connection?: Connection) => T): T {
 	const { connection } = useQueryWorkspace();
 	return useConfigStore(
-		useShallow((state) =>
-			selector(
-				connection === SANDBOX
-					? state.sandbox
-					: state.connections.find((entry) => entry.id === connection),
-			),
-		),
+		useShallow((state) => selector(state.connections.find((entry) => entry.id === connection))),
 	);
 }
 

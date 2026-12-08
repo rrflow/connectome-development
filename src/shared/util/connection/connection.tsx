@@ -1,9 +1,6 @@
-import { adapter } from "~/adapter";
-import { MiniAdapter } from "~/adapter/mini";
-import { SANDBOX } from "~/shared/config/constants";
-import type { Authentication, AuthLevel, Connection } from "~/shared/types";
+import type { Authentication } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
-import { connectionUri, fastParseJwt } from "../text/helpers";
+import { rrdOrigin } from "../text/helpers";
 
 /**
  * Returns the currently active connection
@@ -11,10 +8,6 @@ import { connectionUri, fastParseJwt } from "../text/helpers";
  * FIXME: Completely repulsive hack, please lord forgive me for I have sinned
  */
 export function getActiveConnection() {
-	if (adapter instanceof MiniAdapter) {
-		return SANDBOX;
-	}
-
 	const parts = location.pathname.split("/");
 
 	parts.shift();
@@ -47,12 +40,8 @@ export function getActiveProjectConnection() {
  * Returns the currently active connection
  */
 export function getConnection() {
-	const { connections, sandbox } = useConfigStore.getState();
+	const { connections } = useConfigStore.getState();
 	const activeConnection = getActiveConnection();
-
-	if (activeConnection === SANDBOX) {
-		return sandbox;
-	}
 
 	return connections.find((con) => con.id === activeConnection);
 }
@@ -61,11 +50,7 @@ export function getConnection() {
  * Returns a connection by its ID
  */
 export function getConnectionById(connection: string) {
-	const { connections, sandbox } = useConfigStore.getState();
-
-	if (connection === SANDBOX) {
-		return sandbox;
-	}
+	const { connections } = useConfigStore.getState();
 
 	return connections.find((con) => con.id === connection);
 }
@@ -80,137 +65,15 @@ export function getActiveQuery() {
 }
 
 /**
- * Returns the authentication level of the given mode
- */
-export function getAuthLevel(auth: Authentication): AuthLevel {
-	if (getAuthDB(auth)) {
-		return "database";
-	}
-
-	if (getAuthNS(auth)) {
-		return "namespace";
-	}
-
-	return "root";
-}
-
-/**
- * Extract the database from the given authentication
- */
-export function getAuthDB(auth: Authentication) {
-	if (auth.mode === "token") {
-		const payload = fastParseJwt(auth.token);
-
-		if (!payload?.DB) {
-			return null;
-		}
-
-		return payload.DB;
-	}
-
-	if (auth.mode === "database" || auth.mode === "access" || auth.mode === "access-signup") {
-		return auth.database;
-	}
-
-	return null;
-}
-
-/**
- * Extract the namespace from the given authentication
- */
-export function getAuthNS(auth: Authentication) {
-	if (auth.mode === "token") {
-		const payload = fastParseJwt(auth.token);
-
-		if (!payload?.NS) {
-			return null;
-		}
-
-		return payload.NS;
-	}
-
-	if (auth.mode === "namespace" || getAuthDB(auth)) {
-		return auth.namespace;
-	}
-
-	return null;
-}
-
-/**
- * Returns whether the given connection is valid
- *
- * TODO Replace with validation
+ * Whether the connection names an RRD endpoint: an HTTP origin with a host.
+ * Signing in happens at the engine, with the operator credential.
  */
 export function isConnectionValid(auth: Authentication | undefined) {
-	if (!auth) {
-		return false;
-	}
-
+	if (!auth?.hostname) return false;
 	try {
-		connectionUri(auth.protocol, auth.hostname);
+		rrdOrigin(auth.protocol, auth.hostname);
+		return true;
 	} catch {
 		return false;
 	}
-
-	// Check for essential fields
-	const hasEssential = auth.protocol && auth.mode;
-
-	if (!hasEssential) {
-		return false;
-	}
-
-	// Check for hostname
-	if (auth.protocol !== "mem" && auth.protocol !== "indxdb" && !auth.hostname) {
-		return false;
-	}
-
-	// Check for username and password
-	const checkUserPass =
-		auth.mode === "root" || auth.mode === "database" || auth.mode === "namespace";
-	const hasUserPass = auth.username && auth.password;
-
-	if (checkUserPass && !hasUserPass) {
-		return false;
-	}
-
-	// Check for namespace
-	if (auth.mode === "namespace" && !auth.namespace) {
-		return false;
-	}
-
-	// Check for database
-	if (auth.mode === "database" && (!auth.namespace || !auth.database)) {
-		return false;
-	}
-
-	// Check for token
-	if (auth.mode === "token" && !auth.token) {
-		return false;
-	}
-
-	// Check for access
-	if (auth.mode === "access" && !auth.access) {
-		return false;
-	}
-
-	return true;
-}
-
-export type ConnectionVariant = "browser" | "localhost" | "remote";
-
-/**
- * Returns the variant of the specified connection
- */
-export function getConnectionVariant(connection: Connection) {
-	const { protocol, hostname } = connection.authentication;
-
-	if (protocol === "mem" || protocol === "indxdb") {
-		return "browser";
-	}
-
-	if (hostname === "localhost" || hostname === "127.0.0.1") {
-		return "localhost";
-	}
-
-	return "remote";
 }

@@ -10,7 +10,6 @@ import { arch, type } from "@tauri-apps/plugin-os";
 import { open as openURL } from "@tauri-apps/plugin-shell";
 import { check } from "@tauri-apps/plugin-updater";
 import { compareVersions } from "compare-versions";
-import { VIEW_PAGES } from "~/shared/config/constants";
 import type {
 	ConnectomeConfig,
 	EngramPreview,
@@ -21,7 +20,6 @@ import type {
 	ProjectInstance,
 	QueryTab,
 	ServedEngram,
-	ViewPage,
 } from "~/shared/types";
 import { getSetting, overwriteConfig, watchStore } from "~/shared/util/config/config";
 import { getActiveProjectConnection } from "~/shared/util/connection/connection";
@@ -61,7 +59,6 @@ export class DesktopAdapter implements ConnectomeAdapter {
 
 	public isServeSupported = true;
 	public isUpdateCheckSupported = true;
-	public isSampleSandboxEnabled = true;
 	public titlebarOffset = 0;
 	public platform: Platform = "windows";
 
@@ -342,8 +339,8 @@ export class DesktopAdapter implements ConnectomeAdapter {
 	}
 
 	public pruneQueryFiles() {
-		const { sandbox, connections } = useConfigStore.getState();
-		const paths = [sandbox, ...connections]
+		const { connections } = useConfigStore.getState();
+		const paths = connections
 			.flatMap((c) => c.queries)
 			.filter((q) => q.type === "file")
 			.map((q) => q.query);
@@ -439,13 +436,10 @@ export class DesktopAdapter implements ConnectomeAdapter {
 			} else if (Link) {
 				const { host, params } = Link;
 
-				if (host) {
-					const views = Object.keys(VIEW_PAGES) as ViewPage[];
-					const target = views.find((v) => host === v);
-
-					if (target) {
-						NavigateViewEvent.dispatch(target);
-					}
+				if (host === "query" || host === "tables") {
+					NavigateViewEvent.dispatch(
+						host === "query" ? "project-query" : "project-tables",
+					);
 				}
 
 				if (params) {

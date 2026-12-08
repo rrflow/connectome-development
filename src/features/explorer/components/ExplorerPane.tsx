@@ -19,6 +19,13 @@ import {
 	type WriteFamily,
 	writeFamily,
 } from "~/rrflow/client/mutations";
+import { indexedColumns } from "~/rrflow/client/query-indexes";
+import {
+	isQueryableName,
+	needsRegistration,
+	orderFields,
+	rowSource,
+} from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdSchemaView } from "~/rrflow/session";
 import {
@@ -34,10 +41,9 @@ import type { ColumnSort } from "~/shared/types";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { plural } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
+import { useExplorerWorkspace, useQueryIndexes } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { useTableRows } from "../hooks/useTableRows";
-import { isQueryableName, needsRegistration, orderFields, rowSource } from "../services/row-query";
 import { SelectionMenu } from "./SelectionMenu";
 import classes from "./style.module.scss";
 import { TableSummary } from "./TableSummary";
@@ -86,16 +92,22 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 	const sortable = (column: string) =>
 		source !== undefined && orderFields(column, source, declared) !== null;
 	const order = sort && source ? orderFields(sort[0], source, declared) : null;
+	const offset = (pagination.currentPage - 1) * pagination.pageSize;
 	const rows = useTableRows(readable ? source : undefined, table.name, applied, {
 		order: order ? { fields: order, descending: sort?.[1] === "desc" } : null,
 		limit: pagination.pageSize,
-		offset: (pagination.currentPage - 1) * pagination.pageSize,
+		offset,
 	});
 	const view = rows.data?.view;
 	const count = rows.data?.total ?? 0;
 	const page = view?.rows ?? [];
 	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
 	const chosen = page.filter((row) => selected.has(row.identity));
+	const indexes = useQueryIndexes();
+	const indexed = useMemo(
+		() => (source ? indexedColumns(indexes.data ?? [], source, table.name) : undefined),
+		[indexes.data, source, table.name],
+	);
 	const refusal = rows.isError
 		? (queryRefusal(rows.error)?.reason ?? describeRrdError(rows.error))
 		: null;
@@ -196,7 +208,9 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 						</ActionButton>
 					)}
 					<ActionButton
-						onClick={() => rows.refetch()}
+						onClick={() => {
+							rows.refetch();
+						}}
 						label="Refresh records"
 					>
 						<Icon path={iconRefresh} />
@@ -244,6 +258,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 					table={table}
 					schema={schema}
 					view={view}
+					offset={offset}
 				/>
 				{!readable ? (
 					<Unreadable
@@ -300,6 +315,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 							columns={columns}
 							sorting={sort}
 							onSortingChange={setSort}
+							indexed={indexed}
 							canSort={sortable}
 							selected={selected}
 							onSelectionChange={(identity, on) => select([identity], on)}

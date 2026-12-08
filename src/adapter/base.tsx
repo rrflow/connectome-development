@@ -34,11 +34,6 @@ export interface ConnectomeAdapter {
 	 */
 
 	/**
-	 * Whether the sample sandbox is enabled
-	 */
-	isSampleSandboxEnabled: boolean;
-
-	/**
 	 * What the titlebar offset is if applicable
 	 */
 	titlebarOffset: number;

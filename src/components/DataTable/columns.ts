@@ -54,6 +54,25 @@ export function tableColumns(engine: string[], rows: RrdQueryRowView[]): string[
 	return ["id", ...joined, ...rest, ...times];
 }
 
+/**
+ * A query's own columns, as it projected them, with a `location` column added
+ * before them when they hold a geo row's point or box, so the place opens on
+ * the map as it does in the Explorer.
+ */
+export function withLocation(columns: string[]): string[] {
+	const present = new Set(columns);
+	const point = present.has("longitude") && present.has("latitude");
+	const box = [
+		"southwest_longitude",
+		"southwest_latitude",
+		"northeast_longitude",
+		"northeast_latitude",
+	].every((part) => present.has(part));
+	if ((!point && !box) || present.has("location")) return columns;
+	const first = columns.findIndex((column) => PARTS.location.includes(column));
+	return [...columns.slice(0, first), "location", ...columns.slice(first)];
+}
+
 /** A row's value in a column, as sorting and copying read it. */
 export function cellValue(row: RrdQueryRowView, column: string): PlainValue | undefined {
 	if (column === "identity") return row.identity;

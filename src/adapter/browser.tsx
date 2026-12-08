@@ -24,7 +24,6 @@ export class BrowserAdapter implements ConnectomeAdapter {
 
 	public isServeSupported = false;
 	public isUpdateCheckSupported = false;
-	public isSampleSandboxEnabled = true;
 	public titlebarOffset = 0;
 	public platform: Platform = "windows";
 

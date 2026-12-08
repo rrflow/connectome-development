@@ -3,33 +3,16 @@ import { dash } from "radash";
 import { useMemo } from "react";
 import { adapter, isDesktop } from "~/adapter";
 import type { DesktopAdapter } from "~/adapter/desktop";
-import { closeConnection, openConnection, resetConnection } from "~/connection/connection";
+import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
+import { useConnectionList } from "~/hooks/connection/connection";
 import {
-	useAbsoluteLocation,
-	useConnectionAndView,
-	useConnectionNavigator,
-} from "~/hooks/app/routing";
-import { useAvailableViews, useConnectionList } from "~/hooks/connection/connection";
-import { openConnectionDiagnosticsModal } from "~/modals/connection-diagnostics";
-import { showNodeStatus } from "~/modals/node-status";
-import {
-	iconAccountPlus,
-	iconAccountSecure,
-	iconAPI,
-	iconAuth,
-	iconAutoFix,
 	iconBalance,
-	iconBook,
-	iconBraces,
-	iconChevronRight,
-	iconClose,
 	iconCog,
 	iconCommand,
 	iconConsole,
 	iconDatabase,
 	iconDownload,
 	iconFlag,
-	iconFolderSecure,
 	iconHelp,
 	iconMagnifyMinus,
 	iconMagnifyPlus,
@@ -37,36 +20,28 @@ import {
 	iconPlay,
 	iconPlus,
 	iconRefresh,
-	iconRelation,
-	iconReset,
 	iconRoutes,
-	iconSandbox,
 	iconSearch,
 	iconServer,
-	iconServerSecure,
-	iconStar,
 	iconStop,
-	iconText,
 	iconTextBoxMinus,
 	iconTextBoxPlus,
 	iconTransfer,
 	iconTune,
-	iconUpload,
 	iconWrench,
 } from "~/shared/assets/icons";
-import { DRIVERS, SANDBOX } from "~/shared/config/constants";
-import { featureFlags } from "~/shared/util/config/feature-flags";
 import {
 	FlagSetController,
 	type PreferenceController,
 	useComputedPreferences,
 } from "~/shared/util/config/preferences";
 import { projectOfPath } from "~/shared/util/connection/connection";
-import { syncConnectionSchema } from "~/shared/util/connection/schema";
 import { optional } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { intent, launch } from "./actions";
+import { projectCommands } from "./project-commands";
+import { useProjectTables } from "./project-tables";
 import { queryCommands } from "./query-commands";
 import type { CommandCategory } from "./types";
 
@@ -89,17 +64,11 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	const connections = useConnectionList();
 	const commandHistory = useConfigStore((state) => state.commandHistory);
 	const isServing = useDatabaseStore((state) => state.isServing);
-	const currentState = useDatabaseStore((state) => state.currentState);
-	const connectionSchema = useDatabaseStore((state) => state.connectionSchema);
 	const navigateConnection = useConnectionNavigator();
-	const views = useAvailableViews();
 
-	const [connection, view] = useConnectionAndView();
 	const [path] = useAbsoluteLocation();
 	const project = projectOfPath(path);
-
-	const isSandbox = connection === SANDBOX;
-	const canDisconnect = currentState !== "disconnected" && !isSandbox;
+	const tables = useProjectTables(project ?? undefined);
 
 	const original = useComputedPreferences();
 	const preferences = useMemo(() => {
@@ -112,7 +81,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 		const categories: CommandCategory[] = [];
 
 		const isQuery = path.startsWith(`/runtime/${project}/workbench/query`);
-		const isGraphql = view === "graphql";
 
 		categories.push(
 			{
@@ -128,15 +96,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 			{
 				name: "Connections",
 				commands: [
-					{
-						id: "connect-sandbox",
-						name: "Open the Sandbox",
-						icon: iconSandbox,
-						binding: true,
-						action: launch(() => {
-							navigateConnection(SANDBOX);
-						}),
-					},
 					...connections.map((connection) => ({
 						id: `connect-${connection.id}`,
 						name: `Connect to ${connection.name}`,
@@ -153,206 +112,11 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 						binding: true,
 						action: navigate("/connections/create"),
 					},
-					{
-						id: "reconnect",
-						name: "Reconnect to database",
-						icon: iconRefresh,
-						binding: true,
-						action: launch(openConnection),
-					},
-					...optional(
-						canDisconnect && {
-							id: "disconnect",
-							name: "Disconnect from database",
-							icon: iconClose,
-							binding: true,
-							action: launch(closeConnection),
-						},
-					),
-					{
-						id: "diagnose",
-						name: "View connection diagnostics",
-						icon: iconWrench,
-						action: launch(openConnectionDiagnosticsModal),
-					},
 				],
 			},
 		);
 
-		if (connection !== null) {
-			const tables = connectionSchema.database.tables || [];
-			const accessMethods = [
-				...connectionSchema.root.accesses,
-				...connectionSchema.namespace.accesses,
-				...connectionSchema.database.accesses,
-			].filter((access) => access.kind.kind === "RECORD");
-
-			categories.push(
-				{
-					name: "Views",
-					commands: Object.values(views).map((view) => ({
-						id: `open-view-${view.id}`,
-						name: `Open ${view.name} View`,
-						icon: view.icon,
-						binding: true,
-						action: launch(() => {
-							navigateConnection(connection, view.id);
-						}),
-					})),
-				},
-				{
-					name: "Tables",
-					commands: [
-						...tables.map((table) => ({
-							id: `explore-table-${table.schema.name}`,
-							name: `Explore table ${table.schema.name}`,
-							icon: iconChevronRight,
-							action: intent("explore-table", {
-								table: table.schema.name,
-							}),
-						})),
-						...tables.map((table) => ({
-							id: `design-table-${table.schema.name}`,
-							name: `Design table ${table.schema.name}`,
-							icon: iconChevronRight,
-							action: intent("design-table", {
-								table: table.schema.name,
-							}),
-						})),
-						{
-							id: "new-table",
-							name: `Create new table`,
-							icon: iconPlus,
-							binding: ["mod", "n"],
-							action: intent("new-table"),
-						},
-					],
-				},
-				{
-					name: "GraphQL",
-					commands: [
-						{
-							id: "run-gql-query",
-							name: "Run query",
-							icon: iconPlay,
-							binding: ["mod", "enter"],
-							action: intent("run-graphql-query"),
-							disabled: !isGraphql,
-						},
-						{
-							id: "format-gql-query",
-							name: "Format query",
-							icon: iconText,
-							binding: true,
-							action: intent("format-graphql-query"),
-							disabled: !isGraphql,
-						},
-						{
-							id: "toggle-gql-variables",
-							name: "Toggle variables panel",
-							icon: iconBraces,
-							binding: true,
-							action: intent("toggle-graphql-variables"),
-							disabled: !isGraphql,
-						},
-						{
-							id: "infer-gql-variables",
-							name: "Infer variables from query",
-							icon: iconAutoFix,
-							binding: true,
-							action: intent("infer-graphql-variables"),
-							disabled: !isGraphql,
-						},
-					],
-				},
-				{
-					name: "Authentication",
-					commands: [
-						{
-							id: "new-kv-user",
-							name: "Create root user",
-							icon: iconAuth,
-							binding: true,
-							action: intent("create-user", { level: "ROOT" }),
-						},
-						{
-							id: "new-ns-user",
-							name: "Create namespace user",
-							icon: iconFolderSecure,
-							binding: true,
-							action: intent("create-user", { level: "NAMESPACE" }),
-						},
-						{
-							id: "new-db-user",
-							name: "Create database user",
-							icon: iconServerSecure,
-							binding: true,
-							action: intent("create-user", { level: "DATABASE" }),
-						},
-						{
-							id: "new-access",
-							name: "Create access",
-							icon: iconAccountSecure,
-							binding: true,
-							action: intent("create-access"),
-						},
-						...accessMethods.map((access) => ({
-							id: `register-user-${access.name}`,
-							name: `Register user with access method ${access.name}`,
-							icon: iconAccountPlus,
-							action: intent("register-user", { access: access.name }),
-						})),
-					],
-				},
-				{
-					name: "API Docs",
-					commands: DRIVERS.map((lang) => ({
-						id: `docs-lang-${lang.id}`,
-						name: `Preview snippets in ${lang.id}`,
-						icon: iconAPI,
-						action: intent("docs-switch-language", {
-							lang: lang.id,
-						}),
-					})),
-				},
-				{
-					name: "Database",
-					commands: [
-						{
-							id: "import-database",
-							name: "Import database",
-							icon: iconUpload,
-							binding: true,
-							action: intent("import-database"),
-						},
-						{
-							id: "export-database",
-							name: "Export database",
-							icon: iconDownload,
-							binding: true,
-							action: intent("export-database"),
-						},
-					],
-				},
-				{
-					name: "Sandbox",
-					commands: [
-						{
-							id: "reset-sandbox",
-							name: "Reset sandbox environment",
-							unlisted: !isSandbox,
-							icon: iconReset,
-							binding: true,
-							action: launch(() => {
-								if (isSandbox) {
-									resetConnection();
-								}
-							}),
-						},
-					],
-				},
-			);
-		}
+		if (project) categories.push(projectCommands(project, tables));
 
 		if (isDesktop) {
 			categories.push({
@@ -532,32 +296,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 						binding: ["mod", ","],
 						action: intent("open-settings"),
 					},
-					{
-						id: "open-embedder",
-						name: "Open mini generator",
-						icon: iconWrench,
-						aliases: ["mini", "embed"],
-						binding: true,
-						action: navigate("/mini/new"),
-					},
-					{
-						id: "open-changelog",
-						name: "View release changelogs",
-						icon: iconStar,
-						action: intent("open-changelog"),
-					},
-					{
-						id: "open-desktop-download",
-						name: "Download Desktop App",
-						icon: iconDownload,
-						action: intent("open-desktop-download"),
-					},
-					{
-						id: "open-node-status",
-						name: "Open node status",
-						icon: iconRelation,
-						action: launch(showNodeStatus),
-					},
 					...optional(
 						isDesktop && {
 							id: "check-updates",
@@ -587,13 +325,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 						icon: iconRoutes,
 						action: launch(resetOnboardings),
 					},
-					{
-						id: "sync-schema",
-						name: "Sync database schema",
-						icon: iconReset,
-						binding: true,
-						action: launch(syncConnectionSchema),
-					},
 					...optional(
 						isDesktop && {
 							id: "toggle-dev-tools",
@@ -604,27 +335,6 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 							}),
 						},
 					),
-					...optional(
-						featureFlags.store.highlight_tool && {
-							id: "highlight-tool",
-							name: "Highlight Tool",
-							icon: iconWrench,
-							action: intent("highlight-tool"),
-						},
-					),
-				],
-			},
-			{
-				name: "Search",
-				commands: [
-					{
-						id: "open-docs",
-						name: "Search documentation for:",
-						icon: iconBook,
-						binding: ["mod", "j"],
-						action: intent("open-documentation"),
-						forward: true,
-					},
 				],
 			},
 		);
@@ -634,18 +344,13 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 
 		return categories;
 	}, [
-		connection,
-		view,
 		path,
 		project,
+		tables,
 		connections,
-		connectionSchema,
 		commandHistory,
-		canDisconnect,
-		isSandbox,
 		isServing,
 		preferences,
 		resetOnboardings,
-		views,
 	]);
 }

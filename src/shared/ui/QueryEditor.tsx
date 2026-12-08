@@ -14,7 +14,12 @@ import {
 import { useSetting } from "~/hooks/app/config";
 import { useStable } from "~/hooks/state/stable";
 import { queryRefusal } from "~/rrflow/session";
+import { getSetting } from "~/shared/util/config/config";
 import classes from "./QueryEditor.module.scss";
+
+/** The Editors preferences, read each time a completion is asked for. */
+const suggestKinds = () => getSetting("behavior", "tableSuggest");
+const suggestParameters = () => getSetting("behavior", "variableSuggest");
 
 export interface QueryEditorProps {
 	query: string;
@@ -85,8 +90,8 @@ export function QueryEditor({
 		() => [
 			rrflowql(),
 			rrflowqlLinting(validity),
-			rrflowqlSourceCompletion(kindsNow),
-			rrflowqlParameterCompletion(parametersNow),
+			rrflowqlSourceCompletion(kindsNow, suggestKinds),
+			rrflowqlParameterCompletion(parametersNow, suggestParameters),
 			EditorView.updateListener.of((update) => {
 				if (update.selectionSet || update.docChanged) selection(selectedText(update.view));
 			}),

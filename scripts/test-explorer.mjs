@@ -5,15 +5,16 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellValue, sortRows, tableColumns } from "../src/components/DataTable/columns.ts";
+import {
+	cellValue,
+	sortRows,
+	tableColumns,
+	withLocation,
+} from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
 import { clampPage, pageCountOf } from "../src/components/Pagination/page.ts";
-import {
-	orderFields,
-	tableCountQuery,
-	tablePageQuery,
-	tableRowsQuery,
-} from "../src/features/explorer/services/row-query.ts";
+import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
+import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
 	declaredProperties,
 	editableProperties,
@@ -25,6 +26,13 @@ import {
 	writeFamily,
 } from "../src/rrflow/client/mutations.ts";
 import { endpointQuery } from "../src/rrflow/client/references.ts";
+import {
+	orderFields,
+	readCount,
+	tableCountQuery,
+	tablePageQuery,
+	tableRowsQuery,
+} from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
 
 const row = (identity, typed, values = {}) => ({ identity, typed, values });
@@ -167,6 +175,29 @@ test("a table shows id, then the joined ends, then the rest alphabetically, then
 		"latitude",
 	];
 	assert.deepEqual(tableColumns(geo, []), ["id", "subject", "location", "field"]);
+	// The Query view keeps the columns the query projected and adds the place before them.
+	assert.deepEqual(withLocation(["identity", "id", "longitude", "latitude", "field"]), [
+		"identity",
+		"id",
+		"location",
+		"longitude",
+		"latitude",
+		"field",
+	]);
+	const box = [
+		"southwest_longitude",
+		"southwest_latitude",
+		"northeast_longitude",
+		"northeast_latitude",
+	];
+	assert.deepEqual(withLocation(["id", ...box]), ["id", "location", ...box]);
+	assert.deepEqual(withLocation(["id", "longitude"]), ["id", "longitude"]);
+	assert.deepEqual(withLocation(["id", "location", "longitude", "latitude"]), [
+		"id",
+		"location",
+		"longitude",
+		"latitude",
+	]);
 });
 
 test("rows sort by a column's plain value, missing last, numbers by size", () => {
@@ -291,4 +322,95 @@ test("a point reads in degrees, minutes and seconds, whole numbers included", ()
 		`51° 30' 25.9" N, 0° 07' 39.4" W`,
 	);
 	assert.equal(degreesText({ latitude: 0, longitude: 0 }), "0° N, 0° E (Null Island)");
+});
+
+test("the count is read from the engine's typed total, never guessed", () => {
+	const view = (rows) => ({ rows });
+	const total = (type, value) => [row("aggregate:all", { count: { type, value } })];
+	assert.equal(readCount(view(total("unsigned", "2500"))), 2500);
+	assert.equal(readCount(view(total("integer", "0"))), 0);
+	assert.equal(readCount(view(total("string", "2500"))), undefined);
+	assert.equal(readCount(view(total("unsigned", "99999999999999999999"))), undefined);
+	assert.equal(readCount(view([])), undefined);
+});
+
+// A row exactly as the live RRD returned it on 2026-12-08 (record:item).
+const liveRow = {
+	identity: "record:item:i00000",
+	values: {},
+	typed: {
+		id: { type: "string", value: "i00000" },
+		kind: { type: "string", value: "item" },
+		n: { type: "integer", value: "0" },
+		tag: { type: "string", value: "even" },
+		valid_from: { type: "unsigned", value: "1796690921494" },
+		valid_to: { type: "null" },
+	},
+};
+
+test("an exported record keeps its id and properties and drops the engine's own fields", () => {
+	assert.deepEqual(exportRow(liveRow, "record"), { id: "i00000", n: 0, tag: "even" });
+	const relation = {
+		identity: "relation:cites:c1",
+		values: {},
+		typed: {
+			id: text("c1"),
+			kind: text("cites"),
+			from_kind: text("note"),
+			from_id: text("n1"),
+			to_kind: text("note"),
+			to_id: text("n2"),
+			weight: { type: "decimal", value: "0.5" },
+			valid_from: { type: "unsigned", value: "1" },
+			valid_to: { type: "null" },
+		},
+	};
+	assert.deepEqual(Object.keys(exportRow(relation, "relation")), [
+		"id",
+		"from_id",
+		"to_id",
+		"weight",
+	]);
+});
+
+test("every export format reads back through the Import rows plan as the same writes", () => {
+	const second = {
+		...liveRow,
+		identity: "record:item:i00001",
+		typed: {
+			...liveRow.typed,
+			id: text("i00001"),
+			n: { type: "integer", value: "1" },
+			tag: text('a,b "q"'),
+		},
+	};
+	const rows = [liveRow, second].map((row) => exportRow(row, "record"));
+	const mapping = {
+		kind: "item",
+		family: "record",
+		idColumn: "id",
+		properties: { n: "integer", tag: "string" },
+		validFrom: 5,
+		skipEmpty: true,
+	};
+	const expected = [
+		{ id: "i00000", n: { type: "integer", value: 0 }, tag: text("even") },
+		{ id: "i00001", n: { type: "integer", value: 1 }, tag: text('a,b "q"') },
+	];
+	for (const format of ["ndjson", "json", "csv"]) {
+		const parsed = parseFile(exportText(rows, format), format);
+		assert.deepEqual(parsed.errors, [], format);
+		const plan = planImport(parsed.rows, mapping);
+		assert.deepEqual(plan.refused, [], format);
+		const written = plan.changes.flatMap((change) => change.mutations);
+		assert.deepEqual(
+			written.map((mutation) => ({
+				id: mutation.reference.id,
+				n: mutation.properties.n,
+				tag: mutation.properties.tag,
+			})),
+			expected,
+			format,
+		);
+	}
 });

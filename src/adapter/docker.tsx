@@ -12,8 +12,6 @@ import { BrowserAdapter } from "./browser";
 export class DockerAdapter extends BrowserAdapter {
 	public readonly id: string = "docker";
 
-	public isSampleSandboxEnabled = false;
-
 	public async processConfig(config: ConnectomeConfig) {
 		this.log("Adapter", "Fetching instance config");
 
@@ -82,14 +80,6 @@ export class DockerAdapter extends BrowserAdapter {
 				...createBaseAuthentication(),
 				...con.authentication,
 			};
-
-			if (con.defaultNamespace) {
-				connection.lastNamespace = con.defaultNamespace;
-
-				if (con.defaultDatabase) {
-					connection.lastDatabase = con.defaultDatabase;
-				}
-			}
 		}
 
 		// Remove previously managed connections

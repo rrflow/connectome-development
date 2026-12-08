@@ -226,6 +226,103 @@ check("layout starts each clause on its own line", () => {
 	);
 });
 
+// The words the engine's parser at RRFlow main reads beyond the pinned
+// golden: rrflow/ql/src/syntax parser.rs, nearest.rs, projection.rs, schema.rs
+// and parse.rs. Each word is read in the place that parser reads it.
+check("totals, grouping, nearest and patterns are read in place", () => {
+	const grouped =
+		'SELECT a, SUM(n) AS total FROM record:doc AT VALID HEAD KNOWN HEAD WHERE a MATCH ALL "x" GROUP BY a, b';
+	assert.deepEqual(words(grouped, "field"), ["a", "n", "total", "a", "a", "b"]);
+	assert.deepEqual(words(grouped, "operator"), ["MATCH", "ALL"]);
+	assert.deepEqual(words(grouped, "keyword"), [
+		...["SELECT", "SUM", "AS", "FROM", "AT", "VALID", "HEAD", "KNOWN", "HEAD", "WHERE"],
+		...["GROUP", "BY"],
+	]);
+	const nearest =
+		'FROM record:doc AT VALID HEAD KNOWN HEAD NEAREST TO $q METRIC DOT FUSE body MATCH "q" RRF 60';
+	assert.deepEqual(words(nearest, "keyword").slice(6), [
+		"NEAREST",
+		"TO",
+		"METRIC",
+		"DOT",
+		"FUSE",
+		"RRF",
+	]);
+	assert.deepEqual(words(nearest, "field"), ["body"]);
+	assert.deepEqual(words(nearest, "parameter"), ["$q"]);
+	// Property names that are also keywords stay fields where fields stand.
+	const named = "FROM record:doc AT VALID 1 KNOWN HEAD NEAREST TO doc:a PROJECT group, max, to";
+	assert.deepEqual(words(named, "field"), ["group", "max", "to"]);
+	assert.deepEqual(words(named, "reference"), ["doc", "a"]);
+	const walk =
+		"FROM traverse:links START doc:a TO doc:b DIRECTION BOTH DEPTH 3 EDGE WHERE w > 1 AT VALID 1 KNOWN HEAD";
+	assert.deepEqual(words(walk, "reference"), ["doc", "a", "doc", "b"]);
+	assert.deepEqual(
+		recordIds(classify(walk).tokens).map((span) => walk.slice(span.from, span.to)),
+		["doc:a", "doc:b"],
+	);
+	const pattern =
+		"FROM pattern START EACH doc STEP links OUTGOING EDGE WHERE w > 1 STEP cites INCOMING AT VALID 1 KNOWN HEAD";
+	assert.deepEqual(words(pattern, "family"), ["pattern"]);
+	assert.deepEqual(words(pattern, "kind"), ["doc", "links", "cites"]);
+	assert.deepEqual(words(pattern, "field"), ["w"]);
+	// `START each:id` is a record named each, not `START EACH kind`.
+	assert.deepEqual(words("FROM traverse:e START each:a DIRECTION BOTH DEPTH 1", "reference"), [
+		"each",
+		"a",
+	]);
+});
+check("a transaction program's statements are read in place", () => {
+	const program = [
+		"BEGIN;",
+		"TABLE person document (name string REQUIRED UNIQUE, age unsigned) OPEN;",
+		"TABLE knows graph_relation FROM person | org TO person UNIQUE PAIR MAX OUT 5;",
+		"DROP TABLE old;",
+		"MUTATE $rows;",
+		"COMMIT;",
+		"FROM record:person AT VALID 1 KNOWN HEAD WHERE table = 1",
+	].join(NL);
+	const read = language.readScript(program);
+	const tokens = classify(read.masked, read.separators).tokens;
+	const roleOf = (role) =>
+		tokens
+			.filter((token) => token.role === role)
+			.map((token) => program.slice(token.from, token.to));
+	assert.deepEqual(roleOf("keyword"), [
+		...["BEGIN", "TABLE", "REQUIRED", "UNIQUE", "OPEN", "TABLE", "FROM", "TO"],
+		...["UNIQUE", "PAIR", "MAX", "OUT", "DROP", "TABLE", "MUTATE", "COMMIT"],
+		...["FROM", "AT", "VALID", "KNOWN", "HEAD", "WHERE"],
+	]);
+	assert.deepEqual(roleOf("kind"), [
+		"person",
+		"knows",
+		"person",
+		"org",
+		"person",
+		"old",
+		"person",
+	]);
+	assert.deepEqual(roleOf("family"), [
+		"document",
+		"string",
+		"unsigned",
+		"graph_relation",
+		"record",
+	]);
+	assert.deepEqual(roleOf("field"), ["name", "age", "table"]);
+	assert.deepEqual(roleOf("parameter"), ["$rows"]);
+	// Without its separators the same text is one query, and TABLE is no statement.
+	assert.equal(classify(read.masked).tokens[1].role, "word");
+});
+check("layout breaks a SELECT's FROM and the newer clauses", () => {
+	assert.equal(
+		layout("SELECT a FROM record:x AT VALID 1 KNOWN HEAD NEAREST TO $q GROUP BY a"),
+		["SELECT a", "FROM record:x", "AT VALID 1 KNOWN HEAD", "NEAREST TO $q", "GROUP BY a"].join(
+			NL,
+		),
+	);
+});
+
 // A record address is a reference, a colon and a reference, touching.
 check("record addresses are found as one span", () => {
 	const query = "FROM traverse:depends_on START document:a DIRECTION BOTH PROJECT id";

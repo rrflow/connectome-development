@@ -191,3 +191,59 @@ export function sourceKinds(tables: SourceTable[]): Record<string, string[]> {
 	}
 	return kinds;
 }
+
+/** A table with its declarations by family, as the schema read returns it. */
+export interface DeclaredTable extends SourceTable {
+	properties: Record<string, unknown>;
+}
+
+/**
+ * Fields every row of a family carries besides its declared properties, as
+ * `BUILT_IN_FIELDS` in mutations.ts lists them for the families written here.
+ * Other families get only what the schema declares.
+ */
+const FAMILY_FIELDS: Record<string, readonly string[]> = {
+	record: ["id", "kind", "valid_from", "valid_to"],
+	relation: ["id", "kind", "from_kind", "from_id", "to_kind", "to_id", "valid_from", "valid_to"],
+	traverse: ["id", "kind", "from_kind", "from_id", "to_kind", "to_id", "valid_from", "valid_to"],
+};
+/** Which declaration slot of the schema read holds a family's properties. */
+const FAMILY_SLOT: Record<string, string> = {
+	relation: "relation",
+	traverse: "relation",
+	event: "event",
+};
+
+function keys(input: unknown): string[] {
+	return typeof input === "object" && input !== null ? Object.keys(input) : [];
+}
+
+/** The property names a table declares for a family, or for the table where no slot does. */
+function declared(table: DeclaredTable, family: string): string[] {
+	const entry = table.properties[FAMILY_SLOT[family] ?? "record"];
+	const slot =
+		typeof entry === "object" && entry !== null
+			? keys((entry as { properties?: unknown }).properties)
+			: [];
+	return slot.length > 0 ? slot : keys(table.properties.table);
+}
+
+/**
+ * The fields a query can name for each `family:kind` source: the family's own
+ * fields, then the properties the schema declares, in the order the read lists them. A
+ * schemaless table's undeclared properties are not known here.
+ */
+export function sourceProperties(tables: DeclaredTable[]): Record<string, string[]> {
+	const byName = new Map(tables.map((table) => [table.name, table]));
+	const fields: Record<string, string[]> = {};
+	for (const [family, names] of Object.entries(sourceKinds(tables))) {
+		for (const name of names) {
+			const table = byName.get(name);
+			const own = FAMILY_FIELDS[family] ?? [];
+			fields[`${family}:${name}`] = [
+				...new Set([...own, ...(table ? declared(table, family) : [])]),
+			];
+		}
+	}
+	return fields;
+}
