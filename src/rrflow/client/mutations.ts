@@ -214,6 +214,45 @@ export interface TableDeclaration {
 	name: string;
 	model: string;
 	properties: Record<string, unknown>;
+	/** `strict` checks properties against the declarations; `schemaless` does not. */
+	mode?: string;
+	/** Whether a strict table takes properties it does not declare. */
+	additional_properties?: boolean;
+}
+
+/**
+ * The first reason the engine would refuse these contents for `table`, in the
+ * engine's own words (rrflow/db semantic_commit/schema_check.rs), or null when
+ * it would take them: a value that does not fit its declared type, a missing
+ * required property, or an undeclared one on a strict table that takes none.
+ */
+export function contentsProblem(
+	input: Record<string, unknown>,
+	table: TableDeclaration | undefined,
+	family: WriteFamily,
+	current: Record<string, RrdQueryValue> = {},
+): string | null {
+	const declared = declaredProperties(table, family);
+	try {
+		typedProperties(input, declared, current);
+	} catch (error) {
+		if (error instanceof ValueError) return error.message;
+		throw error;
+	}
+	if (!table || table.mode !== "strict") return null;
+	const object = family === "relation" ? "relation" : "record";
+	for (const [name, rule] of Object.entries(declared)) {
+		if (rule.required && !(name in input)) {
+			return `${object} type ${table.name} is missing required property "${name}"`;
+		}
+	}
+	if (table.additional_properties === false) {
+		const extra = Object.keys(input).find((name) => !(name in declared));
+		if (extra !== undefined) {
+			return `${object} type ${table.name} contains undeclared property "${extra}"`;
+		}
+	}
+	return null;
 }
 
 function entries(input: unknown): Record<string, unknown> {

@@ -30,6 +30,7 @@ mod live;
 mod many;
 mod offer;
 mod quantization;
+mod record_rules;
 mod reply_dropper;
 mod startup;
 mod tasks;

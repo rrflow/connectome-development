@@ -1336,3 +1336,41 @@ unchanged, so the live process suite does not reach it.
 Ledger: 304 and 346 native; 235 partial (no per-call result bodies, by choice;
 no progress timeline). Not native: 170 of 348 (52 partial, 28 with an engine
 operation and no screen, 5 missing, 85 needing engine work).
+
+## Increment 34: the record editor checks its contents as the engine would
+
+Starting revision: 8f5e5041.
+
+What changed:
+
+- `contentsProblem` in `src/rrflow/client/mutations.ts`: each value against
+  its declared type (the existing `typedProperties`), then, on a strict table,
+  a missing required property and an undeclared property when the table takes
+  none. The words are the engine's
+  (`rrflow/db/src/access/semantic_commit/schema_check.rs` at 72630086).
+  `TableDeclaration` gains the `mode` and `additional_properties` the schema
+  view already carries.
+- `RecordEditor.tsx` runs it 250 ms after the last keystroke, shows the
+  problem under the editor, and keeps Preview off until it is fixed or while a
+  check is pending.
+
+Proof:
+
+- `scripts/test-record-contents.mjs`: 5 pass.
+- Live at 72630086, `process/record_rules.rs`
+  `the_engine_refuses_record_contents_in_the_words_the_editor_repeats`: a
+  table made by a `TABLE` program reads `mode: strict` and
+  `additional_properties: false` in the schema view; the engine refuses a
+  missing `title`, an undeclared `colour` and a string `rank` with the same
+  words; contents that keep the rules commit. Passed (10 s).
+- 57 checks, `vite build`, `cargo fmt --check`, `cargo clippy -D warnings`
+  pass.
+
+Found, not fixed: an engine refusal reaches the window as the transport's
+debug text, for example
+`RRD API 400 Bad Request: InvalidArgument: Query("... \"title\"")`, with its
+quotation marks escaped. The editor now catches these three cases first; the
+display of other refusals is unchanged.
+
+Ledger: 329 native. Not native: 169 of 348 (52 partial, 27 with an engine
+operation and no screen, 5 missing, 85 needing engine work).

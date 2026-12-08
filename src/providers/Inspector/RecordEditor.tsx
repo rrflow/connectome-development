@@ -1,6 +1,7 @@
 import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { linter } from "@codemirror/lint";
 import { Alert, Badge, Box, Button, Drawer, Group, Stack, Text } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
@@ -13,6 +14,7 @@ import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
 import {
 	BUILT_IN_FIELDS,
+	contentsProblem,
 	declaredProperties,
 	editableProperties,
 	generateId,
@@ -33,6 +35,8 @@ import { RecordTargetFields } from "./RecordTargetFields";
 import { useInspector } from "./store";
 
 const EMPTY_BODY = "{\n    \n}";
+/** How long after the last keystroke the contents are checked against the schema. */
+const CHECK_AFTER_MS = 250;
 
 /** The JSON text of a record's properties, without the fields the engine gives every row. */
 function bodyOf(content: Record<string, unknown> | null, built: readonly string[]): string {
@@ -138,7 +142,16 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 	const endsValid =
 		family !== "relation" ||
 		(parseReferenceKey(from) !== null && parseReferenceKey(to) !== null);
-	const ready = parsed !== null && family !== null && idValid && endsValid;
+	// The schema's rules, checked a moment after typing stops, as the engine would.
+	const [settled] = useDebouncedValue(body, CHECK_AFTER_MS);
+	const checking = settled !== body;
+	const settledParsed = useMemo(() => parseBody(settled), [settled]);
+	const problem =
+		settledParsed && family
+			? contentsProblem(settledParsed, declaration, family, row?.typed)
+			: null;
+	const ready =
+		parsed !== null && family !== null && idValid && endsValid && !checking && problem === null;
 	const noun = family === "relation" ? "relation" : "record";
 
 	const edit = (next: string) => {
@@ -288,6 +301,14 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 					/>
 				</Box>
 
+				{problem && !change.preview && (
+					<Text
+						fz="sm"
+						c="red"
+					>
+						The engine would refuse this: {problem}.
+					</Text>
+				)}
 				{change.preview && <ChangePreview preview={change.preview} />}
 				<Text
 					fz="xs"

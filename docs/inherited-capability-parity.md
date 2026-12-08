@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 155 | the native client already does it, equal or better |
+| native | 156 | the native client already does it, equal or better |
 | partial | 52 | part is native; the stated part is not |
-| engine has it, no native UI | 28 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 27 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -36,7 +36,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 7 | 5 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 25 | 7 | 5 | 5 | 0 | 2 |
-| Value model and query utilities | 21 | 9 | 2 | 3 | 0 | 0 |
+| Value model and query utilities | 22 | 9 | 1 | 3 | 0 | 0 |
 
 ## Query studio
 
@@ -1182,7 +1182,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Value model and query utilities
 
-### Native (21)
+### Native (22)
 
 - **Typed cell rendering: null / undefined / bool / number / string.** In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.
   - Native: src/components/DataTable/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.
@@ -1209,6 +1209,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Format a value as the inherited query language or JSON (result format toggle, copy, id text).** Every result view, the inspector body, 'copy as JSON', 'copy id', record-id labels and variable normalisation format a decoded value either as the inherited query language literal text or as JSON, compact or pretty. The per-query 'resultFormat' (json | sql) setting and the defaultResultFormat preference select which.
   - Native: Values reach the client typed and are formatted as JSON with exact integers (src/rrflow/client/query-values.ts plainValue, plainRow): the Query view's Combined and Individual modes, the Explorer's 'Copy as JSON' and 'Copy record ID' (src/features/explorer/hooks/useRecordActions.tsx), and the result export (src/features/query/services/export.ts). Record ids read kind:id everywhere (src/rrflow/model.ts referenceKey).
   - Gap: None. rrflowQL has no literal text for list and map values, so there is no rrflowQL rendering to toggle to.
+- **Debounced value validator hook.** While the user types a record body, validity is re-checked 250 ms after the last keystroke; returns valid flag, parsed value and a loading flag; objectRoot requires the root to be an object/array. Drives enabling of Save/Create buttons.
+  - Native: src/providers/Inspector/RecordEditor.tsx checks the contents 250 ms after the last keystroke (useDebouncedValue) with contentsProblem (src/rrflow/client/mutations.ts): each value against its declared type, then on a strict table a missing required property and an undeclared property when the table takes none, in the engine's own words. The problem shows under the editor and Preview stays off until it is fixed or while a check is pending. scripts/test-record-contents.mjs (5). Live proof: process/record_rules.rs shows a designed table reads mode strict and additional_properties false, and the engine refuses the same three contents with the same words.
+  - Gap: Unique properties and relation end rules (max outgoing, unique pair) are still checked only by the engine at preview. Engine: none.
 - **Validate a WHERE filter before applying it.** The explorer's filter box is validated as a WHERE clause as the user types; an invalid filter is flagged and not sent.
   - Native: The Explorer's filter box (src/features/explorer/components/ExplorerPane.tsx) sends the clause as the read's WHERE after a 500 ms pause; the engine checks it, and a refused filter turns the box red and shows the engine's reason instead of rows.
   - Gap: None in the client. What a filter can say is the engine's WHERE grammar.
@@ -1288,11 +1291,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: rrd_query, rrd_query_export and rrd_live_open take a parameters map (src-tauri/src/rrd/client/query.rs with_parameters; src/rrflow/session.ts query(query, parameters)); the Query editor's Variables pane sends them typed. Live proof: process/language.rs a_query_parameter_is_bound_refused_unbound_and_typed_by_the_contract.
   - Gap: Engine: a record reference is not a value type (ids travel as strings), and a source or table cannot be a parameter ($name is accepted only for values, AT VALID and KNOWN). Connectome: none until the engine takes them.
 
-### Engine has it, no native UI (2)
+### Engine has it, no native UI (1)
 
-- **Debounced value validator hook.** While the user types a record body, validity is re-checked 250 ms after the last keystroke; returns valid flag, parsed value and a loading flag; objectRoot requires the root to be an object/array. Drives enabling of Save/Create buttons.
-  - Native: No native hook. model.ts ValueError messages exist for per-type validation but nothing calls them from a form.
-  - Gap: UI: author useValueValidator on top of model.parseValue / the JSON value parser, validating against the kind's DataTableSchema (required properties, value_type, strict vs schemaless, allow_additional_properties) so the form reports the engine's rules before preview. Engine: transaction-preview already validates and returns the prospective state; use it as the authoritative check.
 - **Extract record tables from a field type (designer links).** The schema diagram derives edges between tables by parsing each field's declared type (record<a|b>, option<record<..>>, array<record<..>>, set, either) and collecting the referenced tables; relation tables use their in/out field kinds.
   - Native: Engine schema has no record-link property type; relations declare endpoints structurally: DataRelationSchema allowed from/to kinds, unique_pair, max_outgoing/incoming (reference section 12). session.ts database() returns graph{nodes, edges, clusters} and models; rrd_schema returns tables[].properties.relation. Used by src/features/runtime/models/models-tab.tsx and records-tab.tsx (not opened line by line in this audit for the diagram itself).
   - Gap: No type-string parsing is needed: relation endpoints are data. Gap is conceptual: a property that holds a reference to another record cannot be declared as such in the schema (no typed record-link value type), so property-level links cannot be drawn; only relations can. Engine: consider a reference value type. UI: confirm the native schema diagram draws allowed from/to kinds (owned by the designer audit area).

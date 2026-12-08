@@ -4750,10 +4750,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Debounced value validator hook",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "While the user types a record body, validity is re-checked 250 ms after the last keystroke; returns valid flag, parsed value and a loading flag; objectRoot requires the root to be an object/array. Drives enabling of Save/Create buttons.",
-			"native": "No native hook. model.ts ValueError messages exist for per-type validation but nothing calls them from a form.",
-			"gap": "UI: author useValueValidator on top of model.parseValue / the JSON value parser, validating against the kind's DataTableSchema (required properties, value_type, strict vs schemaless, allow_additional_properties) so the form reports the engine's rules before preview. Engine: transaction-preview already validates and returns the prospective state; use it as the authoritative check.",
+			"native": "src/providers/Inspector/RecordEditor.tsx checks the contents 250 ms after the last keystroke (useDebouncedValue) with contentsProblem (src/rrflow/client/mutations.ts): each value against its declared type, then on a strict table a missing required property and an undeclared property when the table takes none, in the engine's own words. The problem shows under the editor and Preview stays off until it is fixed or while a check is pending. scripts/test-record-contents.mjs (5). Live proof: process/record_rules.rs shows a designed table reads mode strict and additional_properties false, and the engine refuses the same three contents with the same words.",
+			"gap": "Unique properties and relation end rules (max outgoing, unique pair) are still checked only by the engine at preview. Engine: none.",
 			"dependsOn": "Native value parser; rrd_schema; previewChange UI.",
 			"inheritedPaths": ["src/hooks/connection/rrflowql.ts"],
 			"skeptic": ""
