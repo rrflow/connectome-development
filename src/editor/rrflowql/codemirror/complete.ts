@@ -63,3 +63,50 @@ export const rrflowqlParameterCompletion = (names: () => string[]): Extension =>
 	};
 	return rrflowqlLanguage.data.of({ autocomplete });
 };
+
+/** Where a field name can be typed: after WHERE, AND, OR, NOT, PROJECT, BY or ON, a comma, or `(`. */
+const FIELD = /(?:(?<![\w:.-])(?:where|and|or|not|project|by|on)\s+|,\s*|\(\s*)([\w.]*)$/i;
+/** Each source a query names. */
+const SOURCE = /\b(?:from|join)\s+(\w+):([\w.-]+)/gi;
+/** How far back a query's sources are looked for. */
+const QUERY_LOOK_BEHIND = 4096;
+
+/**
+ * The field names to offer at the end of `before`, and how many characters of
+ * a name are already typed, or null where no field name goes. `before` is the
+ * text up to the cursor; only the query it ends in (after the last `;`) counts.
+ */
+export function fieldsAt(
+	before: string,
+	fields: Record<string, string[]>,
+): { typed: number; names: string[] } | null {
+	const query = before.slice(before.lastIndexOf(";") + 1);
+	const at = FIELD.exec(query);
+	if (!at) return null;
+	const names = new Set<string>();
+	for (const source of query.matchAll(SOURCE)) {
+		for (const name of fields[`${source[1].toLowerCase()}:${source[2]}`] ?? []) names.add(name);
+	}
+	return names.size > 0 ? { typed: at[1].length, names: [...names] } : null;
+}
+
+/**
+ * Completes field names inside a query: after WHERE, AND, OR, NOT, PROJECT,
+ * ORDER BY or ON, after a comma, and inside `(`, from the sources the query
+ * reads.
+ *
+ * @param fields The fields per `family:kind`, read when a completion is asked for.
+ */
+export const rrflowqlFieldCompletion = (fields: () => Record<string, string[]>): Extension => {
+	const autocomplete: CompletionSource = (context) => {
+		const from = Math.max(0, context.pos - QUERY_LOOK_BEHIND);
+		const found = fieldsAt(context.state.sliceDoc(from, context.pos), fields());
+		if (!found) return null;
+		return {
+			from: context.pos - found.typed,
+			validFor: /^[\w.]*$/,
+			options: found.names.map((label) => ({ label, type: "property" })),
+		};
+	};
+	return rrflowqlLanguage.data.of({ autocomplete });
+};

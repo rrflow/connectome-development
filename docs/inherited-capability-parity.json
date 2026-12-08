@@ -126,10 +126,10 @@
 		{
 			"area": "query-studio",
 			"name": "Table/kind name autocompletion",
-			"status": "partial",
+			"status": "native",
 			"what": "After FROM (and inherited's update/create/delete/into) the editor offers table names from the connection schema.",
-			"native": "rrflowqlSourceCompletion with sourceKinds over the engine's schema, which the route passes in (src/routes/runtime/$id/workbench/query.tsx).",
-			"gap": "UI: no completion of property names after WHERE, PROJECT or ON.",
+			"native": "rrflowqlSourceCompletion with sourceKinds over the engine's schema, which the route passes in (src/routes/runtime/$id/workbench/query.tsx); rrflowqlFieldCompletion (src/editor/rrflowql/codemirror/complete.ts fieldsAt) offers each source's fields after WHERE, AND, OR, NOT, PROJECT, ORDER BY, ON, a comma or '(', from sourceProperties (src/rrflow/client/query-parameters.ts) over the rrd_schema read that the Explorer and designer share. Run on a live RRD 2026-12-08 (rrd-proof/field-completion): the offered names for a declared document table and a graph_relation table were the ones the engine resolved.",
+			"gap": "None in the completion. A schemaless table's undeclared properties are not offered, because the schema read does not list them. Engine: an integer comparison with a bare 0 is refused (literal read as unsigned, POAM-102) and a decimal literal such as 0.5 does not parse.",
 			"dependsOn": "",
 			"inheritedPaths": ["src/editor/languages/tables.tsx"],
 			"skeptic": ""
@@ -4924,16 +4924,16 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Query variable autocompletion and variable discovery",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Typing '$' in the query editor completes variable names defined in the variables pane; 'infer variables' scans the query's parse tree for $names (excluding reserved auth, token, access, session, before, after, value, input, this, parent, event) and adds them to the variables object.",
-			"native": "language.ts emits 'Parameter' nodes for $words (native tokenizer). Engine supports parameters (query.rs:121-137; grammar: $param in AT VALID/KNOWN and filter values). Native client drops them: src-tauri/src/rrd/client.rs:476 parameters: Default::default(); query-lab.tsx has no variables pane.",
-			"gap": "Client: add parameters to rrd_query/rrd_query_export/rrd_live_open and RrdSessionClient.query(). UI: native variables pane (typed rows: name, type from null/bool/integer/unsigned/string, value via model.parseValue), '$' completion and 'infer parameters' in the native QueryEditor. The reserved-name list is the inherited client's and does not apply. Engine: parameters cannot be decimal, digest, list or map.",
+			"native": "rrd_query takes parameters (src-tauri/src/rrd/client/query.rs QueryRequest.parameters; RrdSessionClient.query in src/rrflow/session.ts); the Query view has a variables pane (src/features/query/components/VariablesPane.tsx), '$' completion (rrflowqlParameterCompletion) and 'infer parameters' (inferParameters in src/rrflow/client/query-parameters.ts, called from QueryPane).",
+			"gap": "Engine: parameters cannot be digest, list or map. The inherited reserved-name list does not apply.",
 			"dependsOn": "Query parameters in the native client.",
 			"inheritedPaths": [
 				"src/editor/languages/variables.tsx",
 				"src/shared/util/text/language.tsx"
 			],
-			"skeptic": ""
+			"skeptic": " (2026-12-08) Re-read: the earlier text said the native client dropped parameters (client.rs:476); that line is gone and parameters reach the engine."
 		},
 		{
 			"area": "value-model-ql-utils",

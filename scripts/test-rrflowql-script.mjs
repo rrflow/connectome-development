@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
+import { fieldsAt } from "../src/editor/rrflowql/codemirror/complete.ts";
 import { rrflowql } from "../src/editor/rrflowql/codemirror/language.ts";
 import { queryAt, readScript } from "../src/editor/rrflowql/engine/script.ts";
 
@@ -117,4 +118,37 @@ test("CANCEL ends a program; one with no end runs to the end of the script", () 
 	assert.equal(open.length, 1);
 	assert.equal(open[0].program, true);
 	assert.equal(open[0].text, `BEGIN; DROP TABLE note; ${A}`);
+});
+
+test("field names complete where a query names a field, from the sources it reads", () => {
+	const fields = {
+		"record:prompt": ["id", "title", "score"],
+		"relation:answers": ["id", "from_id", "weight"],
+	};
+	assert.deepEqual(fieldsAt("FROM record:prompt WHERE ti", fields), {
+		typed: 2,
+		names: ["id", "title", "score"],
+	});
+	assert.deepEqual(fieldsAt("FROM record:prompt WHERE title = $t AND ", fields)?.typed, 0);
+	assert.deepEqual(fieldsAt("FROM record:prompt PROJECT id, sc", fields)?.typed, 2);
+	assert.deepEqual(fieldsAt("from record:prompt order by ", fields)?.names, [
+		"id",
+		"title",
+		"score",
+	]);
+	// A JOIN adds its source's fields after the first's.
+	assert.deepEqual(fieldsAt("FROM record:prompt JOIN relation:answers ON ", fields)?.names, [
+		"id",
+		"title",
+		"score",
+		"from_id",
+		"weight",
+	]);
+	// Only the query the cursor is in counts.
+	assert.equal(fieldsAt("FROM record:prompt; FROM record:other WHERE ", fields), null);
+	// No field goes after FROM, or in a query with no known source.
+	assert.equal(fieldsAt("FROM record:prompt", fields), null);
+	assert.equal(fieldsAt("FROM record:missing WHERE ", fields), null);
+	// A word that only ends in a clause keyword is not one.
+	assert.equal(fieldsAt("FROM record:prompt WHERE title = $band ", fields), null);
 });

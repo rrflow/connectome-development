@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 93 | the native client already does it, equal or better |
-| partial | 64 | part is native; the stated part is not |
-| engine has it, no native UI | 71 | an engine operation exists; no native screen uses it |
+| native | 95 | the native client already does it, equal or better |
+| partial | 63 | part is native; the stated part is not |
+| engine has it, no native UI | 70 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 88 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -27,7 +27,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 27 | 6 | 0 | 2 | 1 | 1 |
+| Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
 | Explorer and records | 27 | 12 | 1 | 0 | 1 | 2 |
 | Designer and schema | 6 | 16 | 9 | 9 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
@@ -36,11 +36,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Connection layer | 7 | 0 | 9 | 7 | 2 | 4 |
 | Sandbox, embed, import and export | 4 | 6 | 5 | 11 | 0 | 1 |
 | Configuration model and constants | 10 | 8 | 18 | 5 | 0 | 3 |
-| Value model and query utilities | 7 | 9 | 15 | 4 | 0 | 0 |
+| Value model and query utilities | 8 | 9 | 14 | 4 | 0 | 0 |
 
 ## Query studio
 
-### Native (27)
+### Native (28)
 
 - **Query editor with rrflowQL highlighting.** Type a query in a CodeMirror editor with rrflowQL token highlighting (keywords, source family, kind, field, parameter, string, number, bool, null, invalid tokens).
   - Native: src/features/query/components/QueryPane.tsx uses rrflowql({ script: true }) from ~/editor/rrflowql: notes and separators are tokens of the script, and each query is highlighted as the engine reads it. scrollPastEnd, the line-number setting and autoCollapseDepth are kept.
@@ -64,6 +64,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Variable name autocompletion.** Typing $ offers the variables defined in the pane.
   - Native: rrflowqlParameterCompletion with the tab's variable names, in QueryPane.
   - Gap: None.
+- **Table/kind name autocompletion.** After FROM (and inherited's update/create/delete/into) the editor offers table names from the connection schema.
+  - Native: rrflowqlSourceCompletion with sourceKinds over the engine's schema, which the route passes in (src/routes/runtime/$id/workbench/query.tsx); rrflowqlFieldCompletion (src/editor/rrflowql/codemirror/complete.ts fieldsAt) offers each source's fields after WHERE, AND, OR, NOT, PROJECT, ORDER BY, ON, a comma or '(', from sourceProperties (src/rrflow/client/query-parameters.ts) over the rrd_schema read that the Explorer and designer share. Run on a live RRD 2026-12-08 (rrd-proof/field-completion): the offered names for a declared document table and a graph_relation table were the ones the engine resolved.
+  - Gap: None in the completion. A schemaless table's undeclared properties are not offered, because the schema read does not list them. Engine: an integer comparison with a bare 0 is refused (literal read as unsigned, POAM-102) and a decimal literal such as 0.5 does not parse.
 - **Pre-run lexical validation (lint) and its setting.** While typing (250 ms) the editor underlines what the tokenizer would refuse (unterminated string, bad escape, u64 overflow, unsupported character) with the engine's wording; the Run button is highlighted only when valid; 'Query validation' preference turns it off.
   - Native: rrflowqlLinting(onValidate, { script: true }) checks every query of the script as the engine's tokenizer would, with notes and separators blanked; the existing setting turns it off.
   - Gap: None.
@@ -126,14 +129,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: A new project's console opens with three read-only scripts written from its schema: rrflowQL basics, Graph queries and Search queries (src/features/query/services/starters.ts, src/features/query/hooks/useStarterTabs.ts; scripts/test-query-view.mjs checks the engine's tokenizer accepts every query). They replace the other database's welcome scripts.
   - Gap: None.
 
-### Partial (6)
+### Partial (5)
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
   - Gap: Engine: only null, boolean, integer, unsigned and string are accepted as parameters, so the lists, maps and decimals the inherited pane allowed are refused.
-- **Table/kind name autocompletion.** After FROM (and inherited's update/create/delete/into) the editor offers table names from the connection schema.
-  - Native: rrflowqlSourceCompletion with sourceKinds over the engine's schema, which the route passes in (src/routes/runtime/$id/workbench/query.tsx).
-  - Gap: UI: no completion of property names after WHERE, PROJECT or ON.
 - **Result mode: Table.** Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.
   - Native: src/features/query/components/results/TablePreview.tsx over the shared DataTable (src/components/DataTable/index.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export.
   - Gap: No geometry link in the Query view's table: it shows a geo row's longitude and latitude as columns; the Explorer opens geo rows on a map.
@@ -1188,7 +1188,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Value model and query utilities
 
-### Native (7)
+### Native (8)
 
 - **Typed cell rendering: null / undefined / bool / number / string.** In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.
   - Native: src/components/DataTable/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.
@@ -1211,6 +1211,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Syntax highlighting of queries and code.** rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.
   - Native: src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage, buildTree over classify(); roles keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation/word, RecordId and Invalid nodes); used by src/shared/ui/QueryEditor.tsx and by highlighting.tsx.
   - Gap: None for highlighting. Consequence to record: inherited views that show the inherited query language (result text, record bodies, DEFINE statements, docs snippets) are already highlighted by the rrflowQL tokenizer, so the inherited query language-specific tokens there are drawn as plain words today. KEYWORDS in classify.ts omits SELECT, MATCH is contextual, and BEGIN/MUTATE/COMMIT/CANCEL are absent (transaction program is not reachable over HTTP); add SELECT to the keyword set since the parser accepts it.
+- **Query variable autocompletion and variable discovery.** Typing '$' in the query editor completes variable names defined in the variables pane; 'infer variables' scans the query's parse tree for $names (excluding reserved auth, token, access, session, before, after, value, input, this, parent, event) and adds them to the variables object.
+  - Native: rrd_query takes parameters (src-tauri/src/rrd/client/query.rs QueryRequest.parameters; RrdSessionClient.query in src/rrflow/session.ts); the Query view has a variables pane (src/features/query/components/VariablesPane.tsx), '$' completion (rrflowqlParameterCompletion) and 'infer parameters' (inferParameters in src/rrflow/client/query-parameters.ts, called from QueryPane).
+  - Gap: Engine: parameters cannot be digest, list or map. The inherited reserved-name list does not apply.
+  - Second reader:  (2026-12-08) Re-read: the earlier text said the native client dropped parameters (client.rs:476); that line is gone and parameters reach the engine.
 
 ### Partial (9)
 
@@ -1250,7 +1254,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Removal is blocked until every capability above has its native counterpart: 43 call sites of getRRFlowQL() and 52 importers of the vendor module. Order: (1) typed cells + value formatter/parser in model.ts, (2) parameters in rrd_query, (3) native result table, record link, geo panel, (4) rewire importers, (5) delete v2.tsx/v3.tsx/contract.tsx/index.tsx, vendor/rrflow-client.ts, connection/rrflow.tsx, drop the four packages and the vite wasm rules, compare-versions if unused elsewhere. leaflet, react-leaflet, geo-coordinates-parser, dayjs, papaparse are not the inherited client code and stay if their features are carried. scripts/check-dependency-authority.mjs exists; whether it already forbids new importers was not read.
   - Second reader: The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first.
 
-### Engine has it, no native UI (15)
+### Engine has it, no native UI (14)
 
 - **Data table: row selection, select-all, context menu, active row, click to inspect.** Optional checkbox per row and a header checkbox with indeterminate state (select all on page); right-click a row fires a context menu (explorer supplies copy id / copy as JSON / delete etc.); the active record's row is highlighted; clicking any cell of a row with an id opens that record in the Inspector.
   - Native: query-rows.tsx and table-rows.tsx have no selection, no context menu, no row click. records-tab.tsx has RecordRow onSelect -> InspectorPanel but that is a separate list, not the result table. Engine: retire_data via transaction-preview/commit supports bulk retire (up to 4096 mutations); previewChange/commitChange exist in session.ts with no UI caller.
@@ -1293,9 +1297,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Ctrl/Cmd-click a record id in editor text to inspect it.** In result text, live messages and the inspector content editor, record ids are underlined (title 'Cmd/Ctrl + Click to open record') and a modifier-click opens that record in the Inspector.
   - Native: src/editor/rrflowql/engine/record-id.ts recordIds(): a RecordId span exists only for reference:reference tokens, and classify.ts assigns role 'reference' only after START (traversal anchor). So in the inherited query language-formatted result text no RecordId node is produced: this inherited feature is effectively already inert except for 'START kind:id'. Native QueryEditor (query-editor.tsx) does not install rrflowqlRecordLinks.
   - Gap: UI: install a record-link extension in the native query editor for the START anchor (opens the Records inspector), and provide links in the native result table instead of in text (see record-link cell). Engine: none.
-- **Query variable autocompletion and variable discovery.** Typing '$' in the query editor completes variable names defined in the variables pane; 'infer variables' scans the query's parse tree for $names (excluding reserved auth, token, access, session, before, after, value, input, this, parent, event) and adds them to the variables object.
-  - Native: language.ts emits 'Parameter' nodes for $words (native tokenizer). Engine supports parameters (query.rs:121-137; grammar: $param in AT VALID/KNOWN and filter values). Native client drops them: src-tauri/src/rrd/client.rs:476 parameters: Default::default(); query-lab.tsx has no variables pane.
-  - Gap: Client: add parameters to rrd_query/rrd_query_export/rrd_live_open and RrdSessionClient.query(). UI: native variables pane (typed rows: name, type from null/bool/integer/unsigned/string, value via model.parseValue), '$' completion and 'infer parameters' in the native QueryEditor. The reserved-name list is the inherited client's and does not apply. Engine: parameters cannot be decimal, digest, list or map.
 - **Client call diagnostics recording.** Every client call (connect, query, etc.) is wrapped so a diagnostic event is pushed to a bounded history when 'record diagnostics' is on (history size setting).
   - Native: Engine: audit-read/audit-export record every authorized operation server-side (session.ts audit(), exportAudit(); src/features/runtime/activity/audit-trail.ts uses audit). No client-side call log in src/rrflow/session.ts (each method is a bare invoke).
   - Gap: UI/client: no per-call timing/trace of native commands for the user. Author a small recorder around RrdSessionClient's invoke (command, duration, ok/error, retryable) honouring the same two settings, and a viewer; or state that the audit trail replaces it (server-side, richer, but has no client latency). The inherited viewer for these diagnostics was not located in this audit area.

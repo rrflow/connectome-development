@@ -5,6 +5,7 @@ import {
 	parameterNames,
 	parseParameters,
 	sourceKinds,
+	sourceProperties,
 	toQueryValue,
 } from "../src/rrflow/client/query-parameters.ts";
 
@@ -95,4 +96,53 @@ test("each source family is offered the kinds the schema lists for it", () => {
 	assert.deepEqual(kinds.series, ["series_root"]);
 	assert.deepEqual(kinds.geo, ["location"]);
 	assert.deepEqual(kinds.claim, []);
+});
+
+test("each source lists its family's fields, then the properties its schema declares", () => {
+	const tables = [
+		{
+			name: "prompt",
+			model: "relational",
+			properties: {
+				table: { title: {}, score: {} },
+				record: {
+					properties: {
+						title: { value_type: "string" },
+						score: { value_type: "unsigned" },
+					},
+				},
+			},
+		},
+		{
+			name: "answers",
+			model: "graph_relation",
+			properties: { relation: { properties: { weight: { value_type: "decimal" } } } },
+		},
+		{ name: "open", model: "document", properties: {} },
+	];
+	const fields = sourceProperties(tables);
+	assert.deepEqual(fields["record:prompt"], [
+		"id",
+		"kind",
+		"valid_from",
+		"valid_to",
+		"title",
+		"score",
+	]);
+	assert.deepEqual(fields["relation:answers"], [
+		"id",
+		"kind",
+		"from_kind",
+		"from_id",
+		"to_kind",
+		"to_id",
+		"valid_from",
+		"valid_to",
+		"weight",
+	]);
+	assert.deepEqual(fields["traverse:answers"], fields["relation:answers"]);
+	// A schemaless table: only the fields every record carries.
+	assert.deepEqual(fields["record:open"], ["id", "kind", "valid_from", "valid_to"]);
+	// A relation table is not a record source.
+	assert.equal(fields["record:answers"], undefined);
 });

@@ -2,6 +2,7 @@ import { historyField } from "@codemirror/commands";
 import { EditorState, Prec, type SelectionRange } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
 import { Button, Group, HoverCard, Paper, rem, Text, ThemeIcon, Transition } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { trim } from "radash";
 import { useMemo, useRef, useState } from "react";
 import { type HtmlPortalNode, OutPortal } from "react-reverse-portal";
@@ -15,6 +16,7 @@ import {
 	getScriptQueryRange,
 	readScript,
 	rrflowql,
+	rrflowqlFieldCompletion,
 	rrflowqlLinting,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
@@ -24,8 +26,14 @@ import { useIntent } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
 import { useInspector } from "~/providers/Inspector";
-import { inferParameters, parseParameters, sourceKinds } from "~/rrflow/client/query-parameters";
+import {
+	inferParameters,
+	parseParameters,
+	sourceKinds,
+	sourceProperties,
+} from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
+import type { RrdSchemaView } from "~/rrflow/session";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -157,6 +165,19 @@ export function QueryPane({
 
 	const kinds = useStable(() => sourceKinds(schema?.tables ?? []));
 
+	// Property names come from the schema read, which the Explorer and designer share.
+	const declarations = useQuery<RrdSchemaView>({
+		queryKey: ["rrd-schema", workspace.sessionKey],
+		queryFn: () => (workspace.client as NonNullable<typeof workspace.client>).schema(),
+		enabled: Boolean(workspace.client),
+		retry: false,
+	});
+	const fields = useMemo(
+		() => sourceProperties(declarations.data?.tables ?? []),
+		[declarations.data],
+	);
+	const readFields = useStable(() => fields);
+
 	const openLink = useStable((link: string) => {
 		const reference = parseReference(link);
 		if (reference) useInspector.getState().inspect(reference);
@@ -175,6 +196,7 @@ export function QueryPane({
 			rrflowqlRecordLinks(openLink),
 			rrflowqlSourceCompletion(kinds),
 			rrflowqlParameterCompletion(variableNames),
+			rrflowqlFieldCompletion(readFields),
 			// Mod-Enter runs through the window's "Run query" command, wherever focus is;
 			// here it only stops the base keymap inserting a blank line.
 			Prec.highest(

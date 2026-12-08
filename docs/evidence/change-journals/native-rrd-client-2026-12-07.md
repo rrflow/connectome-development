@@ -486,3 +486,45 @@ the place of `PROJECT`.
 Ledger: Writing data and schema from the query editor, engine has it to
 partial (the binding JSON is typed by hand). Not native stays 231 of 348;
 partial 63 to 64, engine has it 72 to 71.
+
+## Increment 11, 2026-12-08: field-name completion in the Query editor
+
+Before: after `WHERE`, `PROJECT` or `ON` the editor offered nothing; the
+author had to know each table's fields.
+
+After: the editor offers each source's fields after `WHERE`, `AND`, `OR`,
+`NOT`, `PROJECT`, `ORDER BY`, `ON`, a comma or `(`, taken from the sources
+the query (only the one the cursor is in) names with `FROM` or `JOIN`.
+
+- `src/rrflow/client/query-parameters.ts`: `sourceProperties` lists, per
+  `family:kind`, the family's own fields (record: id, kind, valid_from,
+  valid_to; relation and traverse add from_kind, from_id, to_kind, to_id),
+  then the properties the schema read declares for that family's slot, or
+  the table's own properties where the slot is empty.
+- `src/editor/rrflowql/codemirror/complete.ts`: `fieldsAt` (pure) and
+  `rrflowqlFieldCompletion`, exported from `codemirror/index.ts`.
+- `src/features/query/components/QueryPane.tsx`: reads `client.schema()`
+  under the shared `["rrd-schema", sessionKey]` key and adds the completion.
+- Tests: one in `test-query-parameters.mjs`, one in
+  `test-rrflowql-script.mjs` (trigger words, JOIN, only the current query,
+  no source, a word that ends in `and`).
+
+Live proof on the engine at `a724c89` (`rrd-proof/field-completion`): a
+program defined `note` (document: title string required, rank integer) and
+`cites` (graph_relation note to note: weight decimal); the schema read,
+reshaped as `rrd_schema` reshapes it, went through Connectome's own
+`sourceProperties` and `fieldsAt`. In all five cases the picked field was
+offered. Three queries ran (`PROJECT id, title`, `ORDER BY valid_from`,
+`PROJECT from_id`). Two were refused for their literal, not the field: `WHERE
+rank > 0` (the engine reads `0` as unsigned against an integer property,
+POAM-102's root) and `WHERE weight > 0.5` (a decimal literal does not parse).
+Both are listed for the engine in the project folder's
+`rrd-endpoints-needed.md`.
+
+Ledger: Table/kind name autocompletion, partial to native. Re-read and
+corrected: Query variable autocompletion and variable discovery, engine has
+it to native (parameters reach `rrd_query`; variables pane, `$` completion
+and infer exist). Not native 231 to 229 of 348.
+
+Checks: the 45 `check` commands and `vite build` pass. Not run: the Tauri
+window (webkit2gtk is not installed here).
