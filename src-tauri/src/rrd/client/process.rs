@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex};
 
 mod attunement;
 mod configuration;
+mod documentation;
 mod effects;
 mod elsewhere;
 mod language;

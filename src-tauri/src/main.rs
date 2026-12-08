@@ -122,6 +122,7 @@ fn main() {
             rrd::rrd_read_prompt_flight,
             rrd::rrd_database,
             rrd::rrd_schema,
+            rrd::rrd_documentation,
             rrd::rrd_storage,
             rrd::rrd_physical_storage,
             rrd::rrd_engram_read,
