@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 115 | the native client already does it, equal or better |
+| native | 116 | the native client already does it, equal or better |
 | partial | 58 | part is native; the stated part is not |
-| engine has it, no native UI | 60 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 59 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
 | Explorer and records | 28 | 11 | 1 | 0 | 1 | 2 |
-| Designer and schema | 12 | 15 | 4 | 9 | 0 | 2 |
+| Designer and schema | 13 | 15 | 3 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -329,7 +329,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (12)
+### Native (13)
 
 - **Table list pane (search, count, ordering, variant icons).** Left pane lists every table with a count badge, fuzzy multi-term search box (autofocus), ordering normal -> view -> relation with pinned first, per-variant icon, active highlight, ellipsis for long names, states 'No tables found', 'Unsupported auth mode', 'Not connected'.
   - Native: src/components/TablesPane/index.tsx is client-free: search, count badge, ordering by kind, an icon per kind and the empty states come from its caller. The Explorer feeds it the engine's tables with an icon per model; the converted Designer will feed it the same way.
@@ -338,6 +338,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Pin / unpin table.** Context menu 'Pin table' / 'Unpin table'; pinned tables sort to the top and show a pin icon; stored per connection (pinnedTables).
   - Native: TablesPane's Pin / Unpin, saved per project connection by the Explorer (toggleTablePin with the project's connection id).
   - Gap: None.
+- **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
+  - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) has a table list beside it, the same TablesPane the Explorer uses: searchable, pinned tables first (pins shared with the Explorer), each kind's icon, Create a table. Its chevron hides it and 'Show tables' in the toolbar brings it back; the choice is kept per connection (designerTableList). src/features/runtime/models/diagram-panels.tsx makes the list, canvas and definition resizable panes; the list is at least 240 px and at most 35%.
+  - Gap: None. Not checked by a click in a browser: no browser is installed in this environment.
 - **Open table designer drawer.** Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.
   - Native: The Schema view's Design tables tab lists every table with Edit and Drop and opens the editor below the list. It is reached from the command palette's 'Design tables', the Explorer's 'Design table', and now the diagram: the selected table's 'Open in designer' (src/features/runtime/models/table-detail.tsx), 'Create table <name>' for a kind a relation names but no table declares, and 'Create a table' on an empty schema; each sets the route's tab=design and table=<name>, and a name no table has opens a new table with that name (designer-view.tsx).
   - Gap: None. It is a section under the list rather than a drawer.
@@ -426,11 +429,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
 
-### Engine has it, no native UI (4)
+### Engine has it, no native UI (3)
 
-- **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
-  - Native: tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.
-  - Gap: UI: collapsible, resizable list beside the schema diagram with the state remembered per project. Engine: none.
 - **General: enforce schema (schemafull / schemaless).** Checkbox 'Enforce schema' switches the table between SCHEMAFULL and SCHEMALESS.
   - Native: Engine DataTableSchema.mode strict|schemaless (data.rs DataSchemaMode); shown read-only as 'Mode' badge in tables-view.tsx TableDetail.
   - Gap: UI: mode toggle in the native editor that also adds/removes the specialised record/relation/event schema, because the engine rejects a strict table without one and a schemaless table with one (transaction.rs:295-306). Engine: none.

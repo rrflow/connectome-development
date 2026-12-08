@@ -114,9 +114,6 @@ export function createBaseConnection(settings: ConnectomeSettings): Connection {
 		designerTableList: true,
 		explorerTableList: true,
 		queryTabList: true,
-		graphqlQuery: "",
-		graphqlVariables: "{}",
-		graphqlShowVariables: false,
 		workbench: {
 			workbenches: [],
 			receipts: [],

@@ -1,8 +1,8 @@
 import { Badge, Group, HoverCard, Text } from "@mantine/core";
+import { words } from "~/components/TablesPane/entries";
 import type { TableDeclaration } from "~/rrflow/client/mutations";
 import type { RrdQueryView, RrdSchemaView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
-import { words } from "../services/table-entries";
 import { RelationRules } from "./RelationRules";
 
 export interface TableSummaryProps {

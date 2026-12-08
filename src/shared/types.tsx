@@ -255,9 +255,6 @@ export interface Connection {
 	designerTableList: boolean;
 	explorerTableList: boolean;
 	queryTabList: boolean;
-	graphqlQuery: string;
-	graphqlVariables: string;
-	graphqlShowVariables: boolean;
 	graphLabels?: Record<string, string[]>;
 	graphShowStray?: boolean;
 	graphStraightEdges?: boolean;

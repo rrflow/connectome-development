@@ -17,7 +17,7 @@ const DROPPED_DIAGRAM_SETTINGS = [
 	"defaultDiagramMode",
 ];
 
-const DROPPED_CONNECTION_DIAGRAM = [
+const DROPPED_CONNECTION_FIELDS = [
 	"diagramAlgorithm",
 	"diagramDirection",
 	"diagramStrategy",
@@ -25,6 +25,9 @@ const DROPPED_CONNECTION_DIAGRAM = [
 	"diagramLinkMode",
 	"diagramHoverFocus",
 	"diagramMode",
+	"graphqlQuery",
+	"graphqlVariables",
+	"graphqlShowVariables",
 ];
 
 export function applyMigrations(config: any): ConnectomeConfig {
@@ -75,7 +78,8 @@ export function applyMigrations(config: any): ConnectomeConfig {
 	});
 
 	// The schema diagram honours three settings; the inherited layout options
-	// it cannot draw are dropped, and old values map to the nearest kept one.
+	// it cannot draw, and the inherited GraphQL editor's fields, are dropped,
+	// and old values map to the nearest kept one.
 
 	const appearance = config.settings?.appearance;
 	if (isObject(appearance)) {
@@ -90,7 +94,7 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		for (const key of DROPPED_DIAGRAM_SETTINGS) delete settings[key];
 	}
 	applyToConnections(config, (con) => {
-		for (const key of DROPPED_CONNECTION_DIAGRAM) delete con[key];
+		for (const key of DROPPED_CONNECTION_FIELDS) delete con[key];
 	});
 
 	// 3.5.8 -> 3.6.0: Add default diagnostics history size

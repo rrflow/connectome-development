@@ -1181,10 +1181,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Hide / reveal the table list",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.",
-			"native": "tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.",
-			"gap": "UI: collapsible, resizable list beside the schema diagram with the state remembered per project. Engine: none.",
+			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) has a table list beside it, the same TablesPane the Explorer uses: searchable, pinned tables first (pins shared with the Explorer), each kind's icon, Create a table. Its chevron hides it and 'Show tables' in the toolbar brings it back; the choice is kept per connection (designerTableList). src/features/runtime/models/diagram-panels.tsx makes the list, canvas and definition resizable panes; the list is at least 240 px and at most 35%.",
+			"gap": "None. Not checked by a click in a browser: no browser is installed in this environment.",
 			"dependsOn": "Native schema diagram view",
 			"inheritedPaths": [
 				"src/features/designer/DesignerView/index.tsx",

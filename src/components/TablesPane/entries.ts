@@ -1,6 +1,6 @@
 /*
- * How the Explorer lists a table: the icon and order of its model, and a line
- * naming its model and mode.
+ * How a table list (the Explorer, the schema diagram) shows a table: the icon
+ * and order of its model, and a line naming its model and mode.
  */
 import {
 	iconChart,
@@ -46,6 +46,8 @@ export function tableEntry(table: { name: string; model: string; mode: string })
 		name: table.name,
 		icon: kind.icon,
 		order: kind.order,
-		description: `${words(table.model)} · ${words(table.mode)}`,
+		description: table.mode
+			? `${words(table.model)} · ${words(table.mode)}`
+			: words(table.model),
 	};
 }

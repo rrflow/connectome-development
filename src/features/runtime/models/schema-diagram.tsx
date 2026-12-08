@@ -6,19 +6,24 @@ import {
 	Group,
 	HoverCard,
 	Paper,
+	ScrollArea,
 	SegmentedControl,
 	Select,
-	SimpleGrid,
 	Stack,
 	Text,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { TablesPane } from "~/components/TablesPane";
+import { tableEntry } from "~/components/TablesPane/entries";
 import { useSetting } from "~/hooks/app/config";
 import type { RrdSessionClient } from "~/rrflow/session";
+import { iconModel } from "~/shared/assets/icons";
 import { DESIGNER_HOVER_FOCUS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
+import { useConfigStore } from "~/shell/stores/config";
+import { DiagramPanels } from "./diagram-panels";
 import { neighbourhood, schemaGraph } from "./schema-graph";
 import { TableDetail } from "./table-detail";
 
@@ -71,10 +76,13 @@ const HOVER_CHOICES = DESIGNER_HOVER_FOCUS.map((choice) => ({
  * `docs/inherited-capability-parity.json`, area `designer-schema`).
  */
 export function SchemaDiagram({
+	connection,
 	client,
 	sessionKey,
 	onDesign,
 }: {
+	/** The saved connection, which keeps whether the table list shows and its pins. */
+	connection: string;
 	client: RrdSessionClient;
 	sessionKey: string;
 	/** Opens the table designer: on a table, on a new table with a name, or on a new table. */
@@ -90,6 +98,12 @@ export function SchemaDiagram({
 	const [lineStyle] = useSetting("appearance", "defaultDiagramLineStyle");
 	const [linkMode] = useSetting("appearance", "defaultDiagramLinkMode");
 	const [hoverFocus, setHoverFocus] = useSetting("appearance", "defaultDiagramHoverFocus");
+	const project = useConfigStore((state) =>
+		state.connections.find((entry) => entry.id === connection),
+	);
+	const showList = project?.designerTableList !== false;
+	const setList = (shown: boolean) =>
+		useConfigStore.getState().updateConnection({ id: connection, designerTableList: shown });
 	const tables = useMemo(() => schema.data?.tables ?? [], [schema.data]);
 	const graph = useMemo(() => {
 		const whole = schemaGraph(tables);
@@ -185,6 +199,14 @@ export function SchemaDiagram({
 					)}
 				</Group>
 				<Group gap="xs">
+					{!showList && (
+						<Button
+							variant="light"
+							onClick={() => setList(true)}
+						>
+							Show tables
+						</Button>
+					)}
 					<Select
 						w={210}
 						aria-label="Hovering a table lights"
@@ -224,54 +246,95 @@ export function SchemaDiagram({
 					not the whole schema.
 				</Alert>
 			)}
-			<SimpleGrid cols={{ base: 1, lg: 2 }}>
-				<Paper
-					withBorder
-					h={CANVAS_HEIGHT}
-				>
-					<GraphCanvas
-						snapshotName="Schema"
+			<DiagramPanels
+				key={String(showList)}
+				height={CANVAS_HEIGHT}
+				list={
+					showList && (
+						<TablesPane
+							icon={iconModel}
+							tables={graph.nodes.map((node) =>
+								tableEntry({
+									name: node.id,
+									model: node.model,
+									mode: node.mode,
+								}),
+							)}
+							pinned={project?.pinnedTables ?? []}
+							onTogglePin={(name) =>
+								useConfigStore.getState().toggleTablePin(connection, name)
+							}
+							activeTable={selected ?? undefined}
+							emptyText="No tables found"
+							onTableSelect={setSelected}
+							onClose={() => setList(false)}
+							newTable={
+								onDesign && {
+									label: "Create a table",
+									onClick: () => onDesign(),
+								}
+							}
+						/>
+					)
+				}
+				canvas={
+					<Paper
+						withBorder
 						h="100%"
-						nodes={shown.nodes.map((node) => ({ id: node.id, label: node.label }))}
-						edges={shown.edges}
-						directed
-						curved={lineStyle === "curved"}
-						hoverFocus={hoverFocus}
-						groupOf={groupOf}
-						groups={groups}
-						legendTitle="Color: Model"
-						selected={selected}
-						dimUnselected={scope === "all"}
-						layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${scope}:${scope === "near" ? selected : ""}`}
-						onSelect={setSelected}
-						hint="Arrows run from where a relation starts to where it ends · click a table to read it"
-						renderHover={(id) => {
-							const node = nodeOf.get(id);
-							return (
-								<Stack gap={4}>
-									<Text
-										fw={700}
-										c="bright"
-									>
-										{id}
-									</Text>
-									<Text fz="xs">
-										{node?.model === "undeclared"
-											? "Named by a relation or event; no table declares it"
-											: `${node?.model.replaceAll("_", " ")} · ${node?.mode}`}
-									</Text>
-								</Stack>
-							);
-						}}
-					/>
-				</Paper>
-				<TableDetail
-					table={table}
-					name={selected}
-					warnings={graph.warnings.filter((warning) => warning.table === selected)}
-					onDesign={onDesign}
-				/>
-			</SimpleGrid>
+					>
+						<GraphCanvas
+							snapshotName="Schema"
+							h="100%"
+							nodes={shown.nodes.map((node) => ({
+								id: node.id,
+								label: node.label,
+							}))}
+							edges={shown.edges}
+							directed
+							curved={lineStyle === "curved"}
+							hoverFocus={hoverFocus}
+							groupOf={groupOf}
+							groups={groups}
+							legendTitle="Color: Model"
+							selected={selected}
+							dimUnselected={scope === "all"}
+							layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${scope}:${scope === "near" ? selected : ""}`}
+							onSelect={setSelected}
+							hint="Arrows run from where a relation starts to where it ends · click a table to read it"
+							renderHover={(id) => {
+								const node = nodeOf.get(id);
+								return (
+									<Stack gap={4}>
+										<Text
+											fw={700}
+											c="bright"
+										>
+											{id}
+										</Text>
+										<Text fz="xs">
+											{node?.model === "undeclared"
+												? "Named by a relation or event; no table declares it"
+												: `${node?.model.replaceAll("_", " ")} · ${node?.mode}`}
+										</Text>
+									</Stack>
+								);
+							}}
+						/>
+					</Paper>
+				}
+				detail={
+					<ScrollArea h="100%">
+						<TableDetail
+							table={table}
+							name={selected}
+							warnings={graph.warnings.filter(
+								(warning) => warning.table === selected,
+							)}
+							onDesign={onDesign}
+						/>
+					</ScrollArea>
+				}
+			/>
 		</Stack>
 	);
 }

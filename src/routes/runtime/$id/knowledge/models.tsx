@@ -21,11 +21,12 @@ export const Route = createFileRoute("/runtime/$id/knowledge/models")({
 });
 
 function View() {
-	const { session, client, sessionKey, openLens } = useProject();
+	const { connection, session, client, sessionKey, openLens } = useProject();
 	const { tab, table } = Route.useSearch();
 	const navigate = Route.useNavigate();
 	return session ? (
 		<SchemaView
+			connection={connection.id}
 			client={client}
 			sessionKey={sessionKey}
 			onOpenLens={openLens}

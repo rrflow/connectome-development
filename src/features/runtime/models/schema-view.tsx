@@ -17,6 +17,7 @@ export function isSchemaTab(value: unknown): value is SchemaTab {
 
 /** The Schema view: the live schema as a diagram, a browser of each table's rows, the table designer, file import, and the whole database as one file. */
 export function SchemaView({
+	connection,
 	client,
 	sessionKey,
 	onOpenLens,
@@ -25,6 +26,8 @@ export function SchemaView({
 	onDesign,
 	table,
 }: {
+	/** The saved connection, which keeps the diagram's table list and pins. */
+	connection: string;
 	client: RrdSessionClient;
 	sessionKey: string;
 	onOpenLens: (lens: RuntimeLens) => void;
@@ -50,6 +53,7 @@ export function SchemaView({
 			</Tabs.List>
 			<Tabs.Panel value="diagram">
 				<SchemaDiagram
+					connection={connection}
 					client={client}
 					sessionKey={sessionKey}
 					onDesign={onDesign}

@@ -790,7 +790,7 @@ control in the group changed nothing on screen.
   directed)` lights nothing (`none`), the node and its direct links
   (`neighbours`), everything reached forward and, separately, backward
   (`chain`), or the connected component (`recursive`). `litNodes` and
-  `edgeShown` moved here from `GraphCanvas.tsx` (633 to 606 lines).
+  `edgeShown` moved here from `GraphCanvas.tsx` (633 to 608 lines).
 - `GraphCanvas.tsx`: a `hoverFocus` prop, `neighbours` when left out, so the
   other graph views keep what they did.
 - `schema-diagram.tsx`: reads three settings. Links curved or straight; links
@@ -816,3 +816,30 @@ waits on the owner's yes).
 Ledger: Record-link visibility and hover focus, App-wide designer defaults to
 native; Diagram layout options to partial (line style native; no layered
 layout). Not native 211 to 209 of 348.
+
+## Increment 18, 2026-12-08: a table list beside the schema diagram, and dead state removed
+
+- `schema-diagram.tsx`: the Explorer's `TablesPane` beside the diagram:
+  search, pinned tables first (the same pins as the Explorer), each kind's
+  icon and model, Create a table. Its chevron hides it and "Show tables"
+  brings it back; the choice is kept per connection in `designerTableList`,
+  which nothing read before.
+- `diagram-panels.tsx` (new): the list, canvas and definition as resizable
+  panes. It mounts only once the schema is read, so `usePanelMinSize`
+  measures the drawn panes; mounted with the diagram, it would measure
+  nothing and keep the panes invisible.
+- `components/TablesPane/entries.ts`: `tableEntry` moved from
+  `features/explorer/services/table-entries.ts`, since a feature may not
+  import another; a kind with no mode, such as one a relation names but no
+  table declares, no longer shows a trailing dot.
+- `GraphCanvas.tsx` held at 608 lines in `scripts/file-size-baseline.json`.
+- Removed, nothing reading them (`grep -rn` over `src` found only their
+  declarations): the connection's three GraphQL editor fields (the migrator
+  drops stored values) and the interface store's table-creator,
+  access-signup and docs-table state, plus three keys the store set that its
+  type did not have.
+
+No engine call is new. Not proven: the list, its hiding and resizing in a
+browser (type-checked and built only; no browser here).
+
+Ledger: Hide / reveal the table list to native. Not native 209 to 208 of 348.

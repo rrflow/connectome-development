@@ -6,6 +6,7 @@ import { Icon } from "~/components/Icon";
 import { Introduction } from "~/components/Introduction";
 import { PanelDragger } from "~/components/Pane/dragger";
 import { TablesPane } from "~/components/TablesPane";
+import { tableEntry } from "~/components/TablesPane/entries";
 import { useIntent } from "~/hooks/app/routing";
 import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
@@ -33,7 +34,6 @@ import {
 } from "../hooks/useExplorerWorkspace";
 import { useRecordActions } from "../hooks/useRecordActions";
 import { useTableExport } from "../hooks/useTableExport";
-import { tableEntry } from "../services/table-entries";
 import { EXPORT_FORMATS } from "../services/table-export";
 import { ExplorerPane } from "./ExplorerPane";
 import { TableDefinition } from "./TableDefinition";
