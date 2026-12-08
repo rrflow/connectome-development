@@ -38,9 +38,10 @@ import {
 	iconQuery,
 	iconRelation,
 } from "~/shared/assets/icons";
-import { Template } from "~/shared/types";
+import type { Template } from "~/shared/types";
 import { persistCurrentConfig } from "~/shared/util/config/config";
 import { createBaseConnection } from "~/shared/util/config/defaults";
+import { applyTemplate, servedTemplate } from "~/shared/util/config/templates";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
 import { useConfigStore } from "~/shell/stores/config";
@@ -125,13 +126,8 @@ export function CreateConnectionPage() {
 		});
 	};
 
-	const applyTemplate = (template: Template) => {
-		setConnection((draft) => {
-			draft.name = template.name;
-			draft.icon = template.icon;
-			draft.labels = template.labels;
-			draft.authentication = template.values;
-		});
+	const fillFrom = (template: Template) => {
+		setConnection((draft) => applyTemplate(draft, template));
 	};
 
 	const openTemplates = useStable(() => {
@@ -142,29 +138,7 @@ export function CreateConnectionPage() {
 	// connection: the announced loopback address, the instance the engine
 	// identified as, and a reference to the operator credential file.
 	const served = useDatabaseStore((s) => s.servedEngram);
-	const localhost = useMemo(() => {
-		if (!served) {
-			return null;
-		}
-
-		return {
-			id: "_localhost",
-			name: "Served engram",
-			icon: 0,
-			values: {
-				mode: "none",
-				database: "",
-				namespace: "",
-				protocol: "http",
-				hostname: served.endpoint.replace(/^https?:\/\//, ""),
-				accessFields: [],
-				access: "",
-				token: "",
-				username: "",
-				password: "",
-			},
-		} as Template;
-	}, [served]);
+	const localhost = useMemo(() => (served ? servedTemplate(served) : null), [served]);
 
 	const templates = useConfigStore((s) => s.settings.templates.list);
 	const savepoint = useLastSavepoint();
@@ -217,7 +191,7 @@ export function CreateConnectionPage() {
 									{adapter.isServeSupported && localhost && (
 										<>
 											<Menu.Item
-												onClick={() => applyTemplate(localhost)}
+												onClick={() => fillFrom(localhost)}
 												leftSection={
 													<ThemeIcon
 														color="obsidian"
@@ -250,7 +224,7 @@ export function CreateConnectionPage() {
 											{templates.map((template) => (
 												<Menu.Item
 													key={template.id}
-													onClick={() => applyTemplate(template)}
+													onClick={() => fillFrom(template)}
 													leftSection={
 														<ThemeIcon
 															color="obsidian"

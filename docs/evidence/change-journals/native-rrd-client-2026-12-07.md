@@ -1374,3 +1374,28 @@ display of other refusals is unchanged.
 
 Ledger: 329 native. Not native: 169 of 348 (52 partial, 27 with an engine
 operation and no screen, 5 missing, 85 needing engine work).
+
+## Increment 35: saved rows, templates over the RRD profile
+
+Starting revision: b5ef78e4.
+
+- Ledger row 187 (save a set of record identities) was stale: the Query
+  results pane already saves rows as CSV (identity first) and as engine
+  Parquet (`saveCsv`, `saveParquet` in `src/features/query/services/export.ts`),
+  and the Parquet path is proven live by `process/effects.rs`. Now native.
+- Templates: `src/shared/util/config/templates.ts` (`templateOf`,
+  `applyTemplate`, `servedTemplate`). A template now keeps labels (the editor
+  used to drop them), expected instance, SSH host, project folder and
+  credential file path; the editor uses the one address editor with its live
+  probe (`RuntimeEndpointDetails`); the "Served engram" template carries the
+  served instance, project and credential file and no inherited sign-in
+  fields. `src/components/ConnectionDetails/address.tsx`, a second address
+  editor used only by templates, is removed.
+- Row 275 to partial: the inherited auth levels are gone from the code; more
+  than one principal per project waits on the engine's account routes.
+
+Proof: `scripts/test-templates.mjs` (3 pass); 58 checks and `vite build`
+pass. Not exercised in a running window (no browser here).
+
+Not native: 167 of 348 (53 partial, 24 with an engine operation and no
+screen, 5 missing, 85 needing engine work).

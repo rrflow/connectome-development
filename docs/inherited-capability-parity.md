@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 156 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
-| engine has it, no native UI | 27 | an engine operation exists; no native screen uses it |
+| native | 158 | the native client already does it, equal or better |
+| partial | 53 | part is native; the stated part is not |
+| engine has it, no native UI | 24 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,10 +32,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 15 | 14 | 2 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
+| Migration and documentation | 5 | 3 | 11 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 7 | 5 | 4 | 10 | 0 | 1 |
-| Configuration model and constants | 25 | 7 | 5 | 5 | 0 | 2 |
+| Configuration model and constants | 26 | 8 | 3 | 5 | 0 | 2 |
 | Value model and query utilities | 22 | 9 | 1 | 3 | 0 | 0 |
 
 ## Query studio
@@ -699,8 +699,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Migration and documentation
 
-### Native (4)
+### Native (5)
 
+- **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
+  - Native: The need (save a set of record identities to a file) is met where rows are shown: the Query results pane saves the rows as CSV, identity first (src/features/query/services/export.ts saveCsv, called from src/features/query/components/results/ResultPane.tsx), or has the engine export them as Parquet and saves the verified file (saveParquet: exportQuery then saveArtifact); Explorer exports a whole table read at one point (src/features/explorer/hooks/useTableExport.ts). Live proof: process/effects.rs exports_and_backups_round_trip_through_the_native_process (Parquet export held, saved, digest matches).
+  - Gap: The inherited 'affected by migration' list has no RRFlow meaning. The engine's Parquet export is bounded (1,024 rows, 512 KiB); CSV from the window has no such bound. Engine: none for this need.
 - **Docs: view availability and schema refresh.** Sidebar entry 'Runtime API' (id documentation), shown when flag apidocs_view is on — on in development and preview, OFF in production ('TODO fix api docs'). On focus the view re-syncs the connection schema so table-based examples are current. With no schema loaded the page is empty (no loading or error state).
   - Native: src/routes/runtime/$id/system/api.tsx (Route /runtime/$id/system/api, menu 'API reference'); src/features/runtime/api-reference/index.tsx ApiReference: reads RrdRuntimeClient.catalogue() (endpoint-catalogue GET /v1/schema/endpoints, public, no session), shows a loader and a red alert with describeRrdError on failure; gated by VIEW_NEEDS["system/api"] in src/rrflow/views.ts.
   - Gap: None for availability: native works without a session, in every build, with real loading/error states. Minor: the catalogue is cached with staleTime Infinity and there is no manual 'read again' button.
@@ -728,11 +731,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: native options have no language logos or check mark. Language set differs: native adds a working Java example (inherited Java was a stub) but has no Rust, PHP or C. PHP and C have no RRFlow client (sdks/ holds dotnet, go, java, python, typescript) so they are not applicable; Rust is a real gap — a first-party Rust client exists (crates/transport/rrd-client: RrdClient, create_session, call_operation) but examples.ts has no Rust generator.
   - Second reader: Not equal. The inherited selector offers 9 languages with logos, including Rust (src/shared/config/constants.tsx DRIVERS, CodeLang in src/shared/types). The native list (src/features/runtime/api-reference/examples.ts:15-22) has 6 and no Rust, yet the engine ships a Rust client described as 'Supported asynchronous Rust client for the RRD v1 service contract' (crates/transport/rrd-client/Cargo.toml). A user who saved 'rust' is silently switched to curl by exampleLanguage(). The native Select also has no language logos, and its 'CLI' entry is curl, not the rrflow CLI. PHP and C have no RRFlow client, so dropping those is correct.
 
-### Engine has it, no native UI (12)
+### Engine has it, no native UI (11)
 
-- **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
-  - Native: Engine: query-export POST /v1/query/export (catalogue/data.rs). Native client: rrd_query_export + rrd_artifact_save, RrdSessionClient.exportQuery / saveArtifact in src/rrflow/session.ts. grep for exportQuery|saveArtifact outside src/rrflow finds no UI caller.
-  - Gap: The general need (save a list of record identities to a file) has a native path only as Parquet of one query result, and no view calls it. UI: a 'save these rows' action on native result tables (query lab, table rows) calling exportQuery then saveArtifact. Engine: export is Parquet only (1,024 rows, 64 columns, 512 KiB); no plain-text/id-list export. The specific 'affected by migration' list has no RRFlow meaning.
 - **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
   - Native: Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).
   - Gap: UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.
@@ -1024,7 +1024,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Configuration model and constants
 
-### Native (25)
+### Native (26)
 
 - **Create a connection.** Page /connections/create: pick RRD runtime or Enterprise control plane; name + icon; Local HTTP / Remote HTTPS; host; optional expected instance id; optional SSH host; labels; control-plane host + token (password field); Apply template menu (served engram, saved templates, Manage templates); ?runtime=<url> prefill; validity check disables Save; durable save (persistCurrentConfig) with error alert; navigates to the right route per target; Back to last savepoint.
   - Native: src/features/create-connection/index.tsx (CreateConnectionPage) targets RRD only and now uses RuntimeEndpointDetails: pasted address splitting, inline native endpoint and SSH rules, SSL notice, the live probe, plus credential file and project folder; Save is enabled only when profileProblems is empty (the inherited isConnectionValid fallback is gone from this page); durable save; navigates per target.
@@ -1039,6 +1039,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Connection labels, search and filters.** Labels on a connection (tags input with known-label suggestions); overview filter menu: toggle labels, ctrl/cmd-click to select one, reset, show/hide matching, any/all mode; search box fuzzy-matches name and hostname; Connections modal (open-connections intent) with search, label chips, keyboard navigation.
   - Native: src/features/overview/index.tsx:66-71 and 149-262 are the live overview for runtime profiles; src/features/create-connection/index.tsx:536-539 sets labels.
   - Gap: UI: filterConnections reads target.authentication.hostname (connection.ts:256) and the modal lists the sandbox entry; rewire to endpoint and drop the sandbox. The native project switcher (layout.tsx:195-208) and system/connections table show no labels or icons. Engine: none.
+- **Connection templates.** Settings > Templates: list, New template, edit (name, icon, address, authentication, labels), Duplicate, Delete with confirmation; create page 'Apply template' fills name, icon, labels and authentication; built-in 'Served engram' template from the running local instance.
+  - Native: Settings > Templates lists, creates, edits, duplicates and deletes templates over the RRD profile (src/shell/components/App/settings/tabs/Templates.tsx): name and icon, the engine address with the same live probe and native rules as a connection (src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails), expected instance, SSH host, project folder, credential file, and labels, which are now kept. The create page's Apply template fills all of them (src/shared/util/config/templates.ts applyTemplate); the built-in 'Served engram' template carries the served address, instance, project and credential file (servedTemplate). The inherited address editor is removed, so one address editor remains. scripts/test-templates.mjs (3).
+  - Gap: Not exercised in a running window here (no browser for Playwright). Engine: none.
 - **Protocol list and address field behaviour.** Protocol select grouped Remote (HTTP, HTTPS, WS, WSS) and Local (Memory, IndexedDB); typing 'proto://host' splits it; Memory disables the host field; placeholder per protocol; live reachable/unreachable dot with spinner; localhost + secure protocol shows an SSL notice with a 'Switch to HTTP/WS' button.
   - Native: src/components/ConnectionDetails/runtime.tsx: HTTP on this machine / HTTPS, pasted-address splitting, inline native rule, live reachability and identity probe with spinner, SSL notice with Switch to HTTP.
   - Gap: None. WS/WSS, Memory and IndexedDB are not applicable: the native client speaks HTTP and the engine has no in-browser deployment.
@@ -1105,8 +1108,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Client-neutral store actions; native plan/tasks keep their own recovery keys in localStorage (features/runtime/plan/plan.tsx:169-180, tasks/tasks.tsx:546).
   - Gap: UI: openDesignerPanels and the sandbox onboarding keys go with their views; updateChecker defaults false and has no consumer; sidekickPanel has no consumer. Engine: none.
 
-### Partial (7)
+### Partial (8)
 
+- **Authentication levels and record access.** Choose Root / Namespace / Database / Record Access / Token / Anonymous; username + password; namespace and database fields per level; access method name; access fields editor (add/remove rows, password masking for password/pass/secret); auth level derived from mode or JWT NS/DB claims.
+  - Native: The inherited levels, access methods and sign-in fields are gone from the code (no AUTH_MODES, getAuth*, AuthModeSchema or access fields; a template now holds only the address and runtime fields). Proving who you are is the operator credential file the native process reads (src/features/runtime/session/session.tsx).
+  - Gap: Choosing among several principals or roles for one project needs the engine's account operations, which have no public route yet (replace_security_authority, issue_principal_jwt; rrd-endpoints-needed.md section 1 and 2.1). Engine work first.
+  - Second reader: The evidence claim that the engine has nothing comparable is wrong. The engine declares a security-policy capability: 'revisioned principals, inherited roles, credentials, issuers, external identity bindings, exact resource grants, and compiled tenant/row/field rrflowQL policy' (rrflow/crates/transport/rrd-server/src/http/capabilities.rs:354-363), an RRD-issued HS256 JWT bearer exchange (capabilities.rs:251, --jwt-key-file in cli.rs:34), and TLS 1.3 mutual authentication for remote transport (cli.rs:126 load_mtls, http/server.rs:93-101 bind_mtls). These are the engine counterparts of access levels, token sign-in and record/row access. The native UI offers one thing only: an operator credential file on loopback, desktop only (features/runtime/session/session.tsx:120-130 shows an alert in the browser build; src-tauri/src/rrd/client.rs:346-353 refuses remote). There is no token/JWT entry, no principal or role choice, no client-certificate setup, and no way to authenticate at all in the browser or Docker build. Namespace/database levels themselves have no engine counterpart.
 - **Diagram options and defaults.** Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.
   - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) and its hover focus (defaultDiagramHoverFocus, also switched on the diagram's toolbar) from the settings, and lays out by force on the shared graph canvas.
   - Gap: UI: layout algorithm, direction and strategy (the inherited layered layout) and node modes. Engine: none for display.
@@ -1134,18 +1141,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: author the language list from what RRFlow actually ships a client for and drop DRIVERS (all nine links point at the Connectome repo); docsLanguage values outside the native list fall back through exampleLanguage. Engine: none.
   - Second reader: The native reference is built from the live catalogue and reuses docsLanguage (features/runtime/api-reference/index.tsx:63-80), but it offers six languages: cli, js, py, go, java, csharp (examples.ts:13-21). The inherited DRIVERS list had nine. PHP and C have no RRFlow client, but Rust does: the engine ships crates/transport/rrd-client, and the SDK folder has dotnet, go, java, python, typescript. There is no Rust example, and a saved 'rust' choice silently falls back to curl (examples.ts:25-28). The per-language icons and links are not carried, and the palette and highlight tool still read DRIVERS (providers/Commands/commands.tsx, shell/components/App/modals/highlight-tool.tsx).
 
-### Engine has it, no native UI (5)
+### Engine has it, no native UI (3)
 
 - **Connection record shape (the saved profile).** Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.
   - Native: Native code still reads the inherited block: src/features/runtime/project/layout.tsx:59-61 builds the endpoint from connection.authentication.protocol + hostname; src/features/runtime/connections/connections-view.tsx:19 endpointOf does the same; src/features/create-connection/index.tsx:454-463 stores the control-plane token in authentication.token; src/components/ActionBar/served-connection.ts:26-53 writes authentication on every serve. Engine side needs nothing: rrd_connect takes {endpoint, instance, credential_path}.
   - Gap: UI: author the RRD-only Connection (endpoint, controlToken, target, runtimeInstance, runtimeCredential, runtimeProject, runtimeSshHost, name, icon, labels, workbench) and rewire every native reader listed above plus hooks/connection/connection.ts:256 (search by hostname), overview/content/connection.tsx:45-50, ManageData strip logic and Template. Existing saved config.json profiles must load into the new shape (the owner's saved projects are in the old shape), which conflicts with the pre-release no-migration rule: owner decision. Engine: none.
-- **Connection templates.** Settings > Templates: list, New template, edit (name, icon, address, authentication, labels), Duplicate, Delete with confirmation; create page 'Apply template' fills name, icon, labels and authentication; built-in 'Served engram' template from the running local instance.
-  - Native: Served-engram template is native: src/features/create-connection/index.tsx:162-185 builds it from useDatabaseStore.servedEngram. No native template editor exists; Templates.tsx is the only one and is the inherited client-shaped.
-  - Gap: UI: author Template over the RRD model (endpoint scheme + host, expected instance, SSH host, labels, target) and a matching editor. Also Templates.tsx saveTemplate drops labels (lines 66-71) although the form edits them: fix when re-authored. Engine: none.
-- **Authentication levels and record access.** Choose Root / Namespace / Database / Record Access / Token / Anonymous; username + password; namespace and database fields per level; access method name; access fields editor (add/remove rows, password masking for password/pass/secret); auth level derived from mode or JWT NS/DB claims.
-  - Native: Engine has no root/namespace/database levels or record access: one instance, scope instance:<id>, session-create with ApiKey (crates/transport/rrd-contract/src/catalogue/data.rs:69-72). Native replacement: src/features/runtime/session/session.tsx (operator credential file, read natively, src-tauri/src/rrd/client.rs:94,410,493).
-  - Gap: The user need (prove who you are, then look inside) is met by the credential-file session. Remove AUTH_MODES, SENSITIVE_ACCESS_FIELDS, getAuth*, AuthModeSchema with the inherited views. Not met: choosing between several principals or roles for one project from the UI (one credential path per connection).
-  - Second reader: The evidence claim that the engine has nothing comparable is wrong. The engine declares a security-policy capability: 'revisioned principals, inherited roles, credentials, issuers, external identity bindings, exact resource grants, and compiled tenant/row/field rrflowQL policy' (rrflow/crates/transport/rrd-server/src/http/capabilities.rs:354-363), an RRD-issued HS256 JWT bearer exchange (capabilities.rs:251, --jwt-key-file in cli.rs:34), and TLS 1.3 mutual authentication for remote transport (cli.rs:126 load_mtls, http/server.rs:93-101 bind_mtls). These are the engine counterparts of access levels, token sign-in and record/row access. The native UI offers one thing only: an operator credential file on loopback, desktop only (features/runtime/session/session.tsx:120-130 shows an alert in the browser build; src-tauri/src/rrd/client.rs:346-353 refuses remote). There is no token/JWT entry, no principal or role choice, no client-certificate setup, and no way to authenticate at all in the browser or Docker build. Namespace/database levels themselves have no engine counterpart.
 - **Instance-managed connections (instance.json).** Docker build fetches /instance.json, validates it (ids unique), creates/updates managed connections (name, protocol, hostname, auth mode, ns/db, username/password, default ns/db), marks them LOCAL and non-editable, removes ones no longer listed, shows an error toast on a bad file.
   - Native: No native equivalent file. Public handshake works in a browser (src/rrflow/runtime.ts RrdRuntimeClient, page fetch), authenticated views do not (session.tsx:120-130).
   - Gap: UI: re-author the schema as RRD (id, name, endpoint, expected instance, labels) and applyInstanceConfig onto the new model; passwords in the file have no RRD meaning. Engine: none. Note a hosted (non-desktop) Connectome can only show the handshake, catalogue and API reference.

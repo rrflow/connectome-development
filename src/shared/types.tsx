@@ -265,8 +265,14 @@ export interface Template {
 	id: string;
 	name: string;
 	icon: number;
+	/** The engine's address. */
 	values: Authentication;
 	labels?: string[];
+	runtimeInstance?: string;
+	runtimeSshHost?: string;
+	runtimeProject?: string;
+	/** Path to an operator credential file; the native process reads it. */
+	runtimeCredential?: string;
 }
 
 export interface ConnectomeBehaviorSettings {
