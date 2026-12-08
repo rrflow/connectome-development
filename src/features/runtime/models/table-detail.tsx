@@ -10,6 +10,8 @@ import {
 	Table,
 	Text,
 } from "@mantine/core";
+import { CodeBlock } from "~/components/CodeBlock";
+import { draftFromTable, tableStatement } from "../designer/program";
 import { propertyRows, type SchemaTable, shapesOf, tableDefinition } from "./schema-graph";
 
 /** The selected table's definition beside the schema diagram, with a way into the designer. */
@@ -62,6 +64,7 @@ export function TableDetail({
 	const shapes = shapesOf(table);
 	const rows = propertyRows(table);
 	const definition = JSON.stringify(tableDefinition(table), null, 2);
+	const restated = draftFromTable(table);
 	return (
 		<Paper
 			withBorder
@@ -157,6 +160,21 @@ export function TableDetail({
 							))}
 						</Table.Tbody>
 					</Table>
+				)}
+				{restated.draft ? (
+					<CodeBlock
+						title="As an rrflowQL statement"
+						lang="rrflowql"
+						value={tableStatement(restated.draft)}
+					/>
+				) : (
+					<Text
+						size="sm"
+						c="slate"
+					>
+						No rrflowQL TABLE statement can state this table:{" "}
+						{restated.unsupported.join("; ")}.
+					</Text>
 				)}
 				<details>
 					<summary>Definition</summary>

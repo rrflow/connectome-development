@@ -1158,3 +1158,41 @@ Commands: 52 checks pass, `vite build` passes, `cargo fmt --check` and
 
 Ledger: rows 52 and 80 to native, row 106 rewritten (indexes and statement
 text still missing). Not native 180 to 178 of 348.
+
+## Increment 30: the engine pin moves to RRFlow main 4cb94da
+
+Found while running the Rust unit tests, which link here now that the test
+dependencies are installed: `a_schema_program_binds_no_mutation`
+(`src-tauri/src/rrd/client/program.rs`, written in Increment 6 but never run)
+failed. At the old pin 97bc9f9 the contract refuses a transaction program with
+no mutation binding (`rrd/contract/src/query.rs`: "binding count must be in
+1..=256"), and its rrflowQL has no `TABLE` or `DROP TABLE`. So the table
+designer (Increment 6) and the Query editor's schema programs (Increment 10),
+proven then by wire calls against engine main a724c89, could not have worked
+in a Connectome built from this pin. Main allows zero bindings.
+
+- Pin moved to 4cb94da (RRFlow main, #566 merged 2026-12-08 02:05Z) in
+  `package.json`, `pnpm-lock.yaml`, `src-tauri/Cargo.toml` and `Cargo.lock`.
+  The contract diff from 97bc9f9 is 8 files, 66 lines.
+- Engine built with `scripts/build_rrflow.py --profile dev` from a clone at
+  4cb94da; receipt verified with `build-sidecar.mjs --verify-receipt`; staged
+  as the sidecar and checked.
+- The three goldens rewritten by that engine (`CONNECTOME_WRITE_GOLDEN=1`):
+  only the revision changes, and one refusal reason ("totals without GROUP BY
+  return one row").
+- New live test `process/designer.rs`: through `NativeRrdClient::query_program`
+  a `CANCEL` program changes nothing; a schema-only `TABLE` program commits and
+  the schema view shows the table with its required field and a new revision;
+  a required field the fixture's rows lack is refused with the revision
+  unchanged; `DROP TABLE` removes the empty table.
+- The Schema view's table detail shows the table as an rrflowQL `TABLE`
+  statement, highlighted, using the designer's own `tableStatement`, or names
+  why no statement can state it.
+
+Commands, at 4cb94da: `cargo test` 91 passed; `cargo test … process:: --
+--ignored` 34 of 34 passed (328 s), including the bundled sidecar; the new
+designer test passed; `cargo clippy --all-targets -D warnings` and `cargo fmt
+--check` pass; 52 checks pass; `vite build` passes.
+
+Ledger: row 106 (table definition) to native; rows 335 and 340 no longer say
+the pin predates the language. Not native 178 to 177 of 348.

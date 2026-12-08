@@ -3965,7 +3965,7 @@ dependencies = [
 [[package]]
 name = "rrd-client"
 version = "1.0.0"
-source = "git+https://github.com/rrflow/rrflow-development?rev=97bc9f9d730140b1de37d16399d6f052d828260a#97bc9f9d730140b1de37d16399d6f052d828260a"
+source = "git+https://github.com/rrflow/rrflow-development?rev=4cb94da12e04e133488e1e410991bf6e71e5d0ff#4cb94da12e04e133488e1e410991bf6e71e5d0ff"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3984,7 +3984,7 @@ dependencies = [
 [[package]]
 name = "rrd-contract"
 version = "1.0.0"
-source = "git+https://github.com/rrflow/rrflow-development?rev=97bc9f9d730140b1de37d16399d6f052d828260a#97bc9f9d730140b1de37d16399d6f052d828260a"
+source = "git+https://github.com/rrflow/rrflow-development?rev=4cb94da12e04e133488e1e410991bf6e71e5d0ff#4cb94da12e04e133488e1e410991bf6e71e5d0ff"
 dependencies = [
  "base64 0.22.1",
  "schemars 1.2.1",
@@ -4633,7 +4633,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a766e1110788c36f4fa1c2b71b387a7815aa65f88ce0229841826633d93723e"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
