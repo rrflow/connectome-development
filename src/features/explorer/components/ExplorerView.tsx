@@ -11,6 +11,7 @@ import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import { useInspector } from "~/providers/Inspector";
 import { writeFamily } from "~/rrflow/client/mutations";
+import { rowSource, tableRowsQuery } from "~/rrflow/client/row-query";
 import {
 	iconAPI,
 	iconDelete,
@@ -32,7 +33,6 @@ import {
 } from "../hooks/useExplorerWorkspace";
 import { useRecordActions } from "../hooks/useRecordActions";
 import { useTableExport } from "../hooks/useTableExport";
-import { rowSource, tableRowsQuery } from "../services/row-query";
 import { tableEntry } from "../services/table-entries";
 import { EXPORT_FORMATS } from "../services/table-export";
 import { ExplorerPane } from "./ExplorerPane";
@@ -195,6 +195,16 @@ function Explorer() {
 										onTableContextMenu={tableMenu}
 										onTableActions={tableActions}
 										onClose={() => setList(false)}
+										extraSection={
+											<Button
+												variant="subtle"
+												size="xs"
+												leftSection={<Icon path={iconDownload} />}
+												onClick={() => open("knowledge/models?tab=file")}
+											>
+												Save or restore the database
+											</Button>
+										}
 									/>
 								</Panel>
 								<PanelDragger />

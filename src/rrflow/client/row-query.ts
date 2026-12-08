@@ -1,4 +1,4 @@
-import type { RrdQueryView } from "~/rrflow/client/query-views";
+import type { RrdQueryView } from "./query-views.ts";
 
 /**
  * The rrflowQL source that reads the rows of each table model, and the read

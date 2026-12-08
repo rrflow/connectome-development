@@ -1,11 +1,11 @@
 import dayjs from "dayjs";
 import { adapter } from "~/adapter";
 import { type TableDeclaration, writeFamily } from "~/rrflow/client/mutations";
+import { countTable, readTable } from "~/rrflow/client/read-table";
+import { rowSource } from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount } from "~/shared/lib/format";
 import { showErrorNotification, showInfo, showWarning } from "~/shared/util/text/helpers";
-import { countTable, readTable } from "../services/read-table";
-import { rowSource } from "../services/row-query";
 import { EXPORT_FORMATS, type ExportFormat, exportRow, exportText } from "../services/table-export";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 

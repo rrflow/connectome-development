@@ -1,9 +1,16 @@
-import { iconModel, iconTable, iconTransfer, iconUpload } from "~/shared/assets/icons";
+import {
+	iconDownload,
+	iconModel,
+	iconTable,
+	iconTransfer,
+	iconUpload,
+} from "~/shared/assets/icons";
 import type { CommandCategory } from "./types";
 
 /**
  * The open project's views that the palette reaches directly: its records,
- * the schema diagram, the table designer, file import and backups.
+ * the schema diagram, the table designer, file import, the database file and
+ * backups.
  */
 export function projectCommands(project: string): CommandCategory {
 	const at = (view: string) =>
@@ -36,6 +43,13 @@ export function projectCommands(project: string): CommandCategory {
 				aliases: ["Import CSV", "Import JSON"],
 				icon: iconUpload,
 				action: at("knowledge/models?tab=import"),
+			},
+			{
+				id: "open-database-file",
+				name: "Save or restore the database as a file",
+				aliases: ["Export database", "Import database", "Dump database"],
+				icon: iconDownload,
+				action: at("knowledge/models?tab=file"),
 			},
 			{
 				id: "open-backups",

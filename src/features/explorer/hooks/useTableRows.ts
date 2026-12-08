@@ -5,7 +5,7 @@ import {
 	readCount,
 	tableCountQuery,
 	tableRowsQuery,
-} from "../services/row-query";
+} from "~/rrflow/client/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 /**

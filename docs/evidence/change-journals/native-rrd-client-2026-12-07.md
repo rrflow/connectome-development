@@ -528,3 +528,57 @@ and infer exist). Not native 231 to 229 of 348.
 
 Checks: the 45 `check` commands and `vite build` pass. Not run: the Tauri
 window (webkit2gtk is not installed here).
+
+## Increment 12, 2026-12-08: the whole database as one file
+
+Before: a database could leave an instance only one table at a time
+(Explorer > Export table) or as a whole-instance backup, which restores to
+its own root and not into a running instance. The ledger row "Export
+database: whole-database dump to file" read engine cannot do it.
+
+After: Schema view > Database file saves and restores the whole database as
+one NDJSON file, reached also from the palette ("Save or restore the
+database as a file") and the Explorer's table list.
+
+- `src/features/runtime/dump/database-dump.ts` (new, pure): which tables a
+  dump holds (records' tables before relations'; `rrflow-` tables and models
+  Connectome cannot read as rows left out with the reason), the schema as one
+  program of `TABLE` statements built with the designer's `tableStatement`,
+  one line per row with every property as the engine typed it, reading the
+  file back, and the writes a restore sends (`writeValue` keeps numbers
+  exact or refuses the row).
+- `src/features/runtime/dump/run-dump.ts` (new): `exportDatabase` counts and
+  reads each table at one valid time; `restoreDatabase` runs the program and
+  then each table through the Import rows tab's `runImport`. A refused or
+  aborted program stops the restore.
+- `src/features/runtime/dump/dump-view.tsx` (new): the tab. Restore shows each
+  table, whether its statement creates it or replaces a definition this
+  database already has (a box must be ticked for the latter), and every
+  refusal by row.
+- `src/rrflow/client/row-query.ts`, `read-table.ts`: moved from
+  `src/features/explorer/services/`, since two features now read whole
+  tables and a feature may not import another. Imports updated; no change in
+  behaviour.
+- `models/schema-view.tsx` (tab `file`), `providers/Commands/project-commands.tsx`,
+  `explorer/components/ExplorerView.tsx` (entry under the table list).
+- Tests: `scripts/test-database-dump.mjs` (4), added to `check`.
+
+Live proof on two fresh instances, engine at `a724c89`
+(`rrd-proof/database-dump`): instance A got `note` (title string required
+unique, rank integer, score decimal, meta map, tags list) with 1,500 rows and
+`cites` (graph_relation, weight decimal, unique pair) with 400 rows. Connectome's
+own `exportDatabase` wrote A in 2.1 s (627 KB); `restoreDatabase` into the
+empty B committed the program and 1,900 rows in 8 changes in 2.6 s with no
+refusal. Every row of both tables read from A and B was identical apart from
+valid times, and both definitions were identical. A second restore into B
+replaced the definitions and rewrote all 1,900 rows. The engine's output
+budget cut the first 1,000-row read to 982 rows; `readTable` continues from
+where a window stops, so nothing was lost.
+
+Ledger: Import database / Export database entries, partial to native; Export
+database whole-database dump, engine cannot to partial (no history, no
+event, series, geo, vector or claim rows); connection-menu entry points and
+the export-request row re-read. Not native 229 to 228 of 348.
+
+Checks: the 46 `check` commands and `vite build` pass. Not run: the Tauri
+window (webkit2gtk is not installed here).

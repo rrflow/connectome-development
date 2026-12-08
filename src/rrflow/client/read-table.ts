@@ -1,4 +1,4 @@
-import type { RrdQueryRowView, RrdQueryView } from "../../../rrflow/client/query-views.ts";
+import type { RrdQueryRowView, RrdQueryView } from "./query-views.ts";
 import { READ_LIMIT, readCount, tableCountQuery, tableRowsQuery } from "./row-query.ts";
 
 /** What reading a whole table needs from the session: one rrflowQL read. */

@@ -10,15 +10,15 @@ import {
 	writeFamily,
 } from "~/rrflow/client/mutations";
 import { plainRow } from "~/rrflow/client/query-values";
+import { countTable, readTable } from "~/rrflow/client/read-table";
 import { parseReference, referenceQuery } from "~/rrflow/client/references";
+import { rowSource } from "~/rrflow/client/row-query";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCopy, iconDelete, iconEdit, iconQuery, iconSearch } from "~/shared/assets/icons";
 import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { countTable, readTable } from "../services/read-table";
-import { rowSource } from "../services/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 interface Pending {

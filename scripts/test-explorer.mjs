@@ -7,14 +7,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellValue, sortRows, tableColumns } from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
-import {
-	engineOrders,
-	READ_LIMIT,
-	readCount,
-	tableCountQuery,
-	tableRowsQuery,
-	windowStart,
-} from "../src/features/explorer/services/row-query.ts";
 import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
 import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
@@ -28,6 +20,14 @@ import {
 	writeFamily,
 } from "../src/rrflow/client/mutations.ts";
 import { endpointQuery } from "../src/rrflow/client/references.ts";
+import {
+	engineOrders,
+	READ_LIMIT,
+	readCount,
+	tableCountQuery,
+	tableRowsQuery,
+	windowStart,
+} from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
 
 const row = (identity, typed, values = {}) => ({ identity, typed, values });

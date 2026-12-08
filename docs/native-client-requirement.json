@@ -4,10 +4,10 @@
 	"parity": {
 		"capabilities": 348,
 		"statuses": {
-			"engine cannot do it": 88,
+			"engine cannot do it": 87,
 			"engine has it, no native UI": 70,
 			"missing": 8,
-			"native": 95,
+			"native": 96,
 			"not applicable": 24,
 			"partial": 63
 		},

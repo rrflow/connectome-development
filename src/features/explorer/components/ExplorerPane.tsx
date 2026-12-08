@@ -19,6 +19,13 @@ import {
 	type TableDeclaration,
 	writeFamily,
 } from "~/rrflow/client/mutations";
+import {
+	engineOrders,
+	isQueryableName,
+	needsRegistration,
+	rowSource,
+	windowStart,
+} from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdSchemaView } from "~/rrflow/session";
 import {
@@ -37,13 +44,6 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { useTableCount, useTableRows } from "../hooks/useTableRows";
-import {
-	engineOrders,
-	isQueryableName,
-	needsRegistration,
-	rowSource,
-	windowStart,
-} from "../services/row-query";
 import { SelectionMenu } from "./SelectionMenu";
 import classes from "./style.module.scss";
 import { TableSummary } from "./TableSummary";

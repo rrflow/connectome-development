@@ -1,20 +1,21 @@
 import { Tabs } from "@mantine/core";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { TableDesigner } from "../designer/designer-view";
+import { DumpView } from "../dump/dump-view";
 import { ImportView } from "../import/import-view";
 import type { RuntimeLens } from "../types";
 import { ModelsTab } from "./models-tab";
 import { SchemaDiagram } from "./schema-diagram";
 
 /** The Schema view's tabs, in order; the route's `tab` search names one. */
-export const SCHEMA_TABS = ["diagram", "browse", "design", "import"] as const;
+export const SCHEMA_TABS = ["diagram", "browse", "design", "import", "file"] as const;
 export type SchemaTab = (typeof SCHEMA_TABS)[number];
 
 export function isSchemaTab(value: unknown): value is SchemaTab {
 	return SCHEMA_TABS.includes(value as SchemaTab);
 }
 
-/** The Schema view: the live schema as a diagram, a browser of each table's rows, the table designer, and file import. */
+/** The Schema view: the live schema as a diagram, a browser of each table's rows, the table designer, file import, and the whole database as one file. */
 export function SchemaView({
 	client,
 	sessionKey,
@@ -42,6 +43,7 @@ export function SchemaView({
 				<Tabs.Tab value="browse">Browse tables</Tabs.Tab>
 				<Tabs.Tab value="design">Design tables</Tabs.Tab>
 				<Tabs.Tab value="import">Import rows</Tabs.Tab>
+				<Tabs.Tab value="file">Database file</Tabs.Tab>
 			</Tabs.List>
 			<Tabs.Panel value="diagram">
 				<SchemaDiagram
@@ -68,6 +70,12 @@ export function SchemaView({
 					client={client}
 					sessionKey={sessionKey}
 					initial={table}
+				/>
+			</Tabs.Panel>
+			<Tabs.Panel value="file">
+				<DumpView
+					client={client}
+					sessionKey={sessionKey}
 				/>
 			</Tabs.Panel>
 		</Tabs>
