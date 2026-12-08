@@ -15,6 +15,7 @@ import {
 	iconAPI,
 	iconDelete,
 	iconExplorer,
+	iconModel,
 	iconOpen,
 	iconPlus,
 	iconQuery,
@@ -105,6 +106,13 @@ function Explorer() {
 				title: "Show definition",
 				icon: <Icon path={iconAPI} />,
 				onClick: () => setDefinition(name),
+			},
+			{
+				key: "design",
+				title: "Design table",
+				icon: <Icon path={iconModel} />,
+				onClick: () =>
+					open(`knowledge/models?tab=design&table=${encodeURIComponent(name)}`),
 			},
 			{ key: "divider-2" },
 			{

@@ -1214,7 +1214,7 @@
 			"status": "partial",
 			"what": "Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.",
 			"native": "A 'Design tables' tab in the Schema view lists every table with Edit and Drop, and opens the editor below the list.",
-			"gap": "UI: not reachable from the diagram, the Explorer's table menu, or the command palette.",
+			"gap": "UI: reachable from the Schema view's Design tables tab, the command palette's 'Design tables', and the Explorer's table menu 'Design table', which opens that table in the editor (route search table=<name>); not from the diagram.",
 			"dependsOn": "Native schema diagram; put_schema write path",
 			"inheritedPaths": [
 				"src/providers/Designer/index.tsx",
@@ -1711,7 +1711,7 @@
 			"status": "partial",
 			"what": "The designer appears in the sidebar group with authentication/parameters/functions, is gated by feature flag designer_view, is one of the portal-mounted database views, and contributes 'Design table <name>' commands for every table plus 'Create new table' (mod+N).",
 			"native": "The Schema route (src/routes/runtime/$id/knowledge/models.tsx) is in the generated menu and opens on the diagram.",
-			"gap": "UI: no palette commands 'Design table <name>' or 'Create table'. Engine: none.",
+			"gap": "The command palette's Project group (src/providers/Commands/commands.tsx) has 'Design tables' (aliases New table, Create table, Drop table), which opens the Schema view on its Design tables tab through the route's tab search (src/routes/runtime/$id/knowledge/models.tsx). UI: no per-table 'Design table <name>' command. Engine: none.",
 			"dependsOn": "Native schema diagram and editor",
 			"inheritedPaths": [
 				"src/routes/c/$connection/-database-views.tsx",
@@ -3865,7 +3865,7 @@
 			"status": "partial",
 			"what": "Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.",
 			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu.",
-			"gap": "UI: no command palette entries for import or backups. Schema sync is unnecessary natively. Engine: no whole-database export to point to.",
+			"gap": "The command palette's Project group has 'Import rows from a file' (Schema view, Import rows tab) and 'Back up or restore the instance' (system/backups). Schema sync is unnecessary natively. Engine: no whole-database export to point to.",
 			"dependsOn": "Native import view, export button, backups view",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",

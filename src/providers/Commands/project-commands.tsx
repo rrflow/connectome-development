@@ -1,0 +1,49 @@
+import { iconModel, iconTable, iconTransfer, iconUpload } from "~/shared/assets/icons";
+import type { CommandCategory } from "./types";
+
+/**
+ * The open project's views that the palette reaches directly: its records,
+ * the schema diagram, the table designer, file import and backups.
+ */
+export function projectCommands(project: string): CommandCategory {
+	const at = (view: string) =>
+		({ type: "navigate", path: `/runtime/${project}/${view}` }) as const;
+	return {
+		name: "Project",
+		commands: [
+			{
+				id: "open-tables",
+				name: "Explore table records",
+				icon: iconTable,
+				action: at("knowledge/tables"),
+			},
+			{
+				id: "open-schema-diagram",
+				name: "Open schema diagram",
+				icon: iconModel,
+				action: at("knowledge/models?tab=diagram"),
+			},
+			{
+				id: "open-table-designer",
+				name: "Design tables",
+				aliases: ["New table", "Create table", "Drop table"],
+				icon: iconModel,
+				action: at("knowledge/models?tab=design"),
+			},
+			{
+				id: "open-import-rows",
+				name: "Import rows from a file",
+				aliases: ["Import CSV", "Import JSON"],
+				icon: iconUpload,
+				action: at("knowledge/models?tab=import"),
+			},
+			{
+				id: "open-backups",
+				name: "Back up or restore the instance",
+				aliases: ["Backups", "Restore"],
+				icon: iconTransfer,
+				action: at("system/backups"),
+			},
+		],
+	};
+}

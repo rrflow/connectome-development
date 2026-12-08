@@ -6,19 +6,35 @@ import type { RuntimeLens } from "../types";
 import { ModelsTab } from "./models-tab";
 import { SchemaDiagram } from "./schema-diagram";
 
+/** The Schema view's tabs, in order; the route's `tab` search names one. */
+export const SCHEMA_TABS = ["diagram", "browse", "design", "import"] as const;
+export type SchemaTab = (typeof SCHEMA_TABS)[number];
+
+export function isSchemaTab(value: unknown): value is SchemaTab {
+	return SCHEMA_TABS.includes(value as SchemaTab);
+}
+
 /** The Schema view: the live schema as a diagram, a browser of each table's rows, the table designer, and file import. */
 export function SchemaView({
 	client,
 	sessionKey,
 	onOpenLens,
+	tab,
+	onTab,
+	table,
 }: {
 	client: RrdSessionClient;
 	sessionKey: string;
 	onOpenLens: (lens: RuntimeLens) => void;
+	tab: SchemaTab;
+	onTab: (tab: SchemaTab) => void;
+	/** The table the designer opens, from the route's `table` search. */
+	table?: string;
 }) {
 	return (
 		<Tabs
-			defaultValue="diagram"
+			value={tab}
+			onChange={(value) => isSchemaTab(value) && onTab(value)}
 			keepMounted={false}
 		>
 			<Tabs.List mb="md">
@@ -44,6 +60,7 @@ export function SchemaView({
 				<TableDesigner
 					client={client}
 					sessionKey={sessionKey}
+					initial={table}
 				/>
 			</Tabs.Panel>
 			<Tabs.Panel value="import">

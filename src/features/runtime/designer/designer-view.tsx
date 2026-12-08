@@ -12,7 +12,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import { Section } from "~/shared/ui/Section";
@@ -33,9 +33,12 @@ interface Editing {
 export function TableDesigner({
 	client,
 	sessionKey,
+	initial,
 }: {
 	client: RrdSessionClient;
 	sessionKey: string;
+	/** A table to open in the editor once the schema is read, when it can be edited. */
+	initial?: string;
 }) {
 	const queries = useQueryClient();
 	const schema = useQuery({
@@ -49,6 +52,15 @@ export function TableDesigner({
 	const [last, setLast] = useState<RrdQueryProgramResult | null>(null);
 	const tables = useMemo(() => schema.data?.tables ?? [], [schema.data]);
 	const names = useMemo(() => tables.map((table) => table.name), [tables]);
+	const [opened, setOpened] = useState<string | undefined>();
+	useEffect(() => {
+		if (!initial || opened === initial) return;
+		const table = tables.find((entry) => entry.name === initial);
+		const restated = table && draftFromTable(table);
+		if (!restated?.draft) return;
+		setOpened(initial);
+		setEditing({ original: restated.draft, draft: structuredClone(restated.draft) });
+	}, [initial, opened, tables]);
 	const changed = (result: RrdQueryProgramResult) => {
 		setLast(result);
 		void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });

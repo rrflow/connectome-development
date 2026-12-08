@@ -42,6 +42,7 @@ import { optional } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { intent, launch } from "./actions";
+import { projectCommands } from "./project-commands";
 import { queryCommands } from "./query-commands";
 import type { CommandCategory } from "./types";
 
@@ -114,6 +115,8 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 				],
 			},
 		);
+
+		if (project) categories.push(projectCommands(project));
 
 		if (isDesktop) {
 			categories.push({

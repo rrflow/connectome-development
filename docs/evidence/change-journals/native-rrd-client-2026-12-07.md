@@ -356,3 +356,29 @@ Engine findings (not fixed here):
 Ledger: Pagination and Row count partial to native; Clear table, Column
 sorting, Selection menu and Query language expressiveness texts updated. Not
 native 233 to 231 of 348; native 91 to 93, partial 63 to 61.
+
+## Increment 8, 2026-12-08: palette and menu entries for the native views
+
+Starting revision: `a15b5c67`.
+
+Changed:
+
+- `src/providers/Commands/project-commands.tsx` (new): a Project group while a
+  project is open: Explore table records, Open schema diagram, Design tables
+  (aliases New, Create and Drop table), Import rows from a file (aliases
+  Import CSV and Import JSON), Back up or restore the instance (aliases
+  Backups and Restore). `commands.tsx` adds the group; the split keeps it
+  under the 400-line gate.
+- `src/routes/runtime/$id/knowledge/models.tsx`: `tab` and `table` search
+  values, validated; `src/features/runtime/models/schema-view.tsx` follows
+  the tab and passes the table on.
+- `src/features/runtime/designer/designer-view.tsx`: opens the named table in
+  the editor once the schema is read, when it can be edited.
+- `src/features/explorer/components/ExplorerView.tsx`: the table menu's
+  "Design table".
+
+Verification: all 44 `check` commands pass; `vite build` passes. Not run: the
+palette or menus in a window (no webkit).
+
+Ledger: gap text for Open table designer drawer, Designer palette entries,
+and Connection-menu entry points; no status change.
