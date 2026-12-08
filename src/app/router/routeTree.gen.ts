@@ -43,6 +43,7 @@ import { Route as RuntimeIdReasoningTasksRouteImport } from './../../routes/runt
 import { Route as RuntimeIdReasoningTracesRouteImport } from './../../routes/runtime/$id/reasoning/traces'
 import { Route as RuntimeIdReasoningWorkbenchRouteImport } from './../../routes/runtime/$id/reasoning/workbench'
 import { Route as RuntimeIdSystemApiRouteImport } from './../../routes/runtime/$id/system/api'
+import { Route as RuntimeIdSystemBackupsRouteImport } from './../../routes/runtime/$id/system/backups'
 import { Route as RuntimeIdSystemCapabilitiesRouteImport } from './../../routes/runtime/$id/system/capabilities'
 import { Route as RuntimeIdSystemClusterRouteImport } from './../../routes/runtime/$id/system/cluster'
 import { Route as RuntimeIdSystemConnectionsRouteImport } from './../../routes/runtime/$id/system/connections'
@@ -232,6 +233,11 @@ const RuntimeIdSystemApiRoute = RuntimeIdSystemApiRouteImport.update({
   path: '/api',
   getParentRoute: () => RuntimeIdSystemRouteRoute,
 } as any)
+const RuntimeIdSystemBackupsRoute = RuntimeIdSystemBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => RuntimeIdSystemRouteRoute,
+} as any)
 const RuntimeIdSystemCapabilitiesRoute =
   RuntimeIdSystemCapabilitiesRouteImport.update({
     id: '/capabilities',
@@ -321,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -365,6 +372,7 @@ export interface FileRoutesByTo {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -412,6 +420,7 @@ export interface FileRoutesById {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -504,6 +514,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -550,6 +561,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -812,6 +824,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdSystemApiRouteImport
       parentRoute: typeof RuntimeIdSystemRouteRoute
     }
+    '/runtime/$id/system/backups': {
+      id: '/runtime/$id/system/backups'
+      path: '/backups'
+      fullPath: '/runtime/$id/system/backups'
+      preLoaderRoute: typeof RuntimeIdSystemBackupsRouteImport
+      parentRoute: typeof RuntimeIdSystemRouteRoute
+    }
     '/runtime/$id/system/capabilities': {
       id: '/runtime/$id/system/capabilities'
       path: '/capabilities'
@@ -982,6 +1001,7 @@ const RuntimeIdReasoningRouteRouteWithChildren =
 
 interface RuntimeIdSystemRouteRouteChildren {
   RuntimeIdSystemApiRoute: typeof RuntimeIdSystemApiRoute
+  RuntimeIdSystemBackupsRoute: typeof RuntimeIdSystemBackupsRoute
   RuntimeIdSystemCapabilitiesRoute: typeof RuntimeIdSystemCapabilitiesRoute
   RuntimeIdSystemClusterRoute: typeof RuntimeIdSystemClusterRoute
   RuntimeIdSystemConnectionsRoute: typeof RuntimeIdSystemConnectionsRoute
@@ -993,6 +1013,7 @@ interface RuntimeIdSystemRouteRouteChildren {
 
 const RuntimeIdSystemRouteRouteChildren: RuntimeIdSystemRouteRouteChildren = {
   RuntimeIdSystemApiRoute: RuntimeIdSystemApiRoute,
+  RuntimeIdSystemBackupsRoute: RuntimeIdSystemBackupsRoute,
   RuntimeIdSystemCapabilitiesRoute: RuntimeIdSystemCapabilitiesRoute,
   RuntimeIdSystemClusterRoute: RuntimeIdSystemClusterRoute,
   RuntimeIdSystemConnectionsRoute: RuntimeIdSystemConnectionsRoute,

@@ -2706,10 +2706,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Migration: export database hand-off",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "'Export database' on the all-clear screen dispatches intent export-database with {v3:\"true\", tables:\"*\", resources:\"*\"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.",
-			"native": "Engine: backup-create POST /v1/backups, backup-list POST /v1/backups/list, restore-create POST /v1/restores (catalogue/lifecycle.rs). Native client: rrd_backups / rrd_backup_create / rrd_backup_restore and RrdSessionClient.backups / createBackup / restoreBackup (src/rrflow/session.ts). grep for createBackup|restoreBackup|backups( outside src/rrflow finds only src/shared/util/config/downgrade.tsx (unrelated config backup) — no view.",
-			"gap": "UI: a native backup and restore view (list with optional archive verification, create with label 1..96 chars, restore by sha256 into its own verified root) does not exist. Engine: there is no selective export (choose tables/resource kinds), no statement-dump export and no import; whole-instance backup is the only movement path, and restore does not replace the running engram. So the inherited 'pick tables and resource kinds, get a portable text dump' capability is an engine gap; only the 'take everything with me' need is covered.",
+			"native": "src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it.",
+			"gap": "Engine: no selective export (choose tables or resource kinds), no statement-dump export and no import; whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).",
 			"dependsOn": "Sandbox/import-export modal area audit; native backup view.",
 			"inheritedPaths": [
 				"src/features/migration/MigrationView/index.tsx",
@@ -3440,8 +3440,8 @@
 			"name": "Database export request, streaming check, sample dataset import",
 			"status": "engine cannot do it",
 			"what": "Requests a full database export (raw streaming when supported, legacy /export GET for old servers), reports whether streaming import/export is possible in this browser and engine, and 'Import sample data' (shown when the schema is empty) downloads the version-matched dataset and imports it, then re-syncs the schema.",
-			"native": "Engine: only query-export (one result as Parquet, capped) and backup-create / backup-list / restore-create; no import of any kind. Native: session.ts exportQuery, backups, createBackup, restoreBackup exist with no UI caller.",
-			"gap": "Engine: no whole-database export, no import, no sample dataset. UI: backup/restore and query export have a native client but no view. Owned by the import/export area.",
+			"native": "Engine: only query-export (one result as Parquet, capped) and backup-create, backup-list, restore-create. Native: the Query view's export, the Backups view (src/features/runtime/backups/backups-view.tsx) and the Import rows tab (src/features/runtime/import/import-view.tsx) call them.",
+			"gap": "Engine: no whole-database export, no statement-dump import, no sample dataset. Owned by the import/export area.",
 			"dependsOn": "Import/export area",
 			"inheritedPaths": [
 				"src/connection/connection.tsx",
@@ -3864,8 +3864,8 @@
 			"name": "Connection-menu entry points for import/export and schema sync",
 			"status": "partial",
 			"what": "Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.",
-			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab.",
-			"gap": "UI: no command palette entry and no export or backups view to point to. Schema sync is unnecessary natively. Engine: none.",
+			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu.",
+			"gap": "UI: no command palette entries for import or backups. Schema sync is unnecessary natively. Engine: no whole-database export to point to.",
 			"dependsOn": "Native import view, export button, backups view",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",

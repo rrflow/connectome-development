@@ -1,6 +1,6 @@
 # Inherited capability parity
 
-**Status:** active record, read on 2026-11-18 against `main` at `827abb35` and the engine at `cc5ebe0fd`; Query studio re-read on 2026-12-01 after the Query view's conversion (Connectome pull requests 125 and 127); Explorer and records re-read on 2026-12-01 after the Explorer's conversion, with the rows of other areas that cited its files; Designer and schema rows re-read on 2026-12-08 after the native schema diagram; import rows re-read on 2026-12-08 after the native importer
+**Status:** active record, read on 2026-11-18 against `main` at `827abb35` and the engine at `cc5ebe0fd`; Query studio re-read on 2026-12-01 after the Query view's conversion (Connectome pull requests 125 and 127); Explorer and records re-read on 2026-12-01 after the Explorer's conversion, with the rows of other areas that cited its files; Designer and schema rows re-read on 2026-12-08 after the native schema diagram; import rows re-read on 2026-12-08 after the native importer; backup rows re-read on 2026-12-08 after the native Backups view
 
 What the inherited views can do, capability by capability, and whether the native RRD client and the RRFlow engine can do it today. Nothing inherited is removed until its row here reads **native**.
 
@@ -17,8 +17,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 91 | the native client already does it, equal or better |
-| partial | 53 | part is native; the stated part is not |
-| engine has it, no native UI | 79 | an engine operation exists; no native screen uses it |
+| partial | 54 | part is native; the stated part is not |
+| engine has it, no native UI | 78 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 93 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 6 | 10 | 14 | 10 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 4 | 2 | 13 | 3 | 0 | 9 |
+| Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
 | Connection layer | 7 | 0 | 9 | 7 | 2 | 4 |
 | Sandbox, embed, import and export | 4 | 5 | 6 | 11 | 0 | 1 |
 | Configuration model and constants | 10 | 8 | 18 | 5 | 0 | 3 |
@@ -723,7 +723,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/runtime/api-reference/index.tsx lines 251-353; data from endpoint-catalogue (crates/transport/rrd-contract/src/operation_reference.rs owns family/summary/description).
   - Gap: None. Listed so the replacement is credited where it already exceeds the inherited view.
 
-### Partial (2)
+### Partial (3)
 
 - **Docs: topic list with scroll-spy and jump.** Left 'Topics' pane (300 px): every topic as a clickable entry that scrolls the article into view; the entry for the article currently on screen is highlighted as you scroll (article whose top is within 100 px); sections ('Authentication', 'Schema', 'Tables', 'Concepts', 'Learn more') have a header that collapses/expands their entries; group topics auto-expand while one of their children is active; fade strip at the top of each scroll area; 50vh bottom padding so the last article can reach the top.
   - Native: src/features/runtime/api-reference/index.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips; styles .apiTopics/.apiTopic in src/features/runtime/style.module.scss.
@@ -733,15 +733,15 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/runtime/api-reference/index.tsx lines 70-71 and 173-182: Select 'Example language' bound to the same behavior.docsLanguage setting; src/features/runtime/api-reference/examples.ts EXAMPLE_LANGUAGES = CLI (curl), TypeScript, Python, Go, Java, .NET; exampleLanguage() falls back to curl for a saved language RRFlow has no client for.
   - Gap: UI: native options have no language logos or check mark. Language set differs: native adds a working Java example (inherited Java was a stub) but has no Rust, PHP or C. PHP and C have no RRFlow client (sdks/ holds dotnet, go, java, python, typescript) so they are not applicable; Rust is a real gap — a first-party Rust client exists (crates/transport/rrd-client: RrdClient, create_session, call_operation) but examples.ts has no Rust generator.
   - Second reader: Not equal. The inherited selector offers 9 languages with logos, including Rust (src/shared/config/constants.tsx DRIVERS, CodeLang in src/shared/types). The native list (src/features/runtime/api-reference/examples.ts:15-22) has 6 and no Rust, yet the engine ships a Rust client described as 'Supported asynchronous Rust client for the RRD v1 service contract' (crates/transport/rrd-client/Cargo.toml). A user who saved 'rust' is silently switched to curl by exampleLanguage(). The native Select also has no language logos, and its 'CLI' entry is curl, not the rrflow CLI. PHP and C have no RRFlow client, so dropping those is correct.
+- **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
+  - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it.
+  - Gap: Engine: no selective export (choose tables or resource kinds), no statement-dump export and no import; whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).
 
-### Engine has it, no native UI (13)
+### Engine has it, no native UI (12)
 
 - **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
   - Native: Engine: query-export POST /v1/query/export (catalogue/data.rs). Native client: rrd_query_export + rrd_artifact_save, RrdSessionClient.exportQuery / saveArtifact in src/rrflow/session.ts. grep for exportQuery|saveArtifact outside src/rrflow finds no UI caller.
   - Gap: The general need (save a list of record identities to a file) has a native path only as Parquet of one query result, and no view calls it. UI: a 'save these rows' action on native result tables (query lab, table rows) calling exportQuery then saveArtifact. Engine: export is Parquet only (1,024 rows, 64 columns, 512 KiB); no plain-text/id-list export. The specific 'affected by migration' list has no RRFlow meaning.
-- **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
-  - Native: Engine: backup-create POST /v1/backups, backup-list POST /v1/backups/list, restore-create POST /v1/restores (catalogue/lifecycle.rs). Native client: rrd_backups / rrd_backup_create / rrd_backup_restore and RrdSessionClient.backups / createBackup / restoreBackup (src/rrflow/session.ts). grep for createBackup|restoreBackup|backups( outside src/rrflow finds only src/shared/util/config/downgrade.tsx (unrelated config backup) — no view.
-  - Gap: UI: a native backup and restore view (list with optional archive verification, create with label 1..96 chars, restore by sha256 into its own verified root) does not exist. Engine: there is no selective export (choose tables/resource kinds), no statement-dump export and no import; whole-instance backup is the only movement path, and restore does not replace the running engram. So the inherited 'pick tables and resource kinds, get a portable text dump' capability is an engine gap; only the 'take everything with me' need is covered.
 - **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
   - Native: Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).
   - Gap: UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.
@@ -899,8 +899,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Engine GraphQL lowering is a library only (compute/rrd-query/src/graphql), not routed; 'graphql' product surface Unavailable (per supplied reference; not re-opened here).
   - Gap: Engine: no GraphQL route or catalogue operation. UI: nothing can be authored until one exists. Owned by the GraphQL area.
 - **Database export request, streaming check, sample dataset import.** Requests a full database export (raw streaming when supported, legacy /export GET for old servers), reports whether streaming import/export is possible in this browser and engine, and 'Import sample data' (shown when the schema is empty) downloads the version-matched dataset and imports it, then re-syncs the schema.
-  - Native: Engine: only query-export (one result as Parquet, capped) and backup-create / backup-list / restore-create; no import of any kind. Native: session.ts exportQuery, backups, createBackup, restoreBackup exist with no UI caller.
-  - Gap: Engine: no whole-database export, no import, no sample dataset. UI: backup/restore and query export have a native client but no view. Owned by the import/export area.
+  - Native: Engine: only query-export (one result as Parquet, capped) and backup-create, backup-list, restore-create. Native: the Query view's export, the Backups view (src/features/runtime/backups/backups-view.tsx) and the Import rows tab (src/features/runtime/import/import-view.tsx) call them.
+  - Gap: Engine: no whole-database export, no statement-dump import, no sample dataset. Owned by the import/export area.
 
 ### Missing (2)
 
@@ -963,8 +963,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/runtime/import/import-view.tsx (Schema view, 'Import rows' tab) picks a record or relation table from rrd_schema, reads a .csv with headers through papaparse (src/features/runtime/import/plan.ts parseFile), maps the id column and each column's type, previews how many rows are ready and which rows are refused before sending, and writes changes of 256 rows through previewChange and commitChange (src/features/runtime/import/run.ts runImport). Proven on a live RRD with Connectome's own plan.ts and run.ts: 4 of 6 CSV rows written, one refused in the client (id not canonical) and one by the engine (title not unique).
   - Gap: UI: no 'without headers' switch, no delimiter field (papaparse detects it), no column renaming, and no import into a table the schema does not declare yet (a new table needs a schema edit, which waits on rrd_schema passing the full registry). Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.
 - **Connection-menu entry points for import/export and schema sync.** Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.
-  - Native: The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab.
-  - Gap: UI: no command palette entry and no export or backups view to point to. Schema sync is unnecessary natively. Engine: none.
+  - Native: The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu.
+  - Gap: UI: no command palette entries for import or backups. Schema sync is unnecessary natively. Engine: no whole-database export to point to.
 
 ### Engine has it, no native UI (6)
 
