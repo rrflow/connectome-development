@@ -17,13 +17,8 @@ import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import {
-	READ_LIMIT,
-	readCount,
-	rowSource,
-	tableCountQuery,
-	tableRowsQuery,
-} from "../services/row-query";
+import { countTable, readTable } from "../services/read-table";
+import { rowSource } from "../services/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 interface Pending {
@@ -113,9 +108,7 @@ export function useRecordActions() {
 		}
 		try {
 			const now = Date.now();
-			const total = readCount(
-				await client.query(tableCountQuery(source, table.name, "", now)),
-			);
+			const total = await countTable(client, source, table.name, now);
 			if (total === undefined) {
 				change.fail(
 					`The engine did not count ${table.name}, so it cannot be cleared here.`,
@@ -128,14 +121,7 @@ export function useRecordActions() {
 				);
 				return;
 			}
-			const rows: RrdQueryRowView[] = [];
-			while (rows.length < total) {
-				const view = await client.query(
-					tableRowsQuery(source, table.name, "", READ_LIMIT, now, undefined, rows.length),
-				);
-				if (view.returned_rows === 0) break;
-				rows.push(...view.rows);
-			}
+			const rows = await readTable(client, source, table.name, total, now);
 			retireRows(table, rows, what);
 		} catch (failure) {
 			change.fail(failure instanceof Error ? failure.message : String(failure));

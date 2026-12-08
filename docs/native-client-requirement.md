@@ -86,7 +86,7 @@ Conditions 3 and 4 come first, row by row. A file or dependency under conditions
 | Missed capabilities without a row | 26 |
 | Visual items not yet shown equal or better | 60 of 66 |
 
-Of the 231: 61 are partly native, 73 have an engine operation and no native screen, 8 are missing on both sides, and 89 need something the engine cannot do yet. Those 89 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
+Of the 231: 63 are partly native, 72 have an engine operation and no native screen, 8 are missing on both sides, and 88 need something the engine cannot do yet. Those 88 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
 
 [`native-client-requirement.json`](native-client-requirement.json) holds the measure, with the files that reach the inherited client by path (none now). It must equal the tree:
 

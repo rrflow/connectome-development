@@ -16,16 +16,21 @@ use super::*;
 use crate::rrd::view::effect::{self, ChangePreviewView, CommitReceiptView};
 use rrd_contract::{
     AbortTransaction, BeginTransaction, CommitTransaction, CorrelationId, PreviewTransaction,
-    TransactionMutation, MAX_TRANSACTION_CLAIMS,
+    TransactionMutation, MAX_DATA_SNAPSHOT_STORAGE_KEYS, MAX_TRANSACTION_CLAIMS,
 };
 
 /// How long a preview stays open for its commit.
 pub(super) const CHANGE_TIMEOUT_MS: u64 = 300_000;
 /// Storage keys the engine may read to build the prospective snapshot: the
-/// contract's default. The snapshot covers the whole data scope, so an engram
-/// with more keys than this cannot be previewed until RRFlow bounds the
-/// preview to the mutations' targets.
-pub(super) const PREVIEW_MAX_STORAGE_KEYS: u32 = 10_000;
+/// contract's maximum. The engine builds that snapshot from every table in the
+/// data scope, not only the rows a change touches, so the budget bounds the
+/// whole instance. Measured on a live RRD (2026-12-08, debug build): a one-row
+/// change to an empty table was refused at the old 10,000-key budget once
+/// another table held 3,000 rows, about 3 to 4 keys per row, and the preview
+/// round trip grew from 175 ms at 1,000 rows to 560 ms at 4,000. Until RRFlow
+/// bounds a preview to the mutations' targets, this maximum is what lets an
+/// instance of a few hundred thousand rows be edited at all.
+pub(super) const PREVIEW_MAX_STORAGE_KEYS: u32 = MAX_DATA_SNAPSHOT_STORAGE_KEYS;
 const DATA_SCOPE: &str = "data";
 const SESSION_REPLACED: &str = "the session that previewed this change has ended; preview it again";
 const NO_PENDING_CHANGE: &str =

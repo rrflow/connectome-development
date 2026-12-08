@@ -677,10 +677,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Import database / Export database entries",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Two entries under the table list dispatch the import-database and export-database intents (modals owned by another area); both require an active database.",
-			"native": "The entries are no longer in the Explorer: the inherited import and export dialogs need the inherited client.",
-			"gap": "The Import and export package re-adds entry points to what replaces them. Engine: no import and no whole-database export.",
+			"native": "The Explorer's table menu has Export table, which writes every row of the table as NDJSON, JSON or CSV (src/features/explorer/hooks/useTableExport.ts), and Import rows, which opens Schema > Import rows on that table. A live run exported 1,200 records and 300 relations and read them back into empty tables identically (rrd-proof/table-export).",
+			"gap": "Engine: no whole-database export or import, so the entries work one table at a time.",
 			"dependsOn": "Import/export area audit",
 			"inheritedPaths": ["src/features/explorer/components/ExplorerView.tsx"],
 			"skeptic": ""
@@ -824,7 +824,7 @@
 			"status": "native",
 			"what": "'Delete records' in the selection menu deletes all selected records after 'Are you sure you want to delete all N records?' (Shift skips the dialog), clears the selection and refreshes.",
 			"native": "'Retire records' previews one retire_data per selected record; the preview is shown and only Commit writes. Earlier versions stay in history (src/features/explorer/hooks/useRecordActions.tsx; smoke: tests/smoke/explorer.spec.ts).",
-			"gap": "One change carries at most 4,096 mutations, and a preview reads at most 10,000 storage keys over the data scope, so a large engram can refuse it; the engine's refusal is shown.",
+			"gap": "One change carries at most 4,096 mutations. The engine builds a change's preview from every table in the data scope, about 3 to 4 storage keys per row on a live run, and the native client sends the contract's maximum budget of 1,000,000 keys, so an instance of a few hundred thousand rows refuses every change until the engine bounds a preview to the rows it touches; the engine's refusal is shown.",
 			"dependsOn": "Change preview/commit UI; row selection",
 			"inheritedPaths": [
 				"src/features/explorer/components/ExplorerPane.tsx",
@@ -3577,8 +3577,8 @@
 			"name": "Export database: whole-database dump to file",
 			"status": "engine cannot do it",
 			"what": "'Export database' (connection menu, Explorer view, command palette with keybinding) saves a single .rrflowql text dump named <connection-slug>-YYYY-MM-DD.rrflowql that can be re-imported; progress notification, success/failure notification with the error message.",
-			"native": "Engine: only query-export (one query, Parquet, <=1024 rows / 64 columns / 512 KiB: crates/transport/rrd-contract/src/query_export.rs lines 12-17), audit-export, and backup-create/backup-list/restore-create (catalogue/lifecycle.rs). Native client has exportQuery, exportAudit, saveArtifact, backups, createBackup, restoreBackup (src/rrflow/session.ts:1420-1452) with NO UI caller.",
-			"gap": "Engine: no logical whole-database export in a portable, re-importable text or data format; no export above 1024 rows. Whole-instance movement is backup/restore only, and restore goes to its own verified root rather than into a running instance. UI: nothing is authored — no backup view, no export button in the query lab. Minimum to avoid regression: (1) Backups view (list, create with label, restore, verify) on the existing native commands; (2) 'Export result' in the query lab on exportQuery + saveArtifact; (3) an engine export operation that pages through all kinds (or a native loop of paged queries written to one file) to cover 'everything in one file'.",
+			"native": "Per table: Export table in the Explorer writes every row as NDJSON, JSON or CSV that Import rows reads back. Whole instance: System > Backups creates, lists and restores backups. Engine: only query-export (one query, Parquet, <=1024 rows / 64 columns / 512 KiB: crates/transport/rrd-contract/src/query_export.rs lines 12-17), audit-export, and backup-create/backup-list/restore-create (catalogue/lifecycle.rs). Native client has exportQuery, exportAudit, saveArtifact, backups, createBackup, restoreBackup (src/rrflow/session.ts:1420-1452).",
+			"gap": "Engine: no logical whole-database export in a portable, re-importable format, and no way to write the schema out as rrflowQL text. Whole-instance movement is backup/restore only, and restore goes to its own verified root rather than into a running instance. UI: one file holding every table and the schema is not built.",
 			"dependsOn": "Engine: paged/streamed logical export operation; UI: backups view, query-lab export button",
 			"inheritedPaths": [
 				"src/shell/components/App/modals/data/data-export.tsx",
@@ -3604,10 +3604,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Export database: choose tables",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Scrollable 3-column table list with fuzzy search box, per-table checkbox, 'N of M selected', 'Select all tables' with indeterminate state, 'No tables matched your search'.",
-			"native": "Native: session.schema() / rrd_schema lists tables with model and mode (used by the Explorer); session.exportQuery(query) can export one kind's rows as Parquet (capped).",
-			"gap": "UI: a kind picker feeding one export per kind (FROM record:<kind> ... PROJECT *) through exportQuery + saveArtifact is buildable today but is capped at 1024 rows/512 KiB per kind and yields one Parquet file per kind, at most 4 held artifacts. Engine: uncapped/paged export for full tables.",
+			"native": "Export table in the Explorer's table menu reads the table's count, then every row in 1,000-row OFFSET windows at one valid time, and saves it as NDJSON, JSON or CSV with id (and from_id, to_id for relations) first, in the form Import rows reads back (src/features/explorer/hooks/useTableExport.ts, src/features/explorer/services/read-table.ts, table-export.ts).",
+			"gap": "UI: no picker that exports several tables into one file; each table is exported from its own menu. Engine: none for one table.",
 			"dependsOn": "Query-lab export; engine paged export",
 			"inheritedPaths": [
 				"src/shell/components/App/modals/data/data-export.tsx",
@@ -3865,7 +3865,7 @@
 			"status": "partial",
 			"what": "Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.",
 			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu.",
-			"gap": "The command palette's Project group has 'Import rows from a file' (Schema view, Import rows tab) and 'Back up or restore the instance' (system/backups). Schema sync is unnecessary natively. Engine: no whole-database export to point to.",
+			"gap": "The command palette's Project group has 'Import rows from a file' (Schema view, Import rows tab) and 'Back up or restore the instance' (system/backups), and the Explorer's table menu has Export table and Import rows. Schema sync is unnecessary natively. Engine: no whole-database export to point to.",
 			"dependsOn": "Native import view, export button, backups view",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",

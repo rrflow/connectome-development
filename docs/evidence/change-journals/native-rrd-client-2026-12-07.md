@@ -382,3 +382,66 @@ palette or menus in a window (no webkit).
 
 Ledger: gap text for Open table designer drawer, Designer palette entries,
 and Connection-menu entry points; no status change.
+
+## Increment 9, 2026-12-08: export a table, and edits on larger instances
+
+Starting revision: `2610a33e`.
+
+Changed:
+
+- `src/features/explorer/services/read-table.ts` (new): `countTable` asks the
+  engine for `PROJECT COUNT(*)`; `readTable` reads every row in 1,000-row
+  `OFFSET` windows at one valid time until the count is reached or a window
+  comes back empty.
+- `src/features/explorer/services/table-export.ts` (new): one row per line
+  (NDJSON), one array (JSON) or CSV with a union of columns, nested values as
+  JSON. `id` comes first, and `from_id` and `to_id` for relations, the columns
+  Import rows looks for.
+- `src/features/explorer/hooks/useTableExport.ts` (new) and
+  `ExplorerView.tsx`: Export table (as NDJSON, JSON or CSV) and Import rows
+  in the table menu. `import-view.tsx` and `schema-view.tsx` open the import
+  on the table named in the route.
+- `useRecordActions.tsx`: Clear table reads through `read-table.ts`.
+- `src-tauri/src/rrd/client/transaction.rs`: the change preview's storage-key
+  budget is the contract maximum, `MAX_DATA_SNAPSHOT_STORAGE_KEYS`
+  (1,000,000), not 10,000. Reason below.
+- `scripts/render-capability-parity.mjs` (new): renders the parity Markdown
+  from its JSON, so totals, area counts and section headings come from the
+  rows. The first render showed the Explorer's Native and Partial headings
+  still at 25 and 13 after increment 7 changed the rows to 27 and 11; every
+  other line was unchanged.
+- `scripts/test-explorer.mjs`: export rows for a record and a relation, and
+  each format parsed and planned by the import code.
+
+Live proof on the engine at `a724c89`, debug build
+(`rrd-proof/table-export`, `rrd-proof/preview-budget` in the project
+folder; no credentials kept):
+
+- 1,200 records and 300 relations were written, then exported by Connectome's
+  own `read-table.ts` and `table-export.ts` and imported by its own `plan.ts`
+  and `run.ts` into empty tables. The count read 1,200 in two windows
+  (1,000 and 200). Both copies compared row by row with the originals:
+  identical.
+- The first run of that proof refused the import at row 1,025 with
+  `runtime versioned read exceeded key budget 10000: observed 10001`. A
+  second proof wrote rows and previewed a one-row change each time. With
+  the old 10,000-key budget, a one-row change to an empty table was refused
+  once another table held 3,000 rows, and accepted at 2,000. With 1,000,000
+  it was accepted at every size tried (up to 4,000 rows). The preview round
+  trip grew from 175 ms at 1,000 rows to 560 ms at 4,000. The engine reads
+  every table in the data scope to build a preview
+  (`db/src/repository/runtime/commits.rs`, `preview_data_snapshot`,
+  `RuntimeVersionedSource::all()`), about 3 to 4 storage keys per row. So
+  before this change, every edit, delete and import in Connectome failed on
+  any instance past about 3,000 rows. Raising the budget moves that wall to a
+  few hundred thousand rows; it does not remove it. The engine fix (bound a
+  preview to the rows it touches) is listed in
+  `rrd-endpoints-needed.md` in the project folder.
+
+Verification: listed with the commit.
+
+Ledger: Import database / Export database entries, engine cannot to partial;
+Export database: choose tables, engine has it to partial. Gap text for
+Export database: whole-database dump, Connection-menu entry points and Bulk
+delete. Not native stays 231 of 348; partial 61 to 63, engine has it 73 to
+72, engine cannot 89 to 88.

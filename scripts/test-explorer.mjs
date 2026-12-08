@@ -15,6 +15,8 @@ import {
 	tableRowsQuery,
 	windowStart,
 } from "../src/features/explorer/services/row-query.ts";
+import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
+import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
 	declaredProperties,
 	editableProperties,
@@ -284,5 +286,86 @@ test("every page size lands inside one window", () => {
 	assert.equal(windowStart(2475), 2000);
 	for (const size of [10, 25, 50, 100]) {
 		assert.equal(READ_LIMIT % size, 0, `page size ${size} divides the window`);
+	}
+});
+
+// A row exactly as the live RRD returned it on 2026-12-08 (record:item).
+const liveRow = {
+	identity: "record:item:i00000",
+	values: {},
+	typed: {
+		id: { type: "string", value: "i00000" },
+		kind: { type: "string", value: "item" },
+		n: { type: "integer", value: "0" },
+		tag: { type: "string", value: "even" },
+		valid_from: { type: "unsigned", value: "1796690921494" },
+		valid_to: { type: "null" },
+	},
+};
+
+test("an exported record keeps its id and properties and drops the engine's own fields", () => {
+	assert.deepEqual(exportRow(liveRow, "record"), { id: "i00000", n: 0, tag: "even" });
+	const relation = {
+		identity: "relation:cites:c1",
+		values: {},
+		typed: {
+			id: text("c1"),
+			kind: text("cites"),
+			from_kind: text("note"),
+			from_id: text("n1"),
+			to_kind: text("note"),
+			to_id: text("n2"),
+			weight: { type: "decimal", value: "0.5" },
+			valid_from: { type: "unsigned", value: "1" },
+			valid_to: { type: "null" },
+		},
+	};
+	assert.deepEqual(Object.keys(exportRow(relation, "relation")), [
+		"id",
+		"from_id",
+		"to_id",
+		"weight",
+	]);
+});
+
+test("every export format reads back through the Import rows plan as the same writes", () => {
+	const second = {
+		...liveRow,
+		identity: "record:item:i00001",
+		typed: {
+			...liveRow.typed,
+			id: text("i00001"),
+			n: { type: "integer", value: "1" },
+			tag: text('a,b "q"'),
+		},
+	};
+	const rows = [liveRow, second].map((row) => exportRow(row, "record"));
+	const mapping = {
+		kind: "item",
+		family: "record",
+		idColumn: "id",
+		properties: { n: "integer", tag: "string" },
+		validFrom: 5,
+		skipEmpty: true,
+	};
+	const expected = [
+		{ id: "i00000", n: { type: "integer", value: 0 }, tag: text("even") },
+		{ id: "i00001", n: { type: "integer", value: 1 }, tag: text('a,b "q"') },
+	];
+	for (const format of ["ndjson", "json", "csv"]) {
+		const parsed = parseFile(exportText(rows, format), format);
+		assert.deepEqual(parsed.errors, [], format);
+		const plan = planImport(parsed.rows, mapping);
+		assert.deepEqual(plan.refused, [], format);
+		const written = plan.changes.flatMap((change) => change.mutations);
+		assert.deepEqual(
+			written.map((mutation) => ({
+				id: mutation.reference.id,
+				n: mutation.properties.n,
+				tag: mutation.properties.tag,
+			})),
+			expected,
+			format,
+		);
 	}
 });

@@ -37,9 +37,12 @@ const SHOWN_REFUSALS = 20;
 export function ImportView({
 	client,
 	sessionKey,
+	initial,
 }: {
 	client: RrdSessionClient;
 	sessionKey: string;
+	/** The table to import into first, from the route's `table` search. */
+	initial?: string;
 }) {
 	const schema = useQuery({
 		queryKey: ["rrd-schema", sessionKey],
@@ -53,7 +56,7 @@ export function ImportView({
 	const recordKinds = targets
 		.filter((table) => writeFamily(table.model) === "record")
 		.map((t) => t.name);
-	const [kind, setKind] = useState<string | null>(null);
+	const [kind, setKind] = useState<string | null>(initial ?? null);
 	const [file, setFile] = useState<{ name: string; parsed: ParsedFile } | null>(null);
 	const [idColumn, setIdColumn] = useState<string | null>(null);
 	const [ends, setEnds] = useState({ fromKind: "", fromColumn: "", toKind: "", toColumn: "" });

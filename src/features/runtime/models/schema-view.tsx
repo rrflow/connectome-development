@@ -28,7 +28,7 @@ export function SchemaView({
 	onOpenLens: (lens: RuntimeLens) => void;
 	tab: SchemaTab;
 	onTab: (tab: SchemaTab) => void;
-	/** The table the designer opens, from the route's `table` search. */
+	/** The table the designer or the import opens, from the route's `table` search. */
 	table?: string;
 }) {
 	return (
@@ -67,6 +67,7 @@ export function SchemaView({
 				<ImportView
 					client={client}
 					sessionKey={sessionKey}
+					initial={table}
 				/>
 			</Tabs.Panel>
 		</Tabs>

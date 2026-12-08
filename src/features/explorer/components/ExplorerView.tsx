@@ -14,12 +14,14 @@ import { writeFamily } from "~/rrflow/client/mutations";
 import {
 	iconAPI,
 	iconDelete,
+	iconDownload,
 	iconExplorer,
 	iconModel,
 	iconOpen,
 	iconPlus,
 	iconQuery,
 	iconTable,
+	iconUpload,
 } from "~/shared/assets/icons";
 import { useConfigStore } from "~/shell/stores/config";
 import {
@@ -29,8 +31,10 @@ import {
 	useSchema,
 } from "../hooks/useExplorerWorkspace";
 import { useRecordActions } from "../hooks/useRecordActions";
+import { useTableExport } from "../hooks/useTableExport";
 import { rowSource, tableRowsQuery } from "../services/row-query";
 import { tableEntry } from "../services/table-entries";
+import { EXPORT_FORMATS } from "../services/table-export";
 import { ExplorerPane } from "./ExplorerPane";
 import { TableDefinition } from "./TableDefinition";
 
@@ -49,6 +53,7 @@ function Explorer() {
 	const { connection, open } = useExplorerWorkspace();
 	const schema = useSchema();
 	const actions = useRecordActions();
+	const exportTable = useTableExport();
 	const project = useConfigStore((state) =>
 		state.connections.find((entry) => entry.id === connection),
 	);
@@ -113,6 +118,25 @@ function Explorer() {
 				icon: <Icon path={iconModel} />,
 				onClick: () =>
 					open(`knowledge/models?tab=design&table=${encodeURIComponent(name)}`),
+			},
+			{
+				key: "export",
+				title: "Export table",
+				icon: <Icon path={iconDownload} />,
+				disabled: !table || !writeFamily(table.model),
+				items: EXPORT_FORMATS.map(({ format, label }) => ({
+					key: `export-${format}`,
+					title: `As ${label}`,
+					onClick: () => table && exportTable(table, format),
+				})),
+			},
+			{
+				key: "import",
+				title: "Import rows",
+				icon: <Icon path={iconUpload} />,
+				disabled: !table || !writeFamily(table.model),
+				onClick: () =>
+					open(`knowledge/models?tab=import&table=${encodeURIComponent(name)}`),
 			},
 			{ key: "divider-2" },
 			{
