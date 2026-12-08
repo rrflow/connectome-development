@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 116 | the native client already does it, equal or better |
-| partial | 58 | part is native; the stated part is not |
-| engine has it, no native UI | 59 | an engine operation exists; no native screen uses it |
+| native | 120 | the native client already does it, equal or better |
+| partial | 55 | part is native; the stated part is not |
+| engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -28,7 +28,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
 | Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
-| Explorer and records | 28 | 11 | 1 | 0 | 1 | 2 |
+| Explorer and records | 32 | 8 | 0 | 0 | 1 | 2 |
 | Designer and schema | 13 | 15 | 3 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
@@ -172,7 +172,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Explorer and records
 
-### Native (28)
+### Native (32)
 
 - **Table list with count badge and variant icons.** Left pane lists every table of the database, shows a total count badge, an icon per variant (normal, view, relation), sorts normal then view then relation, and highlights the active table. Clicking a table opens its records. Shows 'Not connected', 'No tables found' or 'Unsupported auth mode' when empty.
   - Native: src/components/TablesPane/index.tsx, now client-free, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/features/explorer/services/table-entries.ts), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.
@@ -187,9 +187,19 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Hide, reveal and resize the table list.** 'Hide tables' collapses the list (disabled until a table is open); 'Reveal tables' brings it back; the state is saved per connection; the divider between list and records is draggable (min 275px, max 35%).
   - Native: 'Hide tables' (disabled until a table is open) and 'Reveal tables' set explorerTableList on the project's connection; the divider drags between 275 px and 35% (src/features/explorer/components/ExplorerView.tsx, ExplorerPane.tsx).
   - Gap: None.
+- **Table context menu: view records, create record, open designer.** Right-click a table: 'View records', 'Create new record' (opens the creator on that table), 'Open designer'.
+  - Native: View records, Create new record, Query this table, Pin, Show definition, Design table (opens Schema > Design tables on it), Export, Import rows, Clear table, Remove table (src/features/explorer/components/ExplorerView.tsx).
+  - Gap: None.
+- **New table / Create table.** 'New table' button in the table list and 'Create table' button on the empty explorer open the table creator; disabled when not connected; requires an active database.
+  - Native: The Explorer's table list has 'Create a table' and its empty state a 'Create a table' button; both open Schema > Design tables on a new table, which creates it with an rrflowQL TABLE program (src/features/explorer/components/ExplorerView.tsx).
+  - Gap: None. Requires an open project session, as every Explorer action does.
 - **Import database / Export database entries.** Two entries under the table list dispatch the import-database and export-database intents (modals owned by another area); both require an active database.
   - Native: The Explorer's table list ends with 'Save or restore the database' (src/features/explorer/components/ExplorerView.tsx), which opens the Schema view's Database file tab (src/features/runtime/dump/dump-view.tsx): Save database writes every record and relation table with its schema to one file, Restore writes one back. Proven on two live RRD instances (engine main a724c89, 2026-12-08, rrd-proof/database-dump) with Connectome's own exportDatabase and restoreDatabase: 1,500 records (string, integer, decimal, map and list properties, a unique title) and 400 relations exported from A in 2.1 s (627 KB); restored into an empty B in 2.6 s (schema program committed, 6 and 2 changes, 0 refused); every row of both tables read back from A and B identical apart from valid times, and both table definitions identical; a second restore into B replaced the definitions and rewrote all 1,900 rows.
   - Gap: None for the entries. What the file holds is limited as the whole-database dump row says.
+- **Explorer empty state.** With no table chosen: an introduction panel with a description, a sample snippet, 'Create table' and a 'Learn more' link that opens the repository page.
+  - Native: With no table chosen: the introduction, an rrflowQL snippet that reads the first record table, 'Create a table', 'Open the schema' and 'Learn more' (src/features/explorer/components/ExplorerView.tsx).
+  - Gap: None.
+  - Second reader: (2026-11-18) Native auto-selects the first table, and with zero tables prints only 'The engine listed zero tables for this project.' There is no create action, no sample, and no documentation link, so an empty project is a dead end. The inherited state offered 'Create table' and 'Learn more'. (2026-12-08) Create a table added; the zero-table project now has a create action in the list and in the empty state.
 - **Record grid for a table.** Shows a table's records as a grid: columns are the schema's top-level fields plus any keys found in the rows, with id, in, out first and the rest alphabetical; sticky header; striped rows; selectable text; horizontal and vertical scroll.
   - Native: src/components/DataTable/index.tsx over the table's read (src/features/explorer/hooks/useTableRows.ts, src/rrflow/client/row-query.ts: 'FROM <source>:<table> AT VALID <now> KNOWN HEAD [WHERE …] PROJECT * LIMIT 1000'): id first as a kind:id link, a relation's ends joined as from and to, a geo row's subject and location, the rest alphabetically, valid times last (src/components/DataTable/columns.ts; scripts/test-explorer.mjs); sticky header, striped rows, selectable text, both scrolls. The Tables tab's read line (cursor, schema revision, keys examined, the query on hover) and model and mode badges are folded in (src/features/explorer/components/TableSummary.tsx).
   - Gap: None. A table whose name is not a plain identifier, or whose schema does not register the source, shows why instead of rows, with a link to Vectors or Schema where they hold it ({E}/components/Unreadable.tsx).
@@ -265,12 +275,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Confirmation dialog behaviours.** Shared confirm dialog used by every delete here: custom title/message, Shift held skips it when marked skippable, optional type-to-confirm text, Enter focuses the confirm button when the 'enter confirms' setting is on.
   - Native: Destructive writes are confirmed by the engine's preview (src/shared/ui/change/ChangeModal.tsx): what will be written, the change's digest and read cursor, Discard or Commit. Nothing skips it.
   - Gap: No type-to-confirm text; the preview names each record instead.
+- **Command palette: explore table.** The command palette lists 'Explore table <name>' for every table; choosing one opens the Explorer on that table.
+  - Native: The palette lists 'Explore table <name>' for each table of the open project, read from the database read the project layout already keeps (src/providers/Commands/project-tables.ts, no engine call of its own); choosing one sends the explore-table intent, which opens the Explorer on it. scripts/test-palette-tables.mjs, 4 tests.
+  - Gap: None. Not checked by a click in a browser.
 
-### Partial (11)
+### Partial (8)
 
-- **Table context menu: view records, create record, open designer.** Right-click a table: 'View records', 'Create new record' (opens the creator on that table), 'Open designer'.
-  - Native: View records, Create new record (record and relation tables), Query this table (a Query view tab with the table's read), Pin, Show definition, Clear table.
-  - Gap: No 'Open designer': the Designer is not converted yet; its package needs schema writes.
 - **Show table definition.** Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.
   - Native: 'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor (src/features/explorer/components/TableDefinition.tsx).
   - Gap: The table's query indexes are not listed (rrd_storage query_indexes). There is no DEFINE text: the registry entry is the definition.
@@ -279,15 +289,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: 'Clear table' asks the engine for the table's count, reads every row in 1,000-row OFFSET windows at one valid time, and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.
   - Gap: Engine: no retire-by-kind. One change carries up to 4,096 mutations, so a larger table cannot be cleared here; the view gives the count and says why. Not run live as a clear.
 - **Remove table.** Context menu 'Remove table' drops the table and all its data after confirmation, resyncs the schema, and deselects the table if it was open.
-  - Native: Not in the Explorer's menu. Schema > Design tables drops a table with DROP TABLE (src/features/runtime/designer/designer-view.tsx), refused by the engine while the table holds live rows.
-  - Gap: UI: no 'Remove table' in the Explorer's table menu. Engine: the refusal message misstates the reason (see Designer > Remove table).
-- **New table / Create table.** 'New table' button in the table list and 'Create table' button on the empty explorer open the table creator; disabled when not connected; requires an active database.
-  - Native: Schema > Design tables > New table creates a table with an rrflowQL TABLE program.
-  - Gap: UI: the Explorer's empty state still points to the Schema view instead of opening the editor.
-- **Explorer empty state.** With no table chosen: an introduction panel with a description, a sample snippet, 'Create table' and a 'Learn more' link that opens the repository page.
-  - Native: With no table chosen: the introduction panel, an rrflowQL snippet that reads the first record table, 'Open the schema' and 'Learn more' (src/features/explorer/components/ExplorerView.tsx).
-  - Gap: No 'Create table' (Designer package).
-  - Second reader: (2026-11-18) Native auto-selects the first table, and with zero tables prints only 'The engine listed zero tables for this project.' There is no create action, no sample, and no documentation link, so an empty project is a dead end. The inherited state offered 'Create table' and 'Learn more'.
+  - Native: The Explorer's table menu has 'Remove table' (src/features/explorer/components/ExplorerView.tsx), the same typed-name DROP TABLE dialog as Schema > Design tables (src/shared/ui/change/DropTableModal.tsx); after a drop the schema is reread and the table is deselected if it was open. The engine refuses the drop while the table holds live rows.
+  - Gap: Engine: the refusal for a table with live rows misstates the reason (see Designer > Remove table). Not run live from the Explorer; the same program was run live from the designer (increment 6).
 - **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
   - Native: Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/rrflow/client/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').
   - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so a sort on one orders only the 1,000-row window on screen, and the row-count tooltip says which rows. Sorts the engine runs cover every page.
@@ -303,12 +306,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Record links inside the inspector editor.** Record ids inside the content text are underlined; Ctrl/Cmd-click on one opens that record in the inspector (tooltip 'Cmd/Ctrl + Click to open record').
   - Native: In the inspector, record-shaped values in Details and every entry in the relation lists open that record.
   - Gap: The editor's JSON text marks no links; Ctrl/Cmd-click inside it opens nothing.
-
-### Engine has it, no native UI (1)
-
-- **Command palette: explore table.** The command palette lists 'Explore table <name>' for every table; choosing one opens the Explorer on that table.
-  - Native: The explore-table intent now opens the project's Tables view on the named table (src/shell/components/App/hooks/view.tsx, ExplorerView).
-  - Gap: UI: the palette lists only an inherited connection's tables; it needs the open project's schema to list its tables.
 
 ### Missing (1)
 

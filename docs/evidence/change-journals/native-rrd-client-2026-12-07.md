@@ -843,3 +843,31 @@ No engine call is new. Not proven: the list, its hiding and resizing in a
 browser (type-checked and built only; no browser here).
 
 Ledger: Hide / reveal the table list to native. Not native 209 to 208 of 348.
+
+## Increment 19, 2026-12-08: the Explorer creates and removes tables, and the palette lists them
+
+- `src/shared/ui/change/DropTableModal.tsx` (new): the typed-name `DROP
+  TABLE` dialog, moved out of `designer-view.tsx` (268 to 226 lines) so the
+  Explorer uses the same one. It now also says when the engine left the
+  program open, aborted or expired instead of committing it; before, the
+  dialog closed and nothing was said.
+- `src/rrflow/client/schema-program.ts` (new): `Disposition`, `programText`
+  and `dropStatement`, moved from `features/runtime/designer/program.ts`,
+  since a feature may not import another.
+- `ExplorerView.tsx`: "Remove table" in each table's menu (deselects the
+  table and rereads the schema after a drop); "Create a table" in the table
+  list and in the empty state, opening Schema > Design tables on a new
+  table.
+- `src/providers/Commands/project-tables.ts` (new): the palette lists
+  "Explore table <name>" for each table of the open project, from the
+  `rrd-database` read the project layout already holds, so it makes no
+  engine call of its own. `scripts/test-palette-tables.mjs`, 4 tests,
+  including a project whose id prefixes another's.
+
+No engine call is new: the `DROP TABLE` program is the one increment 6 ran
+live. Not proven: the menu, dialog and palette clicked in a browser (no
+browser here).
+
+Ledger: Table context menu, New table, Explorer empty state and Command
+palette: explore table to native; Remove table stays partial on the engine's
+refusal message. Not native 208 to 204 of 348.

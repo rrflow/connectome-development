@@ -10,12 +10,11 @@ import {
 	draftChanged,
 	draftFromTable,
 	draftProblems,
-	dropStatement,
 	emptyDraft,
 	liveRowChecks,
-	programText,
 	tableStatement,
 } from "../src/features/runtime/designer/program.ts";
+import { dropStatement, programText } from "../src/rrflow/client/schema-program.ts";
 
 /** `note` and `cites` as the live RRD served them after the definition program. */
 const note = {

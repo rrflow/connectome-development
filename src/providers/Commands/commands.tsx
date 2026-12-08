@@ -41,6 +41,7 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { intent, launch } from "./actions";
 import { projectCommands } from "./project-commands";
+import { useProjectTables } from "./project-tables";
 import { queryCommands } from "./query-commands";
 import type { CommandCategory } from "./types";
 
@@ -67,6 +68,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 
 	const [path] = useAbsoluteLocation();
 	const project = projectOfPath(path);
+	const tables = useProjectTables(project ?? undefined);
 
 	const original = useComputedPreferences();
 	const preferences = useMemo(() => {
@@ -114,7 +116,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 			},
 		);
 
-		if (project) categories.push(projectCommands(project));
+		if (project) categories.push(projectCommands(project, tables));
 
 		if (isDesktop) {
 			categories.push({
@@ -341,5 +343,14 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 		if (project) categories.push(queryCommands(isQuery, isDesktop));
 
 		return categories;
-	}, [path, project, connections, commandHistory, isServing, preferences, resetOnboardings]);
+	}, [
+		path,
+		project,
+		tables,
+		connections,
+		commandHistory,
+		isServing,
+		preferences,
+		resetOnboardings,
+	]);
 }

@@ -1,4 +1,5 @@
 import { Box, Button, Group, Text } from "@mantine/core";
+import { useQueryClient } from "@tanstack/react-query";
 import { memo, useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
 import { adapter } from "~/adapter";
@@ -25,6 +26,8 @@ import {
 	iconTable,
 	iconUpload,
 } from "~/shared/assets/icons";
+import { DropTableModal } from "~/shared/ui/change/DropTableModal";
+import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	ExplorerContext,
@@ -50,7 +53,9 @@ export function ExplorerView({ workspace }: { workspace: ExplorerWorkspace }) {
 }
 
 function Explorer() {
-	const { connection, open } = useExplorerWorkspace();
+	const { connection, open, client, sessionKey } = useExplorerWorkspace();
+	const queries = useQueryClient();
+	const [dropping, setDropping] = useState<string | null>(null);
 	const schema = useSchema();
 	const actions = useRecordActions();
 	const exportTable = useTableExport();
@@ -147,6 +152,13 @@ function Explorer() {
 				disabled: !table || !writeFamily(table.model),
 				onClick: () => table && actions.clearTable(table),
 			},
+			{
+				key: "drop",
+				title: "Remove table",
+				color: "pink.7",
+				icon: <Icon path={iconDelete} />,
+				onClick: () => setDropping(name),
+			},
 		];
 	};
 
@@ -195,6 +207,10 @@ function Explorer() {
 										onTableContextMenu={tableMenu}
 										onTableActions={tableActions}
 										onClose={() => setList(false)}
+										newTable={{
+											label: "Create a table",
+											onClick: () => open("knowledge/models?tab=design"),
+										}}
 										extraSection={
 											<Button
 												variant="subtle"
@@ -244,6 +260,14 @@ function Explorer() {
 										<Button
 											flex={1}
 											variant="gradient"
+											leftSection={<Icon path={iconPlus} />}
+											onClick={() => open("knowledge/models?tab=design")}
+										>
+											Create a table
+										</Button>
+										<Button
+											flex={1}
+											variant="light"
 											leftSection={<Icon path={iconTable} />}
 											onClick={() => open("knowledge/models")}
 										>
@@ -275,6 +299,17 @@ function Explorer() {
 				onClose={() => setDefinition(null)}
 			/>
 			{actions.modal}
+			<DropTableModal
+				client={client}
+				table={dropping}
+				onClose={() => setDropping(null)}
+				onDropped={() => {
+					if (dropping === activeTable) setActiveTable(undefined);
+					setDropping(null);
+					void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
+					RecordsChangedEvent.dispatch(null);
+				}}
+			/>
 		</>
 	);
 }

@@ -66,8 +66,6 @@ export interface TableDraft {
 	maxIn: number | null;
 }
 
-export type Disposition = "COMMIT" | "CANCEL";
-
 export function emptyDraft(): TableDraft {
 	return {
 		name: "",
@@ -124,15 +122,6 @@ export function tableStatement(draft: TableDraft): string {
 
 function article(word: string): string {
 	return /^[aeiou]/.test(word) ? "an" : "a";
-}
-
-export function dropStatement(name: string): string {
-	return `DROP TABLE ${name}`;
-}
-
-/** A whole program: schema statements between `BEGIN` and the disposition. */
-export function programText(statements: string[], disposition: Disposition): string {
-	return `BEGIN; ${[...statements, disposition].join("; ")};`;
 }
 
 /** What stops `draft` from being sent, in words for the operator. */

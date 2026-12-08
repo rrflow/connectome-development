@@ -613,10 +613,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Table context menu: view records, create record, open designer",
-			"status": "partial",
+			"status": "native",
 			"what": "Right-click a table: 'View records', 'Create new record' (opens the creator on that table), 'Open designer'.",
-			"native": "View records, Create new record (record and relation tables), Query this table (a Query view tab with the table's read), Pin, Show definition, Clear table.",
-			"gap": "No 'Open designer': the Designer is not converted yet; its package needs schema writes.",
+			"native": "View records, Create new record, Query this table, Pin, Show definition, Design table (opens Schema > Design tables on it), Export, Import rows, Clear table, Remove table (src/features/explorer/components/ExplorerView.tsx).",
+			"gap": "None.",
 			"dependsOn": "Native record creator; native schema designer (designer area)",
 			"inheritedPaths": [
 				"src/features/explorer/components/ExplorerView.tsx",
@@ -654,8 +654,8 @@
 			"name": "Remove table",
 			"status": "partial",
 			"what": "Context menu 'Remove table' drops the table and all its data after confirmation, resyncs the schema, and deselects the table if it was open.",
-			"native": "Not in the Explorer's menu. Schema > Design tables drops a table with DROP TABLE (src/features/runtime/designer/designer-view.tsx), refused by the engine while the table holds live rows.",
-			"gap": "UI: no 'Remove table' in the Explorer's table menu. Engine: the refusal message misstates the reason (see Designer > Remove table).",
+			"native": "The Explorer's table menu has 'Remove table' (src/features/explorer/components/ExplorerView.tsx), the same typed-name DROP TABLE dialog as Schema > Design tables (src/shared/ui/change/DropTableModal.tsx); after a drop the schema is reread and the table is deselected if it was open. The engine refuses the drop while the table holds live rows.",
+			"gap": "Engine: the refusal for a table with live rows misstates the reason (see Designer > Remove table). Not run live from the Explorer; the same program was run live from the designer (increment 6).",
 			"dependsOn": "Native schema designer; clear-table capability",
 			"inheritedPaths": ["src/components/TablesPane/index.tsx"],
 			"skeptic": ""
@@ -663,10 +663,10 @@
 		{
 			"area": "explorer-records",
 			"name": "New table / Create table",
-			"status": "partial",
+			"status": "native",
 			"what": "'New table' button in the table list and 'Create table' button on the empty explorer open the table creator; disabled when not connected; requires an active database.",
-			"native": "Schema > Design tables > New table creates a table with an rrflowQL TABLE program.",
-			"gap": "UI: the Explorer's empty state still points to the Schema view instead of opening the editor.",
+			"native": "The Explorer's table list has 'Create a table' and its empty state a 'Create a table' button; both open Schema > Design tables on a new table, which creates it with an rrflowQL TABLE program (src/features/explorer/components/ExplorerView.tsx).",
+			"gap": "None. Requires an open project session, as every Explorer action does.",
 			"dependsOn": "Native schema designer (designer area); change preview/commit UI",
 			"inheritedPaths": [
 				"src/components/TablesPane/index.tsx",
@@ -688,13 +688,13 @@
 		{
 			"area": "explorer-records",
 			"name": "Explorer empty state",
-			"status": "partial",
+			"status": "native",
 			"what": "With no table chosen: an introduction panel with a description, a sample snippet, 'Create table' and a 'Learn more' link that opens the repository page.",
-			"native": "With no table chosen: the introduction panel, an rrflowQL snippet that reads the first record table, 'Open the schema' and 'Learn more' (src/features/explorer/components/ExplorerView.tsx).",
-			"gap": "No 'Create table' (Designer package).",
+			"native": "With no table chosen: the introduction, an rrflowQL snippet that reads the first record table, 'Create a table', 'Open the schema' and 'Learn more' (src/features/explorer/components/ExplorerView.tsx).",
+			"gap": "None.",
 			"dependsOn": "New table capability",
 			"inheritedPaths": ["src/features/explorer/components/ExplorerView.tsx"],
-			"skeptic": "(2026-11-18) Native auto-selects the first table, and with zero tables prints only 'The engine listed zero tables for this project.' There is no create action, no sample, and no documentation link, so an empty project is a dead end. The inherited state offered 'Create table' and 'Learn more'."
+			"skeptic": "(2026-11-18) Native auto-selects the first table, and with zero tables prints only 'The engine listed zero tables for this project.' There is no create action, no sample, and no documentation link, so an empty project is a dead end. The inherited state offered 'Create table' and 'Learn more'. (2026-12-08) Create a table added; the zero-table project now has a create action in the list and in the empty state."
 		},
 		{
 			"area": "explorer-records",
@@ -1110,10 +1110,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Command palette: explore table",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "The command palette lists 'Explore table <name>' for every table; choosing one opens the Explorer on that table.",
-			"native": "The explore-table intent now opens the project's Tables view on the named table (src/shell/components/App/hooks/view.tsx, ExplorerView).",
-			"gap": "UI: the palette lists only an inherited connection's tables; it needs the open project's schema to list its tables.",
+			"native": "The palette lists 'Explore table <name>' for each table of the open project, read from the database read the project layout already keeps (src/providers/Commands/project-tables.ts, no engine call of its own); choosing one sends the explore-table intent, which opens the Explorer on it. scripts/test-palette-tables.mjs, 4 tests.",
+			"gap": "None. Not checked by a click in a browser.",
 			"dependsOn": "none",
 			"inheritedPaths": [
 				"src/providers/Commands/commands.tsx",

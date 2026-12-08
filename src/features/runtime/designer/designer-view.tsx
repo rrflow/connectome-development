@@ -9,22 +9,15 @@ import {
 	Stack,
 	Table,
 	Text,
-	TextInput,
 } from "@mantine/core";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
+import { DropTableModal } from "~/shared/ui/change/DropTableModal";
 import { Section } from "~/shared/ui/Section";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import {
-	draftChanged,
-	draftFromTable,
-	dropStatement,
-	emptyDraft,
-	programText,
-	type TableDraft,
-} from "./program";
+import { draftChanged, draftFromTable, emptyDraft, type TableDraft } from "./program";
 import { TableEditor } from "./table-editor";
 
 interface Editing {
@@ -58,7 +51,6 @@ export function TableDesigner({
 	});
 	const [editing, setEditing] = useState<Editing | null>(null);
 	const [dropping, setDropping] = useState<string | null>(null);
-	const [confirm, setConfirm] = useState("");
 	const [last, setLast] = useState<RrdQueryProgramResult | null>(null);
 	/** What to do once the reader agrees to lose the open draft's changes. */
 	const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
@@ -93,15 +85,6 @@ export function TableDesigner({
 		void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
 		RecordsChangedEvent.dispatch(null);
 	};
-	const drop = useMutation({
-		mutationFn: (name: string) =>
-			client.queryProgram(programText([dropStatement(name)], "COMMIT")),
-		onSuccess: (result) => {
-			setDropping(null);
-			setConfirm("");
-			if (result.state === "committed") changed(result);
-		},
-	});
 
 	if (schema.isPending) return <Loader />;
 	if (schema.isError) return <Alert color="red">{describeRrdError(schema.error)}</Alert>;
@@ -229,40 +212,15 @@ export function TableDesigner({
 					</Group>
 				</Stack>
 			</Modal>
-			<Modal
-				opened={dropping !== null}
-				onClose={() => {
+			<DropTableModal
+				client={client}
+				table={dropping}
+				onClose={() => setDropping(null)}
+				onDropped={(result) => {
 					setDropping(null);
-					setConfirm("");
-					drop.reset();
+					changed(result);
 				}}
-				title={`Drop table ${dropping ?? ""}`}
-			>
-				<Stack>
-					<Text size="sm">
-						The engine refuses to drop a table that still holds live rows. A relation
-						that names this table keeps naming it.
-					</Text>
-					<TextInput
-						label="Type the table name to drop it"
-						value={confirm}
-						onChange={(event) => setConfirm(event.currentTarget.value)}
-					/>
-					{drop.isError && (
-						<Alert color="red">Nothing changed. {describeRrdError(drop.error)}</Alert>
-					)}
-					<Group justify="flex-end">
-						<Button
-							color="red"
-							disabled={!dropping || confirm !== dropping}
-							loading={drop.isPending}
-							onClick={() => dropping && drop.mutate(dropping)}
-						>
-							Drop table
-						</Button>
-					</Group>
-				</Stack>
-			</Modal>
+			/>
 		</Stack>
 	);
 }

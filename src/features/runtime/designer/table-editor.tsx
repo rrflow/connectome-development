@@ -16,6 +16,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
+import { programText } from "~/rrflow/client/schema-program";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import {
@@ -27,7 +28,6 @@ import {
 	type FieldType,
 	isRelation,
 	liveRowChecks,
-	programText,
 	TABLE_MODELS,
 	type TableDraft,
 	type TableModel,

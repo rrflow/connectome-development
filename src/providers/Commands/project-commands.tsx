@@ -5,14 +5,15 @@ import {
 	iconTransfer,
 	iconUpload,
 } from "~/shared/assets/icons";
+import { intent } from "./actions";
 import type { CommandCategory } from "./types";
 
 /**
  * The open project's views that the palette reaches directly: its records,
- * the schema diagram, the table designer, file import, the database file and
- * backups.
+ * the schema diagram, the table designer, file import, the database file,
+ * backups, and each table in the Explorer.
  */
-export function projectCommands(project: string): CommandCategory {
+export function projectCommands(project: string, tables: string[]): CommandCategory {
 	const at = (view: string) =>
 		({ type: "navigate", path: `/runtime/${project}/${view}` }) as const;
 	return {
@@ -58,6 +59,12 @@ export function projectCommands(project: string): CommandCategory {
 				icon: iconTransfer,
 				action: at("system/backups"),
 			},
+			...tables.map((table) => ({
+				id: `explore-table-${table}`,
+				name: `Explore table ${table}`,
+				icon: iconTable,
+				action: intent("explore-table", { table }),
+			})),
 		],
 	};
 }
