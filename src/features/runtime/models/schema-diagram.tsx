@@ -14,7 +14,9 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useSetting } from "~/hooks/app/config";
 import type { RrdSessionClient } from "~/rrflow/session";
+import { DESIGNER_HOVER_FOCUS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { neighbourhood, schemaGraph } from "./schema-graph";
@@ -56,6 +58,12 @@ const FAMILY_OF: Record<string, string> = {
 
 type Scope = "all" | "near";
 
+/** The hover-focus setting, worded for the diagram's own toolbar. */
+const HOVER_CHOICES = DESIGNER_HOVER_FOCUS.map((choice) => ({
+	value: choice.value,
+	label: `Hover lights: ${choice.label.toLowerCase()}`,
+}));
+
 /**
  * The project's schema as a diagram: every table a node, relations and event
  * subjects as links, from RRD's live schema read. Selecting a table shows its
@@ -79,8 +87,15 @@ export function SchemaDiagram({
 	});
 	const [selected, setSelected] = useState<string | null>(null);
 	const [scope, setScope] = useState<Scope>("all");
+	const [lineStyle] = useSetting("appearance", "defaultDiagramLineStyle");
+	const [linkMode] = useSetting("appearance", "defaultDiagramLinkMode");
+	const [hoverFocus, setHoverFocus] = useSetting("appearance", "defaultDiagramHoverFocus");
 	const tables = useMemo(() => schema.data?.tables ?? [], [schema.data]);
-	const graph = useMemo(() => schemaGraph(tables), [tables]);
+	const graph = useMemo(() => {
+		const whole = schemaGraph(tables);
+		if (linkMode === "all") return whole;
+		return { ...whole, edges: whole.edges.filter((edge) => edge.role !== "subject") };
+	}, [tables, linkMode]);
 	const shown = useMemo(() => {
 		if (scope === "all" || !selected) return graph;
 		const keep = neighbourhood(graph, selected, 1);
@@ -171,6 +186,14 @@ export function SchemaDiagram({
 				</Group>
 				<Group gap="xs">
 					<Select
+						w={210}
+						aria-label="Hovering a table lights"
+						data={HOVER_CHOICES}
+						value={hoverFocus}
+						allowDeselect={false}
+						onChange={(value) => value && setHoverFocus(value as typeof hoverFocus)}
+					/>
+					<Select
 						searchable
 						clearable
 						placeholder="Find a table"
@@ -212,13 +235,14 @@ export function SchemaDiagram({
 						nodes={shown.nodes.map((node) => ({ id: node.id, label: node.label }))}
 						edges={shown.edges}
 						directed
-						curved
+						curved={lineStyle === "curved"}
+						hoverFocus={hoverFocus}
 						groupOf={groupOf}
 						groups={groups}
 						legendTitle="Color: Model"
 						selected={selected}
 						dimUnselected={scope === "all"}
-						layoutKey={`schema:${schema.data.known_at_cursor}:${scope}:${scope === "near" ? selected : ""}`}
+						layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${scope}:${scope === "near" ? selected : ""}`}
 						onSelect={setSelected}
 						hint="Arrows run from where a relation starts to where it ends · click a table to read it"
 						renderHover={(id) => {

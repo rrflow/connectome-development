@@ -777,3 +777,42 @@ leaving the Schema view or closing the window with a changed draft.
 Ledger: Open table designer, Drawer header and Empty-schema states to
 native; Save / Apply / Revert stays partial on the engine's CANCEL. Not
 native 214 to 211 of 348.
+
+## Increment 17, 2026-12-08: hover focus on the schema diagram, and honest diagram settings
+
+Settings > "Designer view" had seven preferences and the connection held seven
+per-connection diagram fields. Nothing read any of them: before this change
+`grep -rn "defaultDiagram\|diagram\(Algorithm\|Mode\|LineStyle\)" src` found
+only `preferences.tsx`, `types.tsx`, `defaults.tsx` and `migrator.tsx`. Every
+control in the group changed nothing on screen.
+
+- `src/shared/ui/graph/focus.ts` (new): `hoverSet(graph, node, mode,
+  directed)` lights nothing (`none`), the node and its direct links
+  (`neighbours`), everything reached forward and, separately, backward
+  (`chain`), or the connected component (`recursive`). `litNodes` and
+  `edgeShown` moved here from `GraphCanvas.tsx` (633 to 606 lines).
+- `GraphCanvas.tsx`: a `hoverFocus` prop, `neighbours` when left out, so the
+  other graph views keep what they did.
+- `schema-diagram.tsx`: reads three settings. Links curved or straight; links
+  drawn: relations and event subjects, or relations only; and what hovering
+  lights, also chosen in the diagram's toolbar ("Hover lights: ...").
+- Settings group renamed "Schema diagram" with those three settings. Removed,
+  with their types, option lists and defaults: algorithm, direction, strategy
+  and table appearance, which the force layout cannot draw, and all seven
+  per-connection fields. The migrator drops the stored values and maps old
+  ones: line style `straight` stays straight and the rest become curved;
+  `none`, `chain` and `recursive` hover values stay, anything else becomes
+  direct links; record link `hidden`/`visible` becomes all links, since
+  RRFlow has no field-typed record links (`schema-graph.ts` header).
+- Suggested defaults: curved, all links, direct links (`defaults.tsx`).
+- Tests: `scripts/test-graph-focus.mjs`, 9 tests (each mode on a directed
+  graph, chain on an undirected graph, a cycle, an unknown node, hover over
+  selection, which links stay drawn).
+
+No engine call is new. Not proven: hovering in a browser (type-checked and
+built only; no browser is installed here, and installing Playwright's browsers
+waits on the owner's yes).
+
+Ledger: Record-link visibility and hover focus, App-wide designer defaults to
+native; Diagram layout options to partial (line style native; no layered
+layout). Not native 211 to 209 of 348.

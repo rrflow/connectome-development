@@ -28,6 +28,7 @@ import {
 	iconMinimize,
 } from "~/shared/assets/icons";
 import { bringIntoView } from "./camera";
+import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import type { ColorGroup } from "./groups";
 import { coverage, createLabelLayer } from "./labels";
 import {
@@ -68,33 +69,6 @@ export interface CanvasEdge {
 
 const EMPTY: ReadonlySet<string> = new Set();
 
-interface Focus {
-	hovered: string;
-	selected: string | null;
-	highlighted: ReadonlySet<string>;
-	changed: ReadonlySet<string>;
-	dimUnselected: boolean;
-	activeGroup: string | null;
-	groupOf: ReadonlyMap<string, string>;
-	colors: ReadonlyMap<string, string>;
-	/** Nodes the focus keeps lit; `null` lights every node. */
-	lit: ReadonlySet<string> | null;
-}
-
-/** Hovering lights a neighbourhood; otherwise highlights, then the selection. */
-function litNodes(layout: LayoutGraph, focus: Focus) {
-	if (focus.hovered && layout.hasNode(focus.hovered)) {
-		return new Set([focus.hovered, ...layout.neighbors(focus.hovered)]);
-	}
-	if (focus.highlighted.size > 0) {
-		return new Set([...focus.highlighted, ...(focus.selected ? [focus.selected] : [])]);
-	}
-	if (focus.dimUnselected && focus.selected && layout.hasNode(focus.selected)) {
-		return new Set([focus.selected, ...layout.neighbors(focus.selected)]);
-	}
-	return null;
-}
-
 export interface GraphCanvasProps extends BoxProps {
 	nodes: CanvasNode[];
 	edges: CanvasEdge[];
@@ -128,6 +102,8 @@ export interface GraphCanvasProps extends BoxProps {
 	hint: string;
 	/** Curved edges keep the two directions between two nodes apart. */
 	curved?: boolean;
+	/** What hovering a node lights; its direct links when left out. */
+	hoverFocus?: HoverFocus;
 	/** Title of a saved picture and the start of its file name, such as "Schema". */
 	snapshotName?: string;
 }
@@ -138,8 +114,8 @@ function canvasLabel(label: string): string {
 
 /**
  * A ForceAtlas2 layout of nodes and edges drawn with sigma. Node size follows
- * degree; color follows the caller's grouping. Hovering a node lights its
- * neighbourhood and shows a card; clicking selects it.
+ * degree; color follows the caller's grouping. Hovering a node lights what
+ * `hoverFocus` names and shows a card; clicking selects it.
  */
 export function GraphCanvas({
 	nodes,
@@ -153,6 +129,7 @@ export function GraphCanvas({
 	changed,
 	layoutKey,
 	curved = false,
+	hoverFocus = "neighbours",
 	snapshotName = "Graph",
 	dimUnselected,
 	onSelect,
@@ -187,6 +164,7 @@ export function GraphCanvas({
 
 	const focusRef = useRef<Focus>({
 		hovered: "",
+		hoverFocus,
 		selected,
 		highlighted: highlighted ?? EMPTY,
 		changed: changed ?? EMPTY,
@@ -278,7 +256,8 @@ export function GraphCanvas({
 		focus.activeGroup = activeGroup;
 		focus.groupOf = groupOf;
 		focus.colors = colors;
-		focus.lit = litNodes(layout, focus);
+		focus.hoverFocus = hoverFocus;
+		focus.lit = litNodes(layout, focus, directed);
 		const instance = sigmaRef.current;
 		if (!instance) return;
 		instance.refresh({ skipIndexation: true });
@@ -294,12 +273,14 @@ export function GraphCanvas({
 		activeGroup,
 		groupOf,
 		colors,
+		hoverFocus,
+		directed,
 	]);
 
 	useEffect(() => {
 		if (!ref.current) return;
 		const dimmed = () => (getIsLight() ? theme.colors.obsidian[1] : theme.colors.obsidian[7]);
-		focusRef.current.lit = litNodes(layout, focusRef.current);
+		focusRef.current.lit = litNodes(layout, focusRef.current, directed);
 		// Highlighted records first, then the most linked; node size follows degree.
 		const labels = createLabelLayer(
 			(node) =>
@@ -369,10 +350,8 @@ export function GraphCanvas({
 					!focus.activeGroup || ends.every((group) => group === focus.activeGroup);
 				if (!inGroup) {
 					display.hidden = true;
-				} else if (focus.hovered) {
-					display.hidden = from !== focus.hovered && to !== focus.hovered;
-				} else if (focus.lit) {
-					display.hidden = !(focus.lit.has(from) && focus.lit.has(to));
+				} else {
+					display.hidden = !edgeShown(focus, from, to);
 				}
 				return display;
 			},
@@ -382,7 +361,7 @@ export function GraphCanvas({
 		// sigma drew its first frame while it was constructed, before these handlers existed.
 		labels.endFrame();
 		const repaint = () => {
-			focusRef.current.lit = litNodes(layout, focusRef.current);
+			focusRef.current.lit = litNodes(layout, focusRef.current, directed);
 			instance.refresh({ skipIndexation: true });
 		};
 

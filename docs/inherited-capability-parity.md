@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 113 | the native client already does it, equal or better |
-| partial | 57 | part is native; the stated part is not |
-| engine has it, no native UI | 63 | an engine operation exists; no native screen uses it |
+| native | 115 | the native client already does it, equal or better |
+| partial | 58 | part is native; the stated part is not |
+| engine has it, no native UI | 60 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
 | Explorer and records | 28 | 11 | 1 | 0 | 1 | 2 |
-| Designer and schema | 10 | 14 | 7 | 9 | 0 | 2 |
+| Designer and schema | 12 | 15 | 4 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -329,7 +329,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (10)
+### Native (12)
 
 - **Table list pane (search, count, ordering, variant icons).** Left pane lists every table with a count badge, fuzzy multi-term search box (autofocus), ordering normal -> view -> relation with pinned first, per-variant icon, active highlight, ellipsis for long names, states 'No tables found', 'Unsupported auth mode', 'Not connected'.
   - Native: src/components/TablesPane/index.tsx is client-free: search, count badge, ordering by kind, an icon per kind and the empty states come from its caller. The Explorer feeds it the engine's tables with an icon per model; the converted Designer will feed it the same way.
@@ -354,6 +354,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Diagram warnings for invalid references.** Orange badge 'Encountered N warnings' with a hover card listing each: 'Edge X references invalid in/out table Y' and 'Field "f" on X references invalid table Y'; in a node, an unknown record target shows a warning sign with tooltip 'Table Y could not be found!'.
   - Native: src/features/runtime/models/schema-graph.ts flags relation from/to kinds and event subject kinds that no table declares, and relation tables with no definition or no ends. src/features/runtime/models/schema-diagram.tsx shows a red count badge with a hover list, draws each undeclared kind as a red node, and lists a selected table's warnings.
   - Gap: None in the UI. The engine does not refuse such a schema: on 2026-12-08 a put_schema whose relation ends at an undeclared kind committed on engine main a724c89, so this warning is the only signal.
+- **Record-link visibility and hover focus options.** 'Record links' Hide / Show; 'Hover focus' None / Neighbours / Chain (follow edges forward and backward separately) / Recursive (whole connected component): hovering a node dims unrelated nodes and edges to 20% opacity with a 0.15s transition; dimming is suspended while dragging.
+  - Native: src/shared/ui/graph/focus.ts hoverSet lights, on hover, nothing (none), the node and its direct links (neighbours), everything reached forward and, separately, backward (chain), or the whole connected component (recursive); GraphCanvas takes it as the hoverFocus prop and draws only links with both ends lit. The schema diagram (src/features/runtime/models/schema-diagram.tsx) reads the setting and offers it in its toolbar ('Hover lights: ...'). Record links do not exist in RRFlow (every link is a relation with declared ends, schema-graph.ts), so 'Links drawn' chooses between relations plus event subjects and relations only. scripts/test-graph-focus.mjs, 9 tests.
+  - Gap: None. Not checked by a click in a browser: no browser is installed in this environment.
+- **App-wide designer defaults in Settings.** Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.
+  - Native: Settings > 'Schema diagram' (src/shared/util/config/preferences.tsx) holds the three settings the native diagram honours: Links (curved or straight, GraphCanvas curved prop), Links drawn (all or relations only), Hovering a table lights (none, direct links, chain, everything connected); suggested defaults curved, all, direct links (defaults.tsx). The four inherited options the force layout cannot draw (algorithm, direction, strategy, table appearance) and the seven per-connection diagram fields nothing read were removed, and the migrator drops their stored values and maps old line style and hover values to the kept ones.
+  - Gap: None for the kept settings. A layered layout (algorithm, direction, strategy) is row 112's gap.
 - **Focus table in diagram.** List context menu 'Focus table' (and the `focus-table` intent) animates the viewport to that table's node (300 ms).
   - Native: 'Find a table' in src/features/runtime/models/schema-diagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).
   - Gap: None.
@@ -364,7 +370,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.
   - Gap: None.
 
-### Partial (14)
+### Partial (15)
 
 - **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
   - Native: src-tauri/src/rrd.rs rrd_schema (engine op data-schema-read) -> RrdSessionClient.schema(); read under ['rrd-schema', sessionKey] by the Explorer (src/features/explorer/hooks/useExplorerWorkspace.ts), the record inspector and editor (src/providers/Inspector/InspectorHost.tsx) and the Schema view (src/features/runtime/models/models-tab.tsx, 'Refresh schema').
@@ -402,6 +408,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Selecting a table in src/features/runtime/models/schema-diagram.tsx shows a Definition section: the table schema and its record, relation or event schema as JSON in the engine's shape, with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).
   - Gap: Client: rrd_schema (src-tauri/src/rrd.rs) does not pass query indexes, domains or tags, so the definition omits them. Engine: none.
   - Second reader: A native, routed equivalent exists and is not merely missing: models-tab.tsx (route knowledge/models) shows the chosen table's definition as a JSON code block ('Table properties': table, record, relation, event schemas from rrd_schema), and storage-tab.tsx:294 shows each query index's definition_query. Gaps: not reachable from the table list, not one combined document, no syntax highlighting, indexes shown in a different view, and the engine has no DDL text form at all (schema is JSON).
+- **Diagram layout options (algorithm, direction, strategy, line style).** Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.
+  - Native: Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.
+  - Gap: UI: a layered (left-to-right) layout for the schema diagram with direction, drawn by code Connectome authors; then the setting returns. No per-project override yet. Engine: none.
 - **Diagram navigation: zoom, fit, reset, tiny mode.** Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.
   - Native: GraphCanvas, which the Schema diagram uses, has zoom in, zoom out and reset buttons.
   - Gap: UI: no context menu, no re-layout action, and no compact rendering at low zoom. Engine: none.
@@ -417,7 +426,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
 
-### Engine has it, no native UI (7)
+### Engine has it, no native UI (4)
 
 - **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
   - Native: tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.
@@ -431,15 +440,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Diagram node appearance modes (Fields / Summary / Simple).** 'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.
   - Native: None in native code (graph.tsx nodes are sized circles).
   - Gap: UI: table nodes with the three modes using property name + value_type + required, counts of properties / query indexes / constraints (RrdModelView has property_count, required_property_count, constraint_count), strict vs schemaless border, relation from/to line. Engine: none.
-- **Diagram layout options (algorithm, direction, strategy, line style).** Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.
-  - Native: graph.tsx uses one fixed ForceAtlas2 layout (LAYOUT_SETTINGS, 300 iterations) with no user options.
-  - Gap: UI: the four layout options with per-project override and app default, in the native schema diagram. The DESIGNER_* option lists must move into a Connectome-owned constants module before the inherited constants catalogue is removed. Engine: none.
-- **Record-link visibility and hover focus options.** 'Record links' Hide / Show; 'Hover focus' None / Neighbours / Chain (follow edges forward and backward separately) / Recursive (whole connected component): hovering a node dims unrelated nodes and edges to 20% opacity with a 0.15s transition; dimming is suspended while dragging.
-  - Native: graph.tsx lights a hovered node's direct neighbourhood (doc comment at GraphCanvas, dimUnselected prop) - neighbours only, on the record graph, with no chain/recursive mode and no user option.
-  - Gap: UI: hover-focus modes (none/neighbours/chain/recursive) on the native schema diagram, and a toggle for which edge families to draw. Engine: none.
-- **App-wide designer defaults in Settings.** Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.
-  - Native: No native view reads these settings (they are read only by TableGraphPane).
-  - Gap: UI: keep the preference group and have the native schema diagram read it. Engine: none.
 
 ### Engine cannot do it (9)
 

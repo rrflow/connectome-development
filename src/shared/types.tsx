@@ -6,13 +6,12 @@ export type MiniAppearance = "normal" | "compact" | "plain";
 export type BannerType = "info" | "warning" | "important";
 export type Base = "ROOT" | "NAMESPACE" | "DATABASE";
 export type ColorScheme = "light" | "dark";
-export type DiagramAlgorithm = "default" | "aligned" | "spaced";
-export type DiagramDirection = "default" | "ltr" | "rtl";
-export type DiagramStrategy = "NETWORK_SIMPLEX" | "BRANDES_KOEPF" | "LINEAR_SEGMENTS";
-export type DiagramLineStyle = "default" | "metro" | "straight" | "smooth";
-export type DiagramLinks = "default" | "hidden" | "visible";
-export type DiagramMode = "default" | "fields" | "summary" | "simple";
-export type DiagramHoverFocus = "default" | "none" | "neighbours" | "chain" | "recursive";
+/** How the schema diagram draws links. */
+export type DiagramLineStyle = "curved" | "straight";
+/** Which links the schema diagram draws: relations and event subjects, or relations only. */
+export type DiagramLinks = "all" | "relations";
+/** What hovering a table lights; `HoverFocus` in `shared/ui/graph/focus.ts`. */
+export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
 export type InstallMode = "fresh" | "existing";
 /** How the combined result shows a query that returned zero rows. */
 export type EmptyResultMode = "show" | "hide" | "collapse";
@@ -253,13 +252,6 @@ export interface Connection {
 	queryHistory: HistoryQuery[];
 	authentication: Authentication;
 	pinnedTables: string[];
-	diagramAlgorithm: DiagramAlgorithm;
-	diagramDirection: DiagramDirection;
-	diagramStrategy: DiagramStrategy;
-	diagramLineStyle: DiagramLineStyle;
-	diagramLinkMode: DiagramLinks;
-	diagramHoverFocus: DiagramHoverFocus;
-	diagramMode: DiagramMode;
 	designerTableList: boolean;
 	explorerTableList: boolean;
 	queryTabList: boolean;
@@ -309,12 +301,8 @@ export interface ConnectomeAppearanceSettings {
 	autoCollapseDepth: number;
 	defaultResultMode: ResultMode;
 	defaultEmptyResultMode: EmptyResultMode;
-	defaultDiagramAlgorithm: DiagramAlgorithm;
-	defaultDiagramDirection: DiagramDirection;
-	defaultDiagramStrategy: DiagramStrategy;
 	defaultDiagramLineStyle: DiagramLineStyle;
 	defaultDiagramLinkMode: DiagramLinks;
-	defaultDiagramMode: DiagramMode;
 	defaultDiagramHoverFocus: DiagramHoverFocus;
 	sidebarMode: SidebarMode;
 	queryOrientation: Orientation;

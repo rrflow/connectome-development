@@ -10,6 +10,23 @@ import type { ConnectomeConfig } from "~/shared/types";
  * - Non-backwards-breaking changes must be compatible with the previous version
  * - Additions to the config should have a default value in defaults, or computed here
  */
+const DROPPED_DIAGRAM_SETTINGS = [
+	"defaultDiagramAlgorithm",
+	"defaultDiagramDirection",
+	"defaultDiagramStrategy",
+	"defaultDiagramMode",
+];
+
+const DROPPED_CONNECTION_DIAGRAM = [
+	"diagramAlgorithm",
+	"diagramDirection",
+	"diagramStrategy",
+	"diagramLineStyle",
+	"diagramLinkMode",
+	"diagramHoverFocus",
+	"diagramMode",
+];
+
 export function applyMigrations(config: any): ConnectomeConfig {
 	const _version = config.configVersion ?? -1;
 
@@ -49,23 +66,31 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		delete appearance.defaultResultFormat;
 	}
 
-	// 3.0.8 -> 3.1.0: Add default designer options & query types
+	// Queries carry a type.
 
 	applyToConnections(config, (con) => {
-		con.diagramAlgorithm ??= "default";
-		con.diagramDirection ??= "default";
-		con.diagramLineStyle ??= "default";
-		con.diagramLinkMode ??= "default";
-		con.diagramMode ??= "default";
-
 		for (const query of con.queries ?? []) {
 			query.type ??= "config";
 		}
 	});
 
-	// 3.6.6 -> 3.7.0: Add default designer strategy
+	// The schema diagram honours three settings; the inherited layout options
+	// it cannot draw are dropped, and old values map to the nearest kept one.
+
+	const appearance = config.settings?.appearance;
+	if (isObject(appearance)) {
+		const settings = appearance as Record<string, unknown>;
+		const style = settings.defaultDiagramLineStyle;
+		settings.defaultDiagramLineStyle = style === "straight" ? "straight" : "curved";
+		settings.defaultDiagramLinkMode =
+			settings.defaultDiagramLinkMode === "relations" ? "relations" : "all";
+		const focus = settings.defaultDiagramHoverFocus;
+		settings.defaultDiagramHoverFocus =
+			focus === "none" || focus === "chain" || focus === "recursive" ? focus : "neighbours";
+		for (const key of DROPPED_DIAGRAM_SETTINGS) delete settings[key];
+	}
 	applyToConnections(config, (con) => {
-		con.diagramStrategy ??= "NETWORK_SIMPLEX";
+		for (const key of DROPPED_CONNECTION_DIAGRAM) delete con[key];
 	});
 
 	// 3.5.8 -> 3.6.0: Add default diagnostics history size

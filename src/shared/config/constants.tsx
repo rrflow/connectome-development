@@ -12,13 +12,9 @@ import {
 	iconRoutes,
 } from "~/shared/assets/icons";
 import type {
-	DiagramAlgorithm,
-	DiagramDirection,
 	DiagramHoverFocus,
 	DiagramLineStyle,
 	DiagramLinks,
-	DiagramMode,
-	DiagramStrategy,
 	EmptyResultMode,
 	GlobalPage,
 	GlobalPageInfo,
@@ -136,29 +132,9 @@ export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
 	},
 };
 
-export const DESIGNER_NODE_MODES: Selectable<DiagramMode>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "Fields", value: "fields" },
-	{ label: "Summary", value: "summary" },
-	{ label: "Simple", value: "simple" },
-];
-
-export const DESIGNER_DIRECTIONS: Selectable<DiagramDirection>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "Left to right", value: "ltr" },
-	{ label: "Right to left", value: "rtl" },
-];
-
-export const DESIGNER_STRATEGIES: Selectable<DiagramStrategy>[] = [
-	{ label: "Network Simplex", value: "NETWORK_SIMPLEX" },
-	{ label: "Brandes Koepf", value: "BRANDES_KOEPF" },
-	{ label: "Linear Segments", value: "LINEAR_SEGMENTS" },
-];
-
 export const DESIGNER_LINKS: Selectable<DiagramLinks>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "Hide record links", value: "hidden" },
-	{ label: "Show record links", value: "visible" },
+	{ label: "Relations and event subjects", value: "all" },
+	{ label: "Relations only", value: "relations" },
 ];
 
 export const JSON_FILTER = {
@@ -177,22 +153,13 @@ export const ORIENTATIONS: Selectable<Orientation>[] = [
 ];
 
 export const DESIGNER_LINE_STYLES: Selectable<DiagramLineStyle>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "Metro", value: "metro" },
+	{ label: "Curved", value: "curved" },
 	{ label: "Straight", value: "straight" },
-	{ label: "Smooth", value: "smooth" },
-];
-
-export const DESIGNER_ALGORITHMS: Selectable<DiagramAlgorithm>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "Aligned", value: "aligned" },
-	{ label: "Spaced", value: "spaced" },
 ];
 
 export const DESIGNER_HOVER_FOCUS: Selectable<DiagramHoverFocus>[] = [
-	{ label: "Default", value: "default" },
-	{ label: "None", value: "none" },
-	{ label: "Neighbours", value: "neighbours" },
+	{ label: "Nothing", value: "none" },
+	{ label: "Direct links", value: "neighbours" },
 	{ label: "Chain", value: "chain" },
-	{ label: "Recursive", value: "recursive" },
+	{ label: "Everything connected", value: "recursive" },
 ];

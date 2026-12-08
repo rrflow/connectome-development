@@ -1,13 +1,9 @@
 import { useMemo } from "react";
 import { isDesktop } from "~/adapter";
 import {
-	DESIGNER_ALGORITHMS,
-	DESIGNER_DIRECTIONS,
 	DESIGNER_HOVER_FOCUS,
 	DESIGNER_LINE_STYLES,
 	DESIGNER_LINKS,
-	DESIGNER_NODE_MODES,
-	DESIGNER_STRATEGIES,
 	EMPTY_RESULT_MODES,
 	ORIENTATIONS,
 	RESULT_MODES,
@@ -428,14 +424,14 @@ export function useComputedPreferences(): PreferenceSection[] {
 			},
 			{
 				id: "designer-view",
-				name: "Designer view",
+				name: "Schema diagram",
 				preferences: [
 					{
 						id: "default-line-style",
-						name: "Default line style",
-						description: "The default appearance of relations",
+						name: "Links",
+						description: "How the schema diagram draws a link between two tables",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_LINE_STYLES),
+							options: DESIGNER_LINE_STYLES,
 							reader: (config) => config.settings.appearance.defaultDiagramLineStyle,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramLineStyle = value;
@@ -443,59 +439,12 @@ export function useComputedPreferences(): PreferenceSection[] {
 						}),
 					},
 					{
-						id: "default-algorithm",
-						name: "Default algorithm",
-						description: "The default layout algorithm",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_ALGORITHMS),
-							reader: (config) => config.settings.appearance.defaultDiagramAlgorithm,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramAlgorithm = value;
-							},
-						}),
-					},
-					{
-						id: "default-table-appearance",
-						name: "Default table appearance",
-						description: "The default appearance of tables",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_NODE_MODES),
-							reader: (config) => config.settings.appearance.defaultDiagramMode,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramMode = value;
-							},
-						}),
-					},
-					{
-						id: "default-layout-direction",
-						name: "Default layout direction",
-						description: "The default diagram direction",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_DIRECTIONS),
-							reader: (config) => config.settings.appearance.defaultDiagramDirection,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramDirection = value;
-							},
-						}),
-					},
-					{
-						id: "default-layout-strategy",
-						name: "Default layout strategy",
-						description: "The default diagram layout strategy",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_STRATEGIES),
-							reader: (config) => config.settings.appearance.defaultDiagramStrategy,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramStrategy = value;
-							},
-						}),
-					},
-					{
 						id: "default-record-link-visibility",
-						name: "Default record link visibility",
-						description: "The default visibility of record links",
+						name: "Links drawn",
+						description:
+							"Draw each relation's ends and each event's subjects, or relations only",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_LINKS),
+							options: DESIGNER_LINKS,
 							reader: (config) => config.settings.appearance.defaultDiagramLinkMode,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramLinkMode = value;
@@ -504,10 +453,11 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "default-relational-hover-focus",
-						name: "Default relational hover focus",
-						description: "The default dimming behaviour of relations when hovered",
+						name: "Hovering a table lights",
+						description:
+							"Nothing, its direct links, the chain it starts and ends, or everything connected to it",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_HOVER_FOCUS),
+							options: DESIGNER_HOVER_FOCUS,
 							reader: (config) => config.settings.appearance.defaultDiagramHoverFocus,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramHoverFocus = value;
@@ -520,8 +470,4 @@ export function useComputedPreferences(): PreferenceSection[] {
 
 		return sections;
 	}, [syntax_themes, themes]);
-}
-
-function nodef<T extends string>(items: Selectable<T>[]) {
-	return items.filter(({ value }) => value !== "default");
 }

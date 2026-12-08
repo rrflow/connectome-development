@@ -1603,10 +1603,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram layout options (algorithm, direction, strategy, line style)",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.",
-			"native": "graph.tsx uses one fixed ForceAtlas2 layout (LAYOUT_SETTINGS, 300 iterations) with no user options.",
-			"gap": "UI: the four layout options with per-project override and app default, in the native schema diagram. The DESIGNER_* option lists must move into a Connectome-owned constants module before the inherited constants catalogue is removed. Engine: none.",
+			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.",
+			"gap": "UI: a layered (left-to-right) layout for the schema diagram with direction, drawn by code Connectome authors; then the setting returns. No per-project override yet. Engine: none.",
 			"dependsOn": "Native schema diagram; authored constants module; per-project preference storage",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
@@ -1620,10 +1620,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Record-link visibility and hover focus options",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "'Record links' Hide / Show; 'Hover focus' None / Neighbours / Chain (follow edges forward and backward separately) / Recursive (whole connected component): hovering a node dims unrelated nodes and edges to 20% opacity with a 0.15s transition; dimming is suspended while dragging.",
-			"native": "graph.tsx lights a hovered node's direct neighbourhood (doc comment at GraphCanvas, dimUnselected prop) - neighbours only, on the record graph, with no chain/recursive mode and no user option.",
-			"gap": "UI: hover-focus modes (none/neighbours/chain/recursive) on the native schema diagram, and a toggle for which edge families to draw. Engine: none.",
+			"native": "src/shared/ui/graph/focus.ts hoverSet lights, on hover, nothing (none), the node and its direct links (neighbours), everything reached forward and, separately, backward (chain), or the whole connected component (recursive); GraphCanvas takes it as the hoverFocus prop and draws only links with both ends lit. The schema diagram (src/features/runtime/models/schema-diagram.tsx) reads the setting and offers it in its toolbar ('Hover lights: ...'). Record links do not exist in RRFlow (every link is a relation with declared ends, schema-graph.ts), so 'Links drawn' chooses between relations plus event subjects and relations only. scripts/test-graph-focus.mjs, 9 tests.",
+			"gap": "None. Not checked by a click in a browser: no browser is installed in this environment.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
@@ -1635,10 +1635,10 @@
 		{
 			"area": "designer-schema",
 			"name": "App-wide designer defaults in Settings",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.",
-			"native": "No native view reads these settings (they are read only by TableGraphPane).",
-			"gap": "UI: keep the preference group and have the native schema diagram read it. Engine: none.",
+			"native": "Settings > 'Schema diagram' (src/shared/util/config/preferences.tsx) holds the three settings the native diagram honours: Links (curved or straight, GraphCanvas curved prop), Links drawn (all or relations only), Hovering a table lights (none, direct links, chain, everything connected); suggested defaults curved, all, direct links (defaults.tsx). The four inherited options the force layout cannot draw (algorithm, direction, strategy, table appearance) and the seven per-connection diagram fields nothing read were removed, and the migrator drops their stored values and maps old line style and hover values to the kept ones.",
+			"gap": "None for the kept settings. A layered layout (algorithm, direction, strategy) is row 112's gap.",
 			"dependsOn": "Native schema diagram; authored constants module",
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx",
