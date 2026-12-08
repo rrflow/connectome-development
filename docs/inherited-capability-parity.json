@@ -3862,10 +3862,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Connection-menu entry points for import/export and schema sync",
-			"status": "partial",
+			"status": "native",
 			"what": "Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.",
-			"native": "The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu. The palette also has 'Save or restore the database as a file' and the Explorer's table list has 'Save or restore the database', both opening the Schema view's Database file tab (whole-database save and restore).",
-			"gap": "UI: no entry on the connection button's hover menu. Schema sync is unnecessary natively.",
+			"native": "The project bar's connection badge ('RRD connected') opens on hover or click (src/features/runtime/project/connection-menu.tsx) with 'Import rows from a file' and 'Save or restore the database', both disabled with 'Sign in to the project first' until a session is open, opening the Schema view's Import rows and Database file tabs. The palette has 'Import rows from a file' and 'Save or restore the database as a file' (src/providers/Commands/project-commands.tsx), and the Explorer has 'Import rows' per table and 'Save or restore the database' in its table list. System > Backups is in the generated menu.",
+			"gap": "Schema sync has no native counterpart because the schema is read from the engine on every view; nothing to sync. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.",
 			"dependsOn": "Native import view, export button, backups view",
 			"inheritedPaths": [
 				"src/components/ConnectionStatus/index.tsx",

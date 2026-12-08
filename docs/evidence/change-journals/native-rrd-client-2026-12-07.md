@@ -919,3 +919,19 @@ picker clicked in a browser (no browser here).
 
 Ledger: Export database: choose tables to native. Not native 204 to 203 of
 348.
+
+## Increment 22, 2026-12-08: the connection badge opens import and the database file
+
+- `src/features/runtime/project/connection-menu.tsx` (new): the project
+  bar's connection badge opens on hover or click with "Import rows from a
+  file" and "Save or restore the database", disabled with "Sign in to the
+  project first" until a session is open. `layout.tsx` wraps the badge in it
+  (363 to 369 lines).
+
+The palette and Explorer entries already existed (increments 7 and 12).
+Schema sync has no counterpart: every view reads the schema from the engine.
+No engine call is new. Not proven: the menu hovered in a browser (no
+browser here).
+
+Ledger: Connection-menu entry points to native. Not native 203 to 202 of
+348.

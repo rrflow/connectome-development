@@ -20,6 +20,7 @@ import { databaseQuery } from "../api/queries";
 import { SessionPanel } from "../session/session";
 import { WorkspaceShell } from "../shell/shell";
 import type { RuntimeLens } from "../types";
+import { ConnectionMenu } from "./connection-menu";
 import { ProjectContext, type ProjectContextValue } from "./context";
 import { ViewGate } from "./view-gate";
 
@@ -231,27 +232,32 @@ export function ProjectLayout({ id }: { id: string }) {
 							gap="xs"
 							wrap="nowrap"
 						>
-							<Badge
-								variant="dot"
-								color={
-									unreachable
-										? "yellow"
-										: handshake
-											? "green"
-											: query.isError
-												? "red"
-												: "gray"
-								}
+							<ConnectionMenu
+								signedIn={Boolean(session)}
+								onOpen={open}
 							>
-								{/* A cached handshake must not claim a connection the engine no longer answers. */}
-								{unreachable
-									? "Unreachable"
-									: handshake
-										? "RRD connected"
-										: query.isError
-											? "Rejected"
-											: "Negotiating"}
-							</Badge>
+								<Badge
+									variant="dot"
+									color={
+										unreachable
+											? "yellow"
+											: handshake
+												? "green"
+												: query.isError
+													? "red"
+													: "gray"
+									}
+								>
+									{/* A cached handshake must not claim a connection the engine no longer answers. */}
+									{unreachable
+										? "Unreachable"
+										: handshake
+											? "RRD connected"
+											: query.isError
+												? "Rejected"
+												: "Negotiating"}
+								</Badge>
+							</ConnectionMenu>
 							<Button
 								variant="subtle"
 								color="obsidian"

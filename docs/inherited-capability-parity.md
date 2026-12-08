@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 121 | the native client already does it, equal or better |
-| partial | 54 | part is native; the stated part is not |
+| native | 122 | the native client already does it, equal or better |
+| partial | 53 | part is native; the stated part is not |
 | engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
@@ -34,7 +34,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
 | Connection layer | 12 | 0 | 7 | 6 | 0 | 4 |
-| Sandbox, embed, import and export | 5 | 6 | 5 | 10 | 0 | 1 |
+| Sandbox, embed, import and export | 6 | 5 | 5 | 10 | 0 | 1 |
 | Configuration model and constants | 14 | 6 | 16 | 5 | 0 | 3 |
 | Value model and query utilities | 11 | 8 | 13 | 3 | 0 | 0 |
 
@@ -921,7 +921,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Sandbox, embed, import and export
 
-### Native (5)
+### Native (6)
 
 - **Export database: choose tables.** Scrollable 3-column table list with fuzzy search box, per-table checkbox, 'N of M selected', 'Select all tables' with indeterminate state, 'No tables matched your search'.
   - Native: Schema > Database file > Save lists every table the save can hold (src/features/runtime/dump/table-picker.tsx): a search box over the names (fuzzy, as the inherited one), one checkbox per table in three columns, 'Select all tables' half-ticked while only some are, 'N of M selected' and 'No tables matched your search'. The button saves the chosen tables into one file (run-dump.ts exportDatabase with chosen; database-dump.ts chooseDumpTables lists the rest in the header as not chosen) and warns when a chosen relation's declared ends are left out (unchosenEnds). Proven on a live RRD with Connectome's own run-dump.ts: a save of cites alone held its TABLE statement and 400 rows, with note listed as not chosen (rrd-proof/database-dump/chosen-tables). Each table can still be exported alone from its Explorer menu (useTableExport.ts).
@@ -938,8 +938,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Local serving launcher and console.** Desktop: start/stop a local engine for a project, see its staged startup, add, start, stop and remove any number of engines, each by itself, and open a 'Serving output' drawer with the engine's ANSI-coloured log, online/offline badge, clear and close; commands 'Start/Stop database serving' and 'Open serving console'; overview card 'Start local RRFlow'.
   - Native: src/adapter/desktop.tsx previewEngram/serveEngram/projectInstances/stopEngram invoke rrd_engram_preview/serve/status/stop and listen to engram:stage, engram:lifecycle, engram:output; src/components/ActionBar/projects.tsx handles 'toggle-serving', previews the install plan before applying it, attaches to engines started elsewhere; console.tsx renders engram:output.
   - Gap: Already native and richer than the inherited launcher (install preview with plan digest, multi-project registry, attach). Nothing to author for removal. Leftover inherited wording: command label 'database serving', adapter doc comment 'Wails desktop app'. Browser/Docker builds report not supported, same as before.
+- **Connection-menu entry points for import/export and schema sync.** Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.
+  - Native: The project bar's connection badge ('RRD connected') opens on hover or click (src/features/runtime/project/connection-menu.tsx) with 'Import rows from a file' and 'Save or restore the database', both disabled with 'Sign in to the project first' until a session is open, opening the Schema view's Import rows and Database file tabs. The palette has 'Import rows from a file' and 'Save or restore the database as a file' (src/providers/Commands/project-commands.tsx), and the Explorer has 'Import rows' per table and 'Save or restore the database' in its table list. System > Backups is in the generated menu.
+  - Gap: Schema sync has no native counterpart because the schema is read from the engine on every view; nothing to sync. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.
 
-### Partial (6)
+### Partial (5)
 
 - **Sandbox: first-run starter queries.** On first sandbox open (desktop/browser, not Docker or mini) three query tabs are created automatically: 'RRFlowQL Basics', 'Graph Queries', and a vector tab, chosen by engine version (v2 vs v3 text); existing sample tabs and empty tabs are replaced, user tabs kept.
   - Native: src/features/runtime/query-lab/query-lab.tsx `starters()`: starter buttons are generated from the engine's real schema (record kind, relation kind, EXPLAIN ANALYZE variant) and run on click.
@@ -959,9 +962,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/runtime/api-reference/examples.ts EXAMPLE_LANGUAGES (curl, TypeScript, Python, Go, Java, .NET) with operationExamples() generated from the engine's live operation catalogue; index.tsx reads and saves the same 'docsLanguage' setting and falls back to curl for a language RRFlow has no client for.
   - Gap: Native covers the six languages RRFlow ships a client for, with examples derived from the catalogue rather than hand-written. Not carried: Rust, PHP and C entries (RRFlow has no such SDK, so they would be false), language icons, and the command-palette 'Preview snippets in <lang>' entries (intent 'docs-switch-language' is only heard by the inherited documentation view). UI to author if wanted: palette entries that set docsLanguage for the native reference.
   - Second reader: src/features/runtime/api-reference/examples.ts lists six languages (curl, TypeScript, Python, Go, Java, .NET) against the inherited nine. Rust is dropped although the engine ships a supported Rust client (crates/transport/rrd-client, 'Supported asynchronous Rust client for the RRD v1 service contract'); the 'CLI' entry is curl, not rrflow-cli; PHP and C have no engine SDK (sdks/ holds dotnet, go, java, python, typescript). Two of the three inherited uses are not carried: the palette commands 'Preview snippets in <lang>' still map over the inherited DRIVERS constant and dispatch docs-switch-language, which only the inherited documentation ArticlePane listens to (the native ApiReference has no useIntent); the Highlight Tool still imports DRIVERS from the constants catalogue. The live-catalogue generation and the shared docsLanguage setting are real improvements, and the view is routed at /runtime/$id/system/api.
-- **Connection-menu entry points for import/export and schema sync.** Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.
-  - Native: The Schema view (src/features/runtime/models/schema-view.tsx) has an 'Import rows' tab, and System > Backups is in the generated menu. The palette also has 'Save or restore the database as a file' and the Explorer's table list has 'Save or restore the database', both opening the Schema view's Database file tab (whole-database save and restore).
-  - Gap: UI: no entry on the connection button's hover menu. Schema sync is unnecessary natively.
 
 ### Engine has it, no native UI (5)
 
