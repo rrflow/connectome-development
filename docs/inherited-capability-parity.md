@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 120 | the native client already does it, equal or better |
-| partial | 55 | part is native; the stated part is not |
+| native | 121 | the native client already does it, equal or better |
+| partial | 54 | part is native; the stated part is not |
 | engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
@@ -34,7 +34,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
 | Connection layer | 12 | 0 | 7 | 6 | 0 | 4 |
-| Sandbox, embed, import and export | 4 | 7 | 5 | 10 | 0 | 1 |
+| Sandbox, embed, import and export | 5 | 6 | 5 | 10 | 0 | 1 |
 | Configuration model and constants | 14 | 6 | 16 | 5 | 0 | 3 |
 | Value model and query utilities | 11 | 8 | 13 | 3 | 0 | 0 |
 
@@ -921,8 +921,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Sandbox, embed, import and export
 
-### Native (4)
+### Native (5)
 
+- **Export database: choose tables.** Scrollable 3-column table list with fuzzy search box, per-table checkbox, 'N of M selected', 'Select all tables' with indeterminate state, 'No tables matched your search'.
+  - Native: Schema > Database file > Save lists every table the save can hold (src/features/runtime/dump/table-picker.tsx): a search box over the names (fuzzy, as the inherited one), one checkbox per table in three columns, 'Select all tables' half-ticked while only some are, 'N of M selected' and 'No tables matched your search'. The button saves the chosen tables into one file (run-dump.ts exportDatabase with chosen; database-dump.ts chooseDumpTables lists the rest in the header as not chosen) and warns when a chosen relation's declared ends are left out (unchosenEnds). Proven on a live RRD with Connectome's own run-dump.ts: a save of cites alone held its TABLE statement and 400 rows, with note listed as not chosen (rrd-proof/database-dump/chosen-tables). Each table can still be exported alone from its Explorer menu (useTableExport.ts).
+  - Gap: Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.
 - **Import JSON and NDJSON into a table.** Pick a .json (array or single object) or .ndjson (one object per line, each line must be an object): same table/column/type form as CSV; invalid JSON or a non-object line shows the parser error; import sends batches of 1000 rows and stops at the first failing batch.
   - Native: src/features/runtime/import/import-view.tsx reads a .json array or single object and .ndjson/.jsonl lines (src/features/runtime/import/plan.ts parseFile, unreadable lines listed); JSON numbers, booleans, arrays and objects become typed values through toQueryValue, with numbers and booleans re-read as the declared type (src/features/runtime/import/plan.ts cellValue). Same write path and live proof as CSV.
   - Gap: None in the client. Not rendered in a window here (no webkit).
@@ -936,7 +939,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/adapter/desktop.tsx previewEngram/serveEngram/projectInstances/stopEngram invoke rrd_engram_preview/serve/status/stop and listen to engram:stage, engram:lifecycle, engram:output; src/components/ActionBar/projects.tsx handles 'toggle-serving', previews the install plan before applying it, attaches to engines started elsewhere; console.tsx renders engram:output.
   - Gap: Already native and richer than the inherited launcher (install preview with plan digest, multi-project registry, attach). Nothing to author for removal. Leftover inherited wording: command label 'database serving', adapter doc comment 'Wails desktop app'. Browser/Docker builds report not supported, same as before.
 
-### Partial (7)
+### Partial (6)
 
 - **Sandbox: first-run starter queries.** On first sandbox open (desktop/browser, not Docker or mini) three query tabs are created automatically: 'RRFlowQL Basics', 'Graph Queries', and a vector tab, chosen by engine version (v2 vs v3 text); existing sample tabs and empty tabs are replaced, user tabs kept.
   - Native: src/features/runtime/query-lab/query-lab.tsx `starters()`: starter buttons are generated from the engine's real schema (record kind, relation kind, EXPLAIN ANALYZE variant) and run on click.
@@ -945,9 +948,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Export database: whole-database dump to file.** 'Export database' (connection menu, Explorer view, command palette with keybinding) saves a single .rrflowql text dump named <connection-slug>-YYYY-MM-DD.rrflowql that can be re-imported; progress notification, success/failure notification with the error message.
   - Native: Schema view > Database file > Save database (also the palette's 'Save or restore the database as a file' and the Explorer's table list) saves rrflow-YYYY-MM-DD.rrflow.ndjson: a header line holding the schema as one rrflowQL program of TABLE statements (records' tables before relations'), then one line per current row with every property as the engine typed it (src/features/runtime/dump/database-dump.ts, run-dump.ts). Restore runs the program, then writes the rows in previewed changes of 256, records before relations, and lists each refusal; it asks before replacing a definition the database already has. Engine-owned rrflow- tables are left out and named. Proven on two live RRD instances (engine main a724c89, 2026-12-08, rrd-proof/database-dump) with Connectome's own exportDatabase and restoreDatabase: 1,500 records (string, integer, decimal, map and list properties, a unique title) and 400 relations exported from A in 2.1 s (627 KB); restored into an empty B in 2.6 s (schema program committed, 6 and 2 changes, 0 refused); every row of both tables read back from A and B identical apart from valid times, and both table definitions identical; a second restore into B replaced the definitions and rewrote all 1,900 rows.
   - Gap: Not carried: row history (a restore writes rows from the time it runs), and event, time-series, geo, vector and claim rows (Connectome does not yet read those as rows); a table whose definition has no TABLE statement (a non-strict mode, a delete rule, an event table) keeps its rows but restores only into a database that already has it. Engine: no logical export operation, so the file is built from rrflowQL reads at one valid time, and no history export; the schema is written as text by Connectome (tableStatement), not by the engine.
-- **Export database: choose tables.** Scrollable 3-column table list with fuzzy search box, per-table checkbox, 'N of M selected', 'Select all tables' with indeterminate state, 'No tables matched your search'.
-  - Native: Export table in the Explorer's table menu reads the table's count, then every row in 1,000-row OFFSET windows at one valid time, and saves it as NDJSON, JSON or CSV with id (and from_id, to_id for relations) first, in the form Import rows reads back (src/features/explorer/hooks/useTableExport.ts, src/rrflow/client/read-table.ts, table-export.ts).
-  - Gap: UI: no picker that exports several tables into one file; each table is exported from its own menu. Engine: none for one table.
 - **Save-file / open-file plumbing across builds.** Every export/import uses one adapter call that picks the File System Access picker when available, else a native Tauri dialog on desktop, else a browser download / hidden file input; file type filters (.rrflowql/.sql, .csv, .json, .ndjson); an empty result raises 'File is empty'; a failed write aborts the stream and reports both errors.
   - Native: These files do not import the inherited client; src/modals/connection-diagnostics.tsx and native code can keep using adapter.saveFile/openFile. Native artifact saving additionally exists as rrd_artifact_save.
   - Gap: Nothing to author; keep these files. Only RRFLOWQL_FILTER's '.sql' extension and the 'RRFlow Schema' label are inherited naming to revisit. Note saveFile's desktop signature omits Response from the content type that the base interface allows.

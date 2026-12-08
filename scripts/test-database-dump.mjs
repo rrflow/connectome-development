@@ -5,12 +5,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+	chooseDumpTables,
 	dumpProgram,
 	dumpRow,
 	dumpTables,
 	dumpText,
 	planDumpTable,
 	readDump,
+	unchosenEnds,
 	writeValue,
 } from "../src/features/runtime/dump/database-dump.ts";
 
@@ -88,6 +90,29 @@ test("records' tables come before relations', engine tables and unreadable model
 		"BEGIN; TABLE note document (rank integer, title string REQUIRED UNIQUE); TABLE cites graph_relation FROM note TO note (weight decimal); COMMIT;",
 	);
 	assert.equal(dumpProgram([{ statement: null }]), null);
+});
+
+test("a save of chosen tables lists the rest, and names relations missing their ends", () => {
+	const plan = dumpTables([cites, seat, note, loose]);
+	assert.equal(chooseDumpTables(plan, null), plan);
+	const chosen = chooseDumpTables(plan, new Set(["cites", "loose"]));
+	assert.deepEqual(
+		chosen.tables.map((t) => t.name),
+		["loose", "cites"],
+	);
+	assert.deepEqual(
+		chosen.skipped.map((s) => [s.name, s.reason]),
+		[
+			["rrflow-seat", "the engine creates it"],
+			["note", "not chosen for this save"],
+		],
+	);
+	assert.match(dumpProgram(chosen.tables), /^BEGIN; TABLE cites graph_relation FROM note/);
+	assert.deepEqual(unchosenEnds([cites, note, loose], new Set(["cites", "loose"])), [
+		{ table: "cites", ends: ["note"] },
+	]);
+	assert.deepEqual(unchosenEnds([cites, note], new Set(["cites", "note"])), []);
+	assert.deepEqual(unchosenEnds([cites, note], new Set(["note"])), []);
 });
 
 test("a row keeps its id, a relation's ends and every property as typed", () => {

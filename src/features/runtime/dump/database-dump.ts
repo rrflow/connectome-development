@@ -15,6 +15,7 @@ import {
 	MAX_CHANGE_MUTATIONS,
 	putRecord,
 	putRelation,
+	relationEnds,
 	type WriteFamily,
 	writeFamily,
 } from "../../../rrflow/client/mutations.ts";
@@ -95,6 +96,51 @@ const byName = (a: { name: string }, b: { name: string }) =>
  * defines every kind a relation names before the relation, and why the rest
  * are left out.
  */
+/**
+ * Keeps only the `chosen` tables of a planned dump; the rest are listed as
+ * skipped, so the file says which tables it left out. `null` keeps them all.
+ */
+export function chooseDumpTables(
+	plan: ReturnType<typeof dumpTables>,
+	chosen: ReadonlySet<string> | null,
+): ReturnType<typeof dumpTables> {
+	if (!chosen) return plan;
+	return {
+		tables: plan.tables.filter((table) => chosen.has(table.name)),
+		skipped: [
+			...plan.skipped,
+			...plan.tables
+				.filter((table) => !chosen.has(table.name))
+				.map((table) => ({
+					name: table.name,
+					model: table.model,
+					reason: "not chosen for this save",
+				})),
+		],
+	};
+}
+
+/**
+ * Chosen relation tables whose declared ends are not chosen too: restoring
+ * that file into an empty database leaves those relations without their
+ * records.
+ */
+export function unchosenEnds(
+	tables: SchemaTable[],
+	chosen: ReadonlySet<string>,
+): { table: string; ends: string[] }[] {
+	return tables
+		.filter((table) => chosen.has(table.name) && writeFamily(table.model) === "relation")
+		.map((table) => {
+			const ends = relationEnds(table);
+			return {
+				table: table.name,
+				ends: [...new Set([...ends.from, ...ends.to])].filter((end) => !chosen.has(end)),
+			};
+		})
+		.filter((entry) => entry.ends.length > 0);
+}
+
 export function dumpTables(tables: SchemaTable[]): {
 	tables: Omit<DumpTable, "rows">[];
 	skipped: DumpSkip[];

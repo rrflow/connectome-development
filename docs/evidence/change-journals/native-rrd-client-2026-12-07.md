@@ -895,3 +895,27 @@ clicked in a browser (no browser here).
 
 Ledger: Import CSV into a table stays partial; its gap is now only a table
 the schema does not declare yet. Not native stays 204 of 348.
+
+## Increment 21, 2026-12-08: the database file saves the tables you choose
+
+- `src/features/runtime/dump/table-picker.tsx` (new): a search over table
+  names (the shared `fuzzyMatch`), one checkbox per table in three columns,
+  "Select all tables" half-ticked while only some are, "N of M selected" and
+  "No tables matched your search".
+- `database-dump.ts`: `chooseDumpTables` keeps the chosen tables and lists
+  the rest in the header as "not chosen for this save"; `unchosenEnds` names
+  a chosen relation whose declared ends were left out.
+- `run-dump.ts`: `exportDatabase` takes the chosen set; `dump-view.tsx` shows
+  the picker, the ends warning, and "Save N tables" while some are unticked.
+- `scripts/test-database-dump.mjs`: 1 new test (5 in all).
+
+Live proof (engine copy `/tmp/rrflow-engine`, built from engine main at
+a724c89): `rrd-proof/database-dump/proof-dump.py` with one added step in
+`dump-run.mjs`. A save of `cites` alone held its `TABLE` statement and its
+400 rows, with `note` listed as not chosen; the full export, restore and
+compare in the same run still matched (1,500 notes and 400 cites, 0 rows
+differ). Evidence: `rrd-proof/database-dump/chosen-tables/`. Not proven: the
+picker clicked in a browser (no browser here).
+
+Ledger: Export database: choose tables to native. Not native 204 to 203 of
+348.

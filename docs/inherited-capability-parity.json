@@ -3604,10 +3604,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Export database: choose tables",
-			"status": "partial",
+			"status": "native",
 			"what": "Scrollable 3-column table list with fuzzy search box, per-table checkbox, 'N of M selected', 'Select all tables' with indeterminate state, 'No tables matched your search'.",
-			"native": "Export table in the Explorer's table menu reads the table's count, then every row in 1,000-row OFFSET windows at one valid time, and saves it as NDJSON, JSON or CSV with id (and from_id, to_id for relations) first, in the form Import rows reads back (src/features/explorer/hooks/useTableExport.ts, src/rrflow/client/read-table.ts, table-export.ts).",
-			"gap": "UI: no picker that exports several tables into one file; each table is exported from its own menu. Engine: none for one table.",
+			"native": "Schema > Database file > Save lists every table the save can hold (src/features/runtime/dump/table-picker.tsx): a search box over the names (fuzzy, as the inherited one), one checkbox per table in three columns, 'Select all tables' half-ticked while only some are, 'N of M selected' and 'No tables matched your search'. The button saves the chosen tables into one file (run-dump.ts exportDatabase with chosen; database-dump.ts chooseDumpTables lists the rest in the header as not chosen) and warns when a chosen relation's declared ends are left out (unchosenEnds). Proven on a live RRD with Connectome's own run-dump.ts: a save of cites alone held its TABLE statement and 400 rows, with note listed as not chosen (rrd-proof/database-dump/chosen-tables). Each table can still be exported alone from its Explorer menu (useTableExport.ts).",
+			"gap": "Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "Query-lab export; engine paged export",
 			"inheritedPaths": [
 				"src/shell/components/App/modals/data/data-export.tsx",

@@ -22,8 +22,9 @@ import { formatCount } from "~/shared/lib/format";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
 import { databaseQueryKey } from "../types";
-import { dumpTables, type ReadDump, readDump } from "./database-dump";
+import { dumpTables, type ReadDump, readDump, unchosenEnds } from "./database-dump";
 import { exportDatabase, type RestoreOutcome, restoreDatabase } from "./run-dump";
+import { TablePicker } from "./table-picker";
 
 /** Refusals listed per table before the rest are counted. */
 const SHOWN_REFUSALS = 5;
@@ -49,14 +50,24 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 	const [outcome, setOutcome] = useState<RestoreOutcome | null>(null);
 
 	const planned = schema.data ? dumpTables(schema.data.tables) : null;
+	const savable = planned?.tables.map((table) => table.name) ?? [];
+	/** The tables to save; null while every table is. */
+	const [picked, setPicked] = useState<Set<string> | null>(null);
+	const chosen = picked ?? new Set(savable);
+	const every = savable.every((name) => chosen.has(name));
+	const orphans = schema.data ? unchosenEnds(schema.data.tables, chosen) : [];
 
 	const save = async () => {
 		if (!schema.data) return;
 		setSaving("Counting rows…");
 		try {
 			const now = Date.now();
-			const file = await exportDatabase(client, schema.data, now, (table, read) =>
-				setSaving(`${table}: ${formatCount(read)} rows read`),
+			const file = await exportDatabase(
+				client,
+				schema.data,
+				now,
+				(table, read) => setSaving(`${table}: ${formatCount(read)} rows read`),
+				every ? null : chosen,
 			);
 			const rows = file.header.tables.reduce((sum, table) => sum + table.rows, 0);
 			const saved = await adapter.saveFile(
@@ -164,13 +175,32 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 							))}
 						</List>
 					)}
+					{savable.length > 0 && (
+						<TablePicker
+							tables={savable}
+							chosen={chosen}
+							onChange={setPicked}
+						/>
+					)}
+					{orphans.map(({ table, ends }) => (
+						<Text
+							key={table}
+							size="sm"
+							c="orange"
+						>
+							{table} relates {ends.join(" and ")}, which this save leaves out; its
+							rows restore only into a database that has them.
+						</Text>
+					))}
 					<Group>
 						<Button
 							onClick={save}
 							loading={saving !== null}
-							disabled={!schema.data}
+							disabled={!schema.data || chosen.size === 0}
 						>
-							Save database
+							{every
+								? "Save database"
+								: `Save ${chosen.size} ${chosen.size === 1 ? "table" : "tables"}`}
 						</Button>
 						{saving && <Text size="sm">{saving}</Text>}
 					</Group>

@@ -10,6 +10,7 @@ import { rowSource } from "../../../rrflow/client/row-query.ts";
 import { type ChangeSender, type ImportOutcome, runImport } from "../import/run.ts";
 import type { SchemaTable } from "../models/schema-graph.ts";
 import {
+	chooseDumpTables,
 	DUMP_FORMAT,
 	DUMP_VERSION,
 	type DumpHeader,
@@ -42,14 +43,18 @@ export interface DumpFile {
 	short: { table: string; counted: number; read: number }[];
 }
 
-/** Reads every table the dump holds at one valid time, `now`. */
+/**
+ * Reads every table the dump holds at one valid time, `now`; with `chosen`,
+ * only those tables, and the header lists the rest as not chosen.
+ */
 export async function exportDatabase(
 	client: Pick<DumpClient<unknown>, "query">,
 	schema: DumpSchema,
 	now: number,
 	progress: (table: string, read: number) => void = () => undefined,
+	chosen: ReadonlySet<string> | null = null,
 ): Promise<DumpFile> {
-	const plan = dumpTables(schema.tables);
+	const plan = chooseDumpTables(dumpTables(schema.tables), chosen);
 	const rows: DumpRow[] = [];
 	const short: DumpFile["short"] = [];
 	const tables: DumpHeader["tables"] = [];
