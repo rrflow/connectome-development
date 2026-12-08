@@ -7,9 +7,9 @@
 			"engine cannot do it": 85,
 			"engine has it, no native UI": 38,
 			"missing": 5,
-			"native": 144,
+			"native": 147,
 			"not applicable": 23,
-			"partial": 53
+			"partial": 50
 		},
 		"unreadFiles": 85,
 		"missedCapabilities": 26

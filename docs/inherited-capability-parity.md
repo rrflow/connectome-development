@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 145 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
+| native | 147 | the native client already does it, equal or better |
+| partial | 50 | part is native; the stated part is not |
 | engine has it, no native UI | 38 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -28,8 +28,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
 | Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
-| Explorer and records | 33 | 8 | 0 | 0 | 0 | 2 |
-| Designer and schema | 13 | 16 | 2 | 9 | 0 | 2 |
+| Explorer and records | 34 | 7 | 0 | 0 | 0 | 2 |
+| Designer and schema | 14 | 15 | 2 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -172,7 +172,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Explorer and records
 
-### Native (33)
+### Native (34)
 
 - **Table list with count badge and variant icons.** Left pane lists every table of the database, shows a total count badge, an icon per variant (normal, view, relation), sorts normal then view then relation, and highlights the active table. Clicking a table opens its records. Shows 'Not connected', 'No tables found' or 'Unsupported auth mode' when empty.
   - Native: src/components/TablesPane/index.tsx, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/components/TablesPane/entries.ts tableEntry and its order), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.
@@ -210,6 +210,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Row count.** Header shows the table's total row count ('1,234 rows', 'loading...' while reading); the count respects the active filter and drives the page count; a failed count shows 0.
   - Native: The header shows the engine's exact count: FROM <source>:<table> ... PROJECT COUNT(*), with the WHERE filter when one is set (tableCountQuery, readCount in src/rrflow/client/row-query.ts; useTableCount in src/features/explorer/hooks/useTableRows.ts). If the engine refuses the count, the header shows the rows read with '+' and the refusal. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = "odd"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.
   - Gap: None.
+- **Filter records by a where clause.** 'Filter records' toggles a text box; the clause is validated as you type and the box turns red when invalid; a valid clause (debounced 500 ms) narrows both the rows and the count; hiding the box removes the filter.
+  - Native: 'Filter records' opens a box whose text is sent verbatim as rrflowQL's WHERE condition with the read and the count (src/rrflow/client/row-query.ts readHead; debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it. The condition is the engine's whole WHERE grammar: comparisons, AND, OR, NOT, IN (...) and parentheses, which the engine Connectome pins accepts (golden src/rrflow/fixtures/engine-queries.json: WHERE status = "one" AND (title > "a" OR NOT status IN ("x", "y"))).
+  - Gap: Engine: MATCH must stand alone in WHERE's AND, not under OR, NOT or parentheses (refused in the golden as match_inside_or). Validation is the engine's, one round trip per change; there is no parse-only operation.
 - **Index marker on column headers.** A column covered by an index shows an icon with the tooltip 'This column is indexed by <names>'.
   - Native: The Explorer's grid marks each column a query index covers with an index icon on its header; hovering it names each index, its kind and state, and the WHERE of an index over some rows (src/components/DataTable/index.tsx indexed prop). The covered columns are read from each index's definition query in the engine's index list (src/rrflow/client/query-indexes.ts indexedColumns, over the rrd_storage read the Storage view caches; useQueryIndexes in features/explorer/hooks/useExplorerWorkspace.ts). Proven on a live RRD (engine main a724c89): four indexes ensured through query-index-ensure, listed back through query-index-list, and Connectome's own indexedColumns marked note.title (two indexes), note.status (one, with its WHERE) and cites.weight, and nothing for the count index (rrd-proof/index-markers). scripts/test-query-indexes.mjs, 2 tests.
   - Gap: Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.
@@ -283,7 +286,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: The palette lists 'Explore table <name>' for each table of the open project, read from the database read the project layout already keeps (src/providers/Commands/project-tables.ts, no engine call of its own); choosing one sends the explore-table intent, which opens the Explorer on it. scripts/test-palette-tables.mjs, 4 tests.
   - Gap: None. Not checked by a click in a browser.
 
-### Partial (8)
+### Partial (7)
 
 - **Show table definition.** Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.
   - Native: 'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor (src/features/explorer/components/TableDefinition.tsx).
@@ -298,9 +301,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
   - Native: Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/rrflow/client/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').
   - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so a sort on one orders only the 1,000-row window on screen, and the row-count tooltip says which rows. Sorts the engine runs cover every page.
-- **Filter records by a where clause.** 'Filter records' toggles a text box; the clause is validated as you type and the box turns red when invalid; a valid clause (debounced 500 ms) narrows both the rows and the count; hiding the box removes the filter.
-  - Native: 'Filter records' opens a box whose text is sent as rrflowQL's WHERE condition with the read (debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it.
-  - Gap: Engine: WHERE takes field <op> literal joined by AND, and MATCH; no OR, NOT, IN or parentheses. Validation is the engine's, one round trip per change.
 - **Selection menu: select all, invert, clear.** An 'N selected' button opens a menu: 'Select all records' (every record matching the filter, across pages), 'Invert selection' (against the whole table), 'Clear selection'.
   - Native: 'N selected' opens Select all records, Invert selection and Clear selection over the rows read ({E}/components/SelectionMenu.tsx).
   - Gap: Engine paging: 'all' means the 1,000-row window on screen, not every row the filter admits.
@@ -323,8 +323,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (13)
+### Native (14)
 
+- **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
+  - Native: src-tauri/src/rrd.rs rrd_schema returns schema_view: every table (no cap), each with its model, mode, table/record/relation/event schema, domain and tags, plus the registry's revision, migration, domains and tag categories (engine op data-schema-read). Read under ['rrd-schema', sessionKey] with react-query defaults (re-read on focus) by the designer (src/features/runtime/designer/designer-view.tsx), Explorer, inspector, import, dump and Schema views; after each designer save (one rrflowQL program) the schema is invalidated and read again. Proven on a live pinned engine by src-tauri/src/rrd/client/process.rs the_lenses_read_a_live_engram (table count, domain, tags, migration and revision match the registry).
+  - Gap: Query indexes are a separate read (storage tab, 'Query indexes'), not part of the schema read. No per-table re-sync: one read returns every table. Engine: none.
+  - Second reader: Rechecked 2026-12-08: the 256-table cap, the truncated flag and the dropped organisation/migration are gone from src-tauri/src/rrd.rs. The designer saves through rrflowQL programs, not by resubmitting the registry, so a whole-registry write is no longer needed.
 - **Table list pane (search, count, ordering, variant icons).** Left pane lists every table with a count badge, fuzzy multi-term search box (autofocus), ordering normal -> view -> relation with pinned first, per-variant icon, active highlight, ellipsis for long names, states 'No tables found', 'Unsupported auth mode', 'Not connected'.
   - Native: src/components/TablesPane/index.tsx is client-free: search, count badge, ordering by kind, an icon per kind and the empty states come from its caller. The Explorer feeds it the engine's tables with an icon per model; the converted Designer will feed it the same way.
   - Gap: None for the list. The Designer itself is not converted.
@@ -367,12 +371,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.
   - Gap: None.
 
-### Partial (16)
+### Partial (15)
 
-- **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
-  - Native: src-tauri/src/rrd.rs rrd_schema (engine op data-schema-read) -> RrdSessionClient.schema(); read under ['rrd-schema', sessionKey] by the Explorer (src/features/explorer/hooks/useExplorerWorkspace.ts), the record inspector and editor (src/providers/Inspector/InspectorHost.tsx) and the Schema view (src/features/runtime/models/models-tab.tsx, 'Refresh schema').
-  - Gap: Read parity exists but is bounded: rrd_schema returns only the first 256 tables (truncated flag) and drops registry.organisation and registry.migration. UI: a native designer needs the whole DataSchemaRegistry (it must resubmit it whole on write), so the command must return the complete registry or a paged one. No per-table partial sync is needed (one read returns all). Engine: none.
-  - Second reader: Not equal. (1) TablesView's table list comes from databaseQuery (src/features/runtime/api/queries.ts:22) with staleTime Infinity, so it is NOT re-read on focus, only by the 'Read the list again' button; only the ['rrd-schema'] query uses react-query defaults (QueryClient in src/components/Scaffold/index.tsx:15 has no overrides). (2) src-tauri/src/rrd.rs:178 rrd_schema caps the result at 256 tables (.take(256)); the `truncated` warning is shown only in models-tab.tsx, tables-view.tsx ignores it. (3) rrd_schema drops DataSchemaRegistry.organisation and .migration (engine data.rs:258) and carries no index catalogue; indexes are read by a different view (system/storage, storage-tab.tsx:253 'Query indexes'). (4) There is no post-save re-sync because no native save path calls it. The inherited load returns tables+fields+indexes+events in one read.
 - **Create table modal (Table / Relation / View).** Modal opened from the pane '+', graph '+', graph context menu, empty-state buttons, command palette 'Create new table' (mod+N) and the `new-table` intent. Segmented type Table/Relation/View; table name; schema mode Schemaless/Schemafull; for Relation, searchable multi-select of incoming and outgoing tables (also auto-defines `in`/`out` record fields); for View, a multi-line SELECT editor. Validation: name required, relation needs both sides, view needs a query. Form resets on open. After create, schema re-syncs and, in the explorer, the new table is opened.
   - Native: Schema > Design tables > New table (src/features/runtime/designer/designer-view.tsx, table-editor.tsx) writes an rrflowQL TABLE statement (program.ts tableStatement) and sends it as one transaction program through the new native command rrd_query_program (src-tauri/src/rrd/client/program.rs, engine operation query-transaction-execute, POST /v1/query/transactions). Proven on a live RRD on 2026-12-08 (rrd-proof/table-designer).
   - Gap: The engine's TABLE statement takes 7 of the 15 models (document, relational, graph_node, key_value, reasoning_record, lifecycle_record, graph_relation). Event, vector, geo and view tables still need put_schema, and the designer does not author them. No view tables.
@@ -405,8 +405,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Drop in Schema > Design tables sends DROP TABLE after the operator types the table name. The live RRD dropped an empty table and refused one holding a live row.
   - Gap: Engine: the refusal for a table with live rows reads 'Record table type note is not registered in the catalogue', which misstates the reason. A relation that names a dropped table keeps naming it; the engine accepts the dangling end (live, 2026-12-08). No drop of a table that holds rows: clear it first.
 - **Show table definition (DDL text).** List context menu 'Show definition' opens a modal with the complete definition as highlighted code: the DEFINE TABLE statement, then FIELDS, INDEXES and EVENTS sections with comment headers; errors show 'Failed to generate table definition'.
-  - Native: Selecting a table in src/features/runtime/models/schema-diagram.tsx shows a Definition section: the table schema and its record, relation or event schema as JSON in the engine's shape, with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).
-  - Gap: Client: rrd_schema (src-tauri/src/rrd.rs) does not pass query indexes, domains or tags, so the definition omits them. Engine: none.
+  - Native: Selecting a table in src/features/runtime/models/schema-diagram.tsx, or 'Show definition' in the Explorer list (src/features/explorer/components/TableDefinition.tsx), shows the table's definition in the registry's own shape: its table schema, its record, relation or event schema, and its organisation entry (domain and tags), with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).
+  - Gap: Client: query indexes are not in the definition (they are read by the storage tab). No syntax highlighting. Engine: the schema's form in the engine Connectome pins is JSON; rrflowQL TABLE statements exist on engine main but not in the pinned engine, so there is no statement text to show yet.
   - Second reader: A native, routed equivalent exists and is not merely missing: models-tab.tsx (route knowledge/models) shows the chosen table's definition as a JSON code block ('Table properties': table, record, relation, event schemas from rrd_schema), and storage-tab.tsx:294 shows each query index's definition_query. Gaps: not reachable from the table list, not one combined document, no syntax highlighting, indexes shown in a different view, and the engine has no DDL text form at all (schema is JSON).
 - **Diagram layout options (algorithm, direction, strategy, line style).** Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.
   - Native: Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.

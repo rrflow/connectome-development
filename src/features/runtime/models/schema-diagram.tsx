@@ -240,12 +240,6 @@ export function SchemaDiagram({
 					</Button>
 				</Group>
 			</Group>
-			{schema.data.truncated && (
-				<Alert color="yellow">
-					The engine's schema read returned the first 256 tables only, so this diagram is
-					not the whole schema.
-				</Alert>
-			)}
 			<DiagramPanels
 				key={String(showList)}
 				height={CANVAS_HEIGHT}

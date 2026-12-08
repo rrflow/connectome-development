@@ -4,6 +4,7 @@ import type { ConfigurationCommand, ConfigurationReply } from "~/rrflow/configur
 import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
+import type { RrdSchemaView } from "./client/schema-views";
 import type { TransactionMutation, VectorQuantizationMethod } from "./model";
 
 /*
@@ -156,19 +157,7 @@ export interface RrdConnectionView {
 	service: RrdServiceView;
 }
 
-export interface RrdSchemaView {
-	known_at_cursor: number;
-	read_manifest_sha256: string;
-	schema_revision: number | null;
-	truncated: boolean;
-	tables: {
-		name: string;
-		model: string;
-		mode: string;
-		properties: Record<string, unknown>;
-		additional_properties: boolean;
-	}[];
-}
+export type { RrdSchemaCategory, RrdSchemaDomain, RrdSchemaView } from "./client/schema-views";
 
 /** The engine's `QueryTransactionResult` for one transaction program. */
 export interface RrdQueryProgramResult {

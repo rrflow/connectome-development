@@ -37,6 +37,8 @@ const cites = {
 	model: "graph_relation",
 	mode: "strict",
 	additional_properties: false,
+	domain: "research",
+	tags: [{ category: "stage", tag: "draft" }],
 	properties: {
 		table: {},
 		record: null,
@@ -136,6 +138,10 @@ test("the definition is the table plus its specialised schema, in the engine's s
 			},
 		},
 		relations: { cites: cites.properties.relation },
+		organisation: {
+			kind_domains: { cites: "research" },
+			kind_tags: { cites: [{ category: "stage", tag: "draft" }] },
+		},
 	});
 	assert.equal(tableDefinition(note).relations, undefined);
 });

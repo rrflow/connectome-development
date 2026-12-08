@@ -1116,3 +1116,45 @@ Commands: all 52 checks pass; `vite build` passes. Not proven: the
 highlighting seen in a browser.
 
 Ledger: "Syntax highlighting" partial to native. Not native 181 to 180 of 348.
+
+## Increment 29: the whole schema registry, and the desktop live tests
+
+Relay 2026-12-08 02:39Z: the owner's "Yes, install both" (the TypeScript
+SDK's locked packages and Connectome's test dependencies).
+
+- `rrd_schema` (`src-tauri/src/rrd.rs`) now returns `schema_view`: every
+  table (the 256-table cap and the `truncated` flag are gone), each with its
+  domain (its own, `default`, or the engine domain for engine-owned kinds) and
+  its tags, plus the registry's migration, domains and tag categories, which
+  the command used to drop.
+- The types moved to `src/rrflow/client/schema-views.ts` (re-exported from
+  `session.ts`, which the size gate only lets shrink). The preview banners in
+  the Schema view, diagram and designer are removed. The table detail shows
+  the domain and tags; `tableDefinition` adds the table's `organisation`
+  entry in the registry's own keys (`scripts/test-schema-graph.mjs`).
+- `the_lenses_read_a_live_engram` (`src-tauri/src/rrd/client/process.rs`)
+  asserts against a live engine that the view's table count, domain, tags,
+  migration and revision match the registry.
+- Row 52 (where clause) to native: the filter is the engine's whole WHERE
+  grammar per the pinned golden; the gap is MATCH under OR or NOT.
+
+Test dependencies: Playwright browsers could not be installed: the
+environment points `PLAYWRIGHT_DOWNLOAD_HOST` at an unreachable address and
+sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD`, and `/opt/pw-browsers` is empty. Not
+worked around. The browser smoke tests did not run.
+
+Desktop live tests (`cargo test … rrd::client::process:: -- --ignored`,
+skipping the bundled-sidecar and seed tests) against the engine at the pinned
+revision 97bc9f9:
+- A plain `cargo build`: 31 of 32 passed; the provenance check failed (the
+  binary carried no revision).
+- Built with `scripts/build_rrflow.py --profile dev` from a git clone at
+  97bc9f9: 32 of 32 passed in 315 s.
+- The engine at RRFlow main (a724c89) is refused by this client as a
+  different public contract, as designed: the pin has to move to use main.
+
+Commands: 52 checks pass, `vite build` passes, `cargo fmt --check` and
+`cargo clippy --all-targets -D warnings` pass.
+
+Ledger: rows 52 and 80 to native, row 106 rewritten (indexes and statement
+text still missing). Not native 180 to 178 of 348.

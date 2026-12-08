@@ -217,6 +217,11 @@ export function tableDefinition(table: SchemaTable): Record<string, unknown> {
 	if (shapes.record) definition.records = { [table.name]: shapes.record };
 	if (shapes.relation) definition.relations = { [table.name]: shapes.relation };
 	if (shapes.event) definition.events = { [table.name]: shapes.event };
+	// The registry's organisation keys, so the definition carries the table's domain and tags.
+	definition.organisation = {
+		kind_domains: { [table.name]: table.domain },
+		kind_tags: { [table.name]: table.tags },
+	};
 	return definition;
 }
 

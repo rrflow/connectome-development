@@ -759,10 +759,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Filter records by a where clause",
-			"status": "partial",
+			"status": "native",
 			"what": "'Filter records' toggles a text box; the clause is validated as you type and the box turns red when invalid; a valid clause (debounced 500 ms) narrows both the rows and the count; hiding the box removes the filter.",
-			"native": "'Filter records' opens a box whose text is sent as rrflowQL's WHERE condition with the read (debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it.",
-			"gap": "Engine: WHERE takes field <op> literal joined by AND, and MATCH; no OR, NOT, IN or parentheses. Validation is the engine's, one round trip per change.",
+			"native": "'Filter records' opens a box whose text is sent verbatim as rrflowQL's WHERE condition with the read and the count (src/rrflow/client/row-query.ts readHead; debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it. The condition is the engine's whole WHERE grammar: comparisons, AND, OR, NOT, IN (...) and parentheses, which the engine Connectome pins accepts (golden src/rrflow/fixtures/engine-queries.json: WHERE status = \"one\" AND (title > \"a\" OR NOT status IN (\"x\", \"y\"))).",
+			"gap": "Engine: MATCH must stand alone in WHERE's AND, not under OR, NOT or parentheses (refused in the golden as match_inside_or). Validation is the engine's, one round trip per change; there is no parse-only operation.",
 			"dependsOn": "Engine filter expressiveness (owner decision on how far)",
 			"inheritedPaths": [
 				"src/features/explorer/components/ExplorerPane.tsx",
@@ -1138,17 +1138,17 @@
 		{
 			"area": "designer-schema",
 			"name": "Schema load and sync for the designer",
-			"status": "partial",
+			"status": "native",
 			"what": "On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.",
-			"native": "src-tauri/src/rrd.rs rrd_schema (engine op data-schema-read) -> RrdSessionClient.schema(); read under ['rrd-schema', sessionKey] by the Explorer (src/features/explorer/hooks/useExplorerWorkspace.ts), the record inspector and editor (src/providers/Inspector/InspectorHost.tsx) and the Schema view (src/features/runtime/models/models-tab.tsx, 'Refresh schema').",
-			"gap": "Read parity exists but is bounded: rrd_schema returns only the first 256 tables (truncated flag) and drops registry.organisation and registry.migration. UI: a native designer needs the whole DataSchemaRegistry (it must resubmit it whole on write), so the command must return the complete registry or a paged one. No per-table partial sync is needed (one read returns all). Engine: none.",
-			"dependsOn": "Complete-registry schema read command (rrd_schema extended)",
+			"native": "src-tauri/src/rrd.rs rrd_schema returns schema_view: every table (no cap), each with its model, mode, table/record/relation/event schema, domain and tags, plus the registry's revision, migration, domains and tag categories (engine op data-schema-read). Read under ['rrd-schema', sessionKey] with react-query defaults (re-read on focus) by the designer (src/features/runtime/designer/designer-view.tsx), Explorer, inspector, import, dump and Schema views; after each designer save (one rrflowQL program) the schema is invalidated and read again. Proven on a live pinned engine by src-tauri/src/rrd/client/process.rs the_lenses_read_a_live_engram (table count, domain, tags, migration and revision match the registry).",
+			"gap": "Query indexes are a separate read (storage tab, 'Query indexes'), not part of the schema read. No per-table re-sync: one read returns every table. Engine: none.",
+			"dependsOn": "",
 			"inheritedPaths": [
 				"src/features/designer/DesignerView/index.tsx",
 				"src/shared/util/connection/schema.tsx",
 				"src/hooks/connection/schema.ts"
 			],
-			"skeptic": "Not equal. (1) TablesView's table list comes from databaseQuery (src/features/runtime/api/queries.ts:22) with staleTime Infinity, so it is NOT re-read on focus, only by the 'Read the list again' button; only the ['rrd-schema'] query uses react-query defaults (QueryClient in src/components/Scaffold/index.tsx:15 has no overrides). (2) src-tauri/src/rrd.rs:178 rrd_schema caps the result at 256 tables (.take(256)); the `truncated` warning is shown only in models-tab.tsx, tables-view.tsx ignores it. (3) rrd_schema drops DataSchemaRegistry.organisation and .migration (engine data.rs:258) and carries no index catalogue; indexes are read by a different view (system/storage, storage-tab.tsx:253 'Query indexes'). (4) There is no post-save re-sync because no native save path calls it. The inherited load returns tables+fields+indexes+events in one read."
+			"skeptic": "Rechecked 2026-12-08: the 256-table cap, the truncated flag and the dropped organisation/migration are gone from src-tauri/src/rrd.rs. The designer saves through rrflowQL programs, not by resubmitting the registry, so a whole-registry write is no longer needed."
 		},
 		{
 			"area": "designer-schema",
@@ -1518,9 +1518,9 @@
 			"name": "Show table definition (DDL text)",
 			"status": "partial",
 			"what": "List context menu 'Show definition' opens a modal with the complete definition as highlighted code: the DEFINE TABLE statement, then FIELDS, INDEXES and EVENTS sections with comment headers; errors show 'Failed to generate table definition'.",
-			"native": "Selecting a table in src/features/runtime/models/schema-diagram.tsx shows a Definition section: the table schema and its record, relation or event schema as JSON in the engine's shape, with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).",
-			"gap": "Client: rrd_schema (src-tauri/src/rrd.rs) does not pass query indexes, domains or tags, so the definition omits them. Engine: none.",
-			"dependsOn": "Complete-registry schema read (organisation included); query index list by table",
+			"native": "Selecting a table in src/features/runtime/models/schema-diagram.tsx, or 'Show definition' in the Explorer list (src/features/explorer/components/TableDefinition.tsx), shows the table's definition in the registry's own shape: its table schema, its record, relation or event schema, and its organisation entry (domain and tags), with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).",
+			"gap": "Client: query indexes are not in the definition (they are read by the storage tab). No syntax highlighting. Engine: the schema's form in the engine Connectome pins is JSON; rrflowQL TABLE statements exist on engine main but not in the pinned engine, so there is no statement text to show yet.",
+			"dependsOn": "Moving Connectome's engine pin past rrflowQL TABLE statements; query index list by table",
 			"inheritedPaths": [
 				"src/modals/table-definition.tsx",
 				"src/components/TablesPane/index.tsx"

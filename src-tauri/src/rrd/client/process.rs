@@ -750,7 +750,19 @@ fn the_lenses_read_a_live_engram() {
 
         let schema = client.schema().await.expect("authenticated native schema");
         assert!(schema.known_at_cursor > 0);
+        // The command's view carries every table, its domain and the registry's migration.
+        let view = crate::rrd::schema_view(&schema);
         let registry = schema.schema.expect("installed schema");
+        let tables = view["tables"].as_array().expect("tables");
+        assert_eq!(tables.len(), registry.tables.len());
+        let document = tables
+            .iter()
+            .find(|table| table["name"] == "document")
+            .expect("the document table");
+        assert_eq!(document["domain"], "default");
+        assert_eq!(document["tags"], serde_json::json!([]));
+        assert_eq!(view["migration"], registry.migration.as_str());
+        assert_eq!(view["schema_revision"], registry.revision);
         assert_eq!(
             registry
                 .tables

@@ -124,14 +124,8 @@ export function ModelsTab({
 					<Group>
 						<Badge>Schema {schema.data.schema_revision ?? "not installed"}</Badge>
 						<Badge>Read cursor {schema.data.known_at_cursor}</Badge>
-						<Text size="sm">{schema.data.tables.length} tables in this preview</Text>
+						<Text size="sm">{schema.data.tables.length} tables</Text>
 					</Group>
-					{schema.data.truncated && (
-						<Alert color="yellow">
-							This preview is limited to the first 256 tables. It is not a complete
-							catalogue listing.
-						</Alert>
-					)}
 					<SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
 						{families.map((family) => (
 							<Paper

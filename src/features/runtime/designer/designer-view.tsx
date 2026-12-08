@@ -100,9 +100,6 @@ export function TableDesigner({
 					</Button>
 				}
 			>
-				{schema.data.truncated && (
-					<Alert color="yellow">The engine returned the first 256 tables only.</Alert>
-				)}
 				{last && (
 					<Alert color="green">
 						Committed <Code>{last.canonical_program}</Code>

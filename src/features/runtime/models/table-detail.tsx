@@ -82,6 +82,15 @@ export function TableDetail({
 						)}
 						<Badge variant="light">{table.model.replaceAll("_", " ")}</Badge>
 						<Badge variant="light">{table.mode}</Badge>
+						<Badge variant="outline">domain: {table.domain}</Badge>
+						{table.tags.map((tag) => (
+							<Badge
+								key={`${tag.category}:${tag.tag}`}
+								variant="outline"
+							>
+								{tag.category}: {tag.tag}
+							</Badge>
+						))}
 						{table.additional_properties && (
 							<Badge variant="light">open: extra properties allowed</Badge>
 						)}

@@ -64,7 +64,7 @@ export function WorkbenchRuntimeActions({
 				case "schema": {
 					const data = await client.schema();
 					if (alive.current) queryClient.setQueryData(["rrd-schema", sessionKey], data);
-					message = `Schema ${data.schema_revision ?? "not installed"}; ${data.tables.length} tables returned${data.truncated ? " (truncated)" : ""}; cursor ${data.known_at_cursor}.`;
+					message = `Schema ${data.schema_revision ?? "not installed"}; ${data.tables.length} tables; cursor ${data.known_at_cursor}.`;
 					break;
 				}
 				case "database": {
