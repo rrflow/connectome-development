@@ -953,3 +953,34 @@ browser here).
 
 Ledger: Result mode: Graph to native (pause has no counterpart: the layout
 does not run on). Not native 202 to 201 of 348.
+
+## Increment 24, 2026-12-08: the Explorer marks indexed columns
+
+- `src/rrflow/client/query-indexes.ts` (new): reads each query index's
+  definition query, in the engine's canonical form (`FROM family:kind AT
+  VALID n KNOWN HEAD [WHERE …] PROJECT a, b`, from `rrflow/ql/src/syntax/ast.rs`
+  `Query::canonical`), and returns the indexes covering each column of one
+  table. A count index (`PROJECT *`) marks no column.
+- `src/components/DataTable/index.tsx`: an `indexed` prop; a covered
+  column's header shows an index icon whose hover names each index, its kind
+  and state, and its WHERE.
+- `useExplorerWorkspace.ts` `useQueryIndexes` reads the indexes from the
+  `rrd-storage` query the Storage view already caches; `ExplorerPane.tsx`
+  passes them to the grid.
+- `scripts/test-query-indexes.mjs`, 2 tests, added to `check`.
+
+Live proof (engine copy `/tmp/rrflow-engine`, engine main a724c89):
+`rrd-proof/index-markers/proof.py` ensured four indexes through
+`query-index-ensure`, listed them through `query-index-list`, and ran
+Connectome's own `indexedColumns`: `note.title` marked by two indexes,
+`note.status` by one with its WHERE, `cites.weight` by one, and nothing for
+the count index. Findings on the way, engine side: the request budget's
+ceilings are reported one per refusal (max_output_bytes, then max_rows,
+then max_batch_rows), so finding a budget the engine accepts took four
+tries; a single-quoted string literal is refused (`expected string`), and
+only double quotes work. Not proven: the header icon seen in a browser.
+
+Ledger: Index marker on column headers to native; the table-badge part of
+"Data table: columns, ordering, sorting, index badge" and the stale
+"no selective export" in "Migration: export database hand-off" corrected.
+Not native 201 to 200 of 348.

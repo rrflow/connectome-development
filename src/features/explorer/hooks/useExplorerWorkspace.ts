@@ -30,3 +30,18 @@ export function useSchema() {
 		retry: false,
 	});
 }
+
+/**
+ * The engine's query indexes, from the storage read the Storage view caches
+ * under the same key; the Explorer marks the columns they cover.
+ */
+export function useQueryIndexes() {
+	const { client, sessionKey } = useExplorerWorkspace();
+	return useQuery({
+		queryKey: ["rrd-storage", sessionKey],
+		queryFn: () => client.storage(),
+		retry: false,
+		staleTime: 30_000,
+		select: (storage) => storage.query_indexes,
+	});
+}

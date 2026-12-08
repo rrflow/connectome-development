@@ -16,11 +16,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 123 | the native client already does it, equal or better |
+| native | 124 | the native client already does it, equal or better |
 | partial | 52 | part is native; the stated part is not |
 | engine has it, no native UI | 58 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
-| missing | 6 | neither side has it |
+| missing | 5 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
 ## By area
@@ -28,7 +28,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
 | Query studio | 29 | 4 | 0 | 2 | 1 | 1 |
-| Explorer and records | 32 | 8 | 0 | 0 | 1 | 2 |
+| Explorer and records | 33 | 8 | 0 | 0 | 0 | 2 |
 | Designer and schema | 13 | 15 | 3 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
@@ -172,7 +172,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Explorer and records
 
-### Native (32)
+### Native (33)
 
 - **Table list with count badge and variant icons.** Left pane lists every table of the database, shows a total count badge, an icon per variant (normal, view, relation), sorts normal then view then relation, and highlights the active table. Clicking a table opens its records. Shows 'Not connected', 'No tables found' or 'Unsupported auth mode' when empty.
   - Native: src/components/TablesPane/index.tsx, now client-free, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/features/explorer/services/table-entries.ts), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.
@@ -210,6 +210,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Row count.** Header shows the table's total row count ('1,234 rows', 'loading...' while reading); the count respects the active filter and drives the page count; a failed count shows 0.
   - Native: The header shows the engine's exact count: FROM <source>:<table> ... PROJECT COUNT(*), with the WHERE filter when one is set (tableCountQuery, readCount in src/rrflow/client/row-query.ts; useTableCount in src/features/explorer/hooks/useTableRows.ts). If the engine refuses the count, the header shows the rows read with '+' and the refusal. Proven on a live RRD (engine main a724c89, 2026-12-08) with a 2,500-row table: COUNT(*) returned 2,500, and 1,250 under WHERE tag = "odd"; ORDER BY n LIMIT 1000 OFFSET 0, 1000 and 2000 returned rows 0-999, 1000-1999 and 2000-2499; COUNT(*) with LIMIT is refused at parse.
   - Gap: None.
+- **Index marker on column headers.** A column covered by an index shows an icon with the tooltip 'This column is indexed by <names>'.
+  - Native: The Explorer's grid marks each column a query index covers with an index icon on its header; hovering it names each index, its kind and state, and the WHERE of an index over some rows (src/components/DataTable/index.tsx indexed prop). The covered columns are read from each index's definition query in the engine's index list (src/rrflow/client/query-indexes.ts indexedColumns, over the rrd_storage read the Storage view caches; useQueryIndexes in features/explorer/hooks/useExplorerWorkspace.ts). Proven on a live RRD (engine main a724c89): four indexes ensured through query-index-ensure, listed back through query-index-list, and Connectome's own indexedColumns marked note.title (two indexes), note.status (one, with its WHERE) and cites.weight, and nothing for the count index (rrd-proof/index-markers). scripts/test-query-indexes.mjs, 2 tests.
+  - Gap: Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.
+  - Second reader: (2026-11-18) query-index-list exists, but an index is defined by a definition_query string (QueryIndexDefinition in rrd-contract query.rs; RrdQueryIndexView has index_id, kind, state, definition_query). There is no table or column coverage field, so the engine does not give 'this column is indexed by X'; the UI would have to parse each definition query.
 - **Row selection.** A checkbox per row and one in the header that selects or clears the whole visible page, with an indeterminate state; the selection survives paging and is keyed by record id.
   - Native: A checkbox per row and one in the header for the page, with the indeterminate state; the selection is keyed by row identity and survives paging.
   - Gap: None.
@@ -306,13 +310,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Record links inside the inspector editor.** Record ids inside the content text are underlined; Ctrl/Cmd-click on one opens that record in the inspector (tooltip 'Cmd/Ctrl + Click to open record').
   - Native: In the inspector, record-shaped values in Details and every entry in the relation lists open that record.
   - Gap: The editor's JSON text marks no links; Ctrl/Cmd-click inside it opens nothing.
-
-### Missing (1)
-
-- **Index marker on column headers.** A column covered by an index shows an icon with the tooltip 'This column is indexed by <names>'.
-  - Native: Not shown in the Explorer's grid.
-  - Gap: UI: map each query index's definition query (rrd_storage query_indexes) to the fields it covers and mark those headers. Engine: none.
-  - Second reader: (2026-11-18) query-index-list exists, but an index is defined by a definition_query string (QueryIndexDefinition in rrd-contract query.rs; RrdQueryIndexView has index_id, kind, state, definition_query). There is no table or column coverage field, so the engine does not give 'this column is indexed by X'; the UI would have to parse each definition query.
 
 ### Not applicable (2)
 
@@ -720,8 +717,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 ### Partial (3)
 
 - **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
-  - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it.
-  - Gap: Engine: no selective export (choose tables or resource kinds), no statement-dump export and no import; whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).
+  - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it. Schema > Database file saves the whole database, or the tables chosen, into one file of rrflowQL TABLE statements and current rows, and restores it (src/features/runtime/dump).
+  - Gap: Engine: no selective export or import of its own (choose tables or resource kinds); Connectome's database file does that by reading rows and writing changes, without history. A whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).
 - **Docs: topic list with scroll-spy and jump.** Left 'Topics' pane (300 px): every topic as a clickable entry that scrolls the article into view; the entry for the article currently on screen is highlighted as you scroll (article whose top is within 100 px); sections ('Authentication', 'Schema', 'Tables', 'Concepts', 'Learn more') have a header that collapses/expands their entries; group topics auto-expand while one of their children is active; fade strip at the top of each scroll area; 50vh bottom padding so the last article can reach the top.
   - Native: src/features/runtime/api-reference/index.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips; styles .apiTopics/.apiTopic in src/features/runtime/style.module.scss.
   - Gap: UI only: native family groups cannot be collapsed (inherited sections can), and there is no top fade strip. Both are small; collapse matters once the list holds 84 operations. No engine gap.
@@ -1240,8 +1237,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: re-author GeographyMap to take a DataGeoValue (point or bounding box) or GeoJSON directly instead of the inherited query language text, removing the WASM parse. leaflet/react-leaflet/geo-coordinates-parser are not the inherited client code and can stay. Note the map fetches third-party tiles at runtime; state it in the UI or make the tile source configurable. A native map could also plot many geo rows at once (enhancement).
   - Second reader: Same limit as the drawer: the engine's geo value is Point or BoundingBox only (data.rs:426-434), while the inherited map renders arbitrary GeoJSON geometry. No native map exists; leaflet and react-leaflet are still in package.json:123,131 only for the inherited components.
 - **Data table: columns, ordering, sorting, index badge.** Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.
-  - Native: The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort.
-  - Gap: UI: header sort in the Query and Tables views, and an 'indexed by' badge from the query-index catalogue (no session method lists query indexes). Engine: undeclared properties of schemaless tables cannot be ordered by.
+  - Native: The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).
+  - Gap: UI: header sort in the Query and Tables views. Engine: undeclared properties of schemaless tables cannot be ordered by.
 - **Data table: 100-row render cap, pagination and non-tabular notice.** The table renders at most 100 rows and shows a red 'rows have been truncated to 100 for performance reasons' notice; the query result table view paginates the result array client-side; a result that is not an array of objects shows 'Result could not be displayed as a table' / 'This response cannot be displayed as a table'.
   - Native: The Explorer and the Query view's table page over the rows read (10, 25, 50 or 100 per page); the Explorer reads up to 1,000 rows and says when the table holds more; the engine's truncated flag is shown.
   - Gap: Engine: no OFFSET, continuation or COUNT, so pages past one read and a whole-table count are not available.

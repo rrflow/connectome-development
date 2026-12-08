@@ -774,10 +774,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Index marker on column headers",
-			"status": "missing",
+			"status": "native",
 			"what": "A column covered by an index shows an icon with the tooltip 'This column is indexed by <names>'.",
-			"native": "Not shown in the Explorer's grid.",
-			"gap": "UI: map each query index's definition query (rrd_storage query_indexes) to the fields it covers and mark those headers. Engine: none.",
+			"native": "The Explorer's grid marks each column a query index covers with an index icon on its header; hovering it names each index, its kind and state, and the WHERE of an index over some rows (src/components/DataTable/index.tsx indexed prop). The covered columns are read from each index's definition query in the engine's index list (src/rrflow/client/query-indexes.ts indexedColumns, over the rrd_storage read the Storage view caches; useQueryIndexes in features/explorer/hooks/useExplorerWorkspace.ts). Proven on a live RRD (engine main a724c89): four indexes ensured through query-index-ensure, listed back through query-index-list, and Connectome's own indexedColumns marked note.title (two indexes), note.status (one, with its WHERE) and cites.weight, and nothing for the count index (rrd-proof/index-markers). scripts/test-query-indexes.mjs, 2 tests.",
+			"gap": "Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "none",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
 			"skeptic": "(2026-11-18) query-index-list exists, but an index is defined by a definition_query string (QueryIndexDefinition in rrd-contract query.rs; RrdQueryIndexView has index_id, kind, state, definition_query). There is no table or column coverage field, so the engine does not give 'this column is indexed by X'; the UI would have to parse each definition query."
@@ -2708,8 +2708,8 @@
 			"name": "Migration: export database hand-off",
 			"status": "partial",
 			"what": "'Export database' on the all-clear screen dispatches intent export-database with {v3:\"true\", tables:\"*\", resources:\"*\"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.",
-			"native": "src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it.",
-			"gap": "Engine: no selective export (choose tables or resource kinds), no statement-dump export and no import; whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).",
+			"native": "src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it. Schema > Database file saves the whole database, or the tables chosen, into one file of rrflowQL TABLE statements and current rows, and restores it (src/features/runtime/dump).",
+			"gap": "Engine: no selective export or import of its own (choose tables or resource kinds); Connectome's database file does that by reading rows and writing changes, without history. A whole-instance backup is the only way to take everything, and a restore does not replace the running engram. Not rendered in a window here (no webkit).",
 			"dependsOn": "Sandbox/import-export modal area audit; native backup view.",
 			"inheritedPaths": [
 				"src/features/migration/MigrationView/index.tsx",
@@ -4676,8 +4676,8 @@
 			"name": "Data table: columns, ordering, sorting, index badge",
 			"status": "partial",
 			"what": "Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.",
-			"native": "The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort.",
-			"gap": "UI: header sort in the Query and Tables views, and an 'indexed by' badge from the query-index catalogue (no session method lists query indexes). Engine: undeclared properties of schemaless tables cannot be ordered by.",
+			"native": "The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).",
+			"gap": "UI: header sort in the Query and Tables views. Engine: undeclared properties of schemaless tables cannot be ordered by.",
 			"dependsOn": "rrflowQL ORDER BY (engine); query-index-list client method; native query result table.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
 			"skeptic": ""

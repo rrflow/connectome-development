@@ -19,6 +19,7 @@ import {
 	type TableDeclaration,
 	writeFamily,
 } from "~/rrflow/client/mutations";
+import { indexedColumns } from "~/rrflow/client/query-indexes";
 import {
 	engineOrders,
 	isQueryableName,
@@ -41,7 +42,7 @@ import type { ColumnSort } from "~/shared/types";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { plural } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
-import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
+import { useExplorerWorkspace, useQueryIndexes } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { useTableCount, useTableRows } from "../hooks/useTableRows";
 import { SelectionMenu } from "./SelectionMenu";
@@ -100,6 +101,11 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 	const more =
 		counted.data === undefined && view !== undefined && (view.truncated || returned > 0);
 	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
+	const indexes = useQueryIndexes();
+	const indexed = useMemo(
+		() => (source ? indexedColumns(indexes.data ?? [], source, table.name) : undefined),
+		[indexes.data, source, table.name],
+	);
 	const ordered = useMemo(
 		() => (sort && !order ? sortRows(read, sort[0], sort[1] === "desc") : read),
 		[read, sort, order],
@@ -312,6 +318,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 							columns={columns}
 							sorting={sort}
 							onSortingChange={setSort}
+							indexed={indexed}
 							selected={selected}
 							onSelectionChange={(identity, on) => select([identity], on)}
 							onSelectionChangeAll={select}
