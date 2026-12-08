@@ -80,14 +80,6 @@ export class DockerAdapter extends BrowserAdapter {
 				...createBaseAuthentication(),
 				...con.authentication,
 			};
-
-			if (con.defaultNamespace) {
-				connection.lastNamespace = con.defaultNamespace;
-
-				if (con.defaultDatabase) {
-					connection.lastDatabase = con.defaultDatabase;
-				}
-			}
 		}
 
 		// Remove previously managed connections

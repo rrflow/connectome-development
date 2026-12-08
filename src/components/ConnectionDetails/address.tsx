@@ -12,14 +12,13 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { fork, sleep } from "radash";
-import { useMemo } from "react";
+import { sleep } from "radash";
 import { Updater } from "use-immer";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
 import { CONNECTION_PROTOCOLS } from "~/shared/config/constants";
 import { Connection, Protocol } from "~/shared/types";
-import { connectionUri, isHostLocal } from "~/shared/util/text/helpers";
+import { isHostLocal, rrdOrigin } from "~/shared/util/text/helpers";
 
 const ENDPOINT_PATTERN = /^(.+?):\/\/(.+)$/;
 
@@ -40,20 +39,7 @@ export function ConnectionAddressDetails({
 
 	const { protocol, hostname } = value.authentication;
 
-	const protocols = useMemo(() => {
-		const [remote, local] = fork(CONNECTION_PROTOCOLS, (p) => p.remote);
-
-		return [
-			{
-				group: "Remote",
-				items: remote,
-			},
-			{
-				group: "Local",
-				items: local,
-			},
-		];
-	}, []);
+	const protocols = CONNECTION_PROTOCOLS;
 
 	const handleEndpointChange = useStable((e: React.ChangeEvent<HTMLInputElement>) => {
 		onChange((draft) => {
@@ -78,21 +64,14 @@ export function ConnectionAddressDetails({
 		});
 	});
 
-	const isMemory = protocol === "mem";
-	const isIndexDB = protocol === "indxdb";
 	const isLocalhost = isHostLocal(hostname);
-	const isSecure = protocol === "https" || protocol === "wss";
+	const isSecure = protocol === "https";
 
 	const showProtocol = withProtocol ?? true;
 	const showHostname = withHostname ?? true;
 	const showSslNotice = isLocalhost && isSecure;
-	const insecureVariant = protocol === "wss" ? "ws" : "http";
-
-	const placeholder = isMemory
-		? "Not applicable"
-		: isIndexDB
-			? "database_name"
-			: "example.com:8000";
+	const insecureVariant = "http";
+	const placeholder = "localhost:9477";
 
 	const {
 		data: status,
@@ -102,14 +81,12 @@ export function ConnectionAddressDetails({
 		queryKey: ["connect-status", { protocol, hostname }],
 		enabled: !!protocol && !!hostname,
 		queryFn: async ({ signal }) => {
-			// Reachability is RRD's public liveness operation (`health-live`). RRD
-			// speaks HTTP, so a WebSocket scheme is probed over its HTTP pair.
+			// Reachability is RRD's public liveness operation (`health-live`).
 			await sleep(500);
 			if (signal.aborted) return;
 
-			const scheme = protocol === "wss" ? "https" : protocol === "ws" ? "http" : protocol;
 			try {
-				const origin = new URL(connectionUri(scheme as Protocol, hostname)).origin;
+				const origin = rrdOrigin(protocol, hostname);
 				const response = await fetch(new URL("/v1/health/live", origin), { signal });
 				return response.ok;
 			} catch {
@@ -118,7 +95,7 @@ export function ConnectionAddressDetails({
 		},
 	});
 
-	const showStatus = protocol !== "indxdb" && protocol !== "mem" && statusReady;
+	const showStatus = statusReady;
 
 	return (
 		<Box>
@@ -131,13 +108,7 @@ export function ConnectionAddressDetails({
 						value={protocol}
 						onChange={(value) =>
 							onChange((draft) => {
-								const proto = value as Protocol;
-
-								draft.authentication.protocol = proto;
-
-								if (value === "mem" || value === "indxdb") {
-									draft.authentication.mode = "none";
-								}
+								draft.authentication.protocol = value as Protocol;
 							})
 						}
 					/>
@@ -147,7 +118,6 @@ export function ConnectionAddressDetails({
 						flex={1}
 						name="hostname"
 						value={hostname}
-						disabled={isMemory}
 						placeholder={placeholder}
 						onChange={handleEndpointChange}
 						rightSection={
@@ -184,8 +154,8 @@ export function ConnectionAddressDetails({
 					mt="md"
 				>
 					<Text>
-						If you do not have SSL configured for your local database you may need to
-						use the {insecureVariant.toUpperCase()} protocol to avoid connection issues.
+						If your local RRD engine does not serve TLS you may need to use the{" "}
+						{insecureVariant.toUpperCase()} protocol to avoid connection issues.
 					</Text>
 					<Button
 						size="xs"

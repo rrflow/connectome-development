@@ -47,9 +47,6 @@ export function resolveServedConnection(engram: ServedEngram) {
 			...base.authentication,
 			protocol: "http",
 			hostname,
-			mode: "none",
-			username: "",
-			password: "",
 			token: "",
 		},
 	});

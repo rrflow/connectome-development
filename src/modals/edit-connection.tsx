@@ -3,7 +3,6 @@ import { closeModal, openModal } from "@mantine/modals";
 import { useMemo } from "react";
 import { useImmer } from "use-immer";
 import { ConnectionAddressDetails } from "~/components/ConnectionDetails/address";
-import { ConnectionAuthDetails } from "~/components/ConnectionDetails/authentication";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
 import { Form } from "~/components/Form";
@@ -72,22 +71,6 @@ function ConnectionEditor({ value }: ConnectionEditorProps) {
 				</Box>
 
 				<ConnectionAddressDetails
-					value={connection}
-					onChange={setConnection}
-				/>
-
-				<Box mt="xl">
-					<Text
-						fz="xl"
-						fw={600}
-						c="bright"
-					>
-						Authentication
-					</Text>
-					<Text>Specify how you want to access your instance</Text>
-				</Box>
-
-				<ConnectionAuthDetails
 					value={connection}
 					onChange={setConnection}
 				/>

@@ -3,7 +3,6 @@ import { useDisclosure } from "@mantine/hooks";
 import { type HTMLAttributes, type MouseEvent, useState } from "react";
 import { useImmer } from "use-immer";
 import { ConnectionAddressDetails } from "~/components/ConnectionDetails/address";
-import { ConnectionAuthDetails } from "~/components/ConnectionDetails/authentication";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
 import { Entry, type EntryProps } from "~/components/Entry";
@@ -172,22 +171,6 @@ export function TemplatesTab() {
 						</Box>
 
 						<ConnectionAddressDetails
-							value={details}
-							onChange={setDetails}
-						/>
-
-						<Box mt="xl">
-							<Text
-								fz="xl"
-								fw={600}
-								c="bright"
-							>
-								Authentication
-							</Text>
-							<Text>Specify default authentication details</Text>
-						</Box>
-
-						<ConnectionAuthDetails
 							value={details}
 							onChange={setDetails}
 						/>

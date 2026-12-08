@@ -11,42 +11,20 @@ import type { ConnectomeConfig } from "~/shared/types";
  * - Additions to the config should have a default value in defaults, or computed here
  */
 export function applyMigrations(config: any): ConnectomeConfig {
-	const version = config.configVersion ?? -1;
+	const _version = config.configVersion ?? -1;
 
-	// 2.0.0 -> 3.0.0: Convert the old connection format to the new one
-
-	if (version === 1) {
-		applyToConnections(config, (con) => {
-			con.authentication = con.connection;
-			con.authentication.mode = con.connection.authMode;
-
-			con.lastNamespace = con.connection.namespace;
-			con.lastDatabase = con.connection.database;
-
-			con.graphqlQuery = "";
-			con.graphqlVariables = "";
-
-			if (con.connection.authMode === "root" || con.connection.authMode === "namespace") {
-				con.authentication.namespace = "";
-			}
-
-			if (con.connection.authMode === "root") {
-				con.authentication.namespace = "";
-				con.authentication.database = "";
-			}
-
-			con.authentication.accessFields = con.connection.scopeFields || [];
-			con.authentication.authMode = undefined;
-			con.connection = undefined;
-		});
-
-		config.configVersion++;
-	}
-
-	// 3.0.0 -> 3.0.2: Define missing access fields array
+	// Connections hold only an RRD address and a control-plane token; signing in
+	// is RRD's own, with the operator credential the native process reads.
 
 	applyToConnections(config, (con) => {
-		con.authentication.accessFields ??= [];
+		const auth = con.authentication ?? {};
+		con.authentication = {
+			protocol: auth.protocol === "https" || auth.protocol === "wss" ? "https" : "http",
+			hostname: typeof auth.hostname === "string" ? auth.hostname : "",
+			token: typeof auth.token === "string" ? auth.token : "",
+		};
+		con.lastNamespace = undefined;
+		con.lastDatabase = undefined;
 	});
 
 	// Query results are JSON, and zero-row results replace NONE results: the

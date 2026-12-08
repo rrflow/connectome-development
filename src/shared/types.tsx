@@ -3,10 +3,7 @@ import { AboutMetadata } from "@tauri-apps/api/menu";
 import type { FeatureFlagMap } from "~/shared/util/config/feature-flags";
 
 export type MiniAppearance = "normal" | "compact" | "plain";
-export type AccessType = "JWT" | "RECORD";
 export type BannerType = "info" | "warning" | "important";
-export type AuthLevel = "root" | "namespace" | "database";
-export type AuthType = "user" | "access";
 export type Base = "ROOT" | "NAMESPACE" | "DATABASE";
 export type ColorScheme = "light" | "dark";
 export type DiagramAlgorithm = "default" | "aligned" | "spaced";
@@ -21,7 +18,7 @@ export type InstallMode = "fresh" | "existing";
 export type EmptyResultMode = "show" | "hide" | "collapse";
 export type Orientation = "horizontal" | "vertical";
 export type Platform = "darwin" | "windows" | "linux";
-export type Protocol = "http" | "https" | "ws" | "wss" | "mem" | "indxdb";
+export type Protocol = "http" | "https";
 export type ResultMode = "combined" | "single" | "table" | "graph" | "live" | "plan";
 export type ScaleStep = "75" | "90" | "100" | "110" | "125" | "150";
 export type SchemaMode = "schemaless" | "schemafull";
@@ -40,14 +37,6 @@ export type FunctionType = "function" | "model";
 export type MigrationIssueSeverity = "might_break" | "will_break" | "breaking_resolution";
 export type MigrationIssueKind = "incompatible feature";
 export type MigrationIssueTruncation = "none" | "start" | "end" | "both";
-export type AuthMode =
-	| "none"
-	| "root"
-	| "namespace"
-	| "database"
-	| "token"
-	| "access"
-	| "access-signup";
 export type GlobalPage = "/overview";
 /**
  * Where an intent takes the window: an inherited view of the active
@@ -94,20 +83,18 @@ export type Snippets = Partial<Record<CodeLang, string>>;
 export type Identified<T = object, I = string> = T & { id: I };
 export type PartialId<T extends { id: I }, I = string> = Pick<T, "id"> & Partial<T>;
 export type Assign<T, O extends object> = Omit<T, keyof O> & O;
-export type AuthTarget = [AuthType, string];
 export type Flags<T extends string> = Partial<Record<T, boolean>>;
 
+/**
+ * Where an RRD engine listens. Signing in is RRD's own: the operator
+ * credential file the native process reads (`runtimeCredential`), never a
+ * password held by this window. `token` is the bearer a control-plane
+ * connection presents.
+ */
 export interface Authentication {
-	mode: AuthMode;
 	protocol: Protocol;
 	hostname: string;
-	username: string;
-	password: string;
-	namespace: string;
-	database: string;
 	token: string;
-	access: string;
-	accessFields: AccessField[];
 }
 
 export type WorkbenchRunKind =
@@ -261,8 +248,6 @@ export interface Connection {
 	icon: number;
 	labels?: string[];
 	instance?: boolean;
-	lastNamespace: string;
-	lastDatabase: string;
 	queries: QueryTab[];
 	activeQuery: string;
 	queryHistory: HistoryQuery[];
@@ -480,11 +465,6 @@ export interface ConnectomeConfig {
 	openDesignerPanels: string[];
 	commandHistory: string[];
 	onboarding: string[];
-}
-
-export interface AccessField {
-	subject: string;
-	value: string;
 }
 
 export interface AccessJwt {

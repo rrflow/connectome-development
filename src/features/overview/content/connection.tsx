@@ -42,11 +42,11 @@ export function StartConnection({
 	...other
 }: PropsWithChildren<StartConnectionProps>) {
 	const { addConnection, removeConnection } = useConfigStore.getState();
-	const { protocol, hostname } = connection.authentication;
+	const { hostname } = connection.authentication;
 
 	const containerRef = useRef<HTMLDivElement>(null);
 	const isManaged = !!connection.instance;
-	const target = protocol === "mem" ? "In-Memory" : protocol === "indxdb" ? "IndexDB" : hostname;
+	const target = hostname;
 
 	const handleConnect = useStable(() => {
 		onConnect(connection);
@@ -59,8 +59,6 @@ export function StartConnection({
 	const handleDuplicate = useStable(() => {
 		addConnection({
 			...connection,
-			lastNamespace: "",
-			lastDatabase: "",
 			id: newId(),
 		});
 	});

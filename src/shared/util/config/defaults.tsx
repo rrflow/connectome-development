@@ -91,16 +91,9 @@ export function createBaseSettings(): ConnectomeSettings {
 
 export function createBaseAuthentication(): Authentication {
 	return {
-		protocol: "wss",
+		protocol: "http",
 		hostname: "",
-		username: "",
-		password: "",
-		mode: "root",
-		database: "",
-		namespace: "",
 		token: "",
-		access: "",
-		accessFields: [],
 	};
 }
 
@@ -122,8 +115,6 @@ export function createBaseConnection(settings: ConnectomeSettings): Connection {
 		authentication: createBaseAuthentication(),
 		pinnedTables: [],
 		queryHistory: [],
-		lastNamespace: "",
-		lastDatabase: "",
 		designerTableList: true,
 		explorerTableList: true,
 		queryTabList: true,

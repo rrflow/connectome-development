@@ -1,38 +1,17 @@
-import type { MantineColor, MantineColorScheme } from "@mantine/core";
+import type { MantineColorScheme } from "@mantine/core";
 import {
-	iconChat,
-	iconCheck,
 	iconChevronUp,
 	iconCombined,
 	iconDataTable,
-	iconErrorCircle,
 	iconExplorer,
 	iconEye,
 	iconEyeOff,
-	iconHelp,
 	iconLive,
-	iconPause,
 	iconQuery,
-	iconRefresh,
 	iconRelation,
 	iconRoutes,
-	iconSearch,
-	iconTable,
-	iconWarning,
 } from "~/shared/assets/icons";
-import {
-	CIcon,
-	DotNetIcon,
-	GoLangIcon,
-	JavaIcon,
-	JavaScriptIcon,
-	PhpIcon,
-	PythonIcon,
-	RRFlowIcon,
-	RustIcon,
-} from "~/shared/util/connection/drivers";
 import type {
-	AuthMode,
 	DiagramAlgorithm,
 	DiagramDirection,
 	DiagramHoverFocus,
@@ -40,46 +19,25 @@ import type {
 	DiagramLinks,
 	DiagramMode,
 	DiagramStrategy,
-	Driver,
 	EmptyResultMode,
 	GlobalPage,
 	GlobalPageInfo,
 	Listable,
-	Monitor,
-	MonitorSeverity,
 	Orientation,
 	Protocol,
 	ResultMode,
 	ScaleStep,
-	SchemaMode,
 	Selectable,
 	SidebarMode,
 	SyntaxTheme,
-	TableVariant,
 } from "../types";
 
-export type StructureTab = "graph" | "builder";
 export type ProtocolOption = Selectable<Protocol> & { remote: boolean };
 
 export const MAX_HISTORY_SIZE = 50;
 export const MAX_HISTORY_QUERY_LENGTH = 7500;
 export const MAX_LIVE_MESSAGES = 50;
-export const SALES_ENQUIRY_TAG = "11403616";
 export const INSTANCE_CONFIG = "instance.json";
-export const SENSITIVE_ACCESS_FIELDS = new Set(["password", "pass", "secret"]);
-export const ML_SUPPORTED = new Set<Protocol>(["ws", "wss", "http", "https"]);
-export const GQL_SUPPORTED = new Set<Protocol>(["ws", "wss", "http", "https"]);
-export const CLOUD_ROLES = [
-	"restricted_member",
-	"member",
-	"restricted_support_member",
-	"support_member",
-	"restricted_admin",
-	"admin",
-	"restricted_owner",
-	"owner",
-];
-
 export const SCALE_STEPS: Selectable<ScaleStep>[] = [
 	{ label: "125%", value: "125" },
 	{ label: "110%", value: "110" },
@@ -162,19 +120,6 @@ export const EMPTY_RESULT_MODES: Listable<EmptyResultMode>[] = [
 export const CONNECTION_PROTOCOLS: ProtocolOption[] = [
 	{ label: "HTTP", value: "http", remote: true },
 	{ label: "HTTPS", value: "https", remote: true },
-	{ label: "WS", value: "ws", remote: true },
-	{ label: "WSS", value: "wss", remote: true },
-	{ label: "Memory", value: "mem", remote: false },
-	{ label: "IndexedDB", value: "indxdb", remote: false },
-];
-
-export const AUTH_MODES: Selectable<AuthMode>[] = [
-	{ label: "Root", value: "root" },
-	{ label: "Namespace", value: "namespace" },
-	{ label: "Database", value: "database" },
-	{ label: "Record Access", value: "access" },
-	{ label: "Token", value: "token" },
-	{ label: "Anonymous", value: "none" },
 ];
 
 export const SIDEBAR_MODES: Selectable<SidebarMode>[] = [
@@ -190,34 +135,6 @@ export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
 		icon: iconExplorer,
 	},
 };
-
-export const RRFLOW_KINDS = [
-	{ label: "No kind specified", value: "" },
-	{ label: "Any", value: "any" },
-	{ label: "Array", value: "array" },
-	{ label: "Bool", value: "bool" },
-	{ label: "Datetime", value: "datetime" },
-	{ label: "Decimal", value: "decimal" },
-	{ label: "Duration", value: "duration" },
-	{ label: "Float", value: "float" },
-	{ label: "Int", value: "int" },
-	{ label: "Number", value: "number" },
-	{ label: "Object", value: "object" },
-	{ label: "String", value: "string" },
-	{ label: "Record", value: "record" },
-	{ label: "Geometry", value: "geometry" },
-];
-
-export const GEOMETRY_TYPES = [
-	{ label: "Feature", value: "feature" },
-	{ label: "Point", value: "point" },
-	{ label: "Line", value: "line" },
-	{ label: "Polygon", value: "polygon" },
-	{ label: "MultiPoint", value: "multipoint" },
-	{ label: "MultiLine", value: "multiline" },
-	{ label: "MultiPolygon", value: "multipolygon" },
-	{ label: "Collection", value: "collection" },
-];
 
 export const DESIGNER_NODE_MODES: Selectable<DiagramMode>[] = [
 	{ label: "Default", value: "default" },
@@ -243,11 +160,6 @@ export const DESIGNER_LINKS: Selectable<DiagramLinks>[] = [
 	{ label: "Hide record links", value: "hidden" },
 	{ label: "Show record links", value: "visible" },
 ];
-
-export const RRFLOWQL_FILTER = {
-	name: "RRFlow Schema",
-	extensions: ["rrflowql", "sql"],
-};
 
 export const JSON_FILTER = {
 	name: "JSON File",
@@ -283,130 +195,4 @@ export const DESIGNER_HOVER_FOCUS: Selectable<DiagramHoverFocus>[] = [
 	{ label: "Neighbours", value: "neighbours" },
 	{ label: "Chain", value: "chain" },
 	{ label: "Recursive", value: "recursive" },
-];
-
-export const SCHEMA_MODES: Selectable<SchemaMode>[] = [
-	{ label: "Schemaless", value: "schemaless" },
-	{ label: "Schemafull", value: "schemafull" },
-];
-
-export const TABLE_VARIANT_ICONS: Record<TableVariant, string> = {
-	normal: iconTable,
-	relation: iconRelation,
-	view: iconSearch,
-};
-
-export const DRIVERS: Driver[] = [
-	{
-		id: "cli",
-		name: "CLI",
-		icon: RRFlowIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "rust",
-		name: "Rust",
-		icon: RustIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "js",
-		name: "JavaScript",
-		icon: JavaScriptIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-
-	{
-		id: "py",
-		name: "Python",
-		icon: PythonIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "csharp",
-		name: ".NET",
-		icon: DotNetIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "php",
-		name: "PHP",
-		icon: PhpIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "go",
-		name: "GoLang",
-		icon: GoLangIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "java",
-		name: "Java",
-		icon: JavaIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-	{
-		id: "c",
-		name: "C",
-		icon: CIcon,
-		link: "https://github.com/rrflow/connectome-development",
-	},
-];
-
-export const MONITORS: Record<string, Monitor> = {
-	system: {
-		id: "system",
-		type: "metrics",
-		name: "System",
-	},
-	connections: {
-		id: "connections",
-		type: "metrics",
-		name: "Connections",
-	},
-	network: {
-		id: "network",
-		type: "metrics",
-		name: "Network traffic",
-	},
-	rrflow: {
-		id: "rrflow",
-		type: "logs",
-		name: "RRFlow",
-	},
-};
-
-export const MONITOR_LOG_LEVEL_INFO: Record<string, [string, MantineColor, MonitorSeverity]> = {
-	INFO: [iconHelp, "violet", "info"],
-	WARN: [iconWarning, "orange", "warning"],
-	ERROR: [iconErrorCircle, "red", "error"],
-	FATAL: [iconErrorCircle, "red", "error"],
-};
-
-export const SUPPORT_STATES = [
-	{
-		label: "Resolved",
-		value: "resolved",
-		icon: iconCheck,
-		color: "green",
-	},
-	{
-		label: "Submitted",
-		value: "submitted",
-		icon: iconChat,
-		color: "blue",
-	},
-	{
-		label: "In progress",
-		value: "in_progress",
-		icon: iconRefresh,
-		color: "orange",
-	},
-	{
-		label: "Waiting on you",
-		value: "waiting_on_customer",
-		icon: iconPause,
-		color: "red",
-	},
 ];

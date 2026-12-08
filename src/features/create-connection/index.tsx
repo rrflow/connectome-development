@@ -71,9 +71,6 @@ export function CreateConnectionPage() {
 		draft.target = "runtime";
 		draft.authentication.protocol = runtimeURL?.protocol === "https:" ? "https" : "http";
 		draft.authentication.hostname = runtimeURL?.host ?? "localhost:9477";
-		draft.authentication.mode = "none";
-		draft.authentication.username = "";
-		draft.authentication.password = "";
 
 		return draft;
 	});
@@ -126,18 +123,10 @@ export function CreateConnectionPage() {
 				draft.name = "RRFlow Enterprise";
 				draft.authentication.protocol = "https";
 				draft.authentication.hostname = "";
-				draft.authentication.mode = "token";
-				draft.authentication.username = "";
-				draft.authentication.password = "";
-				draft.authentication.namespace = "";
-				draft.authentication.database = "";
 			} else {
 				draft.name = "Local RRFlow";
 				draft.authentication.protocol = "http";
 				draft.authentication.hostname = "localhost:9477";
-				draft.authentication.mode = "none";
-				draft.authentication.username = "";
-				draft.authentication.password = "";
 				draft.authentication.token = "";
 			}
 		});
