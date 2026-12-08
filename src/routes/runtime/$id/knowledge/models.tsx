@@ -31,6 +31,9 @@ function View() {
 			onOpenLens={openLens}
 			tab={tab ?? "diagram"}
 			onTab={(next) => navigate({ search: { tab: next }, replace: true })}
+			onDesign={(name) =>
+				navigate({ search: { tab: "design", ...(name ? { table: name } : {}) } })
+			}
 			table={table}
 		/>
 	) : null;

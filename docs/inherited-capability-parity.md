@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 110 | the native client already does it, equal or better |
-| partial | 59 | part is native; the stated part is not |
-| engine has it, no native UI | 64 | an engine operation exists; no native screen uses it |
+| native | 113 | the native client already does it, equal or better |
+| partial | 57 | part is native; the stated part is not |
+| engine has it, no native UI | 63 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
 | Explorer and records | 28 | 11 | 1 | 0 | 1 | 2 |
-| Designer and schema | 7 | 16 | 8 | 9 | 0 | 2 |
+| Designer and schema | 10 | 14 | 7 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -329,7 +329,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (7)
+### Native (10)
 
 - **Table list pane (search, count, ordering, variant icons).** Left pane lists every table with a count badge, fuzzy multi-term search box (autofocus), ordering normal -> view -> relation with pinned first, per-variant icon, active highlight, ellipsis for long names, states 'No tables found', 'Unsupported auth mode', 'Not connected'.
   - Native: src/components/TablesPane/index.tsx is client-free: search, count badge, ordering by kind, an icon per kind and the empty states come from its caller. The Explorer feeds it the engine's tables with an icon per model; the converted Designer will feed it the same way.
@@ -337,6 +337,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Second reader: A native, routed list exists (src/routes/runtime/$id/knowledge/tables.tsx -> TablesView): NavLink per table with model and mode, active highlight, count line, zero-table text, loading and error states. The classifier's 'No search' is only true of this list; models-tab.tsx has a searchable Select ('Search tables by name or model') on knowledge/models. Still missing: search in the list, ordering/grouping, icons, pin. Also the inherited 'view' variant has no table counterpart in the engine: DataLogicalModel (data.rs:97) has no view; a view is a query index of kind materialized_view (rrd-contract query.rs:389, operation query-index-ensure), listed natively only in storage-tab.tsx.
 - **Pin / unpin table.** Context menu 'Pin table' / 'Unpin table'; pinned tables sort to the top and show a pin icon; stored per connection (pinnedTables).
   - Native: TablesPane's Pin / Unpin, saved per project connection by the Explorer (toggleTablePin with the project's connection id).
+  - Gap: None.
+- **Open table designer drawer.** Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.
+  - Native: The Schema view's Design tables tab lists every table with Edit and Drop and opens the editor below the list. It is reached from the command palette's 'Design tables', the Explorer's 'Design table', and now the diagram: the selected table's 'Open in designer' (src/features/runtime/models/table-detail.tsx), 'Create table <name>' for a kind a relation names but no table declares, and 'Create a table' on an empty schema; each sets the route's tab=design and table=<name>, and a name no table has opens a new table with that name (designer-view.tsx).
+  - Gap: None. It is a section under the list rather than a drawer.
+- **Drawer header: variant, name copy, unsaved / invalid badges.** Header shows the table variant icon and '<Variant> table', the table name with a copy-to-clipboard button (check mark feedback), and a badge 'Unsaved changes' (blue) or 'Missing required fields' (pink) while edited.
+  - Native: src/features/runtime/designer/table-editor.tsx heads the editor with the table name, a 'Copy name' button, an edit-state badge ('Unsaved changes', 'Same as the engine', or 'Empty' for a new table, from draftChanged in program.ts) and a red badge counting the draft's problems.
   - Gap: None.
 - **Schema diagram: tables as nodes, relations as edges.** Diagram of every table as a node (types normal / relation / view), with an arrow edge from each incoming table to a relation table and from the relation table to each outgoing table; node draggable, not connectable or deletable; re-rendered when the schema or any option changes; hidden (opacity 0) while laying out, then fitted to view.
   - Native: src/features/runtime/models/schema-diagram.tsx draws every table rrd_schema returns as a node colored by model family, with an arrow from each `from` kind into a relation table, from the relation table to each `to` kind, and from an event table to each subject kind (src/features/runtime/models/schema-graph.ts schemaGraph, tested by scripts/test-schema-graph.mjs). It is the Schema view's default tab. Layout is GraphCanvas's ForceAtlas2, not ELK; nodes are not draggable.
@@ -354,8 +360,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Export diagram as PNG or SVG.** Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.
   - Native: Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).
   - Gap: UI: the PNG path runs only in a browser and was not rasterized here (no SVG rasterizer is installed in this environment). Engine: none.
+- **Empty-schema and disconnected states.** With no tables: an introduction panel ('Designer', explanatory text, sample DEFINE statements, 'Create table' and 'Learn more' buttons), the table list forced visible; inside the graph pane 'No tables defined' with a Create table button; when disconnected the diagram clears and create buttons disable. A 'Designer help' link button opens the project page.
+  - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.
+  - Gap: None.
 
-### Partial (16)
+### Partial (14)
 
 - **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
   - Native: src-tauri/src/rrd.rs rrd_schema (engine op data-schema-read) -> RrdSessionClient.schema(); read under ['rrd-schema', sessionKey] by the Explorer (src/features/explorer/hooks/useExplorerWorkspace.ts), the record inspector and editor (src/providers/Inspector/InspectorHost.tsx) and the Schema view (src/features/runtime/models/models-tab.tsx, 'Refresh schema').
@@ -365,12 +374,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Schema > Design tables > New table (src/features/runtime/designer/designer-view.tsx, table-editor.tsx) writes an rrflowQL TABLE statement (program.ts tableStatement) and sends it as one transaction program through the new native command rrd_query_program (src-tauri/src/rrd/client/program.rs, engine operation query-transaction-execute, POST /v1/query/transactions). Proven on a live RRD on 2026-12-08 (rrd-proof/table-designer).
   - Gap: The engine's TABLE statement takes 7 of the 15 models (document, relational, graph_node, key_value, reasoning_record, lifecycle_record, graph_relation). Event, vector, geo and view tables still need put_schema, and the designer does not author them. No view tables.
   - Second reader: put_schema is real (transaction.rs:23, lowered in rrd-engine engine/model/lower.rs:79) and rrd_change_preview takes it (src-tauri/src/rrd/client/transaction.rs:77, effect.rs PutSchema view), but the evidence overstates readiness. PutSchema replaces the WHOLE DataSchemaRegistry and requires revision>0, a non-empty migration text and the organisation block (validate_data_schema :265, validate_data_organisation :342). The only native schema read, rrd_schema, omits organisation and migration and truncates at 256 tables, so a create-table form built on it would drop domains/tags or tables. The View type is not put_schema at all: the engine equivalent is query-index-ensure kind materialized_view (operation_reference.rs:316-318), and src-tauri/src/main.rs registers no index-ensure command (only rrd_storage lists indexes).
-- **Open table designer drawer.** Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.
-  - Native: A 'Design tables' tab in the Schema view lists every table with Edit and Drop, and opens the editor below the list.
-  - Gap: UI: reachable from the Schema view's Design tables tab, the command palette's 'Design tables', and the Explorer's table menu 'Design table', which opens that table in the editor (route search table=<name>); not from the diagram.
 - **Save / Apply / Revert with change tracking.** Edits are held in a draft compared to the original by deep equality. 'Revert changes' restores the original and clears errors; 'Apply' saves and keeps the drawer open; 'Save' saves and closes. Buttons disable when unchanged or invalid and show a loading state while saving. The drawer cannot be closed (close button disabled, outside click ignored) while there are unsaved changes.
-  - Native: Check sends the program with CANCEL (the engine parses and canonicalises it, then aborts); Save sends it with COMMIT. A result is shown only for the statement it was sent for.
-  - Gap: CANCEL does not check live rows (live: a retype that COMMIT refused passed under CANCEL), so Check is a form check only. No Revert button and no guard against closing a changed draft.
+  - Native: Check sends the program with CANCEL (the engine parses and canonicalises it, then aborts); Save sends it with COMMIT and is disabled while an existing table's draft states the same TABLE statement as the engine's. Revert puts the table back as read (Clear empties a new one). Closing the editor, opening another table or starting a new one while the draft has unsaved changes asks 'Discard your changes to <name>?' first (designer-view.tsx). draftChanged compares TABLE statements, so reordering fields is not a change (scripts/test-table-designer.mjs).
+  - Gap: Engine: CANCEL does not check live rows (live: a retype that COMMIT refused passed under CANCEL), so Check is a form check only. Not guarded: leaving the Schema view or closing the window with a changed draft.
 - **Atomic multi-statement schema apply with per-statement errors.** All table, field, index and event changes for one table are applied in one transaction; each failed statement's message (prefix 'There was a problem with the database: ' stripped) is shown as a red alert at the top of the drawer and the drawer stays open; a thrown error shows a 'Failed to apply schema' notification. Applied statements are logged to the debug console. OVERWRITE is used when the server is >= 2.0.0.
   - Native: Engine: one put_schema mutation carries the whole DataSchemaRegistry and commits atomically (transaction.rs:23, :131). Native: RrdCommandError {message, retryable} from rrd_change_preview/commit.
   - Gap: UI: surface the preview/commit refusal in the editor. Regression risk: the engine returns one validation message for the whole registry, not one error per changed element, so the editor should validate locally (mirror validate_data_schema rules: schemaless tables cannot declare properties, strict record/relation/event tables need their specialised schema, unique properties must be declared) to point at the offending field. Engine: none for atomicity (it is stronger: one typed mutation).
@@ -399,9 +405,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Diagram navigation: zoom, fit, reset, tiny mode.** Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.
   - Native: GraphCanvas, which the Schema diagram uses, has zoom in, zoom out and reset buttons.
   - Gap: UI: no context menu, no re-layout action, and no compact rendering at low zoom. Engine: none.
-- **Empty-schema and disconnected states.** With no tables: an introduction panel ('Designer', explanatory text, sample DEFINE statements, 'Create table' and 'Learn more' buttons), the table list forced visible; inside the graph pane 'No tables defined' with a Create table button; when disconnected the diagram clears and create buttons disable. A 'Designer help' link button opens the project page.
-  - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that no schema is installed and that a schema is written with MUTATE $schema in an rrflowQL transaction.
-  - Gap: UI: no create-first-table action; it depends on the native table editor. Engine: none.
 - **Designer feature flag, sidebar entry and command palette entries.** The designer appears in the sidebar group with authentication/parameters/functions, is gated by feature flag designer_view, is one of the portal-mounted database views, and contributes 'Design table <name>' commands for every table plus 'Create new table' (mod+N).
   - Native: The Schema route (src/routes/runtime/$id/knowledge/models.tsx) is in the generated menu and opens on the diagram.
   - Gap: The command palette's Project group (src/providers/Commands/commands.tsx) has 'Design tables' (aliases New table, Create table, Drop table), which opens the Schema view on its Design tables tab through the route's tab search (src/routes/runtime/$id/knowledge/models.tsx). UI: no per-table 'Design table <name>' command. Engine: none.
@@ -414,14 +417,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
 
-### Engine has it, no native UI (8)
+### Engine has it, no native UI (7)
 
 - **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
   - Native: tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.
   - Gap: UI: collapsible, resizable list beside the schema diagram with the state remembered per project. Engine: none.
-- **Drawer header: variant, name copy, unsaved / invalid badges.** Header shows the table variant icon and '<Variant> table', the table name with a copy-to-clipboard button (check mark feedback), and a badge 'Unsaved changes' (blue) or 'Missing required fields' (pink) while edited.
-  - Native: tables-view.tsx TableDetail renders name + Model/Mode badges; no copy button, no edit state.
-  - Gap: UI: copy-name control and edit-state badges in the native editor. Engine: none.
 - **General: enforce schema (schemafull / schemaless).** Checkbox 'Enforce schema' switches the table between SCHEMAFULL and SCHEMALESS.
   - Native: Engine DataTableSchema.mode strict|schemaless (data.rs DataSchemaMode); shown read-only as 'Mode' badge in tables-view.tsx TableDetail.
   - Gap: UI: mode toggle in the native editor that also adds/removes the specialised record/relation/event schema, because the engine rejects a strict table without one and a schemaless table with one (transaction.rs:295-306). Engine: none.

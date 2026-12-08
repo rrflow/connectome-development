@@ -1211,10 +1211,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Open table designer drawer",
-			"status": "partial",
+			"status": "native",
 			"what": "Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.",
-			"native": "A 'Design tables' tab in the Schema view lists every table with Edit and Drop, and opens the editor below the list.",
-			"gap": "UI: reachable from the Schema view's Design tables tab, the command palette's 'Design tables', and the Explorer's table menu 'Design table', which opens that table in the editor (route search table=<name>); not from the diagram.",
+			"native": "The Schema view's Design tables tab lists every table with Edit and Drop and opens the editor below the list. It is reached from the command palette's 'Design tables', the Explorer's 'Design table', and now the diagram: the selected table's 'Open in designer' (src/features/runtime/models/table-detail.tsx), 'Create table <name>' for a kind a relation names but no table declares, and 'Create a table' on an empty schema; each sets the route's tab=design and table=<name>, and a name no table has opens a new table with that name (designer-view.tsx).",
+			"gap": "None. It is a section under the list rather than a drawer.",
 			"dependsOn": "Native schema diagram; put_schema write path",
 			"inheritedPaths": [
 				"src/providers/Designer/index.tsx",
@@ -1228,10 +1228,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Drawer header: variant, name copy, unsaved / invalid badges",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Header shows the table variant icon and '<Variant> table', the table name with a copy-to-clipboard button (check mark feedback), and a badge 'Unsaved changes' (blue) or 'Missing required fields' (pink) while edited.",
-			"native": "tables-view.tsx TableDetail renders name + Model/Mode badges; no copy button, no edit state.",
-			"gap": "UI: copy-name control and edit-state badges in the native editor. Engine: none.",
+			"native": "src/features/runtime/designer/table-editor.tsx heads the editor with the table name, a 'Copy name' button, an edit-state badge ('Unsaved changes', 'Same as the engine', or 'Empty' for a new table, from draftChanged in program.ts) and a red badge counting the draft's problems.",
+			"gap": "None.",
 			"dependsOn": "Native table-definition editor",
 			"inheritedPaths": ["src/providers/Designer/drawer.tsx"],
 			"skeptic": ""
@@ -1241,8 +1241,8 @@
 			"name": "Save / Apply / Revert with change tracking",
 			"status": "partial",
 			"what": "Edits are held in a draft compared to the original by deep equality. 'Revert changes' restores the original and clears errors; 'Apply' saves and keeps the drawer open; 'Save' saves and closes. Buttons disable when unchanged or invalid and show a loading state while saving. The drawer cannot be closed (close button disabled, outside click ignored) while there are unsaved changes.",
-			"native": "Check sends the program with CANCEL (the engine parses and canonicalises it, then aborts); Save sends it with COMMIT. A result is shown only for the statement it was sent for.",
-			"gap": "CANCEL does not check live rows (live: a retype that COMMIT refused passed under CANCEL), so Check is a form check only. No Revert button and no guard against closing a changed draft.",
+			"native": "Check sends the program with CANCEL (the engine parses and canonicalises it, then aborts); Save sends it with COMMIT and is disabled while an existing table's draft states the same TABLE statement as the engine's. Revert puts the table back as read (Clear empties a new one). Closing the editor, opening another table or starting a new one while the draft has unsaved changes asks 'Discard your changes to <name>?' first (designer-view.tsx). draftChanged compares TABLE statements, so reordering fields is not a change (scripts/test-table-designer.mjs).",
+			"gap": "Engine: CANCEL does not check live rows (live: a retype that COMMIT refused passed under CANCEL), so Check is a form check only. Not guarded: leaving the Schema view or closing the window with a changed draft.",
 			"dependsOn": "put_schema write path; change preview/commit UI",
 			"inheritedPaths": [
 				"src/providers/Designer/index.tsx",
@@ -1694,10 +1694,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Empty-schema and disconnected states",
-			"status": "partial",
+			"status": "native",
 			"what": "With no tables: an introduction panel ('Designer', explanatory text, sample DEFINE statements, 'Create table' and 'Learn more' buttons), the table list forced visible; inside the graph pane 'No tables defined' with a Create table button; when disconnected the diagram clears and create buttons disable. A 'Designer help' link button opens the project page.",
-			"native": "With no tables, src/features/runtime/models/schema-diagram.tsx says that no schema is installed and that a schema is written with MUTATE $schema in an rrflowQL transaction.",
-			"gap": "UI: no create-first-table action; it depends on the native table editor. Engine: none.",
+			"native": "With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.",
+			"gap": "None.",
 			"dependsOn": "Create-table flow",
 			"inheritedPaths": [
 				"src/features/designer/DesignerView/index.tsx",

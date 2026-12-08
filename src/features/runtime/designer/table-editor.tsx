@@ -1,8 +1,10 @@
 import {
 	Alert,
+	Badge,
 	Button,
 	Checkbox,
 	Code,
+	CopyButton,
 	Group,
 	List,
 	MultiSelect,
@@ -17,7 +19,9 @@ import { useMutation } from "@tanstack/react-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import {
+	draftChanged,
 	draftProblems,
+	emptyDraft,
 	FIELD_TYPES,
 	type FieldDraft,
 	type FieldType,
@@ -38,6 +42,7 @@ export interface TableEditorProps {
 	/** Every table name in the schema, for a relation's ends. */
 	tableNames: string[];
 	onChange: (draft: TableDraft) => void;
+	/** Asked to close; the designer confirms first when the draft holds unsaved changes. */
 	onClose: () => void;
 	onSaved: (result: RrdQueryProgramResult) => void;
 }
@@ -66,6 +71,7 @@ export function TableEditor({
 	const problems = draftProblems(draft, tableNames);
 	const statement = tableStatement(draft);
 	const checks = liveRowChecks(original, draft);
+	const changed = draftChanged(original, draft);
 	const check = useMutation({
 		mutationFn: (text: string) => client.queryProgram(programText([text], "CANCEL")),
 	});
@@ -87,8 +93,44 @@ export function TableEditor({
 	const checked = check.variables === statement;
 	const saved = save.variables === statement;
 
+	const revert = () => {
+		check.reset();
+		save.reset();
+		onChange(structuredClone(original ?? emptyDraft()));
+	};
+
 	return (
 		<Stack>
+			<Group gap="xs">
+				<Text fw={700}>{draft.name || "Unnamed table"}</Text>
+				{draft.name && (
+					<CopyButton value={draft.name}>
+						{({ copied, copy }) => (
+							<Button
+								size="compact-xs"
+								variant="subtle"
+								onClick={copy}
+							>
+								{copied ? "Copied" : "Copy name"}
+							</Button>
+						)}
+					</CopyButton>
+				)}
+				<Badge
+					variant="light"
+					color={changed ? "yellow" : "gray"}
+				>
+					{changed ? "Unsaved changes" : original ? "Same as the engine" : "Empty"}
+				</Badge>
+				{problems.length > 0 && (
+					<Badge
+						variant="light"
+						color="red"
+					>
+						{problems.length === 1 ? "1 problem" : `${problems.length} problems`}
+					</Badge>
+				)}
+			</Group>
 			<Group grow>
 				<TextInput
 					label="Table name"
@@ -274,6 +316,13 @@ export function TableEditor({
 					Close
 				</Button>
 				<Button
+					variant="default"
+					disabled={!changed || save.isPending}
+					onClick={revert}
+				>
+					{original ? "Revert" : "Clear"}
+				</Button>
+				<Button
 					variant="light"
 					disabled={blocked}
 					loading={check.isPending}
@@ -282,7 +331,7 @@ export function TableEditor({
 					Check
 				</Button>
 				<Button
-					disabled={blocked}
+					disabled={blocked || (original !== null && !changed)}
 					loading={save.isPending}
 					onClick={() => save.mutate(statement)}
 				>

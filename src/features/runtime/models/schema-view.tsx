@@ -22,6 +22,7 @@ export function SchemaView({
 	onOpenLens,
 	tab,
 	onTab,
+	onDesign,
 	table,
 }: {
 	client: RrdSessionClient;
@@ -29,6 +30,8 @@ export function SchemaView({
 	onOpenLens: (lens: RuntimeLens) => void;
 	tab: SchemaTab;
 	onTab: (tab: SchemaTab) => void;
+	/** Opens the designer on a table, or on a new table when none is named. */
+	onDesign: (table?: string) => void;
 	/** The table the designer or the import opens, from the route's `table` search. */
 	table?: string;
 }) {
@@ -49,6 +52,7 @@ export function SchemaView({
 				<SchemaDiagram
 					client={client}
 					sessionKey={sessionKey}
+					onDesign={onDesign}
 				/>
 			</Tabs.Panel>
 			<Tabs.Panel value="browse">

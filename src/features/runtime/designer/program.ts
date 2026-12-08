@@ -82,6 +82,15 @@ export function emptyDraft(): TableDraft {
 	};
 }
 
+/**
+ * Whether the editor holds something the engine does not: a table's draft
+ * against the table as read, a new table's against an empty draft. Two drafts
+ * that state the same `TABLE` statement are the same table.
+ */
+export function draftChanged(original: TableDraft | null, draft: TableDraft): boolean {
+	return tableStatement(draft) !== tableStatement(original ?? emptyDraft());
+}
+
 export function isRelation(draft: Pick<TableDraft, "model">): boolean {
 	return draft.model === RELATION_MODEL;
 }

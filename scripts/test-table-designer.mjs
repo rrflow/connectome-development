@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+	draftChanged,
 	draftFromTable,
 	draftProblems,
 	dropStatement,
@@ -202,4 +203,23 @@ test("the changes the engine checks against live rows are named", () => {
 	};
 	assert.deepEqual(liveRowChecks(before, unique), ["no two rows may share a body"]);
 	assert.deepEqual(liveRowChecks(null, before), []);
+});
+
+test("a draft is changed only when its statement differs from what the engine holds", () => {
+	const empty = emptyDraft();
+	assert.equal(draftChanged(null, empty), false);
+	assert.equal(draftChanged(null, { ...empty, name: "note" }), true);
+	const held = draftFromTable(note).draft;
+	assert.ok(held);
+	assert.equal(draftChanged(held, structuredClone(held)), false);
+	const reordered = { ...held, fields: [...held.fields] };
+	assert.equal(draftChanged(held, reordered), false);
+	const retyped = {
+		...held,
+		fields: held.fields.map((field, at) =>
+			at === 0 ? { ...field, required: !field.required } : field,
+		),
+	};
+	assert.equal(draftChanged(held, retyped), true);
+	assert.equal(draftChanged(held, { ...held, open: !held.open }), true);
 });

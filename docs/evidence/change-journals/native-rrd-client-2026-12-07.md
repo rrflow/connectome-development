@@ -740,3 +740,40 @@ number is read as unsigned), HAVING, subqueries, computed projections,
 function calls, a comment inside one query, LEFT JOIN.
 
 Ledger: not native 219 to 214 of 348.
+
+## Increment 16, 2026-12-08: the table designer keeps unsaved work and opens from the diagram
+
+Owning rows: Open table designer drawer, Drawer header, Save / Apply /
+Revert with change tracking, Empty-schema and disconnected states.
+
+Changed:
+
+- `src/features/runtime/designer/program.ts`: `draftChanged(original,
+  draft)` compares the `TABLE` statements the two drafts state, so a new
+  table is changed once it differs from an empty one and reordering fields is
+  not a change.
+- `table-editor.tsx`: a header with the table name, Copy name, an edit-state
+  badge (Unsaved changes, Same as the engine, Empty) and a problem count;
+  Revert (Clear for a new table); Save disabled while an existing table is
+  unchanged.
+- `designer-view.tsx`: closing the editor, opening another table or starting
+  a new one with unsaved changes asks "Discard your changes to <name>?"
+  first. A route `table` no table has opens a new table with that name.
+- `models/table-detail.tsx` (new, moved out of `schema-diagram.tsx`, which
+  went from 383 to 262 lines): "Open in designer" on a table, "Create table
+  <name>" on a kind a relation names but no table declares.
+- `schema-diagram.tsx`: the empty schema offers "Create a table"; its text
+  named `MUTATE $schema`, which the designer does not use, and now names the
+  `TABLE` statement. `schema-view.tsx` and the route pass `onDesign`, which
+  sets `tab=design` and `table=<name>`.
+- Tests: one added to `scripts/test-table-designer.mjs` (7 now).
+
+No engine call is new: the designer's `TABLE` program was proven live in
+increment 6. Not proven: the buttons and the discard dialog clicked in a
+browser (type-checked and built only; no browser is installed here, and
+installing Playwright's browsers waits on the owner's yes). Not guarded:
+leaving the Schema view or closing the window with a changed draft.
+
+Ledger: Open table designer, Drawer header and Empty-schema states to
+native; Save / Apply / Revert stays partial on the engine's CANCEL. Not
+native 214 to 211 of 348.

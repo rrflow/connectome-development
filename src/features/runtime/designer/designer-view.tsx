@@ -17,7 +17,14 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import { Section } from "~/shared/ui/Section";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { draftFromTable, dropStatement, emptyDraft, programText, type TableDraft } from "./program";
+import {
+	draftChanged,
+	draftFromTable,
+	dropStatement,
+	emptyDraft,
+	programText,
+	type TableDraft,
+} from "./program";
 import { TableEditor } from "./table-editor";
 
 interface Editing {
@@ -37,7 +44,10 @@ export function TableDesigner({
 }: {
 	client: RrdSessionClient;
 	sessionKey: string;
-	/** A table to open in the editor once the schema is read, when it can be edited. */
+	/**
+	 * A table to open in the editor once the schema is read, when it can be
+	 * edited; a name no table has opens a new table with that name.
+	 */
 	initial?: string;
 }) {
 	const queries = useQueryClient();
@@ -50,17 +60,34 @@ export function TableDesigner({
 	const [dropping, setDropping] = useState<string | null>(null);
 	const [confirm, setConfirm] = useState("");
 	const [last, setLast] = useState<RrdQueryProgramResult | null>(null);
+	/** What to do once the reader agrees to lose the open draft's changes. */
+	const [leaving, setLeaving] = useState<{ then: () => void } | null>(null);
+	const leave = (then: () => void) => {
+		if (editing && draftChanged(editing.original, editing.draft)) setLeaving({ then });
+		else then();
+	};
+	const open = (next: Editing | null) =>
+		leave(() => {
+			setLast(null);
+			setEditing(next);
+		});
 	const tables = useMemo(() => schema.data?.tables ?? [], [schema.data]);
 	const names = useMemo(() => tables.map((table) => table.name), [tables]);
 	const [opened, setOpened] = useState<string | undefined>();
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `open` reads the draft at the moment the route names a table.
 	useEffect(() => {
-		if (!initial || opened === initial) return;
+		if (!initial || opened === initial || !schema.data) return;
 		const table = tables.find((entry) => entry.name === initial);
-		const restated = table && draftFromTable(table);
-		if (!restated?.draft) return;
 		setOpened(initial);
-		setEditing({ original: restated.draft, draft: structuredClone(restated.draft) });
-	}, [initial, opened, tables]);
+		if (!table) {
+			open({ original: null, draft: { ...emptyDraft(), name: initial } });
+			return;
+		}
+		const restated = draftFromTable(table);
+		if (restated.draft) {
+			open({ original: restated.draft, draft: structuredClone(restated.draft) });
+		}
+	}, [initial, opened, tables, schema.data]);
 	const changed = (result: RrdQueryProgramResult) => {
 		setLast(result);
 		void queries.invalidateQueries({ queryKey: ["rrd-schema", sessionKey] });
@@ -85,12 +112,7 @@ export function TableDesigner({
 				title="Tables"
 				description="Each change is one rrflowQL program the engine commits or refuses whole. A table holding a setting rrflowQL cannot state is shown with the reason and is not offered for editing, because saving would drop that setting."
 				rightSection={
-					<Button
-						onClick={() => {
-							setLast(null);
-							setEditing({ original: null, draft: emptyDraft() });
-						}}
-					>
+					<Button onClick={() => open({ original: null, draft: emptyDraft() })}>
 						New table
 					</Button>
 				}
@@ -126,13 +148,13 @@ export function TableDesigner({
 												<Button
 													size="xs"
 													variant="light"
-													onClick={() => {
-														setLast(null);
-														setEditing({
+													onClick={() =>
+														restated.draft &&
+														open({
 															original: restated.draft,
 															draft: structuredClone(restated.draft),
-														});
-													}}
+														})
+													}
 												>
 													Edit
 												</Button>
@@ -169,7 +191,7 @@ export function TableDesigner({
 						draft={editing.draft}
 						tableNames={names}
 						onChange={(draft) => setEditing({ ...editing, draft })}
-						onClose={() => setEditing(null)}
+						onClose={() => leave(() => setEditing(null))}
 						onSaved={(result) => {
 							setEditing(null);
 							changed(result);
@@ -177,6 +199,36 @@ export function TableDesigner({
 					/>
 				</Section>
 			)}
+			<Modal
+				opened={leaving !== null}
+				onClose={() => setLeaving(null)}
+				title={`Discard your changes to ${editing?.draft.name || "the new table"}?`}
+			>
+				<Stack>
+					<Text size="sm">
+						The draft has changes that were not saved. Nothing has been sent to the
+						engine.
+					</Text>
+					<Group justify="flex-end">
+						<Button
+							variant="default"
+							onClick={() => setLeaving(null)}
+						>
+							Keep editing
+						</Button>
+						<Button
+							color="red"
+							onClick={() => {
+								const then = leaving?.then;
+								setLeaving(null);
+								then?.();
+							}}
+						>
+							Discard changes
+						</Button>
+					</Group>
+				</Stack>
+			</Modal>
 			<Modal
 				opened={dropping !== null}
 				onClose={() => {
