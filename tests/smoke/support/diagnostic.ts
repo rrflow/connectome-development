@@ -75,13 +75,13 @@ export async function createDiagnosticProfiles(page: Page) {
 
 	await page.goto("/connections/create", { waitUntil: "domcontentloaded" });
 	await page.getByPlaceholder("Connection name").fill("Diagnostic Profile A");
-	await page.getByLabel("RRD HTTP host").fill("localhost:9477");
+	await page.getByLabel("RRD host").fill("localhost:9477");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
 	await expect(page.getByText("diagnostic-profile-a", { exact: true })).toBeVisible();
 	const profileA = new URL(page.url()).pathname;
 	await page.goto("/connections/create");
 	await page.getByPlaceholder("Connection name").fill("Diagnostic Profile B");
-	await page.getByLabel("RRD HTTP host").fill("localhost:9478");
+	await page.getByLabel("RRD host").fill("localhost:9478");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
 	await expect(page.getByText("diagnostic-profile-b", { exact: true })).toBeVisible();
 	const profileB = new URL(page.url()).pathname;
