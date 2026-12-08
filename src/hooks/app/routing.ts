@@ -1,9 +1,5 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { adapter } from "~/adapter";
-import { MiniAdapter } from "~/adapter/mini";
-import { SANDBOX } from "~/shared/config/constants";
-import type { ViewPage } from "~/shared/types";
 import { getConnectionById } from "~/shared/util/connection/connection";
 import { IntentEvent } from "~/shared/util/platform/global-events";
 import { consumeIntent, type IntentPayload, type IntentType } from "~/shared/util/platform/intents";
@@ -70,39 +66,12 @@ export function useRouteMatcher(match: string[]) {
 }
 
 /**
- * Returns the active connection and view
- */
-export function useConnectionAndView() {
-	const [match, params] = useAbsoluteRoute("/c/:connection/:view");
-
-	// The embedded runner works on the sandbox; it has no inherited view.
-	if (adapter instanceof MiniAdapter) {
-		return [SANDBOX, null] as const;
-	}
-
-	if (!match) {
-		return [null, null] as const;
-	}
-
-	const connection = getConnectionById(params.connection);
-	if (
-		connection?.target === "control-plane" ||
-		connection?.target === "diagnostics" ||
-		connection?.target === "runtime"
-	) {
-		return [null, null] as const;
-	}
-
-	return [params.connection, params.view as ViewPage] as const;
-}
-
-/**
  * Returns a function used to navigate to a specific connection and optional view
  */
 export function useConnectionNavigator() {
 	const [, navigate] = useAbsoluteLocation();
 
-	return useStable((connection: string, view?: ViewPage) => {
+	return useStable((connection: string) => {
 		const info = getConnectionById(connection);
 
 		if (info) {
@@ -118,8 +87,6 @@ export function useConnectionNavigator() {
 				navigate(`/runtime/${info.id}`);
 				return;
 			}
-
-			navigate(`/c/${info.id}/${view ?? "designer"}`);
 		}
 	});
 }
@@ -148,23 +115,4 @@ export function useSearchParams() {
 	const search = useRouterState({ select: (state) => state.location.searchStr });
 
 	return useMemo(() => Object.fromEntries(new URLSearchParams(search)), [search]);
-}
-
-/**
- * Accepts a function to invoke when the specified view
- * is activated.
- *
- * @param view The view to listen for
- * @param callback The function to invoke
- */
-export function useViewFocus(view: ViewPage, callback: () => void, deps: any[] = []) {
-	const [, activeView] = useConnectionAndView();
-	const stable = useStable(callback);
-
-	// NOTE - should this be useLayoutEffect?
-	useEffect(() => {
-		if (activeView === view) {
-			stable();
-		}
-	}, [activeView, view, ...deps]);
 }

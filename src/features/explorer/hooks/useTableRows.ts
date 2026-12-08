@@ -1,6 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { RrdQueryView } from "~/rrflow/client/query-views";
-import { type RowPage, tableCountQuery, tablePageQuery } from "../services/row-query";
+import {
+	type RowPage,
+	readCount,
+	tableCountQuery,
+	tablePageQuery,
+} from "~/rrflow/client/row-query";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 export interface TableRows {
@@ -44,8 +49,8 @@ export function useTableRows(
 			const counted = await client.query(
 				tableCountQuery(source, table, filter, { validAt, knownAt: "HEAD" }),
 			);
-			const count = counted.rows[0]?.typed.count;
-			const total = count?.type === "unsigned" ? Number(count.value) : 0;
+			const total = readCount(counted);
+			if (total === undefined) throw new Error(`The engine returned no count for ${table}`);
 			const view = await client.query(
 				tablePageQuery(source, table, filter, page, {
 					validAt,

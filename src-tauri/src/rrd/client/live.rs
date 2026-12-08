@@ -512,6 +512,14 @@ impl NativeRrdClient {
     }
 }
 
+/// Whether the session was renewed or replaced since this connection was
+/// attached. A refresh holds the lease's write lock until it publishes the new
+/// bearer, so once the lease is readable a changed generation is final.
+async fn refreshed_meanwhile(client: &NativeRrdClient, bearer: &mut watch::Receiver<u64>) -> bool {
+    drop(client.lease.read().await);
+    bearer.has_changed().unwrap_or(false)
+}
+
 /// One live subscription's task: attach, deliver, and reattach until it is
 /// stopped, nobody listens, or it cannot continue.
 async fn run(
@@ -570,6 +578,16 @@ async fn run(
             }
             Exit::LeaseChanged => requested = LiveAttachment::Renewed,
             Exit::Refused(error) => {
+                // Renewal revokes the old bearer and replacement closes the
+                // old session on the engine before this client publishes the
+                // new lease, so the engine can refuse the subscription on the
+                // old connection first. That refusal is the refresh, not the
+                // subscription's end: it continues on the new lease, and a
+                // real refusal comes back there and ends it.
+                if refreshed_meanwhile(&client, &mut bearer).await {
+                    requested = LiveAttachment::Renewed;
+                    continue;
+                }
                 client.detach(&durable).await;
                 break Some(LiveEventView::Ended {
                     message: Some(error.message),
@@ -577,12 +595,9 @@ async fn run(
                 });
             }
             Exit::Lost(error) => {
-                // The engine rotates the bearer before this client publishes
-                // the new one, so the old socket can close first. The rotation
-                // holds the lease's write lock; once it is readable, a changed
-                // generation names the real cause.
-                drop(client.lease.read().await);
-                if bearer.has_changed().unwrap_or(false) {
+                // The same refresh can close the old socket before the new
+                // lease is published.
+                if refreshed_meanwhile(&client, &mut bearer).await {
                     requested = LiveAttachment::Renewed;
                     continue;
                 }

@@ -4,6 +4,8 @@ import type { ConfigurationCommand, ConfigurationReply } from "~/rrflow/configur
 import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
+import type { RrdSchemaView } from "./client/schema-views";
+import { callLog } from "./connection/call-log.ts";
 import type { TransactionMutation, VectorQuantizationMethod } from "./model";
 
 /*
@@ -156,36 +158,22 @@ export interface RrdConnectionView {
 	service: RrdServiceView;
 }
 
-/** One request a reader can send, as the engine's catalogue and contract describe it. */
-export interface RrdDocumentedCall {
-	/** Which article shows it. */
-	topic: string;
-	operation: string;
-	method: string;
-	/** The catalogue's path template; `{transaction}` comes from the answer to the begin request. */
-	path: string;
-	authentication: "public" | "api_key" | "session_bearer";
-	mutation: boolean;
-	/** The whole request body. */
-	envelope: {
-		context: { idempotency_key?: string; deadline_unix_ms?: number };
-		payload: unknown;
-		[field: string]: unknown;
-	};
-}
+export type { RrdSchemaCategory, RrdSchemaDomain, RrdSchemaView } from "./client/schema-views";
 
-export interface RrdSchemaView {
-	known_at_cursor: number;
-	read_manifest_sha256: string;
-	schema_revision: number | null;
-	truncated: boolean;
-	tables: {
-		name: string;
-		model: string;
-		mode: string;
-		properties: Record<string, unknown>;
-		additional_properties: boolean;
-	}[];
+/** The engine's `QueryTransactionResult` for one transaction program. */
+export interface RrdQueryProgramResult {
+	canonical_program: string;
+	transaction_id: string;
+	read_cursor: number;
+	state: "open" | "committed" | "aborted" | "expired";
+	mutation_count: number;
+	commit?: {
+		operation_sha256: string;
+		mutation_count: number;
+		first_runtime_cursor?: number;
+		last_runtime_cursor?: number;
+		idempotent_replay: boolean;
+	};
 }
 
 export interface RrdTableView {
@@ -1094,20 +1082,37 @@ export function queryRefusal(error: unknown): RrdQueryError | null {
 	return error instanceof RrdCommandError ? error.query : null;
 }
 
-/** Invokes a native RRD command, turning its error into an `Error`. */
-async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
+/** A native command's failure as an `Error`. */
+function commandError(error: unknown): Error {
+	if (typeof error === "object" && error !== null && "message" in error) {
+		const retryable = "retryable" in error && error.retryable === true;
+		const query =
+			"query" in error && typeof error.query === "object" && error.query !== null
+				? (error.query as RrdQueryError)
+				: null;
+		return new RrdCommandError(String(error.message), retryable, query);
+	}
+	return error instanceof Error ? error : new Error(String(error));
+}
+
+/**
+ * Invokes a native RRD command, turning its error into an `Error`, and records
+ * the call in this window's call log when the person has turned it on.
+ */
+export async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
+	const startedAt = Date.now();
+	const clock = performance.now();
 	try {
-		return await invoke<T>(command, args);
+		const answer = await invoke<T>(command, args);
+		callLog.record(command, startedAt, performance.now() - clock, null);
+		return answer;
 	} catch (error) {
-		if (typeof error === "object" && error !== null && "message" in error) {
-			const retryable = "retryable" in error && error.retryable === true;
-			const query =
-				"query" in error && typeof error.query === "object" && error.query !== null
-					? (error.query as RrdQueryError)
-					: null;
-			throw new RrdCommandError(String(error.message), retryable, query);
-		}
-		throw error instanceof Error ? error : new Error(String(error));
+		const failure = commandError(error);
+		callLog.record(command, startedAt, performance.now() - clock, {
+			message: failure.message,
+			retryable: isRetryable(failure),
+		});
+		throw failure;
 	}
 }
 
@@ -1211,15 +1216,6 @@ export class RrdSessionClient {
 		return this.call<RrdSchemaView>("rrd_schema");
 	}
 
-	/**
-	 * The requests the Documentation view shows for `table`, built by the
-	 * native layer from the engine contract's own types.
-	 */
-	async documentation(table: string): Promise<RrdDocumentedCall[]> {
-		this.requireNative();
-		return this.call<RrdDocumentedCall[]>("rrd_documentation", { request: { table } });
-	}
-
 	async database(): Promise<RrdDatabaseView> {
 		this.requireNative();
 		return this.call<RrdDatabaseView>("rrd_database");
@@ -1244,6 +1240,22 @@ export class RrdSessionClient {
 	async query(query: string, parameters: QueryParameters = {}): Promise<RrdQueryView> {
 		this.requireNative();
 		return this.call<RrdQueryView>("rrd_query", { request: { query, parameters } });
+	}
+
+	/**
+	 * Runs one rrflowQL transaction program (`TABLE`, `DROP TABLE`,
+	 * `MUTATE $name`), which commits or cancels in this one call. A pending
+	 * previewed change is discarded first: both use the session's one
+	 * transaction.
+	 */
+	async queryProgram(
+		program: string,
+		mutationBindings: Record<string, TransactionMutation> = {},
+	): Promise<RrdQueryProgramResult> {
+		this.requireNative();
+		return this.call<RrdQueryProgramResult>("rrd_query_program", {
+			request: { program, mutation_bindings: mutationBindings },
+		});
 	}
 
 	async knowledgeTrees(expectedInstance: string): Promise<RrdKnowledgeTreeCatalogueView> {

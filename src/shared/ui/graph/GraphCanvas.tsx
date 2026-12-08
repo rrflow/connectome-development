@@ -11,9 +11,6 @@ import {
 	useMantineTheme,
 } from "@mantine/core";
 import { createEdgeCurveProgram } from "@sigma/edge-curve";
-import Graph from "graphology";
-import { circular } from "graphology-layout";
-import forceAtlas2, { inferSettings } from "graphology-layout-forceatlas2";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Sigma from "sigma";
 import type { EdgeDisplayData, NodeDisplayData } from "sigma/types";
@@ -31,26 +28,19 @@ import {
 	iconMinimize,
 } from "~/shared/assets/icons";
 import { bringIntoView } from "./camera";
+import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import type { ColorGroup } from "./groups";
 import { coverage, createLabelLayer } from "./labels";
 import {
 	type EdgeAttributes,
 	type LayoutGraph,
+	layoutGraph,
 	type NodeAttributes,
-	nodeSize,
 	reconcileGraph,
 } from "./live-layout";
+import { SnapshotMenu } from "./SnapshotMenu";
+import { graphSvg, type Snapshot } from "./snapshot";
 
-/** Iterations of ForceAtlas2 applied before the first frame; the graph is static afterwards. */
-const LAYOUT_ITERATIONS = 300;
-/** Barnes-Hut approximation pays off once the graph is this large. */
-const BARNES_HUT_THRESHOLD = 500;
-/**
- * LinLog attraction with strong gravity keeps clusters visibly apart and
- * unlinked records near the middle. On RRFlow's own 271-document engram it
- * removed every overlapping node (300 before) and doubled the median gap.
- */
-const LAYOUT_SETTINGS = { linLogMode: true, strongGravityMode: true, gravity: 1 } as const;
 /** Longest label drawn on the canvas; the hover card shows the full text. */
 const MAX_CANVAS_LABEL = 40;
 /** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
@@ -79,37 +69,11 @@ export interface CanvasEdge {
 
 const EMPTY: ReadonlySet<string> = new Set();
 
-interface Focus {
-	hovered: string;
-	selected: string | null;
-	highlighted: ReadonlySet<string>;
-	changed: ReadonlySet<string>;
-	dimUnselected: boolean;
-	activeGroup: string | null;
-	groupOf: ReadonlyMap<string, string>;
-	colors: ReadonlyMap<string, string>;
-	/** Nodes the focus keeps lit; `null` lights every node. */
-	lit: ReadonlySet<string> | null;
-}
-
-/** Hovering lights a neighbourhood; otherwise highlights, then the selection. */
-function litNodes(layout: Graph<NodeAttributes, EdgeAttributes>, focus: Focus) {
-	if (focus.hovered && layout.hasNode(focus.hovered)) {
-		return new Set([focus.hovered, ...layout.neighbors(focus.hovered)]);
-	}
-	if (focus.highlighted.size > 0) {
-		return new Set([...focus.highlighted, ...(focus.selected ? [focus.selected] : [])]);
-	}
-	if (focus.dimUnselected && focus.selected && layout.hasNode(focus.selected)) {
-		return new Set([focus.selected, ...layout.neighbors(focus.selected)]);
-	}
-	return null;
-}
-
 export interface GraphCanvasProps extends BoxProps {
 	nodes: CanvasNode[];
 	edges: CanvasEdge[];
-	directed: boolean;
+	/** Arrows on edges; undirected when left out. */
+	directed?: boolean;
 	/** Node id to color group id. */
 	groupOf: ReadonlyMap<string, string>;
 	groups: ColorGroup[];
@@ -138,6 +102,10 @@ export interface GraphCanvasProps extends BoxProps {
 	hint: string;
 	/** Curved edges keep the two directions between two nodes apart. */
 	curved?: boolean;
+	/** What hovering a node lights; its direct links when left out. */
+	hoverFocus?: HoverFocus;
+	/** Title of a saved picture and the start of its file name, such as "Schema". */
+	snapshotName?: string;
 }
 
 function canvasLabel(label: string): string {
@@ -146,13 +114,13 @@ function canvasLabel(label: string): string {
 
 /**
  * A ForceAtlas2 layout of nodes and edges drawn with sigma. Node size follows
- * degree; color follows the caller's grouping. Hovering a node lights its
- * neighbourhood and shows a card; clicking selects it.
+ * degree; color follows the caller's grouping. Hovering a node lights what
+ * `hoverFocus` names and shows a card; clicking selects it.
  */
 export function GraphCanvas({
 	nodes,
 	edges,
-	directed,
+	directed = false,
 	groupOf,
 	groups,
 	legendTitle,
@@ -161,6 +129,8 @@ export function GraphCanvas({
 	changed,
 	layoutKey,
 	curved = false,
+	hoverFocus = "neighbours",
+	snapshotName = "Graph",
 	dimUnselected,
 	onSelect,
 	renderHover,
@@ -194,6 +164,7 @@ export function GraphCanvas({
 
 	const focusRef = useRef<Focus>({
 		hovered: "",
+		hoverFocus,
 		selected,
 		highlighted: highlighted ?? EMPTY,
 		changed: changed ?? EMPTY,
@@ -215,43 +186,7 @@ export function GraphCanvas({
 		) {
 			return previous.model;
 		}
-		const model = new Graph<NodeAttributes, EdgeAttributes>({
-			multi: true,
-			type: directed ? "directed" : "undirected",
-			allowSelfLoops: true,
-		});
-		for (const node of nodes) {
-			model.addNode(node.id, {
-				label: canvasLabel(node.label),
-				x: 0,
-				y: 0,
-				size: 3,
-				color: "",
-			});
-		}
-		for (const edge of edges) {
-			if (model.hasNode(edge.from) && model.hasNode(edge.to)) {
-				model.addEdgeWithKey(edge.id, edge.from, edge.to, {
-					weight: edge.weight ?? 1,
-					size: 1,
-				});
-			}
-		}
-		model.forEachNode((node) => {
-			model.setNodeAttribute(node, "size", nodeSize(model.degree(node)));
-		});
-		if (model.order > 0) {
-			circular.assign(model);
-			forceAtlas2.assign(model, {
-				iterations: LAYOUT_ITERATIONS,
-				settings: {
-					...inferSettings(model),
-					...LAYOUT_SETTINGS,
-					barnesHutOptimize: model.order > BARNES_HUT_THRESHOLD,
-					edgeWeightInfluence: 1,
-				},
-			});
-		}
+		const model = layoutGraph(nodes, edges, directed, canvasLabel);
 		drawing.current = layoutKey === undefined ? null : { key: layoutKey, directed, model };
 		return model;
 	}, [nodes, edges, directed, layoutKey]);
@@ -270,6 +205,41 @@ export function GraphCanvas({
 	const edgeColor = isLight ? theme.colors.obsidian[2] : theme.colors.obsidian[6];
 	const labelColor = isLight ? theme.colors.obsidian[9] : theme.colors.obsidian[0];
 
+	/** The whole graph as drawn by the layout, every node and edge, in the legend's colors. */
+	const takeSnapshot = useStable((): Snapshot => {
+		const fallback = theme.colors.obsidian[4];
+		const snapshotNodes = layout.mapNodes((node, attributes) => {
+			const group = groupOf.get(node);
+			return {
+				id: node,
+				label: attributes.label,
+				x: attributes.x,
+				y: attributes.y,
+				size: attributes.size,
+				color: (group && colors.get(group)) || fallback,
+			};
+		});
+		return graphSvg({
+			nodes: snapshotNodes,
+			edges: layout.mapEdges((_, __, from, to) => ({ from, to })),
+			directed,
+			curved,
+			title: `${snapshotName}: ${layout.order} nodes, ${layout.size} edges`,
+			legend: legend.map((group) => ({
+				label: group.label,
+				color: colors.get(group.id) ?? fallback,
+				count: group.drawn,
+			})),
+			colors: {
+				background: isLight ? theme.white : theme.colors.obsidian[9],
+				edge: edgeColor,
+				label: labelColor,
+				muted: isLight ? theme.colors.obsidian[6] : theme.colors.obsidian[2],
+			},
+			font: theme.fontFamily ?? "sans-serif",
+		});
+	});
+
 	// Selection, highlights, grouping, and legend focus repaint without relayout;
 	// a new selection is brought into view.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a live update keeps `layout` and changes it in place, so `nodes` and `edges` signal that the lit set must be recomputed.
@@ -286,7 +256,8 @@ export function GraphCanvas({
 		focus.activeGroup = activeGroup;
 		focus.groupOf = groupOf;
 		focus.colors = colors;
-		focus.lit = litNodes(layout, focus);
+		focus.hoverFocus = hoverFocus;
+		focus.lit = litNodes(layout, focus, directed);
 		const instance = sigmaRef.current;
 		if (!instance) return;
 		instance.refresh({ skipIndexation: true });
@@ -302,12 +273,14 @@ export function GraphCanvas({
 		activeGroup,
 		groupOf,
 		colors,
+		hoverFocus,
+		directed,
 	]);
 
 	useEffect(() => {
 		if (!ref.current) return;
 		const dimmed = () => (getIsLight() ? theme.colors.obsidian[1] : theme.colors.obsidian[7]);
-		focusRef.current.lit = litNodes(layout, focusRef.current);
+		focusRef.current.lit = litNodes(layout, focusRef.current, directed);
 		// Highlighted records first, then the most linked; node size follows degree.
 		const labels = createLabelLayer(
 			(node) =>
@@ -377,10 +350,8 @@ export function GraphCanvas({
 					!focus.activeGroup || ends.every((group) => group === focus.activeGroup);
 				if (!inGroup) {
 					display.hidden = true;
-				} else if (focus.hovered) {
-					display.hidden = from !== focus.hovered && to !== focus.hovered;
-				} else if (focus.lit) {
-					display.hidden = !(focus.lit.has(from) && focus.lit.has(to));
+				} else {
+					display.hidden = !edgeShown(focus, from, to);
 				}
 				return display;
 			},
@@ -390,7 +361,7 @@ export function GraphCanvas({
 		// sigma drew its first frame while it was constructed, before these handlers existed.
 		labels.endFrame();
 		const repaint = () => {
-			focusRef.current.lit = litNodes(layout, focusRef.current);
+			focusRef.current.lit = litNodes(layout, focusRef.current, directed);
 			instance.refresh({ skipIndexation: true });
 		};
 
@@ -505,6 +476,10 @@ export function GraphCanvas({
 				>
 					<Icon path={iconFullscreen} />
 				</ActionButton>
+				<SnapshotMenu
+					name={snapshotName}
+					take={takeSnapshot}
+				/>
 				<ActionButton
 					label={expanded ? "Shrink (Esc)" : "Expand"}
 					variant="subtle"

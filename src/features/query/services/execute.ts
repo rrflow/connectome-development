@@ -16,6 +16,7 @@ import { newId, showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import type { QueryWorkspace } from "../hooks/useQueryWorkspace";
 import { type QueryRun, useQueryResults } from "../state/results";
+import { programBindings } from "./program";
 
 /**
  * The queries to run: the selection when running selections is on and one is
@@ -57,14 +58,45 @@ function refused(query: ScriptQuery, error: unknown): QueryRun["refusal"] {
 	};
 }
 
-/** Runs each query once, in order; a refused one does not stop the rest. */
+/**
+ * Runs a transaction program once: it commits or cancels in this one request.
+ * Its `MUTATE $name` bindings come from the Variables JSON.
+ */
+async function runProgram(
+	client: RrdSessionClient,
+	query: ScriptQuery,
+	variables: string,
+): Promise<QueryRun> {
+	const started = performance.now();
+	const run = { query: query.text, from: query.from, result: null };
+	const bindings = programBindings(query.text, variables);
+	if (!bindings.ok) {
+		return { ...run, roundTripMs: 0, refusal: { reason: bindings.error, offset: null } };
+	}
+	try {
+		const program = await client.queryProgram(query.text, bindings.bindings);
+		return { ...run, roundTripMs: performance.now() - started, program, refusal: null };
+	} catch (error) {
+		return { ...run, roundTripMs: performance.now() - started, refusal: refused(query, error) };
+	}
+}
+
+/**
+ * Runs each query once, in order; a refused one does not stop the rest. A
+ * transaction program is sent whole, as one request.
+ */
 export async function runQueries(
 	client: RrdSessionClient,
 	queries: ScriptQuery[],
 	parameters: QueryParameters,
+	variables = "",
 ): Promise<QueryRun[]> {
 	const runs: QueryRun[] = [];
 	for (const query of queries) {
+		if (query.program) {
+			runs.push(await runProgram(client, query, variables));
+			continue;
+		}
 		const started = performance.now();
 		try {
 			const result = await client.query(query.text, parametersFor(query.text, parameters));
@@ -108,6 +140,19 @@ async function followQueries(
 	const handles: string[] = [];
 	startLive(tab, []);
 	for (const [index, query] of queries.entries()) {
+		if (query.program) {
+			runs.push({
+				query: query.text,
+				from: query.from,
+				roundTripMs: 0,
+				result: null,
+				refusal: {
+					reason: "A transaction program runs once and cannot be followed: run it outside Live mode.",
+					offset: null,
+				},
+			});
+			continue;
+		}
 		const started = performance.now();
 		let handle = "";
 		const onEvent = (event: RrdLiveEventView) => {
@@ -200,8 +245,12 @@ export async function executeTab(
 		const runs =
 			tab.resultMode === "live"
 				? await followQueries(client, tab.id, queries, parsed.parameters)
-				: await runQueries(client, queries, parsed.parameters);
+				: await runQueries(client, queries, parsed.parameters, tab.variables);
 		setRuns(tab.id, runs);
+		// A committed program can change the schema the editor completes from.
+		if (runs.some((run) => run.program?.state === "committed")) {
+			await workspace.onProgramCommitted?.();
+		}
 
 		const script = editor.state.doc.toString();
 		const located = runs.find((run) => run.refusal?.offset != null)?.refusal;

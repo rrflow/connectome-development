@@ -21,7 +21,7 @@
 		"preview": "vite preview",
 		"test:smoke": "playwright test",
 		"check:types": "tsc --noEmit",
-		"check": "tsc --noEmit && biome check . && node scripts/check-retired-identities.mjs && node scripts/check-rrflow-isolation.mjs && node scripts/check-architecture.mjs && node --experimental-strip-types scripts/check-one-engine.mjs && node scripts/check-file-size.mjs && node --test scripts/test-file-size.mjs && node --experimental-strip-types --test tests/config-write-queue.test.mjs && node scripts/check-menu.mjs && node --experimental-strip-types scripts/check-api-examples.mjs && node --experimental-strip-types scripts/check-value-model.mjs && node --experimental-strip-types scripts/check-rrflowql.mjs && node --experimental-strip-types scripts/check-workbench-dataset.mjs && node --experimental-strip-types scripts/check-workbench-event-actions.mjs && node --experimental-strip-types scripts/check-workbench-state.mjs && node --experimental-strip-types scripts/test-template-interchange.mjs && node --experimental-strip-types scripts/check-file-write.mjs && node --experimental-strip-types scripts/check-view-registry.mjs && node --experimental-strip-types --test scripts/test-knowledge-trees.mjs && node --experimental-strip-types --test scripts/test-query-presentation.mjs && node --experimental-strip-types scripts/check-rrflowql-language.mjs && node --experimental-strip-types scripts/check-worker-disclosure.mjs && node --experimental-strip-types scripts/check-inventory-neighborhood.mjs && node --experimental-strip-types scripts/check-live-layout.mjs && node --experimental-strip-types scripts/check-graph-drill.mjs && node --experimental-strip-types scripts/check-installation-facts.mjs && node scripts/check-guides.mjs && node --experimental-strip-types scripts/check-project-manager.mjs && node --experimental-strip-types scripts/check-visibility.mjs && node --test scripts/test-dependency-authority.mjs && node scripts/check-dependency-authority.mjs && node --experimental-strip-types --test scripts/test-query-parameters.mjs && node --experimental-strip-types --test scripts/test-rrflowql-script.mjs && node --experimental-strip-types --test scripts/test-query-view.mjs && node --experimental-strip-types --test scripts/test-explorer.mjs && node --experimental-strip-types --test scripts/test-documentation.mjs && node --experimental-strip-types --test scripts/test-code-block-languages.mjs && node --experimental-strip-types --test scripts/test-workbench-source-url.mjs && node --test scripts/test-native-client-requirement.mjs && node scripts/check-native-client-requirement.mjs && node --test scripts/test-icon.mjs && node scripts/version.mjs --check",
+		"check": "tsc --noEmit && biome check . && node scripts/check-retired-identities.mjs && node scripts/check-rrflow-isolation.mjs && node scripts/check-architecture.mjs && node --experimental-strip-types scripts/check-one-engine.mjs && node scripts/check-file-size.mjs && node --test scripts/test-file-size.mjs && node --experimental-strip-types --test tests/config-write-queue.test.mjs && node scripts/check-menu.mjs && node --experimental-strip-types scripts/check-api-examples.mjs && node --experimental-strip-types scripts/check-value-model.mjs && node --experimental-strip-types scripts/check-rrflowql.mjs && node --experimental-strip-types scripts/check-workbench-dataset.mjs && node --experimental-strip-types scripts/check-workbench-event-actions.mjs && node --experimental-strip-types scripts/check-workbench-state.mjs && node --experimental-strip-types scripts/test-template-interchange.mjs && node --experimental-strip-types scripts/check-file-write.mjs && node --experimental-strip-types scripts/check-view-registry.mjs && node --experimental-strip-types --test scripts/test-knowledge-trees.mjs && node --experimental-strip-types --test scripts/test-query-presentation.mjs && node --experimental-strip-types scripts/check-rrflowql-language.mjs && node --experimental-strip-types scripts/check-worker-disclosure.mjs && node --experimental-strip-types scripts/check-inventory-neighborhood.mjs && node --experimental-strip-types scripts/check-live-layout.mjs && node --experimental-strip-types scripts/check-graph-drill.mjs && node --experimental-strip-types scripts/check-installation-facts.mjs && node scripts/check-guides.mjs && node --experimental-strip-types scripts/check-project-manager.mjs && node --experimental-strip-types scripts/check-visibility.mjs && node --test scripts/test-dependency-authority.mjs && node scripts/check-dependency-authority.mjs && node --experimental-strip-types --test scripts/test-query-parameters.mjs && node --experimental-strip-types --test scripts/test-rrflowql-script.mjs && node --experimental-strip-types --test scripts/test-query-view.mjs && node --experimental-strip-types --test scripts/test-explorer.mjs && node --experimental-strip-types --test scripts/test-documentation.mjs && node --experimental-strip-types --test scripts/test-database-dump.mjs && node --experimental-strip-types --test scripts/test-runtime-profile.mjs && node --experimental-strip-types --test scripts/test-graph-snapshot.mjs && node --experimental-strip-types --test scripts/test-graph-focus.mjs && node --experimental-strip-types --test scripts/test-palette-tables.mjs && node --experimental-strip-types --test scripts/test-reconnect.mjs && node --experimental-strip-types --test scripts/test-engine-drift.mjs && node --experimental-strip-types --test scripts/test-call-log.mjs && node --experimental-transform-types --no-warnings --test scripts/test-call-recording.mjs && node --experimental-strip-types --test scripts/test-record-contents.mjs && node --experimental-strip-types --test scripts/test-templates.mjs && node --experimental-strip-types --test scripts/test-query-indexes.mjs && node --experimental-strip-types --test scripts/test-schema-graph.mjs && node --experimental-strip-types --test scripts/test-import-plan.mjs && node --experimental-strip-types --test scripts/test-table-designer.mjs && node --experimental-strip-types --test scripts/test-code-block-languages.mjs && node --experimental-strip-types --test scripts/test-workbench-source-url.mjs && node --test scripts/test-native-client-requirement.mjs && node scripts/check-native-client-requirement.mjs && node --test scripts/test-capability-parity.mjs && node scripts/render-capability-parity.mjs --check && node --test scripts/test-icon.mjs && node scripts/version.mjs --check",
 		"check:guides": "node scripts/check-guides.mjs",
 		"check:identity": "node scripts/check-retired-identities.mjs",
 		"check:native-client": "node scripts/check-native-client-requirement.mjs",
@@ -85,9 +85,6 @@
 		"@rrflow/rrd-client": "github:rrflow/rrflow-development#72630086f9f144887648a2990704ce7f59e4b800&path:sdks/typescript",
 		"@sigma/edge-curve": "^3.1.0",
 		"@sigma/node-border": "^3.0.0",
-		"@surrealdb/ql-wasm-v2": "npm:@surrealdb/ql-wasm@0.2.0-beta.11",
-		"@surrealdb/ql-wasm-v3": "npm:@surrealdb/ql-wasm@0.3.1",
-		"@surrealdb/wasm": "^3.0.3",
 		"@tanstack/react-query": "^5.37.1",
 		"@tanstack/react-router": "^1.170.46",
 		"@tauri-apps/api": "2.10.1",
@@ -103,7 +100,6 @@
 		"ansi-to-html": "^0.7.2",
 		"arktype": "2.2.8",
 		"clsx": "^2.1.0",
-		"cm6-graphql": "^0.1.1",
 		"codemirror": "^6.0.1",
 		"compare-versions": "^6.1.1",
 		"date-fns": "^4.1.0",
@@ -115,7 +111,6 @@
 		"graphology": "^0.25.4",
 		"graphology-layout": "^0.6.1",
 		"graphology-layout-forceatlas2": "^0.10.1",
-		"graphql": "^16.9.0",
 		"idb": "^8.0.0",
 		"immer": "^10.0.2",
 		"iwanthue": "^2.0.0",
@@ -132,7 +127,6 @@
 		"react-resizable-panels": "^2.1.4",
 		"react-reverse-portal": "^2.1.1",
 		"sigma": "^3.0.0",
-		"surrealdb": "^2.0.2",
 		"use-immer": "^0.9.0",
 		"valibot": "^1.2.0",
 		"wouter": "^3.3.5",
@@ -160,8 +154,5 @@
 		"vite-plugin-image-optimizer": "^1.1.8",
 		"vite-plugin-markdown": "^2.2.0"
 	},
-	"packageManager": "pnpm@11.24.0",
-	"patchedDependencies": {
-		"graphql@16.10.0": "patches/graphql@16.10.0.patch"
-	}
+	"packageManager": "pnpm@11.24.0"
 }

@@ -73,7 +73,14 @@ export function RowCell({ row, column, onOpen }: RowCellProps) {
 		return shape ? (
 			<GeographyLink
 				value={shape}
-				title={`${row.values.subject_kind ?? ""}:${row.values.subject_id ?? ""} ${row.values.field ?? ""}`.trim()}
+				title={[
+					row.values.subject_kind && row.values.subject_id
+						? `${row.values.subject_kind}:${row.values.subject_id}`
+						: row.identity,
+					row.values.field,
+				]
+					.filter(Boolean)
+					.join(" ")}
 			/>
 		) : (
 			<ValueCell

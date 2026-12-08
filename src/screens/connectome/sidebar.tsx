@@ -16,32 +16,21 @@ import { NavigationIcon } from "~/components/NavigationIcon";
 import { Shortcut } from "~/components/Shortcut";
 import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
-import {
-	useAbsoluteLocation,
-	useConnectionAndView,
-	useConnectionNavigator,
-} from "~/hooks/app/routing";
-import { useAvailablePages, useAvailableViews } from "~/hooks/connection/connection";
+import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { useAvailablePages } from "~/hooks/connection/connection";
 import { useBoolean } from "~/hooks/state/boolean";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight } from "~/hooks/ui/theme";
-import { iconArrowLeft, iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
+import { iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
-import type { GlobalPage, SidebarMode, ViewPage } from "~/shared/types";
+import type { GlobalPage, SidebarMode } from "~/shared/types";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { isMobile } from "~/shared/util/text/helpers";
-import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { ProjectNavigation } from "./project-navigation";
 import classes from "./style.module.scss";
 
-const GLOBAL_NAVIGATION: GlobalPage[][] = [["/overview"], ["/mini/new"]];
-
-const VIEW_NAVIGATION: ViewPage[][] = [
-	["migrations"],
-	["graphql"],
-	["designer", "authentication", "parameters", "functions"],
-];
+const GLOBAL_NAVIGATION: GlobalPage[][] = [["/overview"]];
 
 interface NavigationItem {
 	name: string;
@@ -57,13 +46,9 @@ export interface ConnectomeSidebarProps extends BoxProps {
 export function ConnectomeSidebar({ sidebarMode, className, ...other }: ConnectomeSidebarProps) {
 	const isLight = useIsLight();
 	const [, navigate] = useAbsoluteLocation();
-	const [connection] = useConnectionAndView();
-	const navigateConnection = useConnectionNavigator();
 	const availableUpdate = useInterfaceStore((s) => s.availableUpdate);
-	const sidebarViews = useConfigStore((s) => s.settings.appearance.sidebarViews);
 	const [, setSidebarMode] = useSetting("appearance", "sidebarMode");
 	const pages = useAvailablePages();
-	const views = useAvailableViews();
 
 	const { setOverlaySidebar } = useInterfaceStore.getState();
 	const [canHoverSidebar, hoverSidebarHandle] = useBoolean(true);
@@ -95,37 +80,7 @@ export function ConnectomeSidebar({ sidebarMode, className, ...other }: Connecto
 		});
 	}, [pages]);
 
-	const viewNavigation: NavigationItem[][] = useMemo(() => {
-		if (!connection) {
-			return [];
-		}
-
-		return VIEW_NAVIGATION.flatMap((row) => {
-			const items = row.flatMap((id) => {
-				const info = views[id];
-
-				if (!info || sidebarViews[id] === false) {
-					return [];
-				}
-
-				return {
-					id: info.id,
-					name: info.name,
-					icon: info.icon,
-					match: [`/c/*/${info.id}`],
-					disabled: !connection,
-					navigate: () => {
-						hoverSidebarHandle.close();
-						navigateConnection(connection, info.id);
-					},
-				};
-			});
-
-			return items.length > 0 ? [items] : [];
-		});
-	}, [views, sidebarViews, connection]);
-
-	const navigation = connection ? viewNavigation : globalNavigation;
+	const navigation = globalNavigation;
 
 	const openSettings = useStable(() => dispatchIntent("open-settings"));
 	const openCommands = useStable(() => dispatchIntent("open-command-palette"));
@@ -203,19 +158,6 @@ export function ConnectomeSidebar({ sidebarMode, className, ...other }: Connecto
 					component="nav"
 					flex={1}
 				>
-					{connection && (
-						<>
-							<NavigationIcon
-								name="Overview"
-								icon={iconArrowLeft}
-								onClick={() => setLocation("/overview")}
-								onMouseEnter={hoverSidebarHandle.open}
-								withTooltip={sidebarMode === "compact"}
-							/>
-							<Divider color={isLight ? "obsidian.2" : "obsidian.7"} />
-						</>
-					)}
-
 					{navigation.map((items, i) => (
 						<Fragment key={i}>
 							{items.map((info) => (
@@ -248,7 +190,7 @@ export function ConnectomeSidebar({ sidebarMode, className, ...other }: Connecto
 							onClick={() => setSidebarMode("wide")}
 						/>
 					)}
-					{!connection && <ProjectNavigation compact={isCollapsed} />}
+					<ProjectNavigation compact={isCollapsed} />
 
 					<Spacer />
 

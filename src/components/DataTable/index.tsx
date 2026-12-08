@@ -1,11 +1,21 @@
-import { Box, type BoxProps, Checkbox, Group, ScrollArea, Table, Text } from "@mantine/core";
+import {
+	Box,
+	type BoxProps,
+	Checkbox,
+	Group,
+	ScrollArea,
+	Table,
+	Text,
+	Tooltip,
+} from "@mantine/core";
 import clsx from "clsx";
 import type { MouseEvent } from "react";
 import { Icon } from "~/components/Icon";
 import { useInspector } from "~/providers/Inspector/store";
+import { type ColumnIndex, indexHint } from "~/rrflow/client/query-indexes";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
-import { iconChevronDown, iconChevronUp } from "~/shared/assets/icons";
+import { iconChevronDown, iconChevronUp, iconIndex } from "~/shared/assets/icons";
 import type { ColumnSort } from "~/shared/types";
 import { RowCell } from "./RowCell";
 import classes from "./style.module.scss";
@@ -29,6 +39,8 @@ export interface DataTableProps extends BoxProps {
 	onRowContextMenu?: (event: MouseEvent, row: RrdQueryRowView) => void;
 	/** Opens a record a row or a cell names; the inspector when not given. */
 	onOpen?: (reference: RecordReference) => void;
+	/** The query indexes covering each column, marked on its header. */
+	indexed?: Map<string, ColumnIndex[]>;
 }
 
 /**
@@ -47,6 +59,7 @@ export function DataTable({
 	onSelectionChangeAll,
 	onRowContextMenu,
 	onOpen,
+	indexed,
 	className,
 	...rest
 }: DataTableProps) {
@@ -113,6 +126,20 @@ export function DataTable({
 									>
 										{column}
 									</Text>
+									{indexed?.has(column) && (
+										<Tooltip
+											label={`Indexed: ${indexHint(indexed.get(column) ?? [])}`}
+											multiline
+											maw={360}
+										>
+											<Icon
+												path={iconIndex}
+												size="sm"
+												c="violet"
+												aria-label={`${column} is indexed`}
+											/>
+										</Tooltip>
+									)}
 									{sorting?.[0] === column && (
 										<Icon
 											path={

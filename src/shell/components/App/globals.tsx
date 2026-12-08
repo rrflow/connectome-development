@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { adapter } from "~/adapter";
-import { useConnectionSwitch } from "./hooks/connection";
 import { useKeybindListener, useModKeyTracker } from "./hooks/input";
 import { useNativeMenuBar } from "./hooks/menu";
 import { useAppRouter } from "./hooks/routing";
@@ -12,7 +11,6 @@ export function Globals(): ReactNode {
 	useModKeyTracker();
 	useKeybindListener();
 	useWindowSettings();
-	useConnectionSwitch();
 	useTitleSync();
 	useViewSync();
 	useAppRouter();

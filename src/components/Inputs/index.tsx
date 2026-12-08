@@ -6,8 +6,6 @@ import { Compartment, EditorState, type Extension, Prec } from "@codemirror/stat
 import { EditorView, keymap, placeholder as ph } from "@codemirror/view";
 import {
 	ActionIcon,
-	Autocomplete,
-	type AutocompleteProps,
 	Group,
 	InputBase,
 	type InputBaseProps,
@@ -19,24 +17,13 @@ import {
 } from "@mantine/core";
 import { clamp, useInputState } from "@mantine/hooks";
 import clsx from "clsx";
-import {
-	type FocusEvent,
-	type HTMLAttributes,
-	type KeyboardEvent,
-	useEffect,
-	useMemo,
-	useRef,
-} from "react";
-import { Icon } from "~/components/Icon";
+import { type FocusEvent, type HTMLAttributes, type KeyboardEvent, useEffect, useRef } from "react";
 import { acceptWithTab, editorTheme, inputBase } from "~/editor";
 import { rrflowql } from "~/editor/rrflowql";
-import { useKindList } from "~/hooks/connection/schema";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight, useTheme } from "~/hooks/ui/theme";
-import { iconCancel, iconCheck } from "~/shared/assets/icons";
 import { focusWhenVisible } from "~/shared/util/platform/visibility";
 import { useConfigStore } from "~/shell/stores/config";
-import { ActionButton } from "../ActionButton";
 
 export interface CodeInputProps
 	extends InputBaseProps,
@@ -218,105 +205,6 @@ export function CodeInput({
 			__vars={{
 				"--height": height ? `${height}px` : undefined,
 			}}
-			{...rest}
-		/>
-	);
-}
-
-export function PermissionInput({
-	value,
-	onChange,
-	...rest
-}: Omit<CodeInputProps, "value" | "onChange"> & {
-	value: string | boolean;
-	onChange: (value: string | boolean) => void;
-}) {
-	const textValue = useMemo(() => {
-		if (value === true) {
-			return "FULL";
-		}
-
-		if (value === false) {
-			return "NONE";
-		}
-
-		return value;
-	}, [value]);
-
-	const handleChange = useStable((value: string) => {
-		if (value === "FULL" || value === "true") {
-			onChange(true);
-		} else if (value === "NONE" || value === "false") {
-			onChange(false);
-		} else {
-			onChange(value);
-		}
-	});
-
-	return (
-		<CodeInput
-			placeholder="user = $auth.id"
-			multiline
-			value={textValue}
-			onChange={handleChange}
-			rightSectionWidth={70}
-			extensions={[rrflowql()]}
-			rightSection={
-				<Group
-					gap="xs"
-					wrap="nowrap"
-				>
-					<ActionButton
-						color="green.4"
-						label="Grant full access"
-						onClick={() => handleChange("FULL")}
-						variant={textValue.toUpperCase() === "FULL" ? "light" : "subtle"}
-					>
-						<Icon path={iconCheck} />
-					</ActionButton>
-					<ActionButton
-						color="pink.6"
-						label="Reject all access"
-						onClick={() => handleChange("NONE")}
-						variant={textValue.toUpperCase() === "NONE" ? "light" : "subtle"}
-					>
-						<Icon path={iconCancel} />
-					</ActionButton>
-				</Group>
-			}
-			{...rest}
-		/>
-	);
-}
-
-export interface FieldKindInputProps extends AutocompleteProps {
-	value: string;
-	onChange: (value: string) => void;
-}
-
-export function FieldKindInput({ className, ...rest }: FieldKindInputProps) {
-	const kinds = useKindList();
-
-	return (
-		<FieldKindInputCore
-			data={kinds}
-			{...rest}
-		/>
-	);
-}
-
-export interface FieldKindInputCoreProps extends AutocompleteProps {
-	data: string[];
-	value: string;
-	onChange: (value: string) => void;
-}
-
-export function FieldKindInputCore({ className, data, ...rest }: FieldKindInputProps) {
-	return (
-		<Autocomplete
-			data={data}
-			spellCheck={false}
-			className={clsx(classes.input, classes.kindInput, className)}
 			{...rest}
 		/>
 	);

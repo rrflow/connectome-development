@@ -75,20 +75,20 @@ Conditions 3 and 4 come first, row by row. A file or dependency under conditions
 
 ## Where it stands
 
-`pnpm check` runs the check, and `node scripts/check-native-client-requirement.mjs --complete` fails until the requirement is met. On 2026-12-01, after the Query view's conversion (pull requests 125 and 127) and the Explorer's, it reports:
+`pnpm check` runs the check, and `node scripts/check-native-client-requirement.mjs --complete` fails until the requirement is met. On 2026-12-08, after the inherited client's removal and the native schema diagram, it reports:
 
 | Condition | Owed |
 |---|---|
-| Inherited dependencies declared | 4 |
-| Files that reach the inherited client | 27 |
-| Inherited capabilities not yet native | 236 of 348 |
+| Inherited dependencies declared | 0 |
+| Files that reach the inherited client | 0 |
+| Inherited capabilities not yet native | 167 of 348 |
 | Inherited files not read for capabilities | 85 |
 | Missed capabilities without a row | 26 |
 | Visual items not yet shown equal or better | 60 of 66 |
 
-Of the 236: 51 are partly native, 84 have an engine operation and no native screen, 8 are missing on both sides, and 93 need something the engine cannot do yet. Those 93 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
+Of the 167: 53 are partly native, 24 have an engine operation and no native screen, 5 are missing on both sides, and 85 need something the engine cannot do yet. Those 85 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
 
-[`native-client-requirement.json`](native-client-requirement.json) holds the measure, with the 27 files by path. It must equal the tree:
+[`native-client-requirement.json`](native-client-requirement.json) holds the measure, with the files that reach the inherited client by path (none now). It must equal the tree:
 
 - a new file that reaches the inherited client is refused, and so is a new inherited dependency;
 - a change that makes progress lowers the record in the same pull request, or the check fails;
@@ -97,7 +97,7 @@ Of the 236: 51 are partly native, 84 have an engine operation and no native scre
 ## Open, for the owner
 
 - **Statement ranges.** Resolved on 2026-12-01: the Query view's editor holds a script, split into queries at `;` outside strings, with `--` notes (`src/editor/rrflowql/engine/script.ts`); run-selection and select-current-query act per query. The engine still takes one query per request, and the script's notes never reach it.
-- **Engine owner for the 93.** Which engine roadmap item owns the capabilities the engine cannot serve yet.
+- **Engine owner for the 89.** Which engine roadmap item owns the capabilities the engine cannot serve yet.
 
 ## The branches themselves
 

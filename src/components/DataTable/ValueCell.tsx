@@ -1,9 +1,9 @@
-import { Code, HoverCard, Text } from "@mantine/core";
+import { ActionIcon, Code, CopyButton, Group, HoverCard, Text, Tooltip } from "@mantine/core";
 import { Icon } from "~/components/Icon";
 import { plainValue, valueText } from "~/rrflow/client/query-values";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryValue } from "~/rrflow/session";
-import { iconCheck, iconClose } from "~/shared/assets/icons";
+import { iconCheck, iconClose, iconCopy } from "~/shared/assets/icons";
 
 /** A digest shows this many characters; the whole of it is on hover. */
 const DIGEST_SHOWN = 12;
@@ -84,14 +84,40 @@ export function ValueCell({ value, onOpen }: ValueCellProps) {
 			);
 		case "digest":
 			return (
-				<Text
-					span
-					fz="sm"
-					ff="monospace"
-					title={value.value}
+				<Group
+					gap={4}
+					wrap="nowrap"
 				>
-					{value.value.slice(0, DIGEST_SHOWN)}…
-				</Text>
+					<Text
+						span
+						fz="sm"
+						ff="monospace"
+						title={value.value}
+					>
+						{value.value.slice(0, DIGEST_SHOWN)}…
+					</Text>
+					<CopyButton value={value.value}>
+						{({ copied, copy }) => (
+							<Tooltip label={copied ? "Copied" : "Copy the whole digest"}>
+								<ActionIcon
+									size="xs"
+									variant="subtle"
+									color={copied ? "green" : "slate"}
+									aria-label="Copy the whole digest"
+									onClick={(event) => {
+										event.stopPropagation();
+										copy();
+									}}
+								>
+									<Icon
+										path={copied ? iconCheck : iconCopy}
+										size="sm"
+									/>
+								</ActionIcon>
+							</Tooltip>
+						)}
+					</CopyButton>
+				</Group>
 			);
 		case "string": {
 			const reference = parseReference(value.value);

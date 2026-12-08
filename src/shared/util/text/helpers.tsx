@@ -13,7 +13,7 @@ import { shake, uid } from "radash";
 import type { CSSProperties, FocusEvent, ReactNode, SyntheticEvent } from "react";
 import { adapter } from "~/adapter";
 import { Spacer } from "~/components/Spacer";
-import type { Authentication, Protocol, Selectable } from "~/shared/types";
+import type { Protocol, Selectable } from "~/shared/types";
 import { openErrorModal } from "../platform/errors";
 
 export const TRUNCATE_STYLE: CSSProperties = {
@@ -223,72 +223,11 @@ export function isPermissionError(result: any) {
 }
 
 /**
- * Convert the given connection options to a connection uri
- *
- * @param protocol The protocol
- * @param hostname The hostname
- * @param path The optional path to append
- * @returns The URI string
+ * The origin of an RRD endpoint, such as `http://127.0.0.1:9477`. RRD serves
+ * its operations under `/v1` on this origin.
  */
-export function connectionUri(protocol: Protocol, hostname: string, path?: string) {
-	if (protocol === "mem") {
-		return "mem://";
-	}
-
-	if (protocol === "indxdb") {
-		return `indxdb://${hostname}`;
-	}
-
-	if (hostname === "") {
-		return "";
-	}
-
-	const url = new URL(`${protocol}://${hostname}`);
-
-	// Optionally trim existing rpc
-	if (url.pathname.endsWith("rpc")) {
-		url.pathname = url.pathname.slice(0, -3);
-	}
-
-	// Append slash if missing
-	if (!url.pathname.endsWith("/")) {
-		url.pathname += "/";
-	}
-
-	// Append rpc
-	url.pathname += path ?? "rpc";
-
-	return url.toString();
-}
-
-/**
- * Convert the given connection options to a version uri
- *
- * @param options The connection options
- * @returns The URI string
- */
-export function versionUri(options: Authentication) {
-	if (options.protocol === "mem" || options.protocol === "indxdb") {
-		return undefined;
-	}
-
-	const protocol = options.protocol.replace(/^ws/, "http");
-	const url = new URL(`${protocol}://${options.hostname}`);
-
-	// Optionally trim existing rpc
-	if (url.pathname.endsWith("rpc")) {
-		url.pathname = url.pathname.slice(0, -3);
-	}
-
-	// Append slash if missing
-	if (!url.pathname.endsWith("/")) {
-		url.pathname += "/";
-	}
-
-	// Append version
-	url.pathname += "version";
-
-	return url.toString();
+export function rrdOrigin(protocol: Protocol, hostname: string) {
+	return new URL(`${protocol}://${hostname}`).origin;
 }
 
 /**
@@ -330,29 +269,6 @@ export function uniqueName(baseName: string, existing: string[]) {
 	} while (existing.includes(tempName));
 
 	return tempName;
-}
-
-/**
- * Parse the JWT payload from the given token
- * without checking for validity. This should
- * never be used in a secure context and only
- * for display purposes.
- *
- * @param token The JWT token
- * @returns Parsed payload
- */
-export function fastParseJwt(token: string) {
-	try {
-		const parts = token.split(".");
-
-		if (parts.length !== 3) {
-			return null;
-		}
-
-		return JSON.parse(atob(parts[1]));
-	} catch {
-		return null;
-	}
 }
 
 /**

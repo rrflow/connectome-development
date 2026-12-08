@@ -82,14 +82,14 @@ export function getMenuItems(): AppMenu[] {
 			},
 			SEPARATOR,
 			{
-				id: "import-database",
-				name: "Import Database",
+				id: "open-import-rows",
+				name: "Import Rows from a File",
 				type: "Command",
 			},
 			{
-				id: "export-database",
+				id: "open-database-file",
+				name: "Save or Restore the Database",
 				type: "Command",
-				name: "Export Database",
 			},
 			SEPARATOR,
 			{

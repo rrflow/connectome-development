@@ -223,6 +223,7 @@ export function ProjectVisuals({
 									) : (
 										<>
 											<GraphCanvas
+												snapshotName="Workbench graph"
 												h={300}
 												nodes={preview.canvasNodes}
 												edges={preview.canvasEdges}

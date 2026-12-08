@@ -2,7 +2,7 @@ import type { FeatureFlag, FeatureFlagOption } from "@theopensource-company/feat
 import { unique } from "radash";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
-import { MAX_HISTORY_SIZE, SANDBOX } from "~/shared/config/constants";
+import { MAX_HISTORY_SIZE } from "~/shared/config/constants";
 import type {
 	Connection,
 	ConnectomeAppearanceSettings,
@@ -30,16 +30,6 @@ interface NewQueryTab {
 }
 
 function modifyConnection(state: ConfigStore, connection: string, modifier: ConnectionUpdater) {
-	if (connection === SANDBOX) {
-		return {
-			sandbox: {
-				...state.sandbox,
-				...modifier(state.sandbox),
-				id: SANDBOX,
-			},
-		};
-	}
-
 	return {
 		connections: state.connections.map((con) => {
 			return con.id === connection ? { ...con, ...modifier(con), id: con.id } : con;

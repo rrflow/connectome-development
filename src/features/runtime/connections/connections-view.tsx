@@ -1,18 +1,42 @@
-import { Badge, Box, Button, Group, Paper, ScrollArea, Stack, Table, Text } from "@mantine/core";
+import {
+	ActionIcon,
+	Badge,
+	Box,
+	Button,
+	Group,
+	Menu,
+	Paper,
+	ScrollArea,
+	Stack,
+	Table,
+	Text,
+} from "@mantine/core";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
+import {
+	duplicateConnection,
+	useConnectionRemoval,
+} from "~/components/ActionBar/connection-actions";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { openConnectionEditModal } from "~/modals/edit-connection";
 import {
 	describeRrdError,
 	isUnreachable,
 	type RrdHandshake,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
-import { iconRefresh } from "~/shared/assets/icons";
+import {
+	iconCopy,
+	iconDelete,
+	iconDotsVertical,
+	iconEdit,
+	iconRefresh,
+} from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
+import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 
@@ -223,19 +247,82 @@ function ConnectionRow({ connection, query, current, onOpen }: ConnectionRowProp
 						: pending}
 			</Table.Td>
 			<Table.Td>
-				{!current && (
-					<Button
-						variant="subtle"
-						size="compact-sm"
-						onClick={(event) => {
-							event.stopPropagation();
-							onOpen();
-						}}
-					>
-						Open
-					</Button>
-				)}
+				<Group
+					gap={4}
+					wrap="nowrap"
+					justify="flex-end"
+				>
+					{!current && (
+						<Button
+							variant="subtle"
+							size="compact-sm"
+							onClick={(event) => {
+								event.stopPropagation();
+								onOpen();
+							}}
+						>
+							Open
+						</Button>
+					)}
+					<ProfileMenu connection={connection} />
+				</Group>
 			</Table.Td>
 		</Table.Tr>
+	);
+}
+
+/** Edit, copy or remove one saved profile, the same actions the overview's card offers. */
+function ProfileMenu({ connection }: { connection: Connection }) {
+	const { remove, blocked, removesProject } = useConnectionRemoval(connection);
+	const copy = () =>
+		duplicateConnection(connection).catch((cause) =>
+			showErrorNotification({
+				title: `${connection.name} was not copied`,
+				content: describeRrdError(cause),
+			}),
+		);
+
+	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: keeps a menu press from opening the row
+		<div
+			onClick={ON_STOP_PROPAGATION}
+			onKeyDown={ON_STOP_PROPAGATION}
+		>
+			<Menu position="bottom-end">
+				<Menu.Target>
+					<ActionIcon
+						variant="subtle"
+						color="slate"
+						aria-label={`Actions for ${connection.name}`}
+					>
+						<Icon path={iconDotsVertical} />
+					</ActionIcon>
+				</Menu.Target>
+				<Menu.Dropdown>
+					<Menu.Item
+						leftSection={<Icon path={iconEdit} />}
+						onClick={() => openConnectionEditModal(connection)}
+					>
+						Edit
+					</Menu.Item>
+					<Menu.Item
+						leftSection={<Icon path={iconCopy} />}
+						onClick={copy}
+					>
+						Duplicate
+					</Menu.Item>
+					<Menu.Divider />
+					<Menu.Item
+						c="red"
+						leftSection={<Icon path={iconDelete} />}
+						disabled={blocked !== undefined}
+						onClick={() => remove()}
+					>
+						{removesProject ? "Remove project" : "Remove profile"}
+						{blocked && <Text size="xs">{blocked}</Text>}
+					</Menu.Item>
+				</Menu.Dropdown>
+			</Menu>
+		</div>
 	);
 }

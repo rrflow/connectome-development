@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { RrdQueryRowView, RrdQueryView } from "~/rrflow/session";
+import type { RrdQueryProgramResult, RrdQueryRowView, RrdQueryView } from "~/rrflow/session";
 
 /** One query of a script, as sent and as answered. */
 export interface QueryRun {
@@ -10,6 +10,8 @@ export interface QueryRun {
 	/** From sending the query to holding its answer, measured in this window. */
 	roundTripMs: number;
 	result: RrdQueryView | null;
+	/** What a transaction program did: it has no rows. */
+	program?: RrdQueryProgramResult;
 	/** Why it has no result: the engine's words, and where in the script, when it named a place. */
 	refusal: { reason: string; offset: number | null } | null;
 }

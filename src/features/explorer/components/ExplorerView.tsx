@@ -1,4 +1,5 @@
 import { Box, Button, Group, Text } from "@mantine/core";
+import { useQueryClient } from "@tanstack/react-query";
 import { memo, useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
 import { adapter } from "~/adapter";
@@ -6,20 +7,28 @@ import { Icon } from "~/components/Icon";
 import { Introduction } from "~/components/Introduction";
 import { PanelDragger } from "~/components/Pane/dragger";
 import { TablesPane } from "~/components/TablesPane";
+import { tableEntry } from "~/components/TablesPane/entries";
 import { useIntent } from "~/hooks/app/routing";
 import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import { useInspector } from "~/providers/Inspector";
 import { writeFamily } from "~/rrflow/client/mutations";
+import { rowSource, tableRowsQuery } from "~/rrflow/client/row-query";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import {
 	iconAPI,
 	iconDelete,
+	iconDownload,
 	iconExplorer,
+	iconModel,
 	iconOpen,
 	iconPlus,
 	iconQuery,
 	iconTable,
+	iconUpload,
 } from "~/shared/assets/icons";
+import { DropTableModal } from "~/shared/ui/change/DropTableModal";
+import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	ExplorerContext,
@@ -28,8 +37,8 @@ import {
 	useSchema,
 } from "../hooks/useExplorerWorkspace";
 import { useRecordActions } from "../hooks/useRecordActions";
-import { rowSource, tableRowsQuery } from "../services/row-query";
-import { tableEntry } from "../services/table-entries";
+import { useTableExport } from "../hooks/useTableExport";
+import { EXPORT_FORMATS } from "../services/table-export";
 import { ExplorerPane } from "./ExplorerPane";
 import { TableDefinition } from "./TableDefinition";
 
@@ -45,9 +54,12 @@ export function ExplorerView({ workspace }: { workspace: ExplorerWorkspace }) {
 }
 
 function Explorer() {
-	const { connection, open } = useExplorerWorkspace();
+	const { connection, open, client, sessionKey } = useExplorerWorkspace();
+	const queries = useQueryClient();
+	const [dropping, setDropping] = useState<string | null>(null);
 	const schema = useSchema();
 	const actions = useRecordActions();
+	const exportTable = useTableExport();
 	const project = useConfigStore((state) =>
 		state.connections.find((entry) => entry.id === connection),
 	);
@@ -106,6 +118,32 @@ function Explorer() {
 				icon: <Icon path={iconAPI} />,
 				onClick: () => setDefinition(name),
 			},
+			{
+				key: "design",
+				title: "Design table",
+				icon: <Icon path={iconModel} />,
+				onClick: () =>
+					open(`knowledge/models?tab=design&table=${encodeURIComponent(name)}`),
+			},
+			{
+				key: "export",
+				title: "Export table",
+				icon: <Icon path={iconDownload} />,
+				disabled: !table || !writeFamily(table.model),
+				items: EXPORT_FORMATS.map(({ format, label }) => ({
+					key: `export-${format}`,
+					title: `As ${label}`,
+					onClick: () => table && exportTable(table, format),
+				})),
+			},
+			{
+				key: "import",
+				title: "Import rows",
+				icon: <Icon path={iconUpload} />,
+				disabled: !table || !writeFamily(table.model),
+				onClick: () =>
+					open(`knowledge/models?tab=import&table=${encodeURIComponent(name)}`),
+			},
 			{ key: "divider-2" },
 			{
 				key: "clear",
@@ -114,6 +152,13 @@ function Explorer() {
 				icon: <Icon path={iconDelete} />,
 				disabled: !table || !writeFamily(table.model),
 				onClick: () => table && actions.clearTable(table),
+			},
+			{
+				key: "drop",
+				title: "Remove table",
+				color: "pink.7",
+				icon: <Icon path={iconDelete} />,
+				onClick: () => setDropping(name),
 			},
 		];
 	};
@@ -163,6 +208,20 @@ function Explorer() {
 										onTableContextMenu={tableMenu}
 										onTableActions={tableActions}
 										onClose={() => setList(false)}
+										newTable={{
+											label: "Create a table",
+											onClick: () => open("knowledge/models?tab=design"),
+										}}
+										extraSection={
+											<Button
+												variant="subtle"
+												size="xs"
+												leftSection={<Icon path={iconDownload} />}
+												onClick={() => open("knowledge/models?tab=file")}
+											>
+												Save or restore the database
+											</Button>
+										}
 									/>
 								</Panel>
 								<PanelDragger />
@@ -202,6 +261,14 @@ function Explorer() {
 										<Button
 											flex={1}
 											variant="gradient"
+											leftSection={<Icon path={iconPlus} />}
+											onClick={() => open("knowledge/models?tab=design")}
+										>
+											Create a table
+										</Button>
+										<Button
+											flex={1}
+											variant="light"
 											leftSection={<Icon path={iconTable} />}
 											onClick={() => open("knowledge/models")}
 										>
@@ -233,6 +300,17 @@ function Explorer() {
 				onClose={() => setDefinition(null)}
 			/>
 			{actions.modal}
+			<DropTableModal
+				client={client}
+				table={dropping}
+				onClose={() => setDropping(null)}
+				onDropped={() => {
+					if (dropping === activeTable) setActiveTable(undefined);
+					setDropping(null);
+					void queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
+					RecordsChangedEvent.dispatch(null);
+				}}
+			/>
 		</>
 	);
 }

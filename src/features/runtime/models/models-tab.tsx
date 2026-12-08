@@ -14,8 +14,9 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
-import type { RuntimeLens } from "../types";
+import { type RuntimeLens } from "../types";
 
 // Presentation examples for the engine's existing native query grammar.
 // Execution, type checking, authorization and budgets remain in RrdEngine.
@@ -60,7 +61,7 @@ export function ModelsTab({
 	onOpenLens: (lens: RuntimeLens) => void;
 }) {
 	const schema = useQuery({
-		queryKey: ["rrd-schema", sessionKey],
+		queryKey: schemaQueryKey(sessionKey),
 		queryFn: () => client.schema(),
 		retry: false,
 	});
@@ -124,14 +125,8 @@ export function ModelsTab({
 					<Group>
 						<Badge>Schema {schema.data.schema_revision ?? "not installed"}</Badge>
 						<Badge>Read cursor {schema.data.known_at_cursor}</Badge>
-						<Text size="sm">{schema.data.tables.length} tables in this preview</Text>
+						<Text size="sm">{schema.data.tables.length} tables</Text>
 					</Group>
-					{schema.data.truncated && (
-						<Alert color="yellow">
-							This preview is limited to the first 256 tables. It is not a complete
-							catalogue listing.
-						</Alert>
-					)}
 					<SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
 						{families.map((family) => (
 							<Paper

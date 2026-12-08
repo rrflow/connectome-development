@@ -7,7 +7,7 @@
  * sends the whole request body; each SDK example passes the payload, because
  * the SDK writes the envelope around it.
  */
-import type { RrdDocumentedCall } from "~/rrflow/session";
+import type { RrdDocumentedCall } from "./documented-calls.ts";
 import {
 	dotnetOperation,
 	type ExampleLanguage,

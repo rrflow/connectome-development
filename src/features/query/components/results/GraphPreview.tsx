@@ -21,7 +21,7 @@ import {
 } from "../../services/graph";
 import { openGraphLabelEditorModal } from "../GraphLabelsModal";
 import { type ExpandDirection, GraphSidebar } from "./GraphSidebar";
-import type { PreviewProps } from "./preview";
+import { type PreviewProps, runNote } from "./preview";
 import { RunSummary } from "./RunSummary";
 
 const NO_LABELS: Record<string, string[]> = {};
@@ -36,6 +36,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 	const run = runs[selected];
 	const labels = useWorkspaceConnection((c) => c?.graphLabels ?? NO_LABELS);
 	const showStray = useWorkspaceConnection((c) => c?.graphShowStray ?? false);
+	const straightEdges = useWorkspaceConnection((c) => c?.graphStraightEdges ?? false);
 	const [extra, setExtra] = useState<RrdQueryRowView[]>([]);
 	const [hiddenKinds, toggleKind, setHiddenKinds] = useToggleList<string>();
 	const [hiddenRelations, toggleRelation, setHiddenRelations] = useToggleList<string>();
@@ -144,11 +145,11 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 		return (
 			<Text
 				pl="md"
-				c="red"
+				c={run.program ? undefined : "red"}
 				ff="mono"
 				style={{ whiteSpace: "pre-wrap" }}
 			>
-				{run.refusal?.reason}
+				{runNote(run)}
 			</Text>
 		);
 	}
@@ -195,12 +196,13 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 					align="stretch"
 				>
 					<GraphCanvas
+						snapshotName="Query result graph"
 						flex={1}
 						h="100%"
 						nodes={shown.nodes.map(({ id, label }) => ({ id, label }))}
 						edges={shown.edges}
 						directed
-						curved
+						curved={!straightEdges}
 						groupOf={groupOf}
 						groups={groups}
 						legendTitle="Color: Kind"
@@ -257,6 +259,12 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 							useConfigStore
 								.getState()
 								.updateConnection({ id: connection, graphShowStray: show })
+						}
+						straightEdges={straightEdges}
+						onStraightEdges={(straight) =>
+							useConfigStore
+								.getState()
+								.updateConnection({ id: connection, graphStraightEdges: straight })
 						}
 						onConfigureLabels={() =>
 							openGraphLabelEditorModal(connection, schema, () => undefined)

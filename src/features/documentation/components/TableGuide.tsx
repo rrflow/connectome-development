@@ -1,13 +1,13 @@
 import { Alert, Box, Group, Loader, Paper, Select, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
 import { useSetting } from "~/hooks/app/config";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
 import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { documentedCalls } from "../services/documented-calls";
 import { documentedTables, guideEntries } from "../services/guide";
 import { EXAMPLE_LANGUAGES, exampleLanguage } from "../services/operation-examples";
 import { requestExamples } from "../services/request-examples";
@@ -30,8 +30,8 @@ export interface TableGuideProps {
 export function TableGuide({ client, sessionKey, endpoint, instance }: TableGuideProps) {
 	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
 	const language = exampleLanguage(saved);
-	const remembered = useInterfaceStore((state) => state.docsTable);
-	const remember = useInterfaceStore((state) => state.setDocsTable);
+	// The chosen table, kept while the view is open.
+	const [remembered, remember] = useState("");
 
 	// The Explorer reads the schema under the same key, so the two share one read.
 	const schema = useQuery<RrdSchemaView>({
@@ -46,7 +46,7 @@ export function TableGuide({ client, sessionKey, endpoint, instance }: TableGuid
 	const table = tables.selected;
 	const calls = useQuery({
 		queryKey: ["rrd-documentation", sessionKey, table],
-		queryFn: () => client.documentation(table as string),
+		queryFn: () => documentedCalls(client.profile, table as string),
 		enabled: table !== null,
 		retry: false,
 	});

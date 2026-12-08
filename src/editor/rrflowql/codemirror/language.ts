@@ -93,7 +93,7 @@ const nodes = new NodeSet([
  */
 export function buildTree(text: string, offset = 0, script = false): Tree {
 	const read = script ? readScript(text) : null;
-	const { tokens } = classify(read ? read.masked : text);
+	const { tokens } = classify(read ? read.masked : text, read?.separators);
 	const addresses = new Map(recordIds(tokens).map((span) => [span.token, span]));
 	const extras = read
 		? [

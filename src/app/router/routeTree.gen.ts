@@ -14,9 +14,7 @@ import { Route as OverviewRouteImport } from './../../routes/overview'
 import { Route as ConnectionsCreateRouteImport } from './../../routes/connections/create'
 import { Route as ControlIdRouteImport } from './../../routes/control/$id'
 import { Route as DiagnosticsIdRouteImport } from './../../routes/diagnostics/$id'
-import { Route as MiniNewRouteImport } from './../../routes/mini/new'
 import { Route as RuntimeIdRouteRouteImport } from './../../routes/runtime/$id/route'
-import { Route as CConnectionViewRouteImport } from './../../routes/c/$connection/$view'
 import { Route as RuntimeIdIndexRouteImport } from './../../routes/runtime/$id/index'
 import { Route as RuntimeIdActivityRouteRouteImport } from './../../routes/runtime/$id/activity/route'
 import { Route as RuntimeIdEngineRouteRouteImport } from './../../routes/runtime/$id/engine/route'
@@ -26,6 +24,7 @@ import { Route as RuntimeIdReasoningRouteRouteImport } from './../../routes/runt
 import { Route as RuntimeIdSystemRouteRouteImport } from './../../routes/runtime/$id/system/route'
 import { Route as RuntimeIdWorkbenchRouteRouteImport } from './../../routes/runtime/$id/workbench/route'
 import { Route as RuntimeIdActivityAuditRouteImport } from './../../routes/runtime/$id/activity/audit'
+import { Route as RuntimeIdActivityCallsRouteImport } from './../../routes/runtime/$id/activity/calls'
 import { Route as RuntimeIdActivityStreamRouteImport } from './../../routes/runtime/$id/activity/stream'
 import { Route as RuntimeIdEngineCldRouteImport } from './../../routes/runtime/$id/engine/cld'
 import { Route as RuntimeIdEngineCursorRouteImport } from './../../routes/runtime/$id/engine/cursor'
@@ -45,6 +44,7 @@ import { Route as RuntimeIdReasoningTasksRouteImport } from './../../routes/runt
 import { Route as RuntimeIdReasoningTracesRouteImport } from './../../routes/runtime/$id/reasoning/traces'
 import { Route as RuntimeIdReasoningWorkbenchRouteImport } from './../../routes/runtime/$id/reasoning/workbench'
 import { Route as RuntimeIdSystemApiRouteImport } from './../../routes/runtime/$id/system/api'
+import { Route as RuntimeIdSystemBackupsRouteImport } from './../../routes/runtime/$id/system/backups'
 import { Route as RuntimeIdSystemCapabilitiesRouteImport } from './../../routes/runtime/$id/system/capabilities'
 import { Route as RuntimeIdSystemClusterRouteImport } from './../../routes/runtime/$id/system/cluster'
 import { Route as RuntimeIdSystemConnectionsRouteImport } from './../../routes/runtime/$id/system/connections'
@@ -81,19 +81,9 @@ const DiagnosticsIdRoute = DiagnosticsIdRouteImport.update({
   path: '/diagnostics/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MiniNewRoute = MiniNewRouteImport.update({
-  id: '/mini/new',
-  path: '/mini/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RuntimeIdRouteRoute = RuntimeIdRouteRouteImport.update({
   id: '/runtime/$id',
   path: '/runtime/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CConnectionViewRoute = CConnectionViewRouteImport.update({
-  id: '/c/$connection/$view',
-  path: '/c/$connection/$view',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RuntimeIdIndexRoute = RuntimeIdIndexRouteImport.update({
@@ -139,6 +129,11 @@ const RuntimeIdWorkbenchRouteRoute = RuntimeIdWorkbenchRouteRouteImport.update({
 const RuntimeIdActivityAuditRoute = RuntimeIdActivityAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
+  getParentRoute: () => RuntimeIdActivityRouteRoute,
+} as any)
+const RuntimeIdActivityCallsRoute = RuntimeIdActivityCallsRouteImport.update({
+  id: '/calls',
+  path: '/calls',
   getParentRoute: () => RuntimeIdActivityRouteRoute,
 } as any)
 const RuntimeIdActivityStreamRoute = RuntimeIdActivityStreamRouteImport.update({
@@ -244,6 +239,11 @@ const RuntimeIdSystemApiRoute = RuntimeIdSystemApiRouteImport.update({
   path: '/api',
   getParentRoute: () => RuntimeIdSystemRouteRoute,
 } as any)
+const RuntimeIdSystemBackupsRoute = RuntimeIdSystemBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => RuntimeIdSystemRouteRoute,
+} as any)
 const RuntimeIdSystemCapabilitiesRoute =
   RuntimeIdSystemCapabilitiesRouteImport.update({
     id: '/capabilities',
@@ -306,7 +306,6 @@ export interface FileRoutesByFullPath {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
-  '/mini/new': typeof MiniNewRoute
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
@@ -314,9 +313,9 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
-  '/c/$connection/$view': typeof CConnectionViewRoute
   '/runtime/$id/': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -335,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -353,16 +353,15 @@ export interface FileRoutesByTo {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
-  '/mini/new': typeof MiniNewRoute
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
-  '/c/$connection/$view': typeof CConnectionViewRoute
   '/runtime/$id': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -381,6 +380,7 @@ export interface FileRoutesByTo {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -401,7 +401,6 @@ export interface FileRoutesById {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
-  '/mini/new': typeof MiniNewRoute
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
@@ -409,9 +408,9 @@ export interface FileRoutesById {
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
   '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
-  '/c/$connection/$view': typeof CConnectionViewRoute
   '/runtime/$id/': typeof RuntimeIdIndexRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
+  '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
@@ -430,6 +429,7 @@ export interface FileRoutesById {
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
+  '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
   '/runtime/$id/system/cluster': typeof RuntimeIdSystemClusterRoute
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
@@ -451,7 +451,6 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
-    | '/mini/new'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
@@ -459,9 +458,9 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
     | '/runtime/$id/workbench'
-    | '/c/$connection/$view'
     | '/runtime/$id/'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -480,6 +479,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -498,16 +498,15 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
-    | '/mini/new'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
     | '/runtime/$id/workbench'
-    | '/c/$connection/$view'
     | '/runtime/$id'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -526,6 +525,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -545,7 +545,6 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
-    | '/mini/new'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
@@ -553,9 +552,9 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
     | '/runtime/$id/workbench'
-    | '/c/$connection/$view'
     | '/runtime/$id/'
     | '/runtime/$id/activity/audit'
+    | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
@@ -574,6 +573,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
     | '/runtime/$id/system/api'
+    | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
     | '/runtime/$id/system/cluster'
     | '/runtime/$id/system/connections'
@@ -594,8 +594,6 @@ export interface RootRouteChildren {
   ConnectionsCreateRoute: typeof ConnectionsCreateRoute
   ControlIdRoute: typeof ControlIdRoute
   DiagnosticsIdRoute: typeof DiagnosticsIdRoute
-  MiniNewRoute: typeof MiniNewRoute
-  CConnectionViewRoute: typeof CConnectionViewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -635,25 +633,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiagnosticsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mini/new': {
-      id: '/mini/new'
-      path: '/mini/new'
-      fullPath: '/mini/new'
-      preLoaderRoute: typeof MiniNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/runtime/$id': {
       id: '/runtime/$id'
       path: '/runtime/$id'
       fullPath: '/runtime/$id'
       preLoaderRoute: typeof RuntimeIdRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/c/$connection/$view': {
-      id: '/c/$connection/$view'
-      path: '/c/$connection/$view'
-      fullPath: '/c/$connection/$view'
-      preLoaderRoute: typeof CConnectionViewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/runtime/$id/': {
@@ -717,6 +701,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/runtime/$id/activity/audit'
       preLoaderRoute: typeof RuntimeIdActivityAuditRouteImport
+      parentRoute: typeof RuntimeIdActivityRouteRoute
+    }
+    '/runtime/$id/activity/calls': {
+      id: '/runtime/$id/activity/calls'
+      path: '/calls'
+      fullPath: '/runtime/$id/activity/calls'
+      preLoaderRoute: typeof RuntimeIdActivityCallsRouteImport
       parentRoute: typeof RuntimeIdActivityRouteRoute
     }
     '/runtime/$id/activity/stream': {
@@ -852,6 +843,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdSystemApiRouteImport
       parentRoute: typeof RuntimeIdSystemRouteRoute
     }
+    '/runtime/$id/system/backups': {
+      id: '/runtime/$id/system/backups'
+      path: '/backups'
+      fullPath: '/runtime/$id/system/backups'
+      preLoaderRoute: typeof RuntimeIdSystemBackupsRouteImport
+      parentRoute: typeof RuntimeIdSystemRouteRoute
+    }
     '/runtime/$id/system/capabilities': {
       id: '/runtime/$id/system/capabilities'
       path: '/capabilities'
@@ -927,12 +925,14 @@ declare module '@tanstack/react-router' {
 
 interface RuntimeIdActivityRouteRouteChildren {
   RuntimeIdActivityAuditRoute: typeof RuntimeIdActivityAuditRoute
+  RuntimeIdActivityCallsRoute: typeof RuntimeIdActivityCallsRoute
   RuntimeIdActivityStreamRoute: typeof RuntimeIdActivityStreamRoute
 }
 
 const RuntimeIdActivityRouteRouteChildren: RuntimeIdActivityRouteRouteChildren =
   {
     RuntimeIdActivityAuditRoute: RuntimeIdActivityAuditRoute,
+    RuntimeIdActivityCallsRoute: RuntimeIdActivityCallsRoute,
     RuntimeIdActivityStreamRoute: RuntimeIdActivityStreamRoute,
   }
 
@@ -1022,6 +1022,7 @@ const RuntimeIdReasoningRouteRouteWithChildren =
 
 interface RuntimeIdSystemRouteRouteChildren {
   RuntimeIdSystemApiRoute: typeof RuntimeIdSystemApiRoute
+  RuntimeIdSystemBackupsRoute: typeof RuntimeIdSystemBackupsRoute
   RuntimeIdSystemCapabilitiesRoute: typeof RuntimeIdSystemCapabilitiesRoute
   RuntimeIdSystemClusterRoute: typeof RuntimeIdSystemClusterRoute
   RuntimeIdSystemConnectionsRoute: typeof RuntimeIdSystemConnectionsRoute
@@ -1033,6 +1034,7 @@ interface RuntimeIdSystemRouteRouteChildren {
 
 const RuntimeIdSystemRouteRouteChildren: RuntimeIdSystemRouteRouteChildren = {
   RuntimeIdSystemApiRoute: RuntimeIdSystemApiRoute,
+  RuntimeIdSystemBackupsRoute: RuntimeIdSystemBackupsRoute,
   RuntimeIdSystemCapabilitiesRoute: RuntimeIdSystemCapabilitiesRoute,
   RuntimeIdSystemClusterRoute: RuntimeIdSystemClusterRoute,
   RuntimeIdSystemConnectionsRoute: RuntimeIdSystemConnectionsRoute,
@@ -1096,8 +1098,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectionsCreateRoute: ConnectionsCreateRoute,
   ControlIdRoute: ControlIdRoute,
   DiagnosticsIdRoute: DiagnosticsIdRoute,
-  MiniNewRoute: MiniNewRoute,
-  CConnectionViewRoute: CConnectionViewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

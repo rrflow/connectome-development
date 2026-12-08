@@ -1,9 +1,5 @@
 import { Stack } from "@mantine/core";
-import { useSetting } from "~/hooks/app/config";
-import { useIntent } from "~/hooks/app/routing";
 import type { RrdSessionClient } from "~/rrflow/session";
-import type { CodeLang } from "~/shared/types";
-import { EXAMPLE_LANGUAGES } from "../services/operation-examples";
 import { OperationReference } from "./OperationReference";
 import { TableGuide } from "./TableGuide";
 
@@ -23,15 +19,6 @@ export interface DocumentationWorkspace {
  * reads without a session; the guide appears once one is open.
  */
 export function DocumentationView({ workspace }: { workspace: DocumentationWorkspace }) {
-	const [, setLanguage] = useSetting("behavior", "docsLanguage");
-
-	// The command palette switches the example language from anywhere.
-	useIntent("docs-switch-language", ({ lang }) => {
-		if (EXAMPLE_LANGUAGES.some((language) => language.value === lang)) {
-			setLanguage(lang as CodeLang);
-		}
-	});
-
 	return (
 		<Stack gap="xl">
 			{workspace.hasSession && workspace.instance && (

@@ -59,14 +59,16 @@ export const GeographyMap = ({ value }: GeographyMapProps) => {
 				zoom={DEFAULT_ZOOM}
 				center={bounds.getCenter()}
 				scrollWheelZoom={false}
-				attributionControl={false}
 				style={{
 					width: "100%",
 					height: "inherit",
 					borderRadius: "inherit",
 				}}
 			>
-				<TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+				<TileLayer
+					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+					attribution="Map tiles &copy; OpenStreetMap contributors, loaded from openstreetmap.org"
+				/>
 				<GeoJSON
 					key={JSON.stringify(data)}
 					data={data}

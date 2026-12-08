@@ -2,6 +2,7 @@ import { Badge, Group, Stack, Text } from "@mantine/core";
 import { formatCount } from "~/shared/lib/format";
 import { plural } from "~/shared/util/text/helpers";
 import type { QueryRun } from "../../state/results";
+import { programDescription } from "./preview";
 
 /**
  * What one run returned and what it cost, above its rows: the row count, the
@@ -18,7 +19,15 @@ export function RunSummary({ run }: { run: QueryRun }) {
 			pb="xs"
 		>
 			<Group gap="xs">
-				{result ? (
+				{run.program ? (
+					<Badge
+						variant="light"
+						color={run.program.state === "committed" ? "green" : "slate"}
+						title="A transaction program commits or cancels in its one request and returns no rows"
+					>
+						{programDescription(run)}
+					</Badge>
+				) : result ? (
 					<Badge variant="light">
 						{formatCount(result.returned_rows)} {plural(result.returned_rows, "row")}
 					</Badge>
@@ -50,6 +59,27 @@ export function RunSummary({ run }: { run: QueryRun }) {
 					</Badge>
 				)}
 			</Group>
+			{run.program?.commit?.first_runtime_cursor !== undefined && (
+				<Text
+					fz="xs"
+					c="slate"
+				>
+					Change log cursors {run.program.commit.first_runtime_cursor} to{" "}
+					{run.program.commit.last_runtime_cursor}, operation{" "}
+					{run.program.commit.operation_sha256.slice(0, 12)}
+				</Text>
+			)}
+			{run.program && (
+				<Text
+					ff="monospace"
+					fz="xs"
+					c="slate"
+					truncate
+					title="The program as the engine understood it"
+				>
+					{run.program.canonical_program}
+				</Text>
+			)}
 			{result && (
 				<Text
 					ff="monospace"

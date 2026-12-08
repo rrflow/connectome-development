@@ -1,28 +1,23 @@
 import type { ElementProps, MantineColorScheme } from "@mantine/core";
 import { AboutMetadata } from "@tauri-apps/api/menu";
 import type { FeatureFlagMap } from "~/shared/util/config/feature-flags";
-import type { Duration } from "~/vendor/rrflow-client";
 
 export type MiniAppearance = "normal" | "compact" | "plain";
-export type AccessType = "JWT" | "RECORD";
 export type BannerType = "info" | "warning" | "important";
-export type AuthLevel = "root" | "namespace" | "database";
-export type AuthType = "user" | "access";
 export type Base = "ROOT" | "NAMESPACE" | "DATABASE";
 export type ColorScheme = "light" | "dark";
-export type DiagramAlgorithm = "default" | "aligned" | "spaced";
-export type DiagramDirection = "default" | "ltr" | "rtl";
-export type DiagramStrategy = "NETWORK_SIMPLEX" | "BRANDES_KOEPF" | "LINEAR_SEGMENTS";
-export type DiagramLineStyle = "default" | "metro" | "straight" | "smooth";
-export type DiagramLinks = "default" | "hidden" | "visible";
-export type DiagramMode = "default" | "fields" | "summary" | "simple";
-export type DiagramHoverFocus = "default" | "none" | "neighbours" | "chain" | "recursive";
+/** How the schema diagram draws links. */
+export type DiagramLineStyle = "curved" | "straight";
+/** Which links the schema diagram draws: relations and event subjects, or relations only. */
+export type DiagramLinks = "all" | "relations";
+/** What hovering a table lights; `HoverFocus` in `shared/ui/graph/focus.ts`. */
+export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
 export type InstallMode = "fresh" | "existing";
 /** How the combined result shows a query that returned zero rows. */
 export type EmptyResultMode = "show" | "hide" | "collapse";
 export type Orientation = "horizontal" | "vertical";
 export type Platform = "darwin" | "windows" | "linux";
-export type Protocol = "http" | "https" | "ws" | "wss" | "mem" | "indxdb";
+export type Protocol = "http" | "https";
 export type ResultMode = "combined" | "single" | "table" | "graph" | "live" | "plan";
 export type ScaleStep = "75" | "90" | "100" | "110" | "125" | "150";
 export type SchemaMode = "schemaless" | "schemafull";
@@ -41,28 +36,12 @@ export type FunctionType = "function" | "model";
 export type MigrationIssueSeverity = "might_break" | "will_break" | "breaking_resolution";
 export type MigrationIssueKind = "incompatible feature";
 export type MigrationIssueTruncation = "none" | "start" | "end" | "both";
-export type AuthMode =
-	| "none"
-	| "root"
-	| "namespace"
-	| "database"
-	| "token"
-	| "access"
-	| "access-signup";
-export type GlobalPage = "/overview" | "/mini/new";
+export type GlobalPage = "/overview";
 /**
  * Where an intent takes the window: an inherited view of the active
  * connection, or the active project's Query view or Explorer.
  */
-export type IntentTarget = ViewPage | "project-query" | "project-tables" | "project-api";
-
-export type ViewPage =
-	| "graphql"
-	| "designer"
-	| "authentication"
-	| "functions"
-	| "parameters"
-	| "migrations";
+export type IntentTarget = "project-query" | "project-tables";
 
 export type AppMenuItemType =
 	| "Separator"
@@ -103,20 +82,18 @@ export type Snippets = Partial<Record<CodeLang, string>>;
 export type Identified<T = object, I = string> = T & { id: I };
 export type PartialId<T extends { id: I }, I = string> = Pick<T, "id"> & Partial<T>;
 export type Assign<T, O extends object> = Omit<T, keyof O> & O;
-export type AuthTarget = [AuthType, string];
 export type Flags<T extends string> = Partial<Record<T, boolean>>;
 
+/**
+ * Where an RRD engine listens. Signing in is RRD's own: the operator
+ * credential file the native process reads (`runtimeCredential`), never a
+ * password held by this window. `token` is the bearer a control-plane
+ * connection presents.
+ */
 export interface Authentication {
-	mode: AuthMode;
 	protocol: Protocol;
 	hostname: string;
-	username: string;
-	password: string;
-	namespace: string;
-	database: string;
 	token: string;
-	access: string;
-	accessFields: AccessField[];
 }
 
 export type WorkbenchRunKind =
@@ -270,26 +247,14 @@ export interface Connection {
 	icon: number;
 	labels?: string[];
 	instance?: boolean;
-	lastNamespace: string;
-	lastDatabase: string;
 	queries: QueryTab[];
 	activeQuery: string;
 	queryHistory: HistoryQuery[];
 	authentication: Authentication;
 	pinnedTables: string[];
-	diagramAlgorithm: DiagramAlgorithm;
-	diagramDirection: DiagramDirection;
-	diagramStrategy: DiagramStrategy;
-	diagramLineStyle: DiagramLineStyle;
-	diagramLinkMode: DiagramLinks;
-	diagramHoverFocus: DiagramHoverFocus;
-	diagramMode: DiagramMode;
 	designerTableList: boolean;
 	explorerTableList: boolean;
 	queryTabList: boolean;
-	graphqlQuery: string;
-	graphqlVariables: string;
-	graphqlShowVariables: boolean;
 	graphLabels?: Record<string, string[]>;
 	graphShowStray?: boolean;
 	graphStraightEdges?: boolean;
@@ -300,8 +265,14 @@ export interface Template {
 	id: string;
 	name: string;
 	icon: number;
+	/** The engine's address. */
 	values: Authentication;
 	labels?: string[];
+	runtimeInstance?: string;
+	runtimeSshHost?: string;
+	runtimeProject?: string;
+	/** Path to an operator credential file; the native process reads it. */
+	runtimeCredential?: string;
 }
 
 export interface ConnectomeBehaviorSettings {
@@ -314,9 +285,7 @@ export interface ConnectomeBehaviorSettings {
 	querySelectionExecutionWarning: boolean;
 	windowPinned: boolean;
 	docsLanguage: CodeLang;
-	versionCheckTimeout: number;
 	queryQuickClose: boolean;
-	strictSandbox: boolean;
 	sidekickPanel: boolean;
 	recordDiagnostics: boolean;
 	diagnosticsHistorySize: number;
@@ -329,21 +298,14 @@ export interface ConnectomeAppearanceSettings {
 	editorScale: number;
 	queryLineNumbers: boolean;
 	inspectorLineNumbers: boolean;
-	functionLineNumbers: boolean;
-	resultWordWrap: boolean;
 	autoCollapseDepth: number;
 	defaultResultMode: ResultMode;
 	defaultEmptyResultMode: EmptyResultMode;
-	defaultDiagramAlgorithm: DiagramAlgorithm;
-	defaultDiagramDirection: DiagramDirection;
-	defaultDiagramStrategy: DiagramStrategy;
 	defaultDiagramLineStyle: DiagramLineStyle;
 	defaultDiagramLinkMode: DiagramLinks;
-	defaultDiagramMode: DiagramMode;
 	defaultDiagramHoverFocus: DiagramHoverFocus;
 	sidebarMode: SidebarMode;
 	queryOrientation: Orientation;
-	sidebarViews: Flags<ViewPage>;
 	disableAnimations: boolean;
 }
 
@@ -444,13 +406,6 @@ export interface EngramStage {
 	detail: string;
 }
 
-export interface QueryResponse {
-	success: boolean;
-	result: any;
-	duration?: Duration;
-	type?: "live" | "kill" | "other";
-}
-
 export interface QueryTab {
 	id: string;
 	type: QueryType;
@@ -488,7 +443,6 @@ export interface ConnectomeConfig {
 	configVersion: number;
 	previousVersion: string;
 	connections: Connection[];
-	sandbox: Connection;
 	activeResource: string;
 	savedQueries: SavedQuery[];
 	lastPromptedVersion: string | null;
@@ -499,11 +453,6 @@ export interface ConnectomeConfig {
 	openDesignerPanels: string[];
 	commandHistory: string[];
 	onboarding: string[];
-}
-
-export interface AccessField {
-	subject: string;
-	value: string;
 }
 
 export interface AccessJwt {
@@ -541,174 +490,6 @@ export interface Kind {
 	out?: string[];
 }
 
-export type RootSchema = SchemaInfoKV;
-export type NamespaceSchema = SchemaInfoNS;
-
-export interface ConnectionSchema {
-	root: RootSchema;
-	namespace: NamespaceSchema;
-	database: DatabaseSchema;
-}
-
-export interface DatabaseSchema {
-	functions: SchemaFunction[];
-	models: SchemaModel[];
-	accesses: SchemaAccess[];
-	tables: TableInfo[];
-	users: SchemaUser[];
-	params: SchemaParameter[];
-}
-
-export interface SchemaTable {
-	name: string;
-	drop: boolean;
-	full: boolean; // 2.0
-	schemafull?: boolean; // 3.0
-	permissions: Permissions;
-	kind: Kind;
-	view?: string;
-	changefeed?: { expiry: string; store_original: boolean };
-}
-
-export interface SchemaField {
-	name: string;
-	flex: boolean;
-	readonly: boolean;
-	kind?: string;
-	value?: string;
-	assert?: string;
-	default?: string;
-	permissions: Permissions;
-}
-
-export interface SchemaIndex {
-	name: string;
-	cols: string;
-	index: string;
-}
-
-export interface SchemaEvent {
-	name: string;
-	when: string;
-	then: string[];
-}
-
-export interface SchemaUser {
-	name: string;
-	hash: string;
-	roles: string[];
-	comment?: string;
-	duration: {
-		session: Duration;
-		token: Duration;
-	};
-}
-
-export interface SchemaAccess {
-	name: string;
-	authenticate?: string;
-	comment?: string;
-	duration: {
-		session: Duration;
-		token: Duration;
-	};
-	kind:
-		| {
-				kind: "JWT";
-				jwt: AccessJwt;
-		  }
-		| {
-				kind: "RECORD";
-				signin: string;
-				signup: string;
-				jwt: AccessJwt;
-		  };
-}
-
-export interface SchemaParameter {
-	name: string;
-	permissions: boolean | string;
-	value: string;
-	comment?: string;
-}
-
-export interface SchemaFunction {
-	name: string;
-	block: string;
-	args: [string, string][];
-	permissions: boolean | string;
-	comment: string;
-	returns: string;
-}
-
-export interface SchemaModel {
-	name: string;
-	hash: string;
-	version: string;
-	permission: boolean | string;
-	comment: string;
-}
-
-export interface FunctionDetails {
-	type: FunctionType;
-	details: SchemaFunction | SchemaModel;
-}
-
-export interface TableInfo {
-	schema: SchemaTable;
-	fields: SchemaField[];
-	indexes: SchemaIndex[];
-	events: SchemaEvent[];
-}
-
-export interface SchemaNamespace {
-	name: string;
-}
-
-export interface SchemaDatabase {
-	name: string;
-}
-
-export interface SchemaInfoKV {
-	namespaces: SchemaNamespace[];
-	defaults: {
-		namespace?: string;
-		database?: string;
-	};
-	accesses: SchemaAccess[];
-	users: SchemaUser[];
-}
-
-export interface SchemaInfoNS {
-	databases: SchemaDatabase[];
-	accesses: SchemaAccess[];
-	users: SchemaUser[];
-}
-
-export interface SchemaInfoDB {
-	functions: SchemaFunction[];
-	params: SchemaParameter[];
-	models: SchemaModel[];
-	accesses: SchemaAccess[];
-	tables: SchemaTable[];
-	users: SchemaUser[];
-	analyzers: any[]; // unused
-}
-
-export interface SchemaInfoTB {
-	events: SchemaEvent[];
-	fields: SchemaField[];
-	indexes: SchemaIndex[];
-	tables: any[]; // unused
-}
-
-export interface RRFlowOptions {
-	connection: Authentication;
-	onConnect?: (version: string) => void;
-	onDisconnect?: (code: number, reason: string) => void;
-	onError?: (error: string) => void;
-}
-
 export interface GlobalPageInfo {
 	id: GlobalPage;
 	name: string;
@@ -719,20 +500,6 @@ export interface GlobalPageInfo {
 
 export interface GlobalCondition {
 	flags: FeatureFlagMap;
-}
-
-export interface ViewPageInfo {
-	id: ViewPage;
-	name: string;
-	icon: string;
-	anim?: any;
-	disabled?: (condition: ViewCondition) => boolean;
-}
-
-export interface ViewCondition {
-	flags: FeatureFlagMap;
-	connection: string;
-	version: string | null;
 }
 
 export interface Dataset {

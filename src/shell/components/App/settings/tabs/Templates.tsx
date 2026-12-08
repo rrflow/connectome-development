@@ -2,10 +2,9 @@ import { ActionIcon, Box, Button, Group, Menu, Modal, Stack, Text } from "@manti
 import { useDisclosure } from "@mantine/hooks";
 import { type HTMLAttributes, type MouseEvent, useState } from "react";
 import { useImmer } from "use-immer";
-import { ConnectionAddressDetails } from "~/components/ConnectionDetails/address";
-import { ConnectionAuthDetails } from "~/components/ConnectionDetails/authentication";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
+import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
 import { Entry, type EntryProps } from "~/components/Entry";
 import { Form } from "~/components/Form";
 import { Icon } from "~/components/Icon";
@@ -16,6 +15,7 @@ import { useConfirmation } from "~/providers/Confirmation";
 import { iconCopy, iconDelete, iconDotsVertical, iconPlus } from "~/shared/assets/icons";
 import type { Connection, Template } from "~/shared/types";
 import { createBaseConnection } from "~/shared/util/config/defaults";
+import { applyTemplate, templateOf } from "~/shared/util/config/templates";
 import { newId, ON_STOP_PROPAGATION, uniqueName } from "~/shared/util/text/helpers";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
 import { useConfigStore } from "~/shell/stores/config";
@@ -51,24 +51,15 @@ export function TemplatesTab() {
 
 	const openEditor = useStable((template: Template) => {
 		showEditorHandle.open();
-		setDetails({
-			...createPlaceholder(),
-			id: template.id,
-			name: template.name,
-			icon: template.icon,
-			authentication: template.values,
-		});
+		const opened = { ...createPlaceholder(), id: template.id };
+		applyTemplate(opened, template);
+		setDetails(opened);
 	});
 
 	const saveTemplate = useStable(() => {
 		const draft = [...templates];
 		const index = draft.findIndex((t) => t.id === details.id);
-		const template: Template = {
-			id: details.id,
-			name: details.name,
-			icon: details.icon,
-			values: details.authentication,
-		};
+		const template = templateOf(details, details.id);
 
 		if (index >= 0) {
 			draft[index] = template;
@@ -164,30 +155,15 @@ export function TemplatesTab() {
 								fw={600}
 								c="bright"
 							>
-								Remote address
+								Engine
 							</Text>
 							<Text>
-								Select a communication protocol and specify instance address
+								The engine's address, and what a project opened from this template
+								expects to find there
 							</Text>
 						</Box>
 
-						<ConnectionAddressDetails
-							value={details}
-							onChange={setDetails}
-						/>
-
-						<Box mt="xl">
-							<Text
-								fz="xl"
-								fw={600}
-								c="bright"
-							>
-								Authentication
-							</Text>
-							<Text>Specify default authentication details</Text>
-						</Box>
-
-						<ConnectionAuthDetails
+						<RuntimeEndpointDetails
 							value={details}
 							onChange={setDetails}
 						/>

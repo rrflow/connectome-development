@@ -31,6 +31,8 @@ export interface GraphSidebarProps {
 	onToggleRelation: (kind: string) => void;
 	showStray: boolean;
 	onShowStray: (show: boolean) => void;
+	straightEdges: boolean;
+	onStraightEdges: (straight: boolean) => void;
 	onConfigureLabels: () => void;
 	/** Relations the engine's schema lists, to expand a record along. */
 	relations: string[];
@@ -80,6 +82,12 @@ export function GraphSidebar(props: GraphSidebarProps) {
 					description="Records no edge of this result reaches"
 					checked={props.showStray}
 					onChange={(event) => props.onShowStray(event.currentTarget.checked)}
+				/>
+				<Checkbox
+					label="Straight edges"
+					description="Draw relations as straight lines, not curves"
+					checked={props.straightEdges}
+					onChange={(event) => props.onStraightEdges(event.currentTarget.checked)}
 				/>
 				<Divider label="Kinds" />
 				{props.kinds.map((group) => {

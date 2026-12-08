@@ -10,43 +10,41 @@ import type { ConnectomeConfig } from "~/shared/types";
  * - Non-backwards-breaking changes must be compatible with the previous version
  * - Additions to the config should have a default value in defaults, or computed here
  */
+const DROPPED_DIAGRAM_SETTINGS = [
+	"defaultDiagramAlgorithm",
+	"defaultDiagramDirection",
+	"defaultDiagramStrategy",
+	"defaultDiagramMode",
+];
+
+const DROPPED_CONNECTION_FIELDS = [
+	"diagramAlgorithm",
+	"diagramDirection",
+	"diagramStrategy",
+	"diagramLineStyle",
+	"diagramLinkMode",
+	"diagramHoverFocus",
+	"diagramMode",
+	"graphqlQuery",
+	"graphqlVariables",
+	"graphqlShowVariables",
+];
+
 export function applyMigrations(config: any): ConnectomeConfig {
-	const version = config.configVersion ?? -1;
+	const _version = config.configVersion ?? -1;
 
-	// 2.0.0 -> 3.0.0: Convert the old connection format to the new one
-
-	if (version === 1) {
-		applyToConnections(config, (con) => {
-			con.authentication = con.connection;
-			con.authentication.mode = con.connection.authMode;
-
-			con.lastNamespace = con.connection.namespace;
-			con.lastDatabase = con.connection.database;
-
-			con.graphqlQuery = "";
-			con.graphqlVariables = "";
-
-			if (con.connection.authMode === "root" || con.connection.authMode === "namespace") {
-				con.authentication.namespace = "";
-			}
-
-			if (con.connection.authMode === "root") {
-				con.authentication.namespace = "";
-				con.authentication.database = "";
-			}
-
-			con.authentication.accessFields = con.connection.scopeFields || [];
-			con.authentication.authMode = undefined;
-			con.connection = undefined;
-		});
-
-		config.configVersion++;
-	}
-
-	// 3.0.0 -> 3.0.2: Define missing access fields array
+	// Connections hold only an RRD address and a control-plane token; signing in
+	// is RRD's own, with the operator credential the native process reads.
 
 	applyToConnections(config, (con) => {
-		con.authentication.accessFields ??= [];
+		const auth = con.authentication ?? {};
+		con.authentication = {
+			protocol: auth.protocol === "https" || auth.protocol === "wss" ? "https" : "http",
+			hostname: typeof auth.hostname === "string" ? auth.hostname : "",
+			token: typeof auth.token === "string" ? auth.token : "",
+		};
+		con.lastNamespace = undefined;
+		con.lastDatabase = undefined;
 	});
 
 	// Query results are JSON, and zero-row results replace NONE results: the
@@ -71,23 +69,32 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		delete appearance.defaultResultFormat;
 	}
 
-	// 3.0.8 -> 3.1.0: Add default designer options & query types
+	// Queries carry a type.
 
 	applyToConnections(config, (con) => {
-		con.diagramAlgorithm ??= "default";
-		con.diagramDirection ??= "default";
-		con.diagramLineStyle ??= "default";
-		con.diagramLinkMode ??= "default";
-		con.diagramMode ??= "default";
-
 		for (const query of con.queries ?? []) {
 			query.type ??= "config";
 		}
 	});
 
-	// 3.6.6 -> 3.7.0: Add default designer strategy
+	// The schema diagram honours three settings; the inherited layout options
+	// it cannot draw, and the inherited GraphQL editor's fields, are dropped,
+	// and old values map to the nearest kept one.
+
+	const appearance = config.settings?.appearance;
+	if (isObject(appearance)) {
+		const settings = appearance as Record<string, unknown>;
+		const style = settings.defaultDiagramLineStyle;
+		settings.defaultDiagramLineStyle = style === "straight" ? "straight" : "curved";
+		settings.defaultDiagramLinkMode =
+			settings.defaultDiagramLinkMode === "relations" ? "relations" : "all";
+		const focus = settings.defaultDiagramHoverFocus;
+		settings.defaultDiagramHoverFocus =
+			focus === "none" || focus === "chain" || focus === "recursive" ? focus : "neighbours";
+		for (const key of DROPPED_DIAGRAM_SETTINGS) delete settings[key];
+	}
 	applyToConnections(config, (con) => {
-		con.diagramStrategy ??= "NETWORK_SIMPLEX";
+		for (const key of DROPPED_CONNECTION_FIELDS) delete con[key];
 	});
 
 	// 3.5.8 -> 3.6.0: Add default diagnostics history size
@@ -103,9 +110,5 @@ function applyToConnections(config: any, cb: (con: any) => void) {
 		for (const con of config.connections) {
 			cb(con);
 		}
-	}
-
-	if (config.sandbox && isObject(config.sandbox)) {
-		cb(config.sandbox);
 	}
 }

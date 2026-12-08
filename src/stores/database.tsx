@@ -1,20 +1,12 @@
-import { omit } from "radash";
 import { create } from "zustand";
-import type { GraphqlResponse } from "~/connection/connection";
 import { applyInstance, applyStatus, firstServed, type InstanceMap } from "~/rrflow/instances";
-import type {
-	ConnectionSchema,
-	EngramStage,
-	InstanceStatus,
-	ProjectInstance,
-	ServedEngram,
-} from "~/shared/types";
-import { createConnectionSchema } from "~/shared/util/config/defaults";
-import type { Diagnostic } from "~/vendor/rrflow-client";
+import type { EngramStage, InstanceStatus, ProjectInstance, ServedEngram } from "~/shared/types";
 
-export type State = "disconnected" | "connecting" | "retrying" | "connected";
-export type DiagnosticWithTime = Diagnostic & { timestamp: number };
-
+/**
+ * What the native process reports about the engines it serves. Every engine
+ * fact here comes from RRD through the native registry; nothing is kept about
+ * a database client in the webview.
+ */
 export type DatabaseStore = {
 	isServing: boolean;
 	servePending: boolean;
@@ -24,18 +16,8 @@ export type DatabaseStore = {
 	instances: InstanceMap;
 	/** The serve sequence's boundaries, oldest first, cleared on each start. */
 	engramStages: EngramStage[];
-	currentState: State;
-	latestError: string;
-	isSyncingSchema: boolean;
-	isGraphqlQueryActive: boolean;
 	consoleOutput: string[];
-	connectionSchema: ConnectionSchema;
-	version: string;
-	graphqlResponse: Record<string, GraphqlResponse>;
-	diagnostics: DiagnosticWithTime[];
 
-	setGraphqlQueryActive: (isQueryActive: boolean) => void;
-	clearSchema: () => void;
 	prepareServe: () => void;
 	confirmServing: (engram: ServedEngram) => void;
 	stopServing: () => void;
@@ -45,14 +27,6 @@ export type DatabaseStore = {
 	pushStage: (stage: EngramStage) => void;
 	pushConsoleLine: (line: string, max: number) => void;
 	clearConsole: () => void;
-	setIsSyncingSchema: (isSyncingSchema: boolean) => void;
-	setDatabaseSchema: (databaseSchema: ConnectionSchema) => void;
-	setCurrentState: (currentState: State) => void;
-	setLatestError: (latestError: string) => void;
-	setVersion: (version: string) => void;
-	setGraphqlResponse: (connection: string, response: GraphqlResponse) => void;
-	clearGraphqlResponse: (connection: string) => void;
-	pushDiagnostic: (diagnostic: Diagnostic, max: number) => void;
 };
 
 export const useDatabaseStore = create<DatabaseStore>((set) => ({
@@ -61,25 +35,7 @@ export const useDatabaseStore = create<DatabaseStore>((set) => ({
 	servedEngram: null,
 	instances: {},
 	engramStages: [],
-	currentState: "disconnected",
-	latestError: "",
-	isSyncingSchema: false,
-	isGraphqlQueryActive: false,
 	consoleOutput: [],
-	connectionSchema: createConnectionSchema(),
-	version: "",
-	graphqlResponse: {},
-	diagnostics: [],
-
-	setGraphqlQueryActive: (isGraphqlQueryActive) =>
-		set(() => ({
-			isGraphqlQueryActive,
-		})),
-
-	clearSchema: () =>
-		set(() => ({
-			connectionSchema: createConnectionSchema(),
-		})),
 
 	prepareServe: () =>
 		set(() => ({
@@ -134,50 +90,5 @@ export const useDatabaseStore = create<DatabaseStore>((set) => ({
 	clearConsole: () =>
 		set(() => ({
 			consoleOutput: [],
-		})),
-
-	setIsSyncingSchema: (isSyncingSchema) =>
-		set(() => ({
-			isSyncingSchema,
-		})),
-
-	setDatabaseSchema: (databaseSchema) =>
-		set(() => ({
-			connectionSchema: databaseSchema,
-		})),
-
-	setCurrentState: (currentState) =>
-		set(() => ({
-			currentState,
-		})),
-
-	setLatestError: (latestError) =>
-		set(() => ({
-			latestError,
-		})),
-
-	setVersion: (version) =>
-		set(() => ({
-			version,
-		})),
-
-	setGraphqlResponse: (connection, response) =>
-		set((state) => ({
-			graphqlResponse: {
-				...state.graphqlResponse,
-				[connection]: response,
-			},
-		})),
-
-	clearGraphqlResponse: (connection) =>
-		set((state) => ({
-			graphqlResponse: omit(state.graphqlResponse, [connection]),
-		})),
-
-	pushDiagnostic: (diagnostic, max) =>
-		set((state) => ({
-			diagnostics: [...state.diagnostics, { ...diagnostic, timestamp: Date.now() }].slice(
-				-max,
-			),
 		})),
 }));

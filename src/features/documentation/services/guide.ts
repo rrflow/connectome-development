@@ -4,7 +4,7 @@
  * native layer; an article whose request the table's model does not support
  * is simply absent, so the guide never shows a request that would be refused.
  */
-import type { RrdDocumentedCall } from "~/rrflow/session";
+import type { RrdDocumentedCall } from "./documented-calls.ts";
 
 export interface GuideArticle {
 	/** The documented request's topic. */

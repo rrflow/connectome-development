@@ -1,13 +1,9 @@
 import { useMemo } from "react";
 import { isDesktop } from "~/adapter";
 import {
-	DESIGNER_ALGORITHMS,
-	DESIGNER_DIRECTIONS,
 	DESIGNER_HOVER_FOCUS,
 	DESIGNER_LINE_STYLES,
 	DESIGNER_LINKS,
-	DESIGNER_NODE_MODES,
-	DESIGNER_STRATEGIES,
 	EMPTY_RESULT_MODES,
 	ORIENTATIONS,
 	RESULT_MODES,
@@ -15,7 +11,6 @@ import {
 	SIDEBAR_MODES,
 	SYNTAX_THEMES,
 	THEMES,
-	VIEW_PAGES,
 } from "~/shared/config/constants";
 import { type ConnectomeConfig, Flags, type Listable, Selectable } from "~/shared/types";
 import { optional } from "../text/helpers";
@@ -92,7 +87,7 @@ export class FlagSetController<K extends string, T extends Flags<K>> {
  * Compute available preferences based on the current state
  */
 export function useComputedPreferences(): PreferenceSection[] {
-	const [{ themes, syntax_themes, sidebar_customization }] = useFeatureFlags();
+	const [{ themes, syntax_themes }] = useFeatureFlags();
 
 	return useMemo(() => {
 		const sections: PreferenceSection[] = [];
@@ -209,20 +204,10 @@ export function useComputedPreferences(): PreferenceSection[] {
 				name: "Connection",
 				preferences: [
 					{
-						id: "version-check-timeout",
-						name: "Version check timeout",
-						description: "The maximum time to wait for a version check",
-						controller: new NumberController({
-							reader: (config) => config.settings.behavior.versionCheckTimeout,
-							writer: (config, value) => {
-								config.settings.behavior.versionCheckTimeout = value;
-							},
-						}),
-					},
-					{
 						id: "record-diagnostics",
-						name: "Record diagnostics",
-						description: "Record diagnostics for the connection",
+						name: "Record calls",
+						description:
+							"Keep each request this window sends to the engine, with its timing and outcome, under Activity > Calls from this window",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.recordDiagnostics,
 							writer: (config, value) => {
@@ -232,8 +217,8 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "diagnostics-history-size",
-						name: "Diagnostics history size",
-						description: "The maximum number of diagnostics to store in history",
+						name: "Calls kept",
+						description: "How many of the latest calls the log keeps (10 to 10,000)",
 						controller: new NumberController({
 							reader: (config) => config.settings.behavior.diagnosticsHistorySize,
 							writer: (config, value) => {
@@ -249,8 +234,9 @@ export function useComputedPreferences(): PreferenceSection[] {
 				preferences: [
 					{
 						id: "suggest-table-names",
-						name: "Suggest table names",
-						description: "Automatically suggest table names",
+						name: "Suggest families and kinds",
+						description:
+							"Offer record:, relation: and the schema's kinds as you type a source",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.tableSuggest,
 							writer: (config, value) => {
@@ -260,8 +246,8 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "suggest-param-names",
-						name: "Suggest param names",
-						description: "Automatically suggest variable names",
+						name: "Suggest parameter names",
+						description: "Offer the $names your variables give a value as you type $",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.behavior.variableSuggest,
 							writer: (config, value) => {
@@ -301,22 +287,11 @@ export function useComputedPreferences(): PreferenceSection[] {
 					{
 						id: "record-inspector",
 						name: "Record inspector",
-						description: "Show line numbers in the record inspector",
+						description: "Show line numbers in the record editor's contents",
 						controller: new CheckboxController({
 							reader: (config) => config.settings.appearance.inspectorLineNumbers,
 							writer: (config, value) => {
 								config.settings.appearance.inspectorLineNumbers = value;
-							},
-						}),
-					},
-					{
-						id: "function-editor",
-						name: "Function editor",
-						description: "Show line numbers in the functions view editor",
-						controller: new CheckboxController({
-							reader: (config) => config.settings.appearance.functionLineNumbers,
-							writer: (config, value) => {
-								config.settings.appearance.functionLineNumbers = value;
 							},
 						}),
 					},
@@ -338,28 +313,6 @@ export function useComputedPreferences(): PreferenceSection[] {
 							},
 						}),
 					},
-					...optional<Preference>(
-						sidebar_customization && {
-							id: "customize-sidebar-views",
-							name: "Customise sidebar views",
-							description: "Show or hide individual views in the sidebar",
-							controller: new FlagSetController({
-								default: true,
-								title: (n) => `${n} views enabled`,
-								options: Object.values(VIEW_PAGES).map((mode) => ({
-									label: mode.name,
-									value: mode.id,
-									icon: mode.icon,
-								})),
-								reader: (config) => {
-									return config.settings.appearance.sidebarViews;
-								},
-								writer: (config, value) => {
-									config.settings.appearance.sidebarViews = value;
-								},
-							}),
-						},
-					),
 				],
 			},
 			{
@@ -451,14 +404,14 @@ export function useComputedPreferences(): PreferenceSection[] {
 			},
 			{
 				id: "designer-view",
-				name: "Designer view",
+				name: "Schema diagram",
 				preferences: [
 					{
 						id: "default-line-style",
-						name: "Default line style",
-						description: "The default appearance of relations",
+						name: "Links",
+						description: "How the schema diagram draws a link between two tables",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_LINE_STYLES),
+							options: DESIGNER_LINE_STYLES,
 							reader: (config) => config.settings.appearance.defaultDiagramLineStyle,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramLineStyle = value;
@@ -466,59 +419,12 @@ export function useComputedPreferences(): PreferenceSection[] {
 						}),
 					},
 					{
-						id: "default-algorithm",
-						name: "Default algorithm",
-						description: "The default layout algorithm",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_ALGORITHMS),
-							reader: (config) => config.settings.appearance.defaultDiagramAlgorithm,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramAlgorithm = value;
-							},
-						}),
-					},
-					{
-						id: "default-table-appearance",
-						name: "Default table appearance",
-						description: "The default appearance of tables",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_NODE_MODES),
-							reader: (config) => config.settings.appearance.defaultDiagramMode,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramMode = value;
-							},
-						}),
-					},
-					{
-						id: "default-layout-direction",
-						name: "Default layout direction",
-						description: "The default diagram direction",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_DIRECTIONS),
-							reader: (config) => config.settings.appearance.defaultDiagramDirection,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramDirection = value;
-							},
-						}),
-					},
-					{
-						id: "default-layout-strategy",
-						name: "Default layout strategy",
-						description: "The default diagram layout strategy",
-						controller: new SelectionController({
-							options: nodef(DESIGNER_STRATEGIES),
-							reader: (config) => config.settings.appearance.defaultDiagramStrategy,
-							writer: (config, value) => {
-								config.settings.appearance.defaultDiagramStrategy = value;
-							},
-						}),
-					},
-					{
 						id: "default-record-link-visibility",
-						name: "Default record link visibility",
-						description: "The default visibility of record links",
+						name: "Links drawn",
+						description:
+							"Draw each relation's ends and each event's subjects, or relations only",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_LINKS),
+							options: DESIGNER_LINKS,
 							reader: (config) => config.settings.appearance.defaultDiagramLinkMode,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramLinkMode = value;
@@ -527,10 +433,11 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 					{
 						id: "default-relational-hover-focus",
-						name: "Default relational hover focus",
-						description: "The default dimming behaviour of relations when hovered",
+						name: "Hovering a table lights",
+						description:
+							"Nothing, its direct links, the chain it starts and ends, or everything connected to it",
 						controller: new SelectionController({
-							options: nodef(DESIGNER_HOVER_FOCUS),
+							options: DESIGNER_HOVER_FOCUS,
 							reader: (config) => config.settings.appearance.defaultDiagramHoverFocus,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramHoverFocus = value;
@@ -539,29 +446,8 @@ export function useComputedPreferences(): PreferenceSection[] {
 					},
 				],
 			},
-			{
-				id: "sandbox",
-				name: "Sandbox",
-				preferences: [
-					{
-						id: "strict-sandbox",
-						name: "Strict mode",
-						description: "Enable strict sandbox mode",
-						controller: new CheckboxController({
-							reader: (config) => config.settings.behavior.strictSandbox,
-							writer: (config, value) => {
-								config.settings.behavior.strictSandbox = value;
-							},
-						}),
-					},
-				],
-			},
 		);
 
 		return sections;
-	}, [sidebar_customization, syntax_themes, themes]);
-}
-
-function nodef<T extends string>(items: Selectable<T>[]) {
-	return items.filter(({ value }) => value !== "default");
+	}, [syntax_themes, themes]);
 }

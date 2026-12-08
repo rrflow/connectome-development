@@ -1,0 +1,93 @@
+import {
+	iconDownload,
+	iconModel,
+	iconRefresh,
+	iconTable,
+	iconTransfer,
+	iconUpload,
+} from "~/shared/assets/icons";
+import { intent } from "./actions";
+import type { CommandCategory } from "./types";
+
+/**
+ * The open project's views that the palette reaches directly: its records,
+ * the schema diagram, the table designer, file import, the database file,
+ * backups, this window's call log, reconnecting to the engine, reading the schema again, and each
+ * table in the Explorer.
+ */
+export function projectCommands(project: string, tables: string[]): CommandCategory {
+	const at = (view: string) =>
+		({ type: "navigate", path: `/runtime/${project}/${view}` }) as const;
+	return {
+		name: "Project",
+		commands: [
+			{
+				id: "open-tables",
+				name: "Explore table records",
+				icon: iconTable,
+				action: at("knowledge/tables"),
+			},
+			{
+				id: "open-schema-diagram",
+				name: "Open schema diagram",
+				icon: iconModel,
+				action: at("knowledge/models?tab=diagram"),
+			},
+			{
+				id: "open-table-designer",
+				name: "Design tables",
+				aliases: ["New table", "Create table", "Drop table"],
+				icon: iconModel,
+				action: at("knowledge/models?tab=design"),
+			},
+			{
+				id: "open-import-rows",
+				name: "Import rows from a file",
+				aliases: ["Import CSV", "Import JSON"],
+				icon: iconUpload,
+				action: at("knowledge/models?tab=import"),
+			},
+			{
+				id: "open-database-file",
+				name: "Save or restore the database as a file",
+				aliases: ["Export database", "Import database", "Dump database"],
+				icon: iconDownload,
+				action: at("knowledge/models?tab=file"),
+			},
+			{
+				id: "open-backups",
+				name: "Back up or restore the instance",
+				aliases: ["Backups", "Restore"],
+				icon: iconTransfer,
+				action: at("system/backups"),
+			},
+			{
+				id: "open-call-log",
+				name: "View the calls this window made",
+				aliases: ["Connection diagnostics", "Diagnostics", "Call log", "Request timings"],
+				icon: iconTransfer,
+				action: at("activity/calls"),
+			},
+			{
+				id: "reconnect-engine",
+				name: "Reconnect to the engine",
+				aliases: ["Reconnect", "Retry connection"],
+				icon: iconRefresh,
+				action: intent("reconnect-engine"),
+			},
+			{
+				id: "refresh-schema",
+				name: "Read the schema again",
+				aliases: ["Sync schema", "Refresh schema", "Reload tables"],
+				icon: iconRefresh,
+				action: intent("refresh-schema"),
+			},
+			...tables.map((table) => ({
+				id: `explore-table-${table}`,
+				name: `Explore table ${table}`,
+				icon: iconTable,
+				action: intent("explore-table", { table }),
+			})),
+		],
+	};
+}

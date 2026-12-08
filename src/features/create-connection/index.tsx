@@ -21,12 +21,14 @@ import { adapter } from "~/adapter";
 import { AppLink } from "~/components/AppLink";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
+import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
 import { Icon } from "~/components/Icon";
 import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useLastSavepoint } from "~/hooks/connection/overview";
 import { useStable } from "~/hooks/state/stable";
+import { profileProblems } from "~/rrflow/client/runtime-profile";
 import {
 	iconChart,
 	iconChevronDown,
@@ -36,10 +38,10 @@ import {
 	iconQuery,
 	iconRelation,
 } from "~/shared/assets/icons";
-import { Template } from "~/shared/types";
+import type { Template } from "~/shared/types";
 import { persistCurrentConfig } from "~/shared/util/config/config";
 import { createBaseConnection } from "~/shared/util/config/defaults";
-import { isConnectionValid } from "~/shared/util/connection/connection";
+import { applyTemplate, servedTemplate } from "~/shared/util/config/templates";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { USER_ICONS } from "~/shared/util/ui/user-icons";
 import { useConfigStore } from "~/shell/stores/config";
@@ -71,9 +73,6 @@ export function CreateConnectionPage() {
 		draft.target = "runtime";
 		draft.authentication.protocol = runtimeURL?.protocol === "https:" ? "https" : "http";
 		draft.authentication.hostname = runtimeURL?.host ?? "localhost:9477";
-		draft.authentication.mode = "none";
-		draft.authentication.username = "";
-		draft.authentication.password = "";
 
 		return draft;
 	});
@@ -88,16 +87,8 @@ export function CreateConnectionPage() {
 			);
 		}
 
-		if (connection.target === "runtime" || connection.target === "diagnostics") {
-			return Boolean(
-				connection.name &&
-					connection.authentication.hostname &&
-					["http", "https"].includes(connection.authentication.protocol),
-			);
-		}
-
-		return connection.name && isConnectionValid(connection.authentication);
-	}, [connection.authentication, connection.name, connection.target]);
+		return profileProblems(connection).length === 0;
+	}, [connection]);
 
 	const handleCreate = useStable(async () => {
 		if (saving) return;
@@ -126,30 +117,17 @@ export function CreateConnectionPage() {
 				draft.name = "RRFlow Enterprise";
 				draft.authentication.protocol = "https";
 				draft.authentication.hostname = "";
-				draft.authentication.mode = "token";
-				draft.authentication.username = "";
-				draft.authentication.password = "";
-				draft.authentication.namespace = "";
-				draft.authentication.database = "";
 			} else {
 				draft.name = "Local RRFlow";
 				draft.authentication.protocol = "http";
 				draft.authentication.hostname = "localhost:9477";
-				draft.authentication.mode = "none";
-				draft.authentication.username = "";
-				draft.authentication.password = "";
 				draft.authentication.token = "";
 			}
 		});
 	};
 
-	const applyTemplate = (template: Template) => {
-		setConnection((draft) => {
-			draft.name = template.name;
-			draft.icon = template.icon;
-			draft.labels = template.labels;
-			draft.authentication = template.values;
-		});
+	const fillFrom = (template: Template) => {
+		setConnection((draft) => applyTemplate(draft, template));
 	};
 
 	const openTemplates = useStable(() => {
@@ -160,29 +138,7 @@ export function CreateConnectionPage() {
 	// connection: the announced loopback address, the instance the engine
 	// identified as, and a reference to the operator credential file.
 	const served = useDatabaseStore((s) => s.servedEngram);
-	const localhost = useMemo(() => {
-		if (!served) {
-			return null;
-		}
-
-		return {
-			id: "_localhost",
-			name: "Served engram",
-			icon: 0,
-			values: {
-				mode: "none",
-				database: "",
-				namespace: "",
-				protocol: "http",
-				hostname: served.endpoint.replace(/^https?:\/\//, ""),
-				accessFields: [],
-				access: "",
-				token: "",
-				username: "",
-				password: "",
-			},
-		} as Template;
-	}, [served]);
+	const localhost = useMemo(() => (served ? servedTemplate(served) : null), [served]);
 
 	const templates = useConfigStore((s) => s.settings.templates.list);
 	const savepoint = useLastSavepoint();
@@ -235,7 +191,7 @@ export function CreateConnectionPage() {
 									{adapter.isServeSupported && localhost && (
 										<>
 											<Menu.Item
-												onClick={() => applyTemplate(localhost)}
+												onClick={() => fillFrom(localhost)}
 												leftSection={
 													<ThemeIcon
 														color="obsidian"
@@ -268,7 +224,7 @@ export function CreateConnectionPage() {
 											{templates.map((template) => (
 												<Menu.Item
 													key={template.id}
-													onClick={() => applyTemplate(template)}
+													onClick={() => fillFrom(template)}
 													leftSection={
 														<ThemeIcon
 															color="obsidian"
@@ -468,59 +424,10 @@ export function CreateConnectionPage() {
 							p="lg"
 							mt="md"
 						>
-							<Stack>
-								<SegmentedControl
-									value={connection.authentication.protocol}
-									onChange={(protocol) =>
-										setConnection((draft) => {
-											draft.authentication.protocol = protocol as
-												| "http"
-												| "https";
-										})
-									}
-									data={[
-										{ value: "http", label: "Local HTTP" },
-										{ value: "https", label: "Remote HTTPS" },
-									]}
-								/>
-								<TextInput
-									label="RRD HTTP host"
-									placeholder="localhost:9477"
-									value={connection.authentication.hostname}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.authentication.hostname = event.target.value;
-										})
-									}
-								/>
-								<Text fz="sm">
-									Plain HTTP is accepted only for loopback. Mesh and other remote
-									endpoints require HTTPS.
-								</Text>
-								<TextInput
-									label="Expected instance ID (optional)"
-									placeholder="rrflow-instance"
-									value={connection.runtimeInstance ?? ""}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.runtimeInstance = event.target.value || undefined;
-										})
-									}
-									description="Reject a reachable endpoint that identifies as another RRD instance."
-								/>
-								<TextInput
-									label="SSH host (optional)"
-									placeholder="devstation"
-									value={connection.runtimeSshHost ?? ""}
-									onChange={(event) =>
-										setConnection((draft) => {
-											draft.runtimeSshHost =
-												event.target.value.trim() || undefined;
-										})
-									}
-									description="An SSH config host for an engine on another machine. The engine listens on 127.0.0.1 there; Connectome forwards the same port while the project is open. Needs the desktop app."
-								/>
-							</Stack>
+							<RuntimeEndpointDetails
+								value={connection}
+								onChange={setConnection}
+							/>
 						</Paper>
 					)}
 					<Box mt={24}>

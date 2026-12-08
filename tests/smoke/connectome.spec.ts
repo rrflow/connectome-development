@@ -717,14 +717,18 @@ test("creates an RRD HTTP runtime profile by default", async ({ page }, testInfo
 
 	await expect(page.getByText("Connect to RRFlow", { exact: true })).toBeVisible();
 	await expect(page.getByText("RRD runtime", { exact: true })).toBeVisible();
-	await expect(page.getByLabel("RRD HTTP host")).toHaveValue("localhost:9477");
+	await expect(page.getByLabel("RRD host")).toHaveValue("localhost:9477");
 	const connect = page.getByRole("button", { name: "Save & connect to RRD" });
 	await expect(connect).toBeEnabled();
 	await connect.click();
 
 	await expect(page.getByText("RRD connected", { exact: true })).toBeVisible();
 	await expect(page.getByText("rrd-smoke", { exact: true })).toBeVisible();
-	expect(requests).toEqual(["/v1/health/live", "/v1/health/ready", "/v1/capabilities"]);
+	// The form checks the typed address as it is typed, and connecting runs the same
+	// handshake, so the page asked for nothing but the handshake's three reads.
+	expect(new Set(requests)).toEqual(
+		new Set(["/v1/health/live", "/v1/health/ready", "/v1/capabilities"]),
+	);
 	const firstProject = new URL(page.url()).pathname;
 	await expect(page.getByRole("button", { name: "Start guide", exact: true })).toBeDisabled();
 	await expect(
@@ -791,7 +795,7 @@ test("creates an RRD HTTP runtime profile by default", async ({ page }, testInfo
 	await page.goto(`${firstProject}/learning`);
 	await expect(page).toHaveURL(/\/overview$/);
 	await page.goto("/connections/create");
-	await page.getByLabel("RRD HTTP host").fill("localhost:9478");
+	await page.getByLabel("RRD host").fill("localhost:9478");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
 	await expect(page.getByText("rrd-project-b", { exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Knowledge", exact: true }).click();

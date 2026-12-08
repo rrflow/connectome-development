@@ -1,7 +1,6 @@
 import type {
 	Authentication,
 	Connection,
-	ConnectionSchema,
 	ConnectomeConfig,
 	ConnectomeSettings,
 	QueryTab,
@@ -19,7 +18,6 @@ export function createBaseConfig(): ConnectomeConfig {
 		configVersion: CONFIG_VERSION,
 		previousVersion: import.meta.env.VERSION,
 		connections: [],
-		sandbox: createSandboxConnection(settings),
 		activeResource: "/overview",
 		savedQueries: [],
 		lastPromptedVersion: null,
@@ -46,9 +44,7 @@ export function createBaseSettings(): ConnectomeSettings {
 			querySelectionExecutionWarning: true,
 			windowPinned: false,
 			docsLanguage: "cli",
-			versionCheckTimeout: 5,
 			queryQuickClose: true,
-			strictSandbox: false,
 			sidekickPanel: false,
 			recordDiagnostics: false,
 			diagnosticsHistorySize: 300,
@@ -60,21 +56,14 @@ export function createBaseSettings(): ConnectomeSettings {
 			editorScale: 100,
 			queryLineNumbers: true,
 			inspectorLineNumbers: true,
-			functionLineNumbers: true,
-			resultWordWrap: true,
 			autoCollapseDepth: 0,
 			defaultResultMode: "combined",
 			defaultEmptyResultMode: "show",
-			defaultDiagramAlgorithm: "aligned",
-			defaultDiagramDirection: "ltr",
-			defaultDiagramStrategy: "NETWORK_SIMPLEX",
-			defaultDiagramLineStyle: "metro",
-			defaultDiagramLinkMode: "visible",
-			defaultDiagramMode: "fields",
-			defaultDiagramHoverFocus: "none",
+			defaultDiagramLineStyle: "curved",
+			defaultDiagramLinkMode: "all",
+			defaultDiagramHoverFocus: "neighbours",
 			sidebarMode: "wide",
 			queryOrientation: "vertical",
-			sidebarViews: {},
 			disableAnimations: false,
 		},
 		templates: {
@@ -95,16 +84,9 @@ export function createBaseSettings(): ConnectomeSettings {
 
 export function createBaseAuthentication(): Authentication {
 	return {
-		protocol: "wss",
+		protocol: "http",
 		hostname: "",
-		username: "",
-		password: "",
-		mode: "root",
-		database: "",
-		namespace: "",
 		token: "",
-		access: "",
-		accessFields: [],
 	};
 }
 
@@ -126,21 +108,9 @@ export function createBaseConnection(settings: ConnectomeSettings): Connection {
 		authentication: createBaseAuthentication(),
 		pinnedTables: [],
 		queryHistory: [],
-		lastNamespace: "",
-		lastDatabase: "",
 		designerTableList: true,
 		explorerTableList: true,
 		queryTabList: true,
-		diagramAlgorithm: "default",
-		diagramDirection: "default",
-		diagramStrategy: "NETWORK_SIMPLEX",
-		diagramLineStyle: "default",
-		diagramMode: "default",
-		diagramLinkMode: "default",
-		diagramHoverFocus: "default",
-		graphqlQuery: "",
-		graphqlVariables: "{}",
-		graphqlShowVariables: false,
 		workbench: {
 			workbenches: [],
 			receipts: [],
@@ -161,46 +131,5 @@ export function createBaseQuery(settings: ConnectomeSettings, type: QueryType): 
 		resultMode: settings.appearance.defaultResultMode,
 		emptyResultMode: settings.appearance.defaultEmptyResultMode,
 		showVariables: false,
-	};
-}
-
-export function createSandboxConnection(settings: ConnectomeSettings): Connection {
-	const base = createBaseConnection(settings);
-
-	return {
-		...base,
-		id: "sandbox",
-		name: "Sandbox",
-		lastNamespace: "sandbox",
-		lastDatabase: "sandbox",
-		authentication: {
-			...base.authentication,
-			protocol: "mem",
-			mode: "none",
-		},
-	};
-}
-
-export function createConnectionSchema(): ConnectionSchema {
-	return {
-		root: {
-			namespaces: [],
-			defaults: {},
-			accesses: [],
-			users: [],
-		},
-		namespace: {
-			databases: [],
-			accesses: [],
-			users: [],
-		},
-		database: {
-			tables: [],
-			accesses: [],
-			users: [],
-			functions: [],
-			models: [],
-			params: [],
-		},
 	};
 }

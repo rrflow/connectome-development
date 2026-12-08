@@ -21,10 +21,16 @@ fn listener() -> (LiveSink, mpsc::UnboundedReceiver<LiveEventView>) {
 }
 
 async fn next(events: &mut mpsc::UnboundedReceiver<LiveEventView>) -> LiveEventView {
-    tokio::time::timeout(EVENT_TIMEOUT, events.recv())
+    let event = tokio::time::timeout(EVENT_TIMEOUT, events.recv())
         .await
         .expect("a live event arrives in time")
-        .expect("the subscription is still delivering")
+        .expect("the subscription is still delivering");
+    // A subscription that ends says why; a test that was waiting for
+    // something else fails on the next read, so the reason is kept here.
+    if let LiveEventView::Ended { .. } = &event {
+        eprintln!("live subscription ended: {event:?}");
+    }
+    event
 }
 
 /// The next event `pick` accepts; the events it passes over are returned too.
@@ -434,6 +440,96 @@ fn live_results_end_across_a_restart_and_resume_from_their_cursor() {
         assert!(changes.iter().all(|(cursor, _)| *cursor > delivered));
         assert!(changes.iter().any(|(_, target)| target == "document:r2"));
         after.close().await.expect("close");
+    });
+}
+
+/// What Connectome's window meets when a project's engine restarts under it:
+/// the live stream ends as retryable; the old connection no longer reaches
+/// the engine, which serves the same instance at a new address; and a new
+/// session for that instance resumes the stream after the last cursor read.
+/// The window reopens the session on its own when the instance is the same
+/// (src/features/runtime/session/session.tsx) and keeps reopening the stream
+/// until one attaches (src/features/runtime/live/use-live-changes.ts).
+#[test]
+#[ignore = "drives a real RRD process: set RRFLOW_BIN and run with --ignored"]
+fn a_restarted_engine_keeps_its_instance_and_the_stream_resumes_on_a_new_session() {
+    let mut engram = Engram::install_and_serve();
+    let instance = engram.instance.clone();
+    let address = engram.address;
+    let (client, mut events, delivered) = tauri::async_runtime::block_on(async {
+        load_fixture(&engram).await;
+        let client = Arc::new(
+            NativeRrdClient::connect(engram.connect_request())
+                .await
+                .expect("connection"),
+        );
+        let (sink, mut events) = listener();
+        client
+            .open_live(
+                RrdLiveOpenRequest {
+                    stream: RrdLiveStream::Changes,
+                    after_cursor: None,
+                    result_identity_version: None,
+                },
+                sink,
+            )
+            .await
+            .expect("open live changes");
+        assert_eq!(subscribed(&mut events).await, LiveAttachment::Opened);
+        let cursor = commit(&client, document("o1", "Document o1", 1)).await;
+        changes_through(&mut events, cursor).await;
+        (client, events, cursor)
+    });
+
+    engram.restart();
+    assert_eq!(engram.instance, instance, "a restart keeps the instance");
+    tauri::async_runtime::block_on(async {
+        let ((message, retryable), _) = until(&mut events, |event| match event {
+            LiveEventView::Ended { message, retryable } => Some((message.clone(), *retryable)),
+            _ => None,
+        })
+        .await;
+        assert!(message.is_some() && retryable, "{message:?} {retryable}");
+        if engram.address != address {
+            let (sink, _) = listener();
+            client
+                .open_live(
+                    RrdLiveOpenRequest {
+                        stream: RrdLiveStream::Changes,
+                        after_cursor: Some(delivered),
+                        result_identity_version: None,
+                    },
+                    sink,
+                )
+                .await
+                .expect_err("the old address no longer answers");
+        }
+        drop(client);
+
+        let session = Arc::new(
+            NativeRrdClient::connect(engram.connect_request())
+                .await
+                .expect("a new session for the same instance"),
+        );
+        let landed = commit(&session, document("o2", "Document o2", 1)).await;
+        let (sink, mut reopened) = listener();
+        session
+            .open_live(
+                RrdLiveOpenRequest {
+                    stream: RrdLiveStream::Changes,
+                    after_cursor: Some(delivered),
+                    result_identity_version: None,
+                },
+                sink,
+            )
+            .await
+            .expect("resume after the last cursor read");
+        subscribed(&mut reopened).await;
+        let changes = changes_through(&mut reopened, landed).await;
+        assert!(changes.iter().all(|(cursor, _)| *cursor > delivered));
+        assert!(changes.iter().any(|(_, target)| target == "document:o2"));
+        assert!(!changes.iter().any(|(_, target)| target == "document:o1"));
+        session.close().await.expect("close");
     });
 }
 
