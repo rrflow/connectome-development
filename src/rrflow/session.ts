@@ -170,6 +170,22 @@ export interface RrdSchemaView {
 	}[];
 }
 
+/** The engine's `QueryTransactionResult` for one transaction program. */
+export interface RrdQueryProgramResult {
+	canonical_program: string;
+	transaction_id: string;
+	read_cursor: number;
+	state: "open" | "committed" | "aborted" | "expired";
+	mutation_count: number;
+	commit?: {
+		operation_sha256: string;
+		mutation_count: number;
+		first_runtime_cursor?: number;
+		last_runtime_cursor?: number;
+		idempotent_replay: boolean;
+	};
+}
+
 export interface RrdTableView {
 	name: string;
 	model: string;
@@ -1217,6 +1233,22 @@ export class RrdSessionClient {
 	async query(query: string, parameters: QueryParameters = {}): Promise<RrdQueryView> {
 		this.requireNative();
 		return this.call<RrdQueryView>("rrd_query", { request: { query, parameters } });
+	}
+
+	/**
+	 * Runs one rrflowQL transaction program (`TABLE`, `DROP TABLE`,
+	 * `MUTATE $name`), which commits or cancels in this one call. A pending
+	 * previewed change is discarded first: both use the session's one
+	 * transaction.
+	 */
+	async queryProgram(
+		program: string,
+		mutationBindings: Record<string, TransactionMutation> = {},
+	): Promise<RrdQueryProgramResult> {
+		this.requireNative();
+		return this.call<RrdQueryProgramResult>("rrd_query_program", {
+			request: { program, mutation_bindings: mutationBindings },
+		});
 	}
 
 	async knowledgeTrees(expectedInstance: string): Promise<RrdKnowledgeTreeCatalogueView> {

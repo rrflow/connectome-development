@@ -19,9 +19,10 @@ use client::{
     RrdBackupRestoreRequest, RrdBackupsRequest, RrdChangeCommitRequest, RrdChangePreviewRequest,
     RrdChangesFollowRequest, RrdChangesRequest, RrdConnectRequest, RrdKnowledgeTreesRequest,
     RrdLaunchObserveFlightRequest, RrdLiveOpenRequest, RrdQuantizationApplyRequest,
-    RrdQuantizationProposeRequest, RrdQuantizationsRequest, RrdQueryExportRequest, RrdQueryRequest,
-    RrdReadPromptFlightRequest, RrdReplaceKnowledgeTreesRequest, RrdVectorCompareRequest,
-    RrdVectorMapRequest, RrdVectorPointsRequest, RrdVectorSearchRequest,
+    RrdQuantizationProposeRequest, RrdQuantizationsRequest, RrdQueryExportRequest,
+    RrdQueryProgramRequest, RrdQueryRequest, RrdReadPromptFlightRequest,
+    RrdReplaceKnowledgeTreesRequest, RrdVectorCompareRequest, RrdVectorMapRequest,
+    RrdVectorPointsRequest, RrdVectorSearchRequest,
 };
 use error::RrdError;
 use transport::public_rrd_url;
@@ -230,6 +231,17 @@ pub async fn rrd_query(
     state: State<'_, RrdClientState>,
 ) -> Result<QueryView, RrdError> {
     state.client(&profile).await?.query(request).await
+}
+
+/// Runs one rrflowQL transaction program (`TABLE`, `DROP TABLE`, `MUTATE`),
+/// which commits or cancels in the one call.
+#[tauri::command]
+pub async fn rrd_query_program(
+    profile: String,
+    request: RrdQueryProgramRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::QueryTransactionResult, RrdError> {
+    state.client(&profile).await?.query_program(request).await
 }
 
 /// The project's knowledge trees, bound to the accepted instance and project.

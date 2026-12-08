@@ -57,6 +57,7 @@ mod engram;
 mod history;
 mod knowledge;
 mod live;
+mod program;
 mod projection;
 mod quantization;
 mod query;
@@ -68,6 +69,7 @@ pub use backup::{RrdBackupCreateRequest, RrdBackupRestoreRequest, RrdBackupsRequ
 pub use history::{RrdAuditRequest, RrdChangesFollowRequest, RrdChangesRequest};
 pub use knowledge::{RrdKnowledgeTreesRequest, RrdReplaceKnowledgeTreesRequest};
 pub use live::{LiveSink, RrdLiveOpenRequest};
+pub use program::RrdQueryProgramRequest;
 pub use quantization::{
     RrdQuantizationApplyRequest, RrdQuantizationProposeRequest, RrdQuantizationsRequest,
     RrdVectorCompareRequest,

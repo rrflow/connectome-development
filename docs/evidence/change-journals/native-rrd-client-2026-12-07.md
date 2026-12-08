@@ -237,3 +237,70 @@ run confirmed it, so the Explorer's sort no longer has to stop at the rows read.
   stays partial with new text; the rrflowQL expressiveness row flagged for a
   full re-read (the parser also has `OFFSET`, `GROUP`, `NEAREST`, `EACH`, not
   run here). Not native stays 233; engine-cannot 93 to 92.
+
+## Increment 6, 2026-12-08: table designer over rrflowQL TABLE and DROP TABLE
+
+The ledger said there was no drop-table operation and no native schema editor.
+Engine `main` `a724c89` already has rrflowQL schema statements in transaction
+programs (`rrflow/ql/src/syntax/schema.rs`, commit `ac84f54`): `TABLE <name>
+<model> [FROM .. TO ..] (<field> <type> [REQUIRED] [UNIQUE], ..) [UNIQUE PAIR]
+[MAX OUT n] [MAX IN n] [OPEN]` and `DROP TABLE <name>`, served as
+`query-transaction-execute` (`POST /v1/query/transactions`). Connectome had no
+command for it.
+
+- `src-tauri/src/rrd/client/program.rs` (new): `rrd_query_program` runs one
+  program through `rrd_client::execute_query_transaction`. It first discards
+  a pending previewed change (`release_pending_change`, new in
+  `transaction.rs`), because both use the session's one transaction, and holds
+  that slot until the program ends. A lost reply says to read the schema
+  instead of claiming an outcome. Registered in `src/main.rs` and `src/rrd.rs`.
+- `src/rrflow/session.ts`: `queryProgram(program, bindings)` and
+  `RrdQueryProgramResult`.
+- `src/features/runtime/designer/program.ts` (new): statements in the engine's
+  canonical spelling; `draftProblems` mirrors the parser's rules;
+  `draftFromTable` restates a served table, and refuses one holding a setting
+  a `TABLE` statement cannot say (engine-owned, schemaless, table-level
+  properties, event table, a relation delete rule), because saving would drop
+  it; `liveRowChecks` names what the engine will check against rows.
+- `designer-view.tsx`, `table-editor.tsx` (new): Schema > Design tables. New
+  table, Edit, Drop (typed-name confirmation), Check (`CANCEL`) and Save
+  (`COMMIT`), each showing the program sent and the engine's canonical
+  program or refusal.
+- `scripts/test-table-designer.mjs` (new, 6 pass): statements equal the
+  canonical programs the live RRD returned; served tables restate exactly.
+
+Verification:
+
+- The Rust side now type-checks here: `cargo check --tests` and
+  `cargo clippy --tests -- -D warnings` pass in `src-tauri` with stand-in
+  `pkg-config` files for the missing GTK/WebKit libraries (`PKG_CONFIG_PATH`
+  pointing at empty `.pc` files). Nothing is linked, so the Rust unit tests in
+  `program.rs` type-check but were not run, and no window was opened.
+- All 44 `check` commands pass; `vite build` passes.
+- Live RRD (`a724c89`, debug), the same wire calls the command makes:
+  defined `note` (document) and `cites` (graph_relation) in one program;
+  dropped an empty table; added an optional field to a table holding rows.
+  Refused while rows did not fit, with nothing changed: a retype, a new
+  required field, a required flag on an existing field, `UNIQUE` on
+  duplicate values, removing a held field from a closed table, closing a
+  table holding an undeclared field, and dropping a table that holds a row.
+  Unknown type `datetime` refused at parse. Evidence:
+  `connectome-native-client/rrd-proof/table-designer/`.
+
+Engine findings (not fixed here, engine work):
+
+- `CANCEL` does not check live rows: a retype `COMMIT` refused passed under
+  `CANCEL`. The designer's Check says it is a form check only.
+- Dropping a table that holds a live row is refused with "Record table type
+  note is not registered in the catalogue", which misstates the reason.
+- `DROP TABLE` of a table a relation names commits and leaves the relation
+  naming the dropped table.
+- A program refused for `DROP TABLE <unknown>` leaves the session's
+  transaction slot held: the next program on that session got
+  `TransactionQuota` (429). Parse refusals and live-row refusals did not.
+  The designer offers Drop only for tables in the schema.
+- Event tables, and 8 of the 15 models, have no `TABLE` statement.
+
+Ledger: 11 rows changed (designer 8, explorer 2, query studio 1). Not native
+stays 233 of 348; partial 55 to 63, engine-has-it 78 to 73, engine-cannot 92
+to 89.

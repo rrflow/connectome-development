@@ -161,6 +161,27 @@ impl NativeRrdClient {
         Ok(view)
     }
 
+    /// Discards any pending change and returns the held slot, so a call that
+    /// needs the session's one transaction runs before the next preview can
+    /// take it. An unsettled discard keeps the change pending and refuses.
+    pub(super) async fn release_pending_change(
+        &self,
+    ) -> Result<tokio::sync::MutexGuard<'_, Option<PendingChange>>, RrdError> {
+        let mut pending = self.pending.lock().await;
+        if let Some(previous) = pending.take() {
+            if let Err(error) = self
+                .abort(&previous.session_id, &previous.transaction_id)
+                .await
+            {
+                if error.retryable {
+                    *pending = Some(previous);
+                }
+                return Err(error);
+            }
+        }
+        Ok(pending)
+    }
+
     /// Commits the pending change named by `request.handle`, exactly as it was
     /// previewed. Only a commit whose outcome is unknown keeps it pending, so
     /// that repeating the commit settles it. A refused commit releases its

@@ -126,6 +126,7 @@ fn main() {
             rrd::rrd_physical_storage,
             rrd::rrd_engram_read,
             rrd::rrd_query,
+            rrd::rrd_query_program,
             rrd::rrd_task,
             rrd::rrd_attunement,
             rrd::rrd_configuration,

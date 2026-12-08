@@ -17,9 +17,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 91 | the native client already does it, equal or better |
-| partial | 55 | part is native; the stated part is not |
-| engine has it, no native UI | 78 | an engine operation exists; no native screen uses it |
-| engine cannot do it | 92 | the engine has no operation or language support for it |
+| partial | 63 | part is native; the stated part is not |
+| engine has it, no native UI | 73 | an engine operation exists; no native screen uses it |
+| engine cannot do it | 89 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
@@ -27,9 +27,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 27 | 5 | 0 | 3 | 1 | 1 |
-| Explorer and records | 25 | 11 | 2 | 2 | 1 | 2 |
-| Designer and schema | 6 | 10 | 14 | 10 | 0 | 2 |
+| Query studio | 27 | 5 | 1 | 2 | 1 | 1 |
+| Explorer and records | 25 | 13 | 1 | 1 | 1 | 2 |
+| Designer and schema | 6 | 16 | 9 | 9 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -145,11 +145,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
   - Second reader: (2026-11-18) Half of this is already native and the other half is not in the engine. Row count: query-rows.tsx shows returned_rows and a truncated badge (native-equal). Duration: the engine does not report it for a normal query. QueryExecutionSnapshot.analysis is Option and crates/compute/rrd-query/src/execute/run.rs:84 sets it only when explain_analyze is true (`plan.logical.explain_analyze.then_some(fusion.analysis)`); elapsed_micros lives only inside that analysis. So 'engine-has-ui-missing' is wrong for duration.
 
-### Engine cannot do it (3)
+### Engine has it, no native UI (1)
 
 - **Writing data and schema from the query editor.** The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.
-  - Native: Writes are not query text in RRFlow: the rrflowQL program 'BEGIN; MUTATE $binding; COMMIT;' is served as query-transaction-execute (POST /v1/query/transactions) with typed mutation bindings, and typed changes go through /v1/transactions (previewChange, commitChange).
-  - Gap: UI: a change composer over those operations belongs to the Explorer view's conversion. The Query view only reads.
+  - Native: rrflowQL transaction programs ('BEGIN; TABLE ...; DROP TABLE ...; MUTATE $binding; COMMIT;' or CANCEL) are served as query-transaction-execute (POST /v1/query/transactions). The native client now sends them (rrd_query_program, RrdSessionClient.queryProgram), and Schema > Design tables uses it; typed changes also go through previewChange and commitChange.
+  - Gap: UI: the Query view does not send a program typed in the editor, and has no way to give MUTATE's typed bindings. Engine: record writes are typed bindings, not query text, so INSERT/UPDATE/DELETE-style statements stay out.
+
+### Engine cannot do it (2)
+
 - **Mini query view (embed variant of the studio).** A compact studio for embeds: Query/Variables segmented switch instead of side-by-side panes, optional branding header, corner radius and line numbers from the embed adapter, selection execution always on, icon-only mode switcher, format menu hidden.
   - Native: src/features/query/components/MiniQueryView.tsx keeps its layout over the converted panes, with a workspace that answers it needs an RRFlow engine the page can reach. The runner never started in the shipped app (tools/mini-embed.html lacks its meta tag).
   - Gap: Engine: RRFlow has no browser deployment for an embedded page to reach. Owner decision recorded 2026-12-01: keep the layout until then.
@@ -257,7 +260,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Destructive writes are confirmed by the engine's preview (src/shared/ui/change/ChangeModal.tsx): what will be written, the change's digest and read cursor, Discard or Commit. Nothing skips it.
   - Gap: No type-to-confirm text; the preview names each record instead.
 
-### Partial (11)
+### Partial (13)
 
 - **Table context menu: view records, create record, open designer.** Right-click a table: 'View records', 'Create new record' (opens the creator on that table), 'Open designer'.
   - Native: View records, Create new record (record and relation tables), Query this table (a Query view tab with the table's read), Pin, Show definition, Clear table.
@@ -294,21 +297,21 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
   - Native: Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/features/explorer/services/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').
   - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so their sort covers the first 1,000 rows read. UI: no paging past the first 1,000 rows (OFFSET exists in the parser but was not tried here).
-
-### Engine has it, no native UI (2)
-
+- **Remove table.** Context menu 'Remove table' drops the table and all its data after confirmation, resyncs the schema, and deselects the table if it was open.
+  - Native: Not in the Explorer's menu. Schema > Design tables drops a table with DROP TABLE (src/features/runtime/designer/designer-view.tsx), refused by the engine while the table holds live rows.
+  - Gap: UI: no 'Remove table' in the Explorer's table menu. Engine: the refusal message misstates the reason (see Designer > Remove table).
 - **New table / Create table.** 'New table' button in the table list and 'Create table' button on the empty explorer open the table creator; disabled when not connected; requires an active database.
-  - Native: The Explorer's empty state offers 'Open the schema' (Knowledge > Schema) instead.
-  - Gap: UI: the table creator belongs to the Designer package (put_schema through preview and commit).
+  - Native: Schema > Design tables > New table creates a table with an rrflowQL TABLE program.
+  - Gap: UI: the Explorer's empty state still points to the Schema view instead of opening the editor.
+
+### Engine has it, no native UI (1)
+
 - **Command palette: explore table.** The command palette lists 'Explore table <name>' for every table; choosing one opens the Explorer on that table.
   - Native: The explore-table intent now opens the project's Tables view on the named table (src/shell/components/App/hooks/view.tsx, ExplorerView).
   - Gap: UI: the palette lists only an inherited connection's tables; it needs the open project's schema to list its tables.
 
-### Engine cannot do it (2)
+### Engine cannot do it (1)
 
-- **Remove table.** Context menu 'Remove table' drops the table and all its data after confirmation, resyncs the schema, and deselects the table if it was open.
-  - Native: Not offered in the Explorer. The Designer keeps the inherited action for inherited connections (src/features/designer/DesignerView/useTableList.tsx).
-  - Gap: Engine: removing a table means a put_schema without it plus retiring its records; whether the engine accepts a registry that drops a table holding live data is unverified. Belongs to the Designer package; owner decision whether 'remove' exists in a history-keeping engine.
 - **Import database / Export database entries.** Two entries under the table list dispatch the import-database and export-database intents (modals owned by another area); both require an active database.
   - Native: The entries are no longer in the Explorer: the inherited import and export dialogs need the inherited client.
   - Gap: The Import and export package re-adds entry points to what replaces them. Engine: no import and no whole-database export.
@@ -355,7 +358,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: 'Find a table' in src/features/runtime/models/schema-diagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).
   - Gap: None.
 
-### Partial (10)
+### Partial (16)
 
 - **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
   - Native: src-tauri/src/rrd.rs rrd_schema (engine op data-schema-read) -> RrdSessionClient.schema(); read under ['rrd-schema', sessionKey] by the Explorer (src/features/explorer/hooks/useExplorerWorkspace.ts), the record inspector and editor (src/providers/Inspector/InspectorHost.tsx) and the Schema view (src/features/runtime/models/models-tab.tsx, 'Refresh schema').
@@ -365,14 +368,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Engine: one put_schema mutation carries the whole DataSchemaRegistry and commits atomically (transaction.rs:23, :131). Native: RrdCommandError {message, retryable} from rrd_change_preview/commit.
   - Gap: UI: surface the preview/commit refusal in the editor. Regression risk: the engine returns one validation message for the whole registry, not one error per changed element, so the editor should validate locally (mirror validate_data_schema rules: schemaless tables cannot declare properties, strict record/relation/event tables need their specialised schema, unique properties must be declared) to point at the offending field. Engine: none for atomicity (it is stronger: one typed mutation).
   - Second reader: Atomic table+field apply exists (one put_schema), but: validate_data_schema returns the first error only (single ContractError), not one message per statement; indexes are not part of put_schema (separate query-index-ensure operation, not in the same transaction, no native command); table 'events' in the inherited sense (WHEN/THEN triggers) have no engine counterpart - DataEventSchema (data.rs:84) is an append-only event kind (subject_required, subject_types, properties), and operation_reference.rs has no trigger operation. RrdCommandError {message, retryable} is one message.
-- **General: relation incoming / outgoing tables and enforced existence.** For Relation tables: searchable multi-selects 'Incoming tables' and 'Outgoing tables' (required for validity) and checkbox 'Enforce record existence' (ENFORCED). The `in`/`out` fields are automatically typed record<...> from these lists on save.
-  - Native: Engine DataRelationSchema {from, to, properties, allow_additional_properties, unique_pair, max_outgoing, max_incoming} (data.rs:60-80 region); exposed read-only as properties.relation in rrd_schema (rrd.rs:187) and shown only as raw JSON in models-tab.tsx.
-  - Gap: UI: from/to kind multi-selects plus the engine's extra constraints unique_pair, max_outgoing, max_incoming (enhancement). Engine: no separate ENFORCED switch was found; whether a relation write is refused when an endpoint record does not exist was not traced - confirm in engine before claiming parity for 'Enforce record existence'.
-  - Second reader: from/to sets exist (DataRelationSchema data.rs:62) and the engine rejects a relation whose endpoint KINDS are not in from/to (rrd-core schema/registry.rs:361-365). I found no schema switch for 'Enforce record existence': DataRelationSchema has from, to, properties, allow_additional_properties, unique_pair, max_outgoing, max_incoming and nothing else, and no endpoint-record-existence check was found in rrd-core runtime/model.rs or data_snapshot.rs. So in/out is engine-has-ui-missing, the ENFORCED toggle is unconfirmed/engine-missing. (unique_pair and max_outgoing/max_incoming are engine extras the inherited UI never had.)
-- **Form validity rules.** Save is blocked ('Missing required fields') unless: table name set; no table permission is empty string; relation has in and out; every field has a name and non-empty permissions; every index has name and cols; every event has name, condition and a non-empty first handler.
-  - Native: Engine validates the registry in validate_data_schema (transaction.rs:265-325) and at preview; src/rrflow/model.ts has isCanonicalId/canonicalId for id validation. No native form uses them for schema.
-  - Gap: UI: client-side validation mirroring validate_data_schema plus canonical-id checks so the Save button state is correct before preview; engine preview remains the authority. Engine: none.
-  - Second reader: Engine validation covers table/mode/family consistency, relation endpoints non-empty, unique_properties declared (transaction.rs:265-335). It has nothing for the inherited rules on table permissions, field permissions, index name+cols or event name/condition/handler, because the registry has no table or field permission expressions (grep 'permission' in data.rs and transaction.rs: none), no indexes and no trigger events. Those rules cannot be carried by 'UI missing' alone.
 - **Record relation graph component (query result graph).** Sigma graph of records used by the query result 'graph' preview: zoom in/out, fit, reset, pause/resume layout, hover highlights neighbours and hides other edges, Cmd-click inspects a record, double-click focuses it, 'Finding relationships' indicator, empty state 'Waiting for records to visualise'. Right-click a node: Inspect, Hide record, Focus record, Copy record id, Expand all relationships, Expand incoming <table>, Expand outgoing <table> (edge tables discovered by query). PNG/SVG export items are present but disabled.
   - Native: The inherited RelationGraph is removed; its label drawing lives in src/shared/ui/graph/drawing.ts for the shared canvas (src/shared/ui/graph/GraphCanvas.tsx). The Query view's Graph mode (src/features/query/components/results/GraphPreview.tsx) and the Graph view draw on that canvas; the engine traverse source supports OUTGOING, INCOMING and BOTH.
   - Gap: UI: no per-node context menu (hide, focus, copy id, expand per relation kind) and no pause, since the layout is computed once. Engine: one read per relation kind finds a record's relations; there is no single 'all edges of this record' query.
@@ -394,34 +389,45 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Designer feature flag, sidebar entry and command palette entries.** The designer appears in the sidebar group with authentication/parameters/functions, is gated by feature flag designer_view, is one of the portal-mounted database views, and contributes 'Design table <name>' commands for every table plus 'Create new table' (mod+N).
   - Native: The Schema route (src/routes/runtime/$id/knowledge/models.tsx) is in the generated menu and opens on the diagram.
   - Gap: UI: no palette commands 'Design table <name>' or 'Create table'. Engine: none.
+- **Create table modal (Table / Relation / View).** Modal opened from the pane '+', graph '+', graph context menu, empty-state buttons, command palette 'Create new table' (mod+N) and the `new-table` intent. Segmented type Table/Relation/View; table name; schema mode Schemaless/Schemafull; for Relation, searchable multi-select of incoming and outgoing tables (also auto-defines `in`/`out` record fields); for View, a multi-line SELECT editor. Validation: name required, relation needs both sides, view needs a query. Form resets on open. After create, schema re-syncs and, in the explorer, the new table is opened.
+  - Native: Schema > Design tables > New table (src/features/runtime/designer/designer-view.tsx, table-editor.tsx) writes an rrflowQL TABLE statement (program.ts tableStatement) and sends it as one transaction program through the new native command rrd_query_program (src-tauri/src/rrd/client/program.rs, engine operation query-transaction-execute, POST /v1/query/transactions). Proven on a live RRD on 2026-12-08 (rrd-proof/table-designer).
+  - Gap: The engine's TABLE statement takes 7 of the 15 models (document, relational, graph_node, key_value, reasoning_record, lifecycle_record, graph_relation). Event, vector, geo and view tables still need put_schema, and the designer does not author them. No view tables.
+  - Second reader: put_schema is real (transaction.rs:23, lowered in rrd-engine engine/model/lower.rs:79) and rrd_change_preview takes it (src-tauri/src/rrd/client/transaction.rs:77, effect.rs PutSchema view), but the evidence overstates readiness. PutSchema replaces the WHOLE DataSchemaRegistry and requires revision>0, a non-empty migration text and the organisation block (validate_data_schema :265, validate_data_organisation :342). The only native schema read, rrd_schema, omits organisation and migration and truncates at 256 tables, so a create-table form built on it would drop domains/tags or tables. The View type is not put_schema at all: the engine equivalent is query-index-ensure kind materialized_view (operation_reference.rs:316-318), and src-tauri/src/main.rs registers no index-ensure command (only rrd_storage lists indexes).
+- **Open table designer drawer.** Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.
+  - Native: A 'Design tables' tab in the Schema view lists every table with Edit and Drop, and opens the editor below the list.
+  - Gap: UI: not reachable from the diagram, the Explorer's table menu, or the command palette.
+- **Fields list: add, edit, remove.** Accordion section listing fields as 'name: kind' (kind coloured); click to edit in a modal ('Creating field' / 'Editing field'), X to remove, 'Add field' button, empty text 'No schema fields defined yet'. Name is required and read-only after creation; Save disabled without a name; Enter submits.
+  - Native: The editor adds, retypes and removes fields with required and unique flags, and states before saving which changes the engine checks against live rows (program.ts liveRowChecks). Each such check was refused by the live RRD when rows did not fit, and nothing changed.
+  - Gap: Event tables' fields cannot be edited (no TABLE statement for events). Renaming a field is a remove plus an add, checked against live rows.
+- **Remove table.** Drawer header 'Remove table' and list context menu 'Remove table' ask for confirmation ('...remove this table and all data contained within it. This action cannot be undone.'), skippable by holding Shift; the drawer closes, the table is removed, schema re-syncs and the active selection clears.
+  - Native: Drop in Schema > Design tables sends DROP TABLE after the operator types the table name. The live RRD dropped an empty table and refused one holding a live row.
+  - Gap: Engine: the refusal for a table with live rows reads 'Record table type note is not registered in the catalogue', which misstates the reason. A relation that names a dropped table keeps naming it; the engine accepts the dangling end (live, 2026-12-08). No drop of a table that holds rows: clear it first.
+- **General: relation incoming / outgoing tables and enforced existence.** For Relation tables: searchable multi-selects 'Incoming tables' and 'Outgoing tables' (required for validity) and checkbox 'Enforce record existence' (ENFORCED). The `in`/`out` fields are automatically typed record<...> from these lists on save.
+  - Native: The editor sets from and to tables, unique pair, max out and max in for a graph_relation table, and refuses a name that is not a table before sending.
+  - Gap: Engine: existence is not enforced. DROP TABLE of a table a relation names commits and leaves the relation naming it.
+  - Second reader: from/to sets exist (DataRelationSchema data.rs:62) and the engine rejects a relation whose endpoint KINDS are not in from/to (rrd-core schema/registry.rs:361-365). I found no schema switch for 'Enforce record existence': DataRelationSchema has from, to, properties, allow_additional_properties, unique_pair, max_outgoing, max_incoming and nothing else, and no endpoint-record-existence check was found in rrd-core runtime/model.rs or data_snapshot.rs. So in/out is engine-has-ui-missing, the ENFORCED toggle is unconfirmed/engine-missing. (unique_pair and max_outgoing/max_incoming are engine extras the inherited UI never had.)
+- **General: table type Any / Normal / Relation.** Select 'Table type' with Any, Normal, Relation.
+  - Native: New table offers the 7 models a TABLE statement accepts.
+  - Gap: An existing table's model cannot be changed in the editor. Eight engine models have no TABLE statement.
+- **Save / Apply / Revert with change tracking.** Edits are held in a draft compared to the original by deep equality. 'Revert changes' restores the original and clears errors; 'Apply' saves and keeps the drawer open; 'Save' saves and closes. Buttons disable when unchanged or invalid and show a loading state while saving. The drawer cannot be closed (close button disabled, outside click ignored) while there are unsaved changes.
+  - Native: Check sends the program with CANCEL (the engine parses and canonicalises it, then aborts); Save sends it with COMMIT. A result is shown only for the statement it was sent for.
+  - Gap: CANCEL does not check live rows (live: a retype that COMMIT refused passed under CANCEL), so Check is a form check only. No Revert button and no guard against closing a changed draft.
+- **Form validity rules.** Save is blocked ('Missing required fields') unless: table name set; no table permission is empty string; relation has in and out; every field has a name and non-empty permissions; every index has name and cols; every event has name, condition and a non-empty first handler.
+  - Native: program.ts draftProblems mirrors the rrflowQL parser's rules (canonical table id, field name characters, duplicate fields, known types and models, no UNIQUE on relation fields, positive limits, existing end tables) and blocks Check and Save.
+  - Gap: Live-row checks happen only at commit.
+  - Second reader: Engine validation covers table/mode/family consistency, relation endpoints non-empty, unique_properties declared (transaction.rs:265-335). It has nothing for the inherited rules on table permissions, field permissions, index name+cols or event name/condition/handler, because the registry has no table or field permission expressions (grep 'permission' in data.rs and transaction.rs: none), no indexes and no trigger events. Those rules cannot be carried by 'UI missing' alone.
 
-### Engine has it, no native UI (14)
+### Engine has it, no native UI (9)
 
 - **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
   - Native: tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.
   - Gap: UI: collapsible, resizable list beside the schema diagram with the state remembered per project. Engine: none.
-- **Create table modal (Table / Relation / View).** Modal opened from the pane '+', graph '+', graph context menu, empty-state buttons, command palette 'Create new table' (mod+N) and the `new-table` intent. Segmented type Table/Relation/View; table name; schema mode Schemaless/Schemafull; for Relation, searchable multi-select of incoming and outgoing tables (also auto-defines `in`/`out` record fields); for View, a multi-line SELECT editor. Validation: name required, relation needs both sides, view needs a query. Form resets on open. After create, schema re-syncs and, in the explorer, the new table is opened.
-  - Native: Engine: transaction-preview/commit with mutation put_schema (crates/transport/rrd-contract/src/transaction.rs:23, validate_data_schema :265). Native client: rrd_change_preview accepts put_schema (src-tauri/src/rrd/view/effect.rs:237 renders it) but RrdSessionClient.previewChange has no UI caller. models-tab.tsx tells the user to 'Use the native RRFlow SDK to add a schema'.
-  - Gap: UI: a create-table form over the 15 engine models (document, relational, graph_node, graph_relation, key_value, vector, event, time_series, geo, object, reasoning_*, lifecycle_*), mode strict|schemaless, and for graph_relation the allowed from/to kinds; it must read the whole registry, add the table (plus records/relations/events entry when strict), bump revision, supply a migration description, then preview -> show the prospective change -> commit. Canonical-id validation (^[a-z0-9][a-z0-9._-]*$, <=128 bytes) replaces escapeIdent. Engine: 'View' tables (DEFINE TABLE AS SELECT) have no table equivalent; nearest is a materialized_view query index (query-index-ensure) which has no native command. The engine rule for the first schema (revision must be > 0, non-empty table map) is confirmed; the rule for how revision must advance on later writes was not located in source and must be confirmed before building. The namespace/database prerequisite is not applicable (scope is always instance:<instance>).
-  - Second reader: put_schema is real (transaction.rs:23, lowered in rrd-engine engine/model/lower.rs:79) and rrd_change_preview takes it (src-tauri/src/rrd/client/transaction.rs:77, effect.rs PutSchema view), but the evidence overstates readiness. PutSchema replaces the WHOLE DataSchemaRegistry and requires revision>0, a non-empty migration text and the organisation block (validate_data_schema :265, validate_data_organisation :342). The only native schema read, rrd_schema, omits organisation and migration and truncates at 256 tables, so a create-table form built on it would drop domains/tags or tables. The View type is not put_schema at all: the engine equivalent is query-index-ensure kind materialized_view (operation_reference.rs:316-318), and src-tauri/src/main.rs registers no index-ensure command (only rrd_storage lists indexes).
-- **Open table designer drawer.** Clicking a table in the list, clicking a diagram node, context menu 'Open designer', command palette 'Design table <name>' or the `design-table` intent opens a right-hand drawer for that table (throws if the table is unknown). Drawer is resizable 500-1500px (default 650), does not trap focus, and closes automatically on disconnect.
-  - Native: tables-view.tsx TableDetail shows name, model and mode badges and rows only; models-tab.tsx shows `table.properties` as a read-only JSON block ('Table properties').
-  - Gap: UI: a native table-definition editor (drawer or panel) reachable from list, diagram, command palette and a route intent. Engine: none for opening; editing depends on put_schema.
 - **Drawer header: variant, name copy, unsaved / invalid badges.** Header shows the table variant icon and '<Variant> table', the table name with a copy-to-clipboard button (check mark feedback), and a badge 'Unsaved changes' (blue) or 'Missing required fields' (pink) while edited.
   - Native: tables-view.tsx TableDetail renders name + Model/Mode badges; no copy button, no edit state.
   - Gap: UI: copy-name control and edit-state badges in the native editor. Engine: none.
-- **Save / Apply / Revert with change tracking.** Edits are held in a draft compared to the original by deep equality. 'Revert changes' restores the original and clears errors; 'Apply' saves and keeps the drawer open; 'Save' saves and closes. Buttons disable when unchanged or invalid and show a loading state while saving. The drawer cannot be closed (close button disabled, outside click ignored) while there are unsaved changes.
-  - Native: Native client has preview -> commit -> discard (session.ts previewChange/commitChange/discardChange; rrd_change_preview / rrd_change_commit / rrd_change_discard) with no UI caller.
-  - Gap: UI: draft tracking with Revert, Apply (commit, stay) and Save (commit, close), blocking close while dirty. The native flow can be enhanced: show the prospective preview and operation_sha256 before commit. Constraint to design for: one pending change per connection (a newer preview aborts the older) and a 300 s transaction timeout. Engine: none.
 - **General: enforce schema (schemafull / schemaless).** Checkbox 'Enforce schema' switches the table between SCHEMAFULL and SCHEMALESS.
   - Native: Engine DataTableSchema.mode strict|schemaless (data.rs DataSchemaMode); shown read-only as 'Mode' badge in tables-view.tsx TableDetail.
   - Gap: UI: mode toggle in the native editor that also adds/removes the specialised record/relation/event schema, because the engine rejects a strict table without one and a schemaless table with one (transaction.rs:295-306). Engine: none.
-- **General: table type Any / Normal / Relation.** Select 'Table type' with Any, Normal, Relation.
-  - Native: Engine DataLogicalModel has 15 models (data.rs:36); shown read-only in tables-view.tsx ('Model' badge) and models-tab.tsx (family cards with purposes).
-  - Gap: UI: model selector over the 15 engine models (an enhancement over 3 types). Whether an existing table's model may be changed by a later put_schema was not verified in engine source; confirm before offering it as editable. Engine: no 'ANY' equivalent (every table has exactly one model) - the user need is covered by choosing document/schemaless.
-- **Fields list: add, edit, remove.** Accordion section listing fields as 'name: kind' (kind coloured); click to edit in a modal ('Creating field' / 'Editing field'), X to remove, 'Add field' button, empty text 'No schema fields defined yet'. Name is required and read-only after creation; Save disabled without a name; Enter submits.
-  - Native: Engine DataPropertySchema {value_type, required} in DataRecordSchema/DataRelationSchema/DataEventSchema.properties (data.rs:44); read-only JSON in models-tab.tsx ('Table properties').
-  - Gap: UI: property list editor (add/edit/remove, name locked after create) writing the property map of the table's specialised schema via put_schema. Engine: whether removing or retyping a property that existing records use is accepted by put_schema was not verified; confirm the evolution rule.
 - **Accordion sections remembered.** Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).
   - Native: models-tab.tsx uses a plain <details> for properties; no persisted section state.
   - Gap: UI: persisted section state in the native editor. Engine: none.
@@ -441,7 +447,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: No native view exports an image (grep for dom-to-svg / toDataURL / saveFile under src/features/runtime finds none); graph.tsx has no export.
   - Gap: UI: PNG and SVG export on the native schema diagram (adapter.saveFile is adapter code, not the inherited client, and can be kept). Engine: none.
 
-### Engine cannot do it (10)
+### Engine cannot do it (9)
 
 - **General: drop writes to this table.** Checkbox 'Drop writes to this table' (DEFINE TABLE ... DROP); dropped tables render with a diagonal-stripe background in the diagram.
   - Native: 
@@ -467,9 +473,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Events (triggers) list: add, edit, remove.** Accordion section listing events by name; modal with event name (locked after create), 'Event condition' (WHEN, required) and multi-line 'Event handler' (THEN, required; only the first handler block is editable though several are preserved on save); X removes; empty text 'No schema events defined yet'.
   - Native: 
   - Gap: Engine: no trigger objects in the public surface. The equivalent is a transaction function binding (function bound to a mutation kind with effect append_event {kind} or require_true, runtimes java_script_es2020 / web_assembly_v1) reachable only through RrdEngine::replace_function_catalogue; there is no catalogue operation for functions or bindings. Note DataEventSchema is a data model (event records), not a trigger. Required: public function-catalogue list/replace operations, native commands, then a binding editor per table/mutation kind. UI: nothing native today.
-- **Remove table.** Drawer header 'Remove table' and list context menu 'Remove table' ask for confirmation ('...remove this table and all data contained within it. This action cannot be undone.'), skippable by holding Shift; the drawer closes, the table is removed, schema re-syncs and the active selection clears.
-  - Native: 
-  - Gap: Engine: there is no drop-table operation and no hard delete (retire_data targets one DataReference or one event, data.rs:23 DataTarget). A put_schema that omits a table may be the path, but whether the engine accepts removing a table that still holds data, and what happens to that data, was not found in source - this must be defined and tested in the engine (schema-administration capability is Planned). UI: confirm-then-preview-then-commit removal once the engine semantics exist; the preview makes this safer than the inherited one-click removal.
 - **Clear table (delete all records).** List context menu 'Clear table' with confirmation ('...clear all records in this table. This action cannot be undone.', Shift skips); afterwards a records-changed event refreshes other views.
   - Native: 
   - Gap: Engine: no bulk retire; retire_data ends one identity at a valid time, and a change is limited to 4096 mutations, so clearing a table means paging every identity and committing several transactions. Add a bounded 'retire all of kind' mutation/operation, or accept a client-driven paged retire. UI: none today (previewChange has no caller); needs a guarded bulk-retire flow with progress. Note the RRFlow result is an end of validity, not erasure - history stays readable, which is an enhancement but must be stated to the user.
