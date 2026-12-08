@@ -3,8 +3,6 @@ import type { ConnectionSchema } from "~/shared/types";
 import { newId } from "~/shared/util/text/helpers";
 import { DocsAuthAccessUserData } from "./topics/authentication/access-user-data";
 import { DocsAuthSignIn } from "./topics/authentication/sign-in";
-// import {DocsGlobalAuthentication} from "./topics/global/authentication";
-// import {DocsGlobalSystemUsers} from "./topics/global/system-users";
 import { DocsAuthSignUp } from "./topics/authentication/sign-up";
 import { DocsAuthTokens } from "./topics/authentication/tokens";
 import { DocsConceptsFullTextSearch } from "./topics/concepts/full-text-search";
@@ -13,7 +11,6 @@ import { DocsGlobalConnecting } from "./topics/global/connecting";
 import { DocsGlobalDatabases } from "./topics/global/databases";
 import { DocsGlobalInit } from "./topics/global/initialize";
 import { DocsGlobalIntroduction } from "./topics/global/introduction";
-// import { DocsGlobalHandlingErrors } from "./topics/global/handling-errors";
 import { DocsGlobalNamespaces } from "./topics/global/namespaces";
 import { DocsSchemaAnalyzers } from "./topics/schema/analyzers";
 import { DocsSchemaFunctions } from "./topics/schema/functions";
@@ -56,12 +53,6 @@ export function buildDocumentation(_schema: ConnectionSchema): DocsTopic[] {
 			component: DocsGlobalConnecting,
 			excludeLanguages: ["java", "c"],
 		},
-		// {
-		// 	id: newId(),
-		// 	title: "Handling errors",
-		// 	component: DocsGlobalHandlingErrors,
-		// 	languagesExclude: ['cli']
-		// },
 		{
 			id: newId(),
 			title: "Namespaces",
@@ -80,17 +71,6 @@ export function buildDocumentation(_schema: ConnectionSchema): DocsTopic[] {
 			icon: iconAuth,
 			excludeLanguages: ["java", "c"],
 			topics: [
-				// {
-				// 	id: newId(),
-				// 	title: "Introduction",
-				// 	component: DocsGlobalAuthentication
-				// },
-				// {
-				// 	id: newId(),
-				// 	title: "System users",
-				// 	component: DocsGlobalSystemUsers,
-				// 	languagesExclude: ['cli']
-				// },
 				{
 					id: newId(),
 					title: "Sign up",
@@ -122,16 +102,6 @@ export function buildDocumentation(_schema: ConnectionSchema): DocsTopic[] {
 			icon: iconDesigner,
 			excludeLanguages: ["java", "c"],
 			topics: [
-				// {
-				// 	id: newId(),
-				// 	title: "Introduction",
-				// 	component: DocsGlobalSchema
-				// },
-				// {
-				// 	id: newId(),
-				// 	title: "Tables",
-				// 	component: DocsGlobalSchemaTables
-				// },
 				{
 					id: newId(),
 					title: "Params",
@@ -211,25 +181,6 @@ export function buildDocumentation(_schema: ConnectionSchema): DocsTopic[] {
 					component: DocsTablesLiveSelecting,
 					excludeLanguages: ["php"],
 				},
-
-				// {
-				// 	id: newId(),
-				// 	title: "Manage indexes",
-				// 	component: DocsTablesManageIndexes,
-				// 	extra: { table }
-				// },
-				// {
-				// 	id: newId(),
-				// 	title: "Manage fields",
-				// 	component: DocsTablesManageFields,
-				// 	extra: { table }
-				// },
-				// {
-				// 	id: newId(),
-				// 	title: "Manage events",
-				// 	component: DocsTablesManageEvents,
-				// 	extra: { table }
-				// }
 			],
 		},
 		{
@@ -243,11 +194,6 @@ export function buildDocumentation(_schema: ConnectionSchema): DocsTopic[] {
 					title: "Full-text search",
 					component: DocsConceptsFullTextSearch,
 				},
-				// {
-				// 	id: newId(),
-				// 	title: "Graph traversal",
-				// 	component: DocsGlobalGraphTraversal
-				// },
 				{
 					id: newId(),
 					title: "RRFlowML",

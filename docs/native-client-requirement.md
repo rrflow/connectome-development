@@ -80,7 +80,7 @@ Conditions 3 and 4 come first, row by row. A file or dependency under conditions
 | Condition | Owed |
 |---|---|
 | Inherited dependencies declared | 4 |
-| Files that reach the inherited client | 39 |
+| Files that reach the inherited client | 32 |
 | Inherited capabilities not yet native | 240 of 348 |
 | Inherited files not read for capabilities | 85 |
 | Missed capabilities without a row | 26 |
@@ -88,7 +88,7 @@ Conditions 3 and 4 come first, row by row. A file or dependency under conditions
 
 Of the 240: 48 are partly native, 91 have an engine operation and no native screen, 8 are missing on both sides, and 93 need something the engine cannot do yet. Those 93 are engine work before they are Connectome work, and they have no owning item in the engine's roadmap yet.
 
-[`native-client-requirement.json`](native-client-requirement.json) holds the measure, with the 39 files by path. It must equal the tree:
+[`native-client-requirement.json`](native-client-requirement.json) holds the measure, with the 32 files by path. It must equal the tree:
 
 - a new file that reaches the inherited client is refused, and so is a new inherited dependency;
 - a change that makes progress lowers the record in the same pull request, or the check fails;

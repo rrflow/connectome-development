@@ -3040,7 +3040,7 @@
 			"area": "migration-docs",
 			"name": "Docs: unreachable inherited topic files",
 			"status": "not applicable",
-			"what": "Nine topic components exist but are commented out of buildDocumentation or never imported, so no user can reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.",
+			"what": "Removed on 2026-12-08: the nine files are deleted, with the commented-out lines that named them. Before that, nine topic components existed but were commented out of buildDocumentation or never imported, so no user could reach them: Authentication (global), System users, Handling errors, Schema (global), Schema tables, Graph traversal, Manage events, Manage fields, Manage indexes. Several contain placeholder text ('Signing up a new user') and connection boilerplate instead of real examples.",
 			"native": "Not rendered by the inherited view (content/index.tsx lines 6-7, 16, 59-64, 83-93, 125-134, 215-232, 246-250 are comments or absent imports), so there is no user-facing behaviour to match.",
 			"gap": "No regression possible from removing them. The subjects they intended are worth native guides because the engine really has them: error handling (RrdCommandError with retryable and located parse refusals), graph traversal (traverse:<relation> START ... DIRECTION ... DEPTH), and index management (query-index-ensure/list).",
 			"dependsOn": "",
