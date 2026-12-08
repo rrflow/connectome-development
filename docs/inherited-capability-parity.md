@@ -1,6 +1,6 @@
 # Inherited capability parity
 
-**Status:** active record, read on 2026-11-18 against `main` at `827abb35` and the engine at `cc5ebe0fd`; Query studio re-read on 2026-12-01 after the Query view's conversion (Connectome pull requests 125 and 127); Explorer and records re-read on 2026-12-01 after the Explorer's conversion, with the rows of other areas that cited its files; Designer and schema rows re-read on 2026-12-08 after the native schema diagram; import rows re-read on 2026-12-08 after the native importer; backup rows re-read on 2026-12-08 after the native Backups view
+**Status:** active record, read on 2026-11-18 against `main` at `827abb35` and the engine at `cc5ebe0fd`; Query studio re-read on 2026-12-01 after the Query view's conversion (Connectome pull requests 125 and 127); Explorer and records re-read on 2026-12-01 after the Explorer's conversion, with the rows of other areas that cited its files; Designer and schema rows re-read on 2026-12-08 after the native schema diagram; import rows re-read on 2026-12-08 after the native importer; backup rows re-read on 2026-12-08 after the native Backups view; sorting rows re-read on 2026-12-08 after finding rrflowQL ORDER BY
 
 What the inherited views can do, capability by capability, and whether the native RRD client and the RRFlow engine can do it today. Nothing inherited is removed until its row here reads **native**.
 
@@ -17,9 +17,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 91 | the native client already does it, equal or better |
-| partial | 54 | part is native; the stated part is not |
+| partial | 55 | part is native; the stated part is not |
 | engine has it, no native UI | 78 | an engine operation exists; no native screen uses it |
-| engine cannot do it | 93 | the engine has no operation or language support for it |
+| engine cannot do it | 92 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
@@ -36,7 +36,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Connection layer | 7 | 0 | 9 | 7 | 2 | 4 |
 | Sandbox, embed, import and export | 4 | 5 | 6 | 11 | 0 | 1 |
 | Configuration model and constants | 10 | 8 | 18 | 5 | 0 | 3 |
-| Value model and query utilities | 7 | 8 | 15 | 5 | 0 | 0 |
+| Value model and query utilities | 7 | 9 | 15 | 4 | 0 | 0 |
 
 ## Query studio
 
@@ -150,12 +150,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Writing data and schema from the query editor.** The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.
   - Native: Writes are not query text in RRFlow: the rrflowQL program 'BEGIN; MUTATE $binding; COMMIT;' is served as query-transaction-execute (POST /v1/query/transactions) with typed mutation bindings, and typed changes go through /v1/transactions (previewChange, commitChange).
   - Gap: UI: a change composer over those operations belongs to the Explorer view's conversion. The Query view only reads.
-- **Query language expressiveness available to the user.** In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.
-  - Native: rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE.
-  - Gap: Engine: no nearest-neighbour vector search in rrflowQL (it is the separate vector search operation, shown in the Vectors view; an rrflowQL nearest-neighbour source over rrflowMX is proposed as its own engine package), no ORDER BY, GROUP BY, aggregates, subqueries or outer joins.
 - **Mini query view (embed variant of the studio).** A compact studio for embeds: Query/Variables segmented switch instead of side-by-side panes, optional branding header, corner radius and line numbers from the embed adapter, selection execution always on, icon-only mode switcher, format menu hidden.
   - Native: src/features/query/components/MiniQueryView.tsx keeps its layout over the converted panes, with a workspace that answers it needs an RRFlow engine the page can reach. The runner never started in the shipped app (tools/mini-embed.html lacks its meta tag).
   - Gap: Engine: RRFlow has no browser deployment for an embedded page to reach. Owner decision recorded 2026-12-01: keep the layout until then.
+- **Query language expressiveness available to the user.** In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.
+  - Native: rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). The parser at engine main a724c89 also has OFFSET, GROUP, NEAREST and EACH keywords (rrflow/ql/src/syntax/parser.rs); those were not run here.
+  - Gap: This row needs a full re-read against the current parser: its earlier claim of no ORDER BY was wrong by 2026-12-08, and NEAREST may now cover nearest-neighbour search in rrflowQL. Unverified here: aggregates, subqueries, outer joins.
 
 ### Missing (1)
 
@@ -279,9 +279,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Row count.** Header shows the table's total row count ('1,234 rows', 'loading...' while reading); the count respects the active filter and drives the page count; a failed count shows 0.
   - Native: The header shows the rows read, exact when the read holds the table, and '1,000+ rows' with the reason when it does not; it follows the filter.
   - Gap: Engine: no COUNT in rrflowQL and no count operation.
-- **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
-  - Native: Header clicks sort ascending, descending, then off, with the arrow; numbers by size, missing values last (sortRows, src/components/DataTable/columns.ts).
-  - Gap: Engine: no ORDER BY. With more than 1,000 rows the sort covers the rows read, in identity order; the read line says so.
 - **Filter records by a where clause.** 'Filter records' toggles a text box; the clause is validated as you type and the box turns red when invalid; a valid clause (debounced 500 ms) narrows both the rows and the count; hiding the box removes the filter.
   - Native: 'Filter records' opens a box whose text is sent as rrflowQL's WHERE condition with the read (debounced 500 ms); the engine's refusal shows under the box and turns it red; the rows and count follow the filter; hiding the box drops it.
   - Gap: Engine: WHERE takes field <op> literal joined by AND, and MATCH; no OR, NOT, IN or parentheses. Validation is the engine's, one round trip per change.
@@ -294,6 +291,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Record links inside the inspector editor.** Record ids inside the content text are underlined; Ctrl/Cmd-click on one opens that record in the inspector (tooltip 'Cmd/Ctrl + Click to open record').
   - Native: In the inspector, record-shaped values in Details and every entry in the relation lists open that record.
   - Gap: The editor's JSON text marks no links; Ctrl/Cmd-click inside it opens nothing.
+- **Column sorting.** Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.
+  - Native: Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/features/explorer/services/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').
+  - Gap: Engine: a schemaless table's undeclared properties cannot be ordered by, so their sort covers the first 1,000 rows read. UI: no paging past the first 1,000 rows (OFFSET exists in the parser but was not tried here).
 
 ### Engine has it, no native UI (2)
 
@@ -1215,7 +1215,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage, buildTree over classify(); roles keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation/word, RecordId and Invalid nodes); used by src/shared/ui/QueryEditor.tsx and by highlighting.tsx.
   - Gap: None for highlighting. Consequence to record: inherited views that show the inherited query language (result text, record bodies, DEFINE statements, docs snippets) are already highlighted by the rrflowQL tokenizer, so the inherited query language-specific tokens there are drawn as plain words today. KEYWORDS in classify.ts omits SELECT, MATCH is contextual, and BEGIN/MUTATE/COMMIT/CANCEL are absent (transaction program is not reachable over HTTP); add SELECT to the keyword set since the parser accepts it.
 
-### Partial (8)
+### Partial (9)
 
 - **Duration cells and per-statement duration header.** Duration values render with a clock icon in monospace; the combined result view prints '-------- Query N (duration) --------' with each statement's execution time ('<100us' when empty).
   - Native: src/features/runtime/query-lab/query-answer.tsx Analysis(): shows execution.analysis.elapsed_micros plus provider scans, operators, memory, spills, pushdowns; ReadPaths shows keys examined against budget. Duration as a stored value type: engine has none (model.ts header: contract carries *_ms integers).
@@ -1249,6 +1249,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Native path needs none of them: src/rrflow/model.ts imports only types from @rrflow/rrd-client (package.json:84, pinned to engine b099b5bc); src/editor/rrflowql/engine imports nothing. src-tauri: grep for inherited/cbor in *.rs, *.toml, *.json finds nothing, so there is no Rust-side the inherited client dependency to remove. Tauri plugins registered in main.rs (fs, os, shell, dialog, process, deep-link, localhost:24454, single-instance, log, updater) are not the inherited client-specific; which of them only the inherited views use was not determined here.
   - Gap: Removal is blocked until every capability above has its native counterpart: 43 call sites of getRRFlowQL() and 52 importers of the vendor module. Order: (1) typed cells + value formatter/parser in model.ts, (2) parameters in rrd_query, (3) native result table, record link, geo panel, (4) rewire importers, (5) delete v2.tsx/v3.tsx/contract.tsx/index.tsx, vendor/rrflow-client.ts, connection/rrflow.tsx, drop the four packages and the vite wasm rules, compare-versions if unused elsewhere. leaflet, react-leaflet, geo-coordinates-parser, dayjs, papaparse are not the inherited client code and stay if their features are carried. scripts/check-dependency-authority.mjs exists; whether it already forbids new importers was not read.
   - Second reader: The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first.
+- **Data table: columns, ordering, sorting, index badge.** Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.
+  - Native: The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/features/explorer/services/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort.
+  - Gap: UI: header sort in the Query and Tables views, and an 'indexed by' badge from the query-index catalogue (no session method lists query indexes). Engine: undeclared properties of schemaless tables cannot be ordered by.
 
 ### Engine has it, no native UI (15)
 
@@ -1300,7 +1303,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Engine: audit-read/audit-export record every authorized operation server-side (session.ts audit(), exportAudit(); src/features/runtime/activity/audit-trail.ts uses audit). No client-side call log in src/rrflow/session.ts (each method is a bare invoke).
   - Gap: UI/client: no per-call timing/trace of native commands for the user. Author a small recorder around RrdSessionClient's invoke (command, duration, ok/error, retryable) honouring the same two settings, and a viewer; or state that the audit trail replaces it (server-side, richer, but has no client latency). The inherited viewer for these diagnostics was not located in this audit area.
 
-### Engine cannot do it (5)
+### Engine cannot do it (4)
 
 - **Date / DateTime cells with relative time.** Datetime values show as local date-time text with a hover title of ISO timestamp plus relative time ('3 hours ago').
   - Native: Engine has no datetime value type; time is u64. The built-in valid_from and valid_to now render as local time with ISO, relative time and the number on hover in the Explorer, the Query view's table and the inspector (src/components/DataTable/RowCell.tsx).
@@ -1308,9 +1311,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Geometry cells (point as DMS, line, polygon, multi*, collection).** A point cell shows coordinates converted to degrees-minutes-seconds (fallback '(lat, long)' or the Null Island label) and is clickable; LineString, Polygon, MultiPoint, MultiLineString, MultiPolygon and GeometryCollection cells show their type name as a clickable link that opens the geography drawer.
   - Native: Engine DataGeoValue has Point and BoundingBox only. A geo row's point or box shows in degrees with a marker and opens the map drawer (src/components/GeographyMap/shape.ts, GeographyLink, GeographyDrawer).
   - Gap: Engine: no line, polygon, multi-geometry or collection; geometry is its own model keyed by subject and field, not a property value. Owner decision whether line and polygon geometry are an engine requirement.
-- **Data table: columns, ordering, sorting, index badge.** Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.
-  - Native: query-rows.tsx / table-rows.tsx: columns come from result.columns in engine order with identity first; no header click, no sort, no index badge. Engine: no ORDER BY in rrflowQL (ordering is identity_ascending or bm25 score); index catalogue exists (query-index-list) but no session method lists query indexes (session.ts has RrdQueryIndexView type only via storage view).
-  - Gap: Engine: no ORDER BY, so server-side sort of a table is impossible; only client-side sort of the returned page (<=50 rows in Tables, budgeted in Query lab) can be offered, and must be labelled as sorting the page only. Need ORDER BY (or an index-backed ordered read) in rrflowQL for parity. UI: add client-side sortable headers and an 'indexed by' badge from the query-index catalogue. Client: expose query-index-list per kind to the table view.
 - **Run selection / multi-cursor statements; select statement at cursor.** Mod-Enter runs the selected text if there is a selection; with several cursors each cursor's statement (or selection) is joined with ';' and run as one batch; a command selects the statement the cursor is in.
   - Native: range.ts getQueryRange returns the whole trimmed document ('The engine takes one query per request'). query-editor.tsx binds Mod-Enter/Ctrl-Enter to run the whole text. Engine: one statement per request, trailing tokens are an error, no ';' separator, no comments.
   - Gap: Engine: no multi-statement request, so several queries cannot be kept in one editor and run together or individually; a user keeping a scratch file of queries loses that. Either the engine accepts a batch (one result set per statement) or the UI authors a multi-query document model (blank-line or tab separated blocks, each sent as its own request, results stacked). UI today: selection-run is absent natively; with a document model, 'run block at cursor' and 'run selection' return. Comments in query text are also unavailable (tokenizer has no comment rule).

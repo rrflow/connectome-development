@@ -212,3 +212,28 @@ a table the schema does not declare (waits on the full registry in
 
 Engine finding: contract refusals arrive as `Contract("...")`, the same debug
 wrapping as `Query("...")`.
+
+## Increment 5, 2026-12-08: Explorer sorts through the engine
+
+The ledger said rrflowQL has no ORDER BY (three rows). The parser at engine
+`main` `a724c89` has `ORDER BY` (`rrflow/ql/src/syntax/parser.rs`), and a live
+run confirmed it, so the Explorer's sort no longer has to stop at the rows read.
+
+- `src/features/explorer/services/row-query.ts`: `tableRowsQuery` takes an
+  optional order and writes `PROJECT * ORDER BY <field> [DESC] LIMIT n`;
+  `engineOrders` says whether the engine can order by a column (a built-in
+  field or a declared property, and a plain name).
+- `useTableRows` puts the order in the read and its cache key; `ExplorerPane`
+  sends the sort to the engine when it can and sorts the rows read otherwise;
+  the read line says which order the first 1,000 rows are in.
+- `scripts/test-explorer.mjs`: one new test (12 pass).
+- Live RRD: the Explorer's own query strings, `ORDER BY title`,
+  `ORDER BY stars DESC`, and `WHERE stars > 1 ... ORDER BY valid_from DESC`,
+  returned rows in the right order; `ORDER BY free` on a schemaless table's
+  undeclared property was refused ("field is not present in the selected
+  source"), which is why such sorts stay on the rows read. Evidence:
+  `connectome-native-client/rrd-proof/explorer-order/`.
+- Ledger: data-table sorting from engine-cannot to partial; column sorting
+  stays partial with new text; the rrflowQL expressiveness row flagged for a
+  full re-read (the parser also has `OFFSET`, `GROUP`, `NEAREST`, `EACH`, not
+  run here). Not native stays 233; engine-cannot 93 to 92.

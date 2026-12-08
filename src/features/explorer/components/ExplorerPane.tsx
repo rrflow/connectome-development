@@ -13,7 +13,12 @@ import { usePagination } from "~/components/Pagination/hook";
 import { ContentPane } from "~/components/Pane";
 import { useEventSubscription } from "~/hooks/state/event";
 import { useInspector } from "~/providers/Inspector";
-import { type TableDeclaration, writeFamily } from "~/rrflow/client/mutations";
+import {
+	BUILT_IN_FIELDS,
+	declaredProperties,
+	type TableDeclaration,
+	writeFamily,
+} from "~/rrflow/client/mutations";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdSchemaView } from "~/rrflow/session";
 import {
@@ -32,7 +37,13 @@ import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { useTableRows } from "../hooks/useTableRows";
-import { isQueryableName, needsRegistration, READ_LIMIT, rowSource } from "../services/row-query";
+import {
+	engineOrders,
+	isQueryableName,
+	needsRegistration,
+	READ_LIMIT,
+	rowSource,
+} from "../services/row-query";
 import { SelectionMenu } from "./SelectionMenu";
 import classes from "./style.module.scss";
 import { TableSummary } from "./TableSummary";
@@ -47,7 +58,8 @@ export interface ExplorerPaneProps {
 
 /**
  * One table's records as the engine holds them now: a grid of typed cells,
- * a WHERE filter the engine checks, sorting and pages over the rows read,
+ * a WHERE filter the engine checks, a sort the engine applies where it can,
+ * pages over the rows read,
  * selection, and the actions each row offers.
  */
 export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneProps) {
@@ -68,15 +80,22 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 		!table.properties[source];
 	const readable = source !== undefined && isQueryableName(table.name) && !unregistered;
 	const family = writeFamily(table.model);
-	const rows = useTableRows(readable ? source : undefined, table.name, applied);
+	// The engine orders the read by built-in fields and declared properties.
+	const order =
+		sort &&
+		family &&
+		engineOrders(sort[0], BUILT_IN_FIELDS[family], declaredProperties(table, family))
+			? { field: sort[0], descending: sort[1] === "desc" }
+			: undefined;
+	const rows = useTableRows(readable ? source : undefined, table.name, applied, order);
 	const view = rows.data;
 	const read = view?.rows ?? [];
 	const count = view?.returned_rows ?? 0;
 	const more = view ? view.truncated || count >= READ_LIMIT : false;
 	const columns = useMemo(() => tableColumns(view?.columns ?? [], view?.rows ?? []), [view]);
 	const ordered = useMemo(
-		() => (sort ? sortRows(read, sort[0], sort[1] === "desc") : read),
-		[read, sort],
+		() => (sort && !order ? sortRows(read, sort[0], sort[1] === "desc") : read),
+		[read, sort, order],
 	);
 	const start = (pagination.currentPage - 1) * pagination.pageSize;
 	const page = ordered.slice(start, start + pagination.pageSize);
@@ -189,7 +208,7 @@ export function ExplorerPane({ table, schema, showList, actions }: ExplorerPaneP
 						lineClamp={1}
 						title={
 							more
-								? `The read holds the first ${count} rows in identity order; rrflowQL cannot count a table yet.`
+								? `The read holds the first ${count} rows ${order ? `ordered by ${order.field}` : "in identity order"}; rrflowQL cannot count a table yet.`
 								: undefined
 						}
 					>

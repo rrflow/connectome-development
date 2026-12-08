@@ -21,9 +21,10 @@ const ROW_SOURCES: Record<string, string> = {
 const REGISTERED_SOURCES = new Set(["record", "relation", "event"]);
 
 /**
- * Most rows one read holds. rrflowQL has no ORDER BY, OFFSET or COUNT, so the
- * Explorer pages, sorts and counts within this read, in identity order, and
- * says so when the table holds more.
+ * Most rows one read holds. rrflowQL has no COUNT, so the Explorer pages and
+ * counts within this read and says so when the table holds more. A sort on a
+ * column the engine can order is part of the read (ORDER BY), so the rows read
+ * are the first in that order; any other sort orders the rows read.
  */
 export const READ_LIMIT = 1000;
 
@@ -53,7 +54,28 @@ export function tableRowsQuery(
 	filter = "",
 	limit = READ_LIMIT,
 	now = Date.now(),
+	order?: RowOrder,
 ): string {
 	const where = filter.trim() ? ` WHERE ${filter.trim()}` : "";
-	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where} PROJECT * LIMIT ${limit}`;
+	const by = order ? ` ORDER BY ${order.field}${order.descending ? " DESC" : ""}` : "";
+	return `FROM ${source}:${table} AT VALID ${now} KNOWN HEAD${where} PROJECT *${by} LIMIT ${limit}`;
+}
+
+/** A column the engine orders the read by. */
+export interface RowOrder {
+	field: string;
+	descending: boolean;
+}
+
+/**
+ * Whether the engine can order `source` rows by `column`: a built-in field or
+ * a declared property. The engine refuses to order by a property the schema
+ * does not declare, so those sorts stay on the rows read.
+ */
+export function engineOrders(
+	column: string,
+	builtIn: readonly string[],
+	declared: Record<string, unknown>,
+): boolean {
+	return isQueryableName(column) && (builtIn.includes(column) || column in declared);
 }

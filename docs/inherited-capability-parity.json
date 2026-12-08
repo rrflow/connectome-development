@@ -526,8 +526,8 @@
 			"name": "Query language expressiveness available to the user",
 			"status": "engine cannot do it",
 			"what": "In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.",
-			"native": "rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE.",
-			"gap": "Engine: no nearest-neighbour vector search in rrflowQL (it is the separate vector search operation, shown in the Vectors view; an rrflowQL nearest-neighbour source over rrflowMX is proposed as its own engine package), no ORDER BY, GROUP BY, aggregates, subqueries or outer joins.",
+			"native": "rrflowQL reads record, relation, event, series, geo, traverse and claim sources with bitemporal AT VALID/KNOWN, BM25 MATCH, JOIN and EXPLAIN CONTRACT/ANALYZE. ORDER BY runs (verified live on 2026-12-08). The parser at engine main a724c89 also has OFFSET, GROUP, NEAREST and EACH keywords (rrflow/ql/src/syntax/parser.rs); those were not run here.",
+			"gap": "This row needs a full re-read against the current parser: its earlier claim of no ORDER BY was wrong by 2026-12-08, and NEAREST may now cover nearest-neighbour search in rrflowQL. Unverified here: aggregates, subqueries, outer joins.",
 			"dependsOn": "Engine query language roadmap",
 			"inheritedPaths": ["src/connection/connection.tsx"],
 			"skeptic": ""
@@ -747,8 +747,8 @@
 			"name": "Column sorting",
 			"status": "partial",
 			"what": "Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.",
-			"native": "Header clicks sort ascending, descending, then off, with the arrow; numbers by size, missing values last (sortRows, src/components/DataTable/columns.ts).",
-			"gap": "Engine: no ORDER BY. With more than 1,000 rows the sort covers the rows read, in identity order; the read line says so.",
+			"native": "Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/features/explorer/services/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/explorer/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/components/DataTable/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').",
+			"gap": "Engine: a schemaless table's undeclared properties cannot be ordered by, so their sort covers the first 1,000 rows read. UI: no paging past the first 1,000 rows (OFFSET exists in the parser but was not tried here).",
 			"dependsOn": "Engine ORDER BY",
 			"inheritedPaths": [
 				"src/components/DataTable/index.tsx",
@@ -4674,10 +4674,10 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Data table: columns, ordering, sorting, index badge",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.",
-			"native": "query-rows.tsx / table-rows.tsx: columns come from result.columns in engine order with identity first; no header click, no sort, no index badge. Engine: no ORDER BY in rrflowQL (ordering is identity_ascending or bm25 score); index catalogue exists (query-index-list) but no session method lists query indexes (session.ts has RrdQueryIndexView type only via storage view).",
-			"gap": "Engine: no ORDER BY, so server-side sort of a table is impossible; only client-side sort of the returned page (<=50 rows in Tables, budgeted in Query lab) can be offered, and must be labelled as sorting the page only. Need ORDER BY (or an index-backed ordered read) in rrflowQL for parity. UI: add client-side sortable headers and an 'indexed by' badge from the query-index catalogue. Client: expose query-index-list per kind to the table view.",
+			"native": "The Explorer's grid sorts by header click, through the engine's ORDER BY for built-in fields and declared properties (src/features/explorer/services/row-query.ts). Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'). query-rows.tsx and table-rows.tsx (Query and Tables views) still have no header sort.",
+			"gap": "UI: header sort in the Query and Tables views, and an 'indexed by' badge from the query-index catalogue (no session method lists query indexes). Engine: undeclared properties of schemaless tables cannot be ordered by.",
 			"dependsOn": "rrflowQL ORDER BY (engine); query-index-list client method; native query result table.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
 			"skeptic": ""

@@ -7,7 +7,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellValue, sortRows, tableColumns } from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
-import { READ_LIMIT, tableRowsQuery } from "../src/features/explorer/services/row-query.ts";
+import {
+	engineOrders,
+	READ_LIMIT,
+	tableRowsQuery,
+} from "../src/features/explorer/services/row-query.ts";
 import {
 	declaredProperties,
 	editableProperties,
@@ -209,6 +213,22 @@ test("the reads name the table, the filter, the limit and the endpoint", () => {
 		endpointQuery("links_to", "to", { family: "record", kind: "document", id: "a1" }, 50, 7),
 		'FROM relation:links_to AT VALID 7 KNOWN HEAD WHERE to_kind = "document" AND to_id = "a1" PROJECT * LIMIT 50',
 	);
+});
+
+test("a sort the engine can apply is part of the read", () => {
+	assert.equal(
+		tableRowsQuery("record", "note", "", 10, 5, { field: "title", descending: true }),
+		"FROM record:note AT VALID 5 KNOWN HEAD PROJECT * ORDER BY title DESC LIMIT 10",
+	);
+	assert.equal(
+		tableRowsQuery("record", "note", "", 10, 5, { field: "id", descending: false }),
+		"FROM record:note AT VALID 5 KNOWN HEAD PROJECT * ORDER BY id LIMIT 10",
+	);
+	const builtIn = ["id", "kind", "valid_from", "valid_to"];
+	assert.equal(engineOrders("valid_from", builtIn, {}), true);
+	assert.equal(engineOrders("title", builtIn, { title: {} }), true);
+	assert.equal(engineOrders("loose", builtIn, { title: {} }), false);
+	assert.equal(engineOrders("bad name", builtIn, { "bad name": {} }), false);
 });
 
 test("a point reads in degrees, minutes and seconds, whole numbers included", () => {
