@@ -651,3 +651,50 @@ to 220 of 348.
 
 Checks: the 47 `check` commands and `vite build` pass. Not run: the Tauri
 window.
+
+## Increment 14, 2026-12-08: any graph saved as a PNG or SVG picture
+
+Owning row: Export diagram as PNG or SVG (engine has it, no native UI). The
+Graph result mode listed "No image export" as a gap.
+
+Changed:
+
+- `src/shared/ui/graph/snapshot.ts` (new, pure apart from `svgToPng`):
+  `graphSvg` draws nodes, edges (straight or curved, arrows that stop at the
+  target's rim when directed, self-loops), a title and the legend from the
+  canvas's own positions; the frame follows the node bounds, so a drawing far
+  from the origin is framed the same; labels go on the 150 largest nodes.
+  `svgToPng` rasterizes in the browser at twice the size, capped at 16,000
+  pixels a side.
+- `src/shared/ui/graph/live-layout.ts`: `layoutGraph` (circular start, then
+  ForceAtlas2 for 300 iterations with Barnes-Hut over 500 nodes), moved out
+  of `GraphCanvas.tsx` so the picture and the canvas use one layout.
+- `src/shared/ui/graph/SnapshotMenu.tsx` (new): the "Save as image" menu
+  with Save as PNG and Save as SVG, written through `adapter.saveFile`; a
+  failed save is reported, not dropped.
+- `src/shared/ui/graph/GraphCanvas.tsx`: draws the picture from its own
+  layout and shows the menu; a `snapshotName` prop names the file; `directed`
+  now defaults to undirected. The file is 628 lines, down from 633 (the
+  file-size gate lets a file over the limit only shrink). The six graphs that use the canvas pass their name:
+  similarity map, workbench graph, neighbourhood, record graph, schema and
+  query result graph.
+- Tests: `scripts/test-graph-snapshot.mjs` (8, including 200,000 nodes with
+  no stack overflow and framing independent of the origin), added to `check`.
+
+Live proof (`rrd-proof/graph-picture`): a fresh instance, engine at
+`a724c89`, given 14 tables by one rrflowQL TABLE program; `/v1/data/schema`
+read back 17 tables (the 14 and three system tables); Connectome's own
+`schemaGraph`, `layoutGraph` and `graphSvg`, bundled with esbuild, drew 17 of
+17 nodes and 16 of 16 edges, all 17 labelled, 1032 by 924, 4,448 bytes, in
+6 ms. The SVG parses as XML and its 19 text elements are the 17 table names
+and the two legend rows.
+
+Not proven: the PNG, which needs a browser canvas; no SVG rasterizer is
+installed here, and installing one was not allowed. The menu was not clicked
+in a browser (type-checked and built only).
+
+Ledger: Export diagram as PNG or SVG, engine has it to native; the Graph
+result mode's gap now names only pause. Not native 220 to 219 of 348.
+
+Checks: the 48 `check` commands and `vite build` pass. Not run: the Tauri
+window, and the PNG in a browser.

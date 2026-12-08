@@ -63,9 +63,8 @@ const NEIGHBOURHOOD_DEPTHS = ["1", "2", "3"];
 const CONSOLE_CELL_WIDTH = 320;
 /** Most-linked records offered as starting points. */
 const START_HERE_RECORDS = 8;
-// Fills the work pane under the project bar, tabs and this lens's own controls.
+// Fills the work pane under the project bar, tabs and controls (two rows around a selection).
 const CANVAS_HEIGHT = "clamp(320px, calc(100dvh - 350px), 1100px)";
-// Around a selection the controls take a second row.
 const CANVAS_HEIGHT_AROUND = "clamp(320px, calc(100dvh - 416px), 1100px)";
 
 function recordQuery(node: RrdNodeView): string {
@@ -524,6 +523,7 @@ export function RecordsTab({
 						</Stack>
 					) : canvasNodes.length > 0 ? (
 						<GraphCanvas
+							snapshotName="Record graph"
 							h="100%"
 							nodes={canvasNodes}
 							edges={canvasEdges}

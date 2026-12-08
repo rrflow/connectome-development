@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 104 | the native client already does it, equal or better |
+| native | 105 | the native client already does it, equal or better |
 | partial | 60 | part is native; the stated part is not |
-| engine has it, no native UI | 67 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 66 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 87 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 28 | 5 | 0 | 2 | 1 | 1 |
 | Explorer and records | 28 | 11 | 1 | 0 | 1 | 2 |
-| Designer and schema | 6 | 16 | 9 | 9 | 0 | 2 |
+| Designer and schema | 7 | 16 | 8 | 9 | 0 | 2 |
 | Authentication and access | 2 | 2 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 4 | 3 | 12 | 3 | 0 | 9 |
@@ -139,7 +139,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: No geometry link in the Query view's table: it shows a geo row's longitude and latitude as columns; the Explorer opens geo rows on a map.
 - **Result mode: Graph.** Draw the records found in a result as a force-directed graph: nodes for every record id in the result; edges fetched between them; node colours per table; labels from configurable per-table properties ('Configure labels' modal with table search and property tag input, stored per connection); sidebar with record/edge/stray counts, per-table and per-edge-type visibility toggles, 'Stray records' and 'Straight edges' checkboxes; pause/resume layout; hide a node; expand a node along chosen edge types and direction; reset; zoom/fit and PNG/SVG export in the graph component.
   - Native: src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit.
-  - Gap: No image export: its layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.
+  - Gap: Image export is native (Save as image on the shared canvas). Pause: the layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.
 - **Result summary: row count and duration.** Each statement shows 'N results in <duration>' (server-reported), and the combined header shows the duration.
   - Native: src/features/query/components/results/RunSummary.tsx: rows, truncation, the round trip measured in the window, the engine's own time when the query asked for EXPLAIN ANALYZE, and the canonical query; Combined headers carry rows and round trip.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
@@ -329,7 +329,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (6)
+### Native (7)
 
 - **Table list pane (search, count, ordering, variant icons).** Left pane lists every table with a count badge, fuzzy multi-term search box (autofocus), ordering normal -> view -> relation with pinned first, per-variant icon, active highlight, ellipsis for long names, states 'No tables found', 'Unsupported auth mode', 'Not connected'.
   - Native: src/components/TablesPane/index.tsx is client-free: search, count badge, ordering by kind, an icon per kind and the empty states come from its caller. The Explorer feeds it the engine's tables with an icon per model; the converted Designer will feed it the same way.
@@ -351,6 +351,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Focus table in diagram.** List context menu 'Focus table' (and the `focus-table` intent) animates the viewport to that table's node (300 ms).
   - Native: 'Find a table' in src/features/runtime/models/schema-diagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).
   - Gap: None.
+- **Export diagram as PNG or SVG.** Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.
+  - Native: Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).
+  - Gap: UI: the PNG path runs only in a browser and was not rasterized here (no SVG rasterizer is installed in this environment). Engine: none.
 
 ### Partial (16)
 
@@ -411,7 +414,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
 
-### Engine has it, no native UI (9)
+### Engine has it, no native UI (8)
 
 - **Hide / reveal the table list.** 'Hide tables' chevron closes the list pane (disabled while schema is empty); 'Reveal tables' button on the graph pane reopens it; persisted per connection (designerTableList); resizable panel with min 275px / max 35%.
   - Native: tables-view.tsx uses a fixed Grid (4/8 columns), no collapse or resize.
@@ -437,9 +440,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **App-wide designer defaults in Settings.** Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.
   - Native: No native view reads these settings (they are read only by TableGraphPane).
   - Gap: UI: keep the preference group and have the native schema diagram read it. Engine: none.
-- **Export diagram as PNG or SVG.** Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.
-  - Native: No native view exports an image (grep for dom-to-svg / toDataURL / saveFile under src/features/runtime finds none); graph.tsx has no export.
-  - Gap: UI: PNG and SVG export on the native schema diagram (adapter.saveFile is adapter code, not the inherited client, and can be kept). Engine: none.
 
 ### Engine cannot do it (9)
 

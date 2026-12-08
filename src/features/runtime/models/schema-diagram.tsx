@@ -202,6 +202,7 @@ export function SchemaDiagram({
 					h={CANVAS_HEIGHT}
 				>
 					<GraphCanvas
+						snapshotName="Schema"
 						h="100%"
 						nodes={shown.nodes.map((node) => ({ id: node.id, label: node.label }))}
 						edges={shown.edges}

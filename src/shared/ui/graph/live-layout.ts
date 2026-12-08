@@ -1,4 +1,6 @@
-import type Graph from "graphology";
+import Graph from "graphology";
+import { circular } from "graphology-layout";
+import forceAtlas2 from "graphology-layout-forceatlas2";
 
 export interface NodeAttributes {
 	label: string;
@@ -139,4 +141,60 @@ export function reconcileGraph(
 		size: nodeSize(model.degree(id)),
 	}));
 	return true;
+}
+
+/** Iterations of ForceAtlas2 applied before the first frame; the graph is static afterwards. */
+const LAYOUT_ITERATIONS = 300;
+/** Barnes-Hut approximation pays off once the graph is this large. */
+const BARNES_HUT_THRESHOLD = 500;
+/**
+ * LinLog attraction with strong gravity keeps clusters visibly apart and
+ * unlinked records near the middle. On RRFlow's own 271-document engram it
+ * removed every overlapping node (300 before) and doubled the median gap.
+ */
+const LAYOUT_SETTINGS = { linLogMode: true, strongGravityMode: true, gravity: 1 } as const;
+
+/**
+ * A fresh ForceAtlas2 layout of nodes and edges: node size follows degree,
+ * and an edge to a node that is not drawn is left out. The canvas and the
+ * saved picture both draw from this.
+ */
+export function layoutGraph(
+	nodes: readonly LiveNode[],
+	edges: readonly LiveEdge[],
+	directed: boolean,
+	labelOf: (label: string) => string,
+): LayoutGraph {
+	const model = new Graph<NodeAttributes, EdgeAttributes>({
+		multi: true,
+		type: directed ? "directed" : "undirected",
+		allowSelfLoops: true,
+	});
+	for (const node of nodes) {
+		model.addNode(node.id, { label: labelOf(node.label), x: 0, y: 0, size: 3, color: "" });
+	}
+	for (const edge of edges) {
+		if (model.hasNode(edge.from) && model.hasNode(edge.to)) {
+			model.addEdgeWithKey(edge.id, edge.from, edge.to, {
+				weight: edge.weight ?? 1,
+				size: 1,
+			});
+		}
+	}
+	model.forEachNode((node) => {
+		model.setNodeAttribute(node, "size", nodeSize(model.degree(node)));
+	});
+	if (model.order > 0) {
+		circular.assign(model);
+		forceAtlas2.assign(model, {
+			iterations: LAYOUT_ITERATIONS,
+			settings: {
+				...forceAtlas2.inferSettings(model),
+				...LAYOUT_SETTINGS,
+				barnesHutOptimize: model.order > BARNES_HUT_THRESHOLD,
+				edgeWeightInfluence: 1,
+			},
+		});
+	}
+	return model;
 }

@@ -212,6 +212,7 @@ export function InventoryNeighborhood({
 										: "This is one neighborhood, not the complete project graph."}
 								</Text>
 								<GraphCanvas
+									snapshotName="Neighbourhood"
 									h={300}
 									nodes={view.nodes.map(({ id, label }) => ({ id, label }))}
 									edges={view.edges}

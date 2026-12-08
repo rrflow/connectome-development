@@ -360,7 +360,7 @@
 			"status": "partial",
 			"what": "Draw the records found in a result as a force-directed graph: nodes for every record id in the result; edges fetched between them; node colours per table; labels from configurable per-table properties ('Configure labels' modal with table search and property tag input, stored per connection); sidebar with record/edge/stray counts, per-table and per-edge-type visibility toggles, 'Stray records' and 'Straight edges' checkboxes; pause/resume layout; hide a node; expand a node along chosen edge types and direction; reset; zoom/fit and PNG/SVG export in the graph component.",
 			"native": "src/features/query/components/results/GraphPreview.tsx and GraphSidebar.tsx on the shared graph canvas: records and relations from the result (src/features/query/services/graph.ts), the relations between its records read once per relation kind, colour and legend by kind, record, edge and stray counts, kind toggles, stray records, labels per kind, inspect, expand one step along a relation either way, hide, reset, zoom and fit.",
-			"gap": "No image export: its layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.",
+			"gap": "Image export is native (Save as image on the shared canvas). Pause: the layout is computed once, so there is nothing to pause. Curved edges and an edge-type legend were added with the conversion's capture.",
 			"dependsOn": "Typed result cells; graph component ownership (designer/explorer area)",
 			"inheritedPaths": [
 				"src/features/query/components/results/GraphPreview.tsx",
@@ -1680,10 +1680,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Export diagram as PNG or SVG",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.",
-			"native": "No native view exports an image (grep for dom-to-svg / toDataURL / saveFile under src/features/runtime finds none); graph.tsx has no export.",
-			"gap": "UI: PNG and SVG export on the native schema diagram (adapter.saveFile is adapter code, not the inherited client, and can be kept). Engine: none.",
+			"native": "Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).",
+			"gap": "UI: the PNG path runs only in a browser and was not rasterized here (no SVG rasterizer is installed in this environment). Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",

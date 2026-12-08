@@ -195,6 +195,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 					align="stretch"
 				>
 					<GraphCanvas
+						snapshotName="Query result graph"
 						flex={1}
 						h="100%"
 						nodes={shown.nodes.map(({ id, label }) => ({ id, label }))}
