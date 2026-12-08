@@ -87,3 +87,41 @@ does not mark any of them native.
   API-key principal (operator credential file) plus session bearer.
 - No native designer, functions, parameters or import views yet; see the mapping.
 - The browser build has no RRD path by design: credentials stay in the native process.
+
+## Increment 2, 2026-12-08: native schema diagram
+
+Coordinator direction: build the missing features most-used first, against RRD's
+real API, and list what RRD lacks rather than fake it. The designer area had 21
+rows with an engine operation and no native screen, the largest such group.
+
+- Added `src/features/runtime/models/schema-graph.ts` (pure: tables to nodes,
+  relation `from`/`to` and event subjects to links, undeclared kinds flagged,
+  property rows, the table's definition in the engine's JSON shape) and
+  `schema-diagram.tsx` (the diagram on `GraphCanvas`, find-a-table, whole schema
+  or selected-and-linked, warnings with a hover list, table detail with
+  constraints, properties and a copyable definition). `schema-view.tsx` puts it
+  beside the existing table browser; the Schema route opens on it. It reads only
+  `data-schema-read` through the existing `rrd_schema` command; no Rust changed.
+- `scripts/test-schema-graph.mjs`: 6 tests, all pass; added to `pnpm check`.
+- Ledger: 4 designer rows moved to native (diagram, relation edges, warnings,
+  focus), 3 to partial (navigation, empty state, menu entry), the definition row
+  stays partial. Not native: 240 to 236 of 348.
+- Checks: 43 commands pass (the 42 plus the new test); `vite build` passes.
+- Live RRD (engine `main` `a724c89`): a schema with a document `note`, a relation
+  `cites` from `note` to `note` and an undeclared `source`, and an event `edited`
+  about `note`, written with `MUTATE $schema`, committed at revision 2. The
+  diagram model, run on that read reshaped exactly as `rrd_schema` does, gives 7
+  nodes (including the 3 engine-owned tables and `source` as undeclared), 6
+  links and 1 warning. Finding: the engine accepted a relation ending at an
+  undeclared kind, so the diagram's warning is the only signal.
+- Not run: the diagram in a window (the Tauri shell needs `webkit2gtk-4.1`).
+
+Still owed in this area, with what RRD lacks:
+
+- Table and field editing (create table, fields, mode, save/apply): the engine
+  has `put_schema` inside `query-transaction-execute`, but Connectome's native
+  client exposes no schema-write command; that is client work in `src-tauri`,
+  which cannot be compiled here.
+- Indexes, domains and tags in the definition: `rrd_schema` drops them.
+- Remove or clear a table, table and field permissions, defaults, assertions,
+  events/triggers, per-field flags: RRD has no operation for them.

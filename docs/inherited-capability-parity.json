@@ -1518,8 +1518,8 @@
 			"name": "Show table definition (DDL text)",
 			"status": "partial",
 			"what": "List context menu 'Show definition' opens a modal with the complete definition as highlighted code: the DEFINE TABLE statement, then FIELDS, INDEXES and EVENTS sections with comment headers; errors show 'Failed to generate table definition'.",
-			"native": "models-tab.tsx shows `JSON.stringify(table.properties)` in a <details> Code block (table, record, relation, event properties from rrd_schema).",
-			"gap": "UI: a 'Show definition' action presenting the table's full typed definition (table schema + specialised schema + its query indexes + domain/tags) as copyable JSON - the form put_schema accepts - with a copy button. There is no DDL text in RRFlow, so the canonical form is the registry JSON. Engine: none.",
+			"native": "Selecting a table in src/features/runtime/models/schema-diagram.tsx shows a Definition section: the table schema and its record, relation or event schema as JSON in the engine's shape, with a copy button (src/features/runtime/models/schema-graph.ts tableDefinition).",
+			"gap": "Client: rrd_schema (src-tauri/src/rrd.rs) does not pass query indexes, domains or tags, so the definition omits them. Engine: none.",
 			"dependsOn": "Complete-registry schema read (organisation included); query index list by table",
 			"inheritedPaths": [
 				"src/modals/table-definition.tsx",
@@ -1530,10 +1530,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Schema diagram: tables as nodes, relations as edges",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Diagram of every table as a node (types normal / relation / view), with an arrow edge from each incoming table to a relation table and from the relation table to each outgoing table; node draggable, not connectable or deletable; re-rendered when the schema or any option changes; hidden (opacity 0) while laying out, then fitted to view.",
-			"native": "src/features/runtime/graph/graph.tsx GraphCanvas is a sigma/ForceAtlas2 graph of records and their links (used by records-tab.tsx, vectors-tab.tsx, workbench/visuals.tsx, inventory-neighborhood-view.tsx); it is not a schema diagram. rrd_schema returns relations[kind].from/to, which is the data a schema diagram needs.",
-			"gap": "UI: a native schema (entity-relationship) diagram built from the registry: tables as nodes by model, graph_relation tables linked via DataRelationSchema.from/to. Must be authored; the xyflow/ELK code can be re-authored onto RrdSchemaView rather than TableInfo. Engine: none.",
+			"native": "src/features/runtime/models/schema-diagram.tsx draws every table rrd_schema returns as a node colored by model family, with an arrow from each `from` kind into a relation table, from the relation table to each `to` kind, and from an event table to each subject kind (src/features/runtime/models/schema-graph.ts schemaGraph, tested by scripts/test-schema-graph.mjs). It is the Schema view's default tab. Layout is GraphCanvas's ForceAtlas2, not ELK; nodes are not draggable.",
+			"gap": "None for reading the schema. Layout options are their own row.",
 			"dependsOn": "Complete-registry schema read",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
@@ -1547,10 +1547,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram record-link edges from field types",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "When 'Record links' is visible, a dashed edge is drawn from a table to each table referenced by a record<...> field (skipping id/in/out), labelled with the field name, or 'N links' when several fields point to the same table; link counts drive layout grouping.",
-			"native": "Engine DataValueType has no record-link type (data.rs:30); links between kinds exist only as relation schemas.",
-			"gap": "A field-typed link does not exist in RRFlow: every link is a relation with declared from/to kinds, so the native diagram shows all links as relation edges (no information is lost because no such field type can be declared). The WASM kind parser is not needed. If typed reference properties are later added to DataValueType, this edge type returns.",
+			"native": "Every link the engine can declare is a relation with from/to kinds, and src/features/runtime/models/schema-graph.ts draws each one as an edge; no field-typed link exists to draw.",
+			"gap": "None. If typed reference properties are added to DataValueType, this edge type returns.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/helpers.tsx",
@@ -1561,10 +1561,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram warnings for invalid references",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Orange badge 'Encountered N warnings' with a hover card listing each: 'Edge X references invalid in/out table Y' and 'Field \"f\" on X references invalid table Y'; in a node, an unknown record target shows a warning sign with tooltip 'Table Y could not be found!'.",
-			"native": "No native schema diagram. Engine validates specialised schemas against the table map (validate_specialized_data_table, transaction.rs:310-318).",
-			"gap": "UI: in the native diagram, flag relation from/to kinds that are not declared tables (the engine does not obviously require from/to kinds to exist as tables - not verified), with the same badge and per-node marker. Engine: none.",
+			"native": "src/features/runtime/models/schema-graph.ts flags relation from/to kinds and event subject kinds that no table declares, and relation tables with no definition or no ends. src/features/runtime/models/schema-diagram.tsx shows a red count badge with a hover list, draws each undeclared kind as a red node, and lists a selected table's warnings.",
+			"gap": "None in the UI. The engine does not refuse such a schema: on 2026-12-08 a put_schema whose relation ends at an undeclared kind committed on engine main a724c89, so this warning is the only signal.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/helpers.tsx",
@@ -1651,10 +1651,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram navigation: zoom, fit, reset, tiny mode",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.",
-			"native": "graph.tsx:514-535 has Zoom in, Zoom out, Fit to view and Expand/Shrink (Esc) on the record graph; no right-click menu, no re-layout action, no schema diagram.",
-			"gap": "UI: the same controls plus the context menu and 'Reset graph' on the native schema diagram (Expand-to-fullscreen from graph.tsx would be an enhancement to carry over). Engine: none.",
+			"native": "GraphCanvas, which the Schema diagram uses, has zoom in, zoom out and reset buttons.",
+			"gap": "UI: no context menu, no re-layout action, and no compact rendering at low zoom. Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
@@ -1665,10 +1665,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Focus table in diagram",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "List context menu 'Focus table' (and the `focus-table` intent) animates the viewport to that table's node (300 ms).",
-			"native": "graph.tsx bringIntoView() frames selected nodes on the record graph; nothing for tables.",
-			"gap": "UI: focus action from the native table list to the schema diagram node. Engine: none.",
+			"native": "'Find a table' in src/features/runtime/models/schema-diagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).",
+			"gap": "None.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/DesignerView/index.tsx",
@@ -1694,10 +1694,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Empty-schema and disconnected states",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "With no tables: an introduction panel ('Designer', explanatory text, sample DEFINE statements, 'Create table' and 'Learn more' buttons), the table list forced visible; inside the graph pane 'No tables defined' with a Create table button; when disconnected the diagram clears and create buttons disable. A 'Designer help' link button opens the project page.",
-			"native": "tables-view.tsx: 'The engine listed zero tables for this project.'; models-tab.tsx: Alert 'Your database is ready for a schema ... Use the native RRFlow SDK to add a schema'. Both are read-only messages with no create action; loading and error states exist (Loader, Alert with describeRrdError).",
-			"gap": "UI: an empty state that offers creating the first table and shows a put_schema example instead of DEFINE statements; this is the place the first schema (revision 1, migration text) gets installed. Engine: none.",
+			"native": "With no tables, src/features/runtime/models/schema-diagram.tsx says that no schema is installed and that a schema is written with MUTATE $schema in an rrflowQL transaction.",
+			"gap": "UI: no create-first-table action; it depends on the native table editor. Engine: none.",
 			"dependsOn": "Create-table flow",
 			"inheritedPaths": [
 				"src/features/designer/DesignerView/index.tsx",
@@ -1708,10 +1708,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Designer feature flag, sidebar entry and command palette entries",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "The designer appears in the sidebar group with authentication/parameters/functions, is gated by feature flag designer_view, is one of the portal-mounted database views, and contributes 'Design table <name>' commands for every table plus 'Create new table' (mod+N).",
-			"native": "Native routes src/routes/runtime/$id/knowledge/tables.tsx and knowledge/models.tsx exist; there is no schema-design route under src/routes/runtime/$id/** and no native command-palette entry for tables.",
-			"gap": "UI: a native route file (e.g. runtime/$id/knowledge/schema) so the generated menu lists it, plus palette commands 'Design table <name>' and 'Create table' bound to it. Engine: none.",
+			"native": "The Schema route (src/routes/runtime/$id/knowledge/models.tsx) is in the generated menu and opens on the diagram.",
+			"gap": "UI: no palette commands 'Design table <name>' or 'Create table'. Engine: none.",
 			"dependsOn": "Native schema diagram and editor",
 			"inheritedPaths": [
 				"src/routes/c/$connection/-database-views.tsx",
