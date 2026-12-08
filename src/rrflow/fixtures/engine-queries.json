@@ -1,5 +1,5 @@
 {
-	"engine": "97bc9f9d730140b1de37d16399d6f052d828260a",
+	"engine": "72630086f9f144887648a2990704ce7f59e4b800",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",
@@ -323,7 +323,7 @@
 			"offset": 0,
 			"outcome": "refused",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT COUNT(*) LIMIT 1",
-			"reason": "COUNT(*) returns one row; ORDER BY, LIMIT and OFFSET do not apply to it"
+			"reason": "totals without GROUP BY return one row; ORDER BY, LIMIT and OFFSET do not apply to it"
 		},
 		{
 			"name": "unclosed_parenthesis",
