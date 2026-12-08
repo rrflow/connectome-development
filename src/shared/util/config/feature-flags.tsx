@@ -27,9 +27,6 @@ export const schema = {
 	parameters_view: {
 		options: [false, true],
 	},
-	apidocs_view: {
-		options: [false, true],
-	},
 	themes: {
 		options: [false, true],
 	},
@@ -65,7 +62,6 @@ export const featureFlags = new FeatureFlags({
 			auth_view: true,
 			functions_view: true,
 			parameters_view: true,
-			apidocs_view: true,
 			highlight_tool: true,
 			themes: true,
 			syntax_themes: true,
@@ -78,7 +74,6 @@ export const featureFlags = new FeatureFlags({
 			auth_view: true,
 			functions_view: true,
 			parameters_view: true,
-			apidocs_view: true,
 			changelog: "hidden",
 			themes: true,
 			sidebar_customization: true,
@@ -90,7 +85,6 @@ export const featureFlags = new FeatureFlags({
 			auth_view: true,
 			functions_view: true,
 			parameters_view: true,
-			apidocs_view: false, // TODO fix api docs
 			database_version_check: true,
 			themes: true,
 			v3_migration_tooling: true,

@@ -43,7 +43,7 @@ const INTENT_REGISTRY = {
 	"create-user": "authentication",
 	"create-access": "authentication",
 	"register-user": "authentication",
-	"docs-switch-language": "documentation",
+	"docs-switch-language": "project-api",
 } satisfies IntentMap;
 
 export type IntentType = keyof typeof INTENT_REGISTRY;

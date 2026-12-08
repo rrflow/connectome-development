@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
- * Type-checks the API reference's TypeScript example for every operation of
- * the pinned engine against the pinned `@rrflow/rrd-client`, so an example
- * that names a missing option, a wrong operation or a wrong call shape fails
- * here instead of in a reader's editor.
+ * Type-checks the documentation's TypeScript examples against the pinned
+ * `@rrflow/rrd-client`: the reference's example for every operation of the
+ * pinned engine, and the guide's example for every documented request, whose
+ * payload is the one the native layer built from the engine contract
+ * (`src/rrflow/fixtures/documented-calls.json`). An example that names a
+ * missing option, a wrong operation, a wrong call shape or a payload the
+ * SDK's request type does not accept fails here instead of in a reader's
+ * editor.
  *
  *   node scripts/check-api-examples.mjs
  *
@@ -28,7 +32,7 @@ if (!literal) {
 }
 const endpoints = JSON.parse(literal[1]);
 const { operationExamples } = await import(
-	`file://${join(root, "src/features/runtime/api-reference/examples.ts").replaceAll("\\", "/")}`
+	`file://${join(root, "src/features/documentation/services/operation-examples.ts").replaceAll("\\", "/")}`
 );
 
 const target = { endpoint: "http://127.0.0.1:9477", instance: "local" };
@@ -59,6 +63,33 @@ const bodies = operations.map((operation, index) => {
 		.join("\n");
 	return `// ${operation.operation}\nexport async function example${index}() {\n${body}\n\treturn result;\n}`;
 });
+
+// The guide's examples carry their real payloads, so the SDK's request types
+// check every field of them.
+const { requestExamples } = await import(
+	`file://${join(root, "src/features/documentation/services/request-examples.ts").replaceAll("\\", "/")}`
+);
+const documented = JSON.parse(
+	readFileSync(join(root, "src/rrflow/fixtures/documented-calls.json"), "utf8"),
+);
+if (documented.length === 0) {
+	throw new Error("the documented-requests fixture is empty");
+}
+for (const call of documented) {
+	const example = requestExamples(call, target).js;
+	if (!example.startsWith(IMPORT)) {
+		throw new Error(`${call.topic}: the guide example does not start with the SDK import`);
+	}
+	const body = example
+		.slice(IMPORT.length)
+		.trim()
+		.split("\n")
+		.map((line) => `\t${line}`)
+		.join("\n");
+	bodies.push(
+		`// guide: ${call.topic}\nexport async function guide${bodies.length}() {\n${body}\n\treturn result;\n}`,
+	);
+}
 
 // Inside node_modules so the pinned SDK resolves, and outside the source tree.
 const work = join(root, "node_modules/.cache/api-examples");

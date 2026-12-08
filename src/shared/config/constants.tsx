@@ -243,12 +243,6 @@ export const VIEW_PAGES: Record<ViewPage, ViewPageInfo> = {
 		icon: iconFunction,
 		disabled: ({ flags }) => !flags.functions_view,
 	},
-	documentation: {
-		id: "documentation",
-		name: "Runtime API",
-		icon: iconAPI,
-		disabled: ({ flags }) => !flags.apidocs_view,
-	},
 	migrations: {
 		id: "migrations",
 		name: "3.0 Migration",
@@ -420,6 +414,14 @@ export const DRIVERS: Driver[] = [
 		link: "https://github.com/rrflow/connectome-development",
 	},
 ];
+
+/**
+ * The languages RRFlow ships a client for. The Documentation view has an
+ * example in each of them and in no other.
+ */
+export const CLIENT_DRIVERS = DRIVERS.filter((driver) =>
+	["cli", "js", "py", "go", "java", "csharp"].includes(driver.id),
+);
 
 export const MONITORS: Record<string, Monitor> = {
 	system: {

@@ -4,7 +4,6 @@ import { createHtmlPortalNode, HtmlPortalNode, InPortal, OutPortal } from "react
 import { AppRedirect } from "~/components/AppLink";
 import AuthenticationView from "~/features/authentication/AuthenticationView";
 import DesignerView from "~/features/designer/DesignerView";
-import DocumentationView from "~/features/documentation/DocumentationView";
 import FunctionsView from "~/features/functions/FunctionsView";
 import GraphqlView from "~/features/graphql/GraphqlView";
 import MigrationView from "~/features/migration/MigrationView";
@@ -25,7 +24,6 @@ const VIEW_PORTALS: Record<ViewPage, HtmlPortalNode> = {
 	authentication: createHtmlPortalNode(PORTAL_OPTIONS),
 	functions: createHtmlPortalNode(PORTAL_OPTIONS),
 	parameters: createHtmlPortalNode(PORTAL_OPTIONS),
-	documentation: createHtmlPortalNode(PORTAL_OPTIONS),
 	migrations: createHtmlPortalNode(PORTAL_OPTIONS),
 };
 
@@ -35,7 +33,6 @@ const VIEW_COMPONENTS: Record<ViewPage, FC> = {
 	authentication: memo(AuthenticationView),
 	functions: memo(FunctionsView),
 	parameters: memo(ParametersView),
-	documentation: memo(DocumentationView),
 	migrations: memo(MigrationView),
 };
 

@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 84 | the native client already does it, equal or better |
-| partial | 48 | part is native; the stated part is not |
-| engine has it, no native UI | 91 | an engine operation exists; no native screen uses it |
+| native | 88 | the native client already does it, equal or better |
+| partial | 51 | part is native; the stated part is not |
+| engine has it, no native UI | 84 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 93 | the engine has no operation or language support for it |
 | missing | 8 | neither side has it |
 | not applicable | 24 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 2 | 7 | 21 | 10 | 0 | 2 |
 | Authentication and access | 1 | 3 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 4 | 2 | 13 | 3 | 0 | 9 |
+| Migration and documentation | 8 | 5 | 6 | 3 | 0 | 9 |
 | Connection layer | 7 | 0 | 9 | 7 | 2 | 4 |
 | Sandbox, embed, import and export | 1 | 3 | 11 | 11 | 0 | 1 |
 | Configuration model and constants | 10 | 8 | 18 | 5 | 0 | 3 |
@@ -708,7 +708,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Migration and documentation
 
-### Native (4)
+### Native (8)
 
 - **Docs: view availability and schema refresh.** Sidebar entry 'Runtime API' (id documentation), shown when flag apidocs_view is on — on in development and preview, OFF in production ('TODO fix api docs'). On focus the view re-syncs the connection schema so table-based examples are current. With no schema loaded the page is empty (no loading or error state).
   - Native: src/routes/runtime/$id/system/api.tsx (Route /runtime/$id/system/api, menu 'API reference'); src/features/runtime/api-reference/index.tsx ApiReference: reads RrdRuntimeClient.catalogue() (endpoint-catalogue GET /v1/schema/endpoints, public, no session), shows a loader and a red alert with describeRrdError on failure; gated by VIEW_NEEDS["system/api"] in src/rrflow/views.ts.
@@ -723,7 +723,17 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/runtime/api-reference/index.tsx lines 251-353; data from endpoint-catalogue (crates/transport/rrd-contract/src/operation_reference.rs owns family/summary/description).
   - Gap: None. Listed so the replacement is credited where it already exceeds the inherited view.
 
-### Partial (2)
+- **Docs: command-palette language switch.** Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.
+  - Native: The palette's API Docs group lists the six languages RRFlow ships a client for (CLIENT_DRIVERS in src/shared/config/constants.tsx) and dispatches docs-switch-language to the project's Documentation view at System > API reference, which sets the docsLanguage setting (DocumentationView.tsx).
+  - Gap: Rust, PHP and C are no longer offered: RRFlow has no client for PHP or C, and no example generator for Rust.
+- **Docs: Initialising and Connecting articles.** Two prose articles with examples showing how to create a client and open a connection in CLI, JS, Rust, Python, Go, .NET, PHP (Java stub).
+  - Native: Every example constructs the client with this project's endpoint and instance, and the guide's first article, Open a session, sends session-create with the engram's API key. The request is built by the native layer from the contract's CreateSession and SessionLimits (src-tauri/src/rrd/client/documentation.rs) and is sent as written to a real engine by the process test the_documented_requests_work_as_written_against_a_live_engram.
+- **Docs: Tables section — table picker.** Section header with a blue 'Preview a table' alert containing a clearable dropdown of the connection's table names (placeholder example_table). The chosen table is remembered in the interface store and drives every table article; with no choice a built-in example_table with one field is used; with zero tables a warning 'The current schema has no tables defined' is shown instead of the dropdown.
+  - Native: TableGuide.tsx has a searchable table picker fed by RrdSessionClient.schema(), offering the tables the engine reads by rows; the choice is remembered in the interface store (docsTable) as before, and a remembered table that is gone falls back to the first.
+- **Docs: Tables section — per-table read examples (select fields, select all).** Articles titled with the chosen table as a badge, showing how to read all fields or one named field (the first field that is not id/in/out) of that table in each language.
+  - Native: For the chosen table the guide shows Read rows (PROJECT *), Select properties (the table's first declared properties) and Filter with a parameter, each an rrflowQL query-execute request built from the contract's ExecuteQuery against the table's schema, in six languages. The process test reads the fixture's eight documents with them.
+
+### Partial (5)
 
 - **Docs: topic list with scroll-spy and jump.** Left 'Topics' pane (300 px): every topic as a clickable entry that scrolls the article into view; the entry for the article currently on screen is highlighted as you scroll (article whose top is within 100 px); sections ('Authentication', 'Schema', 'Tables', 'Concepts', 'Learn more') have a header that collapses/expands their entries; group topics auto-expand while one of their children is active; fade strip at the top of each scroll area; 50vh bottom padding so the last article can reach the top.
   - Native: src/features/runtime/api-reference/index.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips; styles .apiTopics/.apiTopic in src/features/runtime/style.module.scss.
@@ -734,7 +744,17 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: native options have no language logos or check mark. Language set differs: native adds a working Java example (inherited Java was a stub) but has no Rust, PHP or C. PHP and C have no RRFlow client (sdks/ holds dotnet, go, java, python, typescript) so they are not applicable; Rust is a real gap — a first-party Rust client exists (crates/transport/rrd-client: RrdClient, create_session, call_operation) but examples.ts has no Rust generator.
   - Second reader: Not equal. The inherited selector offers 9 languages with logos, including Rust (src/shared/config/constants.tsx DRIVERS, CodeLang in src/shared/types). The native list (src/features/runtime/api-reference/examples.ts:15-22) has 6 and no Rust, yet the engine ships a Rust client described as 'Supported asynchronous Rust client for the RRD v1 service contract' (crates/transport/rrd-client/Cargo.toml). A user who saved 'rust' is silently switched to curl by exampleLanguage(). The native Select also has no language logos, and its 'CLI' entry is curl, not the rrflow CLI. PHP and C have no RRFlow client, so dropping those is correct.
 
-### Engine has it, no native UI (13)
+- **Docs: Authentication articles (Sign up, Sign in, Tokens, Access user data).** Four articles with per-language examples: record/scope sign-up, sign-in as root/namespace/database/scope user (CLI text differs from SDK text), authenticating with a previously issued JWT, and reading the signed-in user's data. Topics are hidden per language where the SDK lacks the call.
+  - Native: Open a session documents the one authentication RRFlow has: an API key exchanged for a session id and bearer token, which every later example sends.
+  - Gap: Engine: no sign-up, no sign-in with a user's own password, no token issued to an application user, and no operation that returns the signed-in user's record. Those four articles are removed, not rewritten.
+- **Docs: Tables section — per-table write examples (create, insert, update, delete).** Articles showing, for the chosen table, how to create a record (random or specific id), insert one or many, update all or one, and delete all or one, in each language.
+  - Native: The guide shows a record write as the engine does it: transaction-begin, transaction-preview and transaction-commit with a put_record the table's schema accepts (every required property given a typed example value). The process test commits it and reads it back.
+  - Gap: No example for changing an existing record (the same put_record with an existing id), for retiring one, or for relations, events and geo values. A table whose required property has no example value type gets no write example.
+- **Docs: request and response body detail.** Inherited snippets show the concrete call with its arguments and field values (for example signin with username/password fields, insert with a record body), so a reader can copy a complete call.
+  - Native: For the eight guide requests the whole request body is shown: the curl example prints the envelope the native layer built, and each SDK example the payload.
+  - Gap: The reference's per-operation examples still name the request type without a body, and no response body is shown anywhere. /v1/schema/openapi has both; the native transport does not allow it yet.
+
+### Engine has it, no native UI (6)
 
 - **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
   - Native: Engine: query-export POST /v1/query/export (catalogue/data.rs). Native client: rrd_query_export + rrd_artifact_save, RrdSessionClient.exportQuery / saveArtifact in src/rrflow/session.ts. grep for exportQuery|saveArtifact outside src/rrflow finds no UI caller.
@@ -745,37 +765,15 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
   - Native: Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).
   - Gap: UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.
-- **Docs: command-palette language switch.** Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.
-  - Native: src/features/runtime/api-reference/index.tsx has no useIntent; INTENT_REGISTRY maps docs-switch-language only to the inherited ViewPage 'documentation' (src/shared/util/platform/intents.tsx:45).
-  - Gap: UI: no command reaches the native API reference or changes its language. Author a runtime command (navigate to /runtime/$id/system/api and set docsLanguage) limited to EXAMPLE_LANGUAGES. No engine work.
-- **Docs: Initialising and Connecting articles.** Two prose articles with examples showing how to create a client and open a connection in CLI, JS, Rust, Python, Go, .NET, PHP (Java stub).
-  - Native: Every native example starts with real client construction (examples.ts typescript()/python()/go()/java()/dotnet()), and session-create appears as an operation entry. But there is no narrative 'getting started' article: comments only say '// session comes from client.createSession(...)'.
-  - Gap: UI: author a short 'Connect and open a session' guide (construct client, read health/capabilities, create a session from an API key, renew, close) above the per-operation list. Engine: nothing missing — session-create/renew/close and health-live/ready exist.
-- **Docs: Authentication articles (Sign up, Sign in, Tokens, Access user data).** Four articles with per-language examples: record/scope sign-up, sign-in as root/namespace/database/scope user (CLI text differs from SDK text), authenticating with a previously issued JWT, and reading the signed-in user's data. Topics are hidden per language where the SDK lacks the call.
-  - Native: Engine identity is API key to session lease only: session-create (ApiKey), session-renew, session-close (catalogue/data.rs); no signup/signin/password/token-refresh operation; security administration is engine-only (reference section 15). The native reference lists the three session operations with examples and an 'API key' / 'Session' badge (index.tsx AUTHENTICATION map).
-  - Gap: Sign-up, password sign-in, record access and $auth do not exist in RRFlow. What replaces the need is the session trio, already documented natively per operation. The owner's recorded wish for identity-managed human login is an engine gap outside this area (no public security-admin or login operation).
-  - Second reader: Not-applicable is wrong for two of the four articles. The engine has a direct equivalent of Sign in and Tokens: session-create (API key to session lease), session-renew and session-close (crates/transport/rrd-contract/src/catalogue/data.rs:63-77), and every SDK has a dedicated helper (TypeScript createSession at sdks/typescript/src/client.ts:66, Python create_session, Go CreateSession, Java createSession, .NET CreateSessionAsync). The native reference only lists these three operations with the generic 'payload is a CreateSession' call (examples.ts:103-108); it never shows the createSession helper with a principal and credential, or how the returned session is passed to later calls. Only Sign up (record sign-up) and Access user data have no engine counterpart.
 - **Docs: Schema > Analyzers and Concepts > Full-text search articles.** Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).
   - Native: Engine: query-index-ensure POST /v1/query/indexes/ensure with kind bm25 and QueryFullTextConfiguration (analyzer, tokenizer, ascii folding, stop words, stemmer none|english, BM25 k1/b), query-index-list, and MATCH in rrflowQL. The native reference lists both index operations with generic examples (index.tsx renders every catalogue endpoint). No native client method for index ensure/list (not in session.ts method list) and no concept article.
   - Gap: UI: author a full-text guide (ensure a bm25 index, then FROM record:<kind> ... WHERE field MATCH "text") and a native index list/ensure surface. Native client: add index list/ensure commands. Engine gaps versus inherited: no named reusable analyzers, no n-gram/edge-n-gram, no highlight or score function in query text, no index drop/rebuild operation.
-- **Docs: Tables section — table picker.** Section header with a blue 'Preview a table' alert containing a clearable dropdown of the connection's table names (placeholder example_table). The chosen table is remembered in the interface store and drives every table article; with no choice a built-in example_table with one field is used; with zero tables a warning 'The current schema has no tables defined' is shown instead of the dropdown.
-  - Native: Engine/client can supply the list: rrd_schema (RrdSessionClient.schema()). The native ApiReference takes only endpoint and instance and has no table input. The Explorer (src/features/explorer) has a table chooser but shows rows, not code.
-  - Gap: UI: the native reference has no 'choose one of my tables/kinds and show me code for it' control. Author a kind picker fed by database().tables (needs a session, unlike the rest of the reference) with the same fallback and empty-state behaviour.
-- **Docs: Tables section — per-table read examples (select fields, select all).** Articles titled with the chosen table as a badge, showing how to read all fields or one named field (the first field that is not id/in/out) of that table in each language.
-  - Native: Engine: query-execute with `FROM record:<kind> AT VALID <t> KNOWN HEAD PROJECT <fields|*> LIMIT n`. Native UI writes such text elsewhere (the Query view's starters, src/features/query/services/starters.ts, and the Explorer's tableRowsQuery, src/features/explorer/services/row-query.ts) as runnable queries, not as per-language client code.
-  - Gap: UI: per-kind worked examples in each SDK language (build an ExecuteQuery with scope instance:<id>, the rrflowQL text for the chosen kind and a chosen property from rrd_schema) are not authored. No engine gap for reads. Table definition (DEFINE TABLE) maps to a put_schema mutation carrying the whole registry, which has no native UI either.
-- **Docs: Tables section — per-table write examples (create, insert, update, delete).** Articles showing, for the chosen table, how to create a record (random or specific id), insert one or many, update all or one, and delete all or one, in each language.
-  - Native: Engine: transaction-begin / preview / commit / abort with typed mutations put_record and retire_data (catalogue/data.rs; 10 mutation variants). Native client: previewChange / commitChange / discardChange in src/rrflow/session.ts with no UI caller (reference section 6). The reference lists the four transaction operations with generic examples only.
-  - Gap: UI: no worked write example (begin, preview with a put_record for the chosen kind, commit echoing operation_sha256; retire_data for removal). Engine differences to state in the docs rather than hide: no random-id create, no bulk 'update/delete whole table' statement, no hard delete (retire at valid time), writes are never query text.
 - **Docs: Tables section — live query example.** Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.
   - Native: Engine: query-live-poll POST /v1/query/live/poll, subscription-open/close and GET /v1/ws deliveries. Native client: rrd_live_open / rrd_live_close, RrdSessionClient.openLive (used by src/features/runtime/live/use-live-changes.ts). The reference lists these operations (including the WebSocket endpoint, index.tsx:79-97) with generic examples.
   - Gap: UI: no worked live example per kind (open a live_query subscription with a KNOWN HEAD query, attach over the socket, handle added/updated/removed, ack and resume). Engine differs from inherited: deltas are rows added/updated{before,after}/removed, not JSON-patch DIFF; max 256 delta rows.
 - **Docs: 'Learn more' external links section.** A final topic section with three entries (Documentation, RRFlowQL, Integration) that open external URLs in the system browser, shown with an open-external icon; inline links inside articles do the same.
   - Native: Native ApiReference (opened) renders no outbound links at all.
   - Gap: UI: add links from the native reference to the engine's own documentation (query language reference, SDK READMEs). All inherited URLs currently point at the same GitHub repository root, so nothing of substance is lost, but the affordance is absent. No engine work.
-- **Docs: request and response body detail.** Inherited snippets show the concrete call with its arguments and field values (for example signin with username/password fields, insert with a record body), so a reader can copy a complete call.
-  - Native: Native examples name only the type: curl says '# request.json is an RRD request envelope whose payload is a <request_type>' and SDK examples say '// payload is a <request_type>' (examples.ts:82,107). Engine publishes full schemas at openapi-read GET /v1/schema/openapi (catalogue/platform.rs:62), but the Tauri public transport refuses that path — allowlist is exactly health/live, health/ready, capabilities, schema/endpoints (src-tauri/src/rrd/transport.rs:41, with a test asserting /v1/schema/openapi is an error at line 66).
-  - Gap: UI: show each operation's request and response fields (and a sample body) from the OpenAPI document. Native client: allow /v1/schema/openapi in rrd_public_request (the 1 MiB response cap must be checked against the document size) and add a runtime client method. Engine: nothing missing.
 
 ### Engine cannot do it (3)
 

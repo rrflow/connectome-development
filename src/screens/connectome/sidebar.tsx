@@ -41,7 +41,6 @@ const VIEW_NAVIGATION: ViewPage[][] = [
 	["migrations"],
 	["graphql"],
 	["designer", "authentication", "parameters", "functions"],
-	["documentation"],
 ];
 
 interface NavigationItem {

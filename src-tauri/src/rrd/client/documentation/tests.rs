@@ -189,3 +189,29 @@ fn every_table_model_the_explorer_reads_has_the_same_source_here() {
     }
     assert_eq!(row_source("vector"), None);
 }
+
+/// The requests for the fixture's `document` table, as the view's own tests,
+/// the TypeScript example check and the smoke tests read them. Set
+/// `CONNECTOME_WRITE_GOLDEN=1` to rewrite the file after a contract change.
+#[test]
+fn the_documented_requests_fixture_matches_what_this_builds() {
+    const GOLDEN: &str = "../src/rrflow/fixtures/documented-calls.json";
+    let built = serde_json::to_value(calls(&table(
+        Some("record"),
+        &[("group", "string", true), ("title", "string", true)],
+    )))
+    .unwrap();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(GOLDEN);
+    if std::env::var_os("CONNECTOME_WRITE_GOLDEN").is_some() {
+        let mut text = serde_json::to_string_pretty(&built).unwrap();
+        text.push('\n');
+        std::fs::write(&path, text).unwrap();
+        return;
+    }
+    let stored: Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("the fixture exists")).unwrap();
+    assert_eq!(
+        stored, built,
+        "src/rrflow/fixtures/documented-calls.json differs from what the native layer builds"
+    );
+}

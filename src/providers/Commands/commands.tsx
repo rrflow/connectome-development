@@ -54,7 +54,7 @@ import {
 	iconUpload,
 	iconWrench,
 } from "~/shared/assets/icons";
-import { DRIVERS, SANDBOX } from "~/shared/config/constants";
+import { CLIENT_DRIVERS, SANDBOX } from "~/shared/config/constants";
 import { featureFlags } from "~/shared/util/config/feature-flags";
 import {
 	FlagSetController,
@@ -306,9 +306,9 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 				},
 				{
 					name: "API Docs",
-					commands: DRIVERS.map((lang) => ({
+					commands: CLIENT_DRIVERS.map((lang) => ({
 						id: `docs-lang-${lang.id}`,
-						name: `Preview snippets in ${lang.id}`,
+						name: `Show examples in ${lang.name}`,
 						icon: iconAPI,
 						action: intent("docs-switch-language", {
 							lang: lang.id,

@@ -156,6 +156,24 @@ export interface RrdConnectionView {
 	service: RrdServiceView;
 }
 
+/** One request a reader can send, as the engine's catalogue and contract describe it. */
+export interface RrdDocumentedCall {
+	/** Which article shows it. */
+	topic: string;
+	operation: string;
+	method: string;
+	/** The catalogue's path template; `{transaction}` comes from the answer to the begin request. */
+	path: string;
+	authentication: "public" | "api_key" | "session_bearer";
+	mutation: boolean;
+	/** The whole request body. */
+	envelope: {
+		context: { idempotency_key?: string; deadline_unix_ms?: number };
+		payload: unknown;
+		[field: string]: unknown;
+	};
+}
+
 export interface RrdSchemaView {
 	known_at_cursor: number;
 	read_manifest_sha256: string;
@@ -1191,6 +1209,15 @@ export class RrdSessionClient {
 	async schema(): Promise<RrdSchemaView> {
 		this.requireNative();
 		return this.call<RrdSchemaView>("rrd_schema");
+	}
+
+	/**
+	 * The requests the Documentation view shows for `table`, built by the
+	 * native layer from the engine contract's own types.
+	 */
+	async documentation(table: string): Promise<RrdDocumentedCall[]> {
+		this.requireNative();
+		return this.call<RrdDocumentedCall[]>("rrd_documentation", { request: { table } });
 	}
 
 	async database(): Promise<RrdDatabaseView> {

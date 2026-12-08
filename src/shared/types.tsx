@@ -54,7 +54,7 @@ export type GlobalPage = "/overview" | "/mini/new";
  * Where an intent takes the window: an inherited view of the active
  * connection, or the active project's Query view or Explorer.
  */
-export type IntentTarget = ViewPage | "project-query" | "project-tables";
+export type IntentTarget = ViewPage | "project-query" | "project-tables" | "project-api";
 
 export type ViewPage =
 	| "graphql"
@@ -62,7 +62,6 @@ export type ViewPage =
 	| "authentication"
 	| "functions"
 	| "parameters"
-	| "documentation"
 	| "migrations";
 
 export type AppMenuItemType =

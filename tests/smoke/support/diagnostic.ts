@@ -7,6 +7,8 @@ const OFFER = JSON.parse(readFileSync("src/rrflow/fixtures/engine-offer.json", "
 	websocket_operations: string[];
 	capabilities: { name: string; status: string; limitation: string | null }[];
 };
+/** The requests the native layer builds for the Documentation view; its own test verifies the file. */
+const DOCUMENTED = JSON.parse(readFileSync("src/rrflow/fixtures/documented-calls.json", "utf8"));
 /** The capabilities that engine declares, as its capabilities read returns them. */
 export const CAPABILITIES = OFFER.capabilities.map((capability) => ({
 	contract_version: 1,
@@ -106,7 +108,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 		page.getByText("testing · Manual note remains local", { exact: true }),
 	).toBeVisible();
 	await page.evaluate(
-		({ profileA, profileB, catalogue, capabilities }) => {
+		({ profileA, profileB, catalogue, capabilities, documented }) => {
 			Object.assign(globalThis, { isTauri: true });
 			let connectedAt = 101;
 			let handshakeInstance = "diagnostic-profile-a";
@@ -123,6 +125,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			const queryRequests: unknown[] = [];
 			const liveRequests: unknown[] = [];
 			const changeRequests: { mutations: Record<string, unknown>[] }[] = [];
+			const documentationRequests: unknown[] = [];
 			let commits = 0;
 			// The Explorer's tables: two documents, the relation between them and a place.
 			const explorerSchema = {
@@ -287,6 +290,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					queryRequests: () => queryRequests,
 					liveRequests: () => liveRequests,
 					changeRequests: () => changeRequests,
+					documentationRequests: () => documentationRequests,
 					commits: () => commits,
 					showFlight: () => {
 						showFlight = true;
@@ -514,6 +518,10 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							};
 						}
 						if (command === "rrd_schema") return explorerSchema;
+						if (command === "rrd_documentation") {
+							documentationRequests.push(args.request);
+							return documented;
+						}
 						if (command === "rrd_change_preview") {
 							const request = args.request as unknown as {
 								mutations: Record<string, any>[];
@@ -1009,7 +1017,13 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 				},
 			});
 		},
-		{ profileA, profileB, catalogue: CATALOGUE, capabilities: CAPABILITIES },
+		{
+			profileA,
+			profileB,
+			catalogue: CATALOGUE,
+			capabilities: CAPABILITIES,
+			documented: DOCUMENTED,
+		},
 	);
 	await page.getByRole("button", { name: "System", exact: true }).click();
 	await expect(page).toHaveURL(/\/system\/instance$/);

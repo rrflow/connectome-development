@@ -1,0 +1,305 @@
+[
+	{
+		"authentication": "api_key",
+		"envelope": {
+			"context": {
+				"idempotency_key": "example-key-1",
+				"operation_id": "example-operation-1",
+				"request_id": "example-request-1"
+			},
+			"payload": {
+				"limits": {
+					"absolute_timeout_ms": 600000,
+					"idle_timeout_ms": 60000,
+					"max_open_transactions": 1
+				}
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": true,
+		"operation": "session-create",
+		"path": "/v1/sessions",
+		"topic": "session"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"operation_id": "example-operation-2",
+				"request_id": "example-request-2"
+			},
+			"payload": {
+				"max_storage_keys": 4096,
+				"scope": "instance:instance-a"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": false,
+		"operation": "data-schema-read",
+		"path": "/v1/data/schema",
+		"topic": "schema"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"operation_id": "example-operation-3",
+				"request_id": "example-request-3"
+			},
+			"payload": {
+				"budget": {
+					"max_batch_rows": 256,
+					"max_elapsed_ms": 30000,
+					"max_memory_bytes": 67108864,
+					"max_output_bytes": 524288,
+					"max_rows": 10000,
+					"max_spill_bytes": 268435456,
+					"max_storage_keys": 100000
+				},
+				"query": "FROM record:document AT VALID 1700000000000 KNOWN HEAD PROJECT * LIMIT 10",
+				"scope": "instance:instance-a"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": false,
+		"operation": "query-execute",
+		"path": "/v1/query",
+		"topic": "rows"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"operation_id": "example-operation-4",
+				"request_id": "example-request-4"
+			},
+			"payload": {
+				"budget": {
+					"max_batch_rows": 256,
+					"max_elapsed_ms": 30000,
+					"max_memory_bytes": 67108864,
+					"max_output_bytes": 524288,
+					"max_rows": 10000,
+					"max_spill_bytes": 268435456,
+					"max_storage_keys": 100000
+				},
+				"query": "FROM record:document AT VALID 1700000000000 KNOWN HEAD PROJECT group, title LIMIT 10",
+				"scope": "instance:instance-a"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": false,
+		"operation": "query-execute",
+		"path": "/v1/query",
+		"topic": "fields"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"operation_id": "example-operation-5",
+				"request_id": "example-request-5"
+			},
+			"payload": {
+				"budget": {
+					"max_batch_rows": 256,
+					"max_elapsed_ms": 30000,
+					"max_memory_bytes": 67108864,
+					"max_output_bytes": 524288,
+					"max_rows": 10000,
+					"max_spill_bytes": 268435456,
+					"max_storage_keys": 100000
+				},
+				"parameters": {
+					"value": {
+						"type": "string",
+						"value": "example"
+					}
+				},
+				"query": "FROM record:document AT VALID 1700000000000 KNOWN HEAD WHERE group = $value PROJECT * LIMIT 10",
+				"scope": "instance:instance-a"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": false,
+		"operation": "query-execute",
+		"path": "/v1/query",
+		"topic": "filter"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"idempotency_key": "example-key-6",
+				"operation_id": "example-operation-6",
+				"request_id": "example-request-6"
+			},
+			"payload": {
+				"scope": "data",
+				"timeout_ms": 300000
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": true,
+		"operation": "transaction-begin",
+		"path": "/v1/transactions",
+		"topic": "write-begin"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"idempotency_key": "example-key-7",
+				"operation_id": "example-operation-7",
+				"request_id": "example-request-7"
+			},
+			"payload": {
+				"max_storage_keys": 10000,
+				"mutations": [
+					{
+						"mutation": "put_record",
+						"properties": {
+							"group": {
+								"type": "string",
+								"value": "example"
+							},
+							"title": {
+								"type": "string",
+								"value": "example"
+							}
+						},
+						"reference": {
+							"id": "example-1",
+							"kind": "document"
+						},
+						"valid_from": 1
+					}
+				]
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": true,
+		"operation": "transaction-preview",
+		"path": "/v1/transactions/{transaction}/preview",
+		"topic": "write-preview"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"deadline_unix_ms": 1700000300000,
+				"idempotency_key": "example-key-8",
+				"operation_id": "example-operation-8",
+				"request_id": "example-request-8"
+			},
+			"payload": {
+				"mutations": [
+					{
+						"mutation": "put_record",
+						"properties": {
+							"group": {
+								"type": "string",
+								"value": "example"
+							},
+							"title": {
+								"type": "string",
+								"value": "example"
+							}
+						},
+						"reference": {
+							"id": "example-1",
+							"kind": "document"
+						},
+						"valid_from": 1
+					}
+				],
+				"operation_sha256": "<operation_sha256 from the preview>"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": true,
+		"operation": "transaction-commit",
+		"path": "/v1/transactions/{transaction}/commit",
+		"topic": "write-commit"
+	}
+]
