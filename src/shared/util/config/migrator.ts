@@ -33,34 +33,23 @@ const DROPPED_CONNECTION_FIELDS = [
 export function applyMigrations(config: any): ConnectomeConfig {
 	const _version = config.configVersion ?? -1;
 
-	// Version 3: a profile holds the engine's address as `endpoint` and a
-	// control plane's bearer as `controlToken`. Versions 1 and 2 kept both in
-	// the inherited `authentication` block, which this converts once, for
-	// profiles and templates alike; nothing reads the old block afterwards.
-	// Signing in to RRD is the engine's own, with the operator credential the
-	// native process reads.
-
-	const endpointOf = (block: any) => ({
-		protocol: block?.protocol === "https" || block?.protocol === "wss" ? "https" : "http",
-		host:
-			typeof block?.host === "string"
-				? block.host
-				: typeof block?.hostname === "string"
-					? block.hostname
-					: "",
-	});
+	// A profile holds the engine's address as `endpoint` and a control plane's
+	// bearer as `controlToken`. Pre-release keeps no compatibility: a profile or
+	// template saved before version 3 is not converted. It keeps its name, tabs
+	// and history, its address starts empty to be entered again, and the
+	// inherited block is dropped unread. A served project's address is written
+	// again the next time it is served. Signing in to RRD is the engine's own,
+	// with the operator credential the native process reads.
 
 	applyToConnections(config, (con) => {
-		const old = con.authentication;
-		con.endpoint = endpointOf(con.endpoint ?? old);
-		if (typeof old?.token === "string" && old.token) con.controlToken ??= old.token;
+		con.endpoint ??= { protocol: "http", host: "" };
 		delete con.authentication;
 		delete con.lastNamespace;
 		delete con.lastDatabase;
 	});
 
 	for (const template of config.settings?.templates?.list ?? []) {
-		template.endpoint = endpointOf(template.endpoint ?? template.values);
+		template.endpoint ??= { protocol: "http", host: "" };
 		delete template.values;
 	}
 

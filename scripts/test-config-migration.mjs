@@ -1,8 +1,9 @@
 /**
- * The stored configuration's one conversion (src/shared/util/config/migrator.ts):
- * a version 1 or 2 profile's inherited `authentication` block becomes the
- * engine address `endpoint` and the control-plane bearer `controlToken`, for
- * profiles and templates, and a converted file is left as it is.
+ * The stored configuration without compatibility (src/shared/util/config/migrator.ts):
+ * pre-release converts nothing. A profile or template saved before version 3
+ * keeps its name and tabs, gets an empty address to be entered again, and
+ * loses the inherited `authentication` block unread; a version 3 file is left
+ * as it is.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -10,53 +11,35 @@ import { applyMigrations } from "../src/shared/util/config/migrator.ts";
 
 const settings = () => ({ behavior: {}, appearance: {}, templates: { list: [] } });
 
-test("a version 2 profile keeps its engine address and its control-plane token", () => {
+test("a version 2 profile is not converted: its address starts empty", () => {
 	const config = {
 		configVersion: 2,
 		settings: settings(),
 		connections: [
 			{
-				id: "local",
-				target: "runtime",
-				queries: [],
-				authentication: { protocol: "http", hostname: "localhost:9477", token: "" },
-				lastNamespace: "ns",
-			},
-			{
 				id: "control",
+				name: "Enterprise",
 				target: "control-plane",
-				queries: [],
+				queries: [{ id: "q", query: "SELECT" }],
 				authentication: {
 					protocol: "https",
 					hostname: "control.example",
 					token: "rrf_ent_x",
 				},
+				lastNamespace: "ns",
 			},
 		],
 	};
-	const [local, control] = applyMigrations(config).connections;
-	assert.deepEqual(local.endpoint, { protocol: "http", host: "localhost:9477" });
-	assert.equal(local.controlToken, undefined, "an empty token is not kept");
-	assert.equal("authentication" in local, false);
-	assert.equal("lastNamespace" in local, false);
-	assert.deepEqual(control.endpoint, { protocol: "https", host: "control.example" });
-	assert.equal(control.controlToken, "rrf_ent_x");
+	const [control] = applyMigrations(config).connections;
+	assert.deepEqual(control.endpoint, { protocol: "http", host: "" });
+	assert.equal(control.controlToken, undefined, "the inherited token is not carried over");
+	assert.equal("authentication" in control, false);
+	assert.equal("lastNamespace" in control, false);
+	assert.equal(control.name, "Enterprise");
+	assert.equal(control.queries.length, 1);
 });
 
-test("an inherited WebSocket protocol becomes the HTTP one it pairs with", () => {
-	const config = {
-		settings: settings(),
-		connections: [
-			{ id: "a", queries: [], authentication: { protocol: "wss", hostname: "rrd.example" } },
-		],
-	};
-	assert.deepEqual(applyMigrations(config).connections[0].endpoint, {
-		protocol: "https",
-		host: "rrd.example",
-	});
-});
-
-test("a template's address moves from values to endpoint", () => {
+test("a version 2 template is not converted: its address starts empty", () => {
 	const config = { settings: settings(), connections: [] };
 	config.settings.templates.list.push({
 		id: "t",
@@ -64,7 +47,7 @@ test("a template's address moves from values to endpoint", () => {
 		values: { protocol: "https", hostname: "engine.example:9477", token: "" },
 	});
 	const [template] = applyMigrations(config).settings.templates.list;
-	assert.deepEqual(template.endpoint, { protocol: "https", host: "engine.example:9477" });
+	assert.deepEqual(template.endpoint, { protocol: "http", host: "" });
 	assert.equal("values" in template, false);
 });
 
