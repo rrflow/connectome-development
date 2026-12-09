@@ -643,9 +643,19 @@ try {
 		}
 	});
 	await step("api-reference-states", async () => {
-		await back();
-		await open("API reference");
-		await wait(4000);
+		// By its address: the view is a tab of the System area, not a menu entry.
+		await page.goto(`${workbench.replace(/\/$/, "")}/system/api`, {
+			waitUntil: "domcontentloaded",
+		});
+		await wait(6000);
+		// The guide to one of the project's own tables sits above the reference.
+		const guide = page.locator("[data-guide]");
+		if ((await guide.count()) === 0)
+			throw new Error("the Documentation view shows no guide for the project's tables");
+		await shot("documentation-guide");
+		await guide.last().scrollIntoViewIfNeeded();
+		await wait(800);
+		await shot("documentation-guide-write");
 		// The topic list jumps to an operation and follows the article in view.
 		const topics = page.getByRole("navigation", { name: "API topics" });
 		const active = () => topics.locator('[aria-current="true"]').innerText();
@@ -661,7 +671,7 @@ try {
 		await shot("api-reference-query");
 		// Opening the language list scrolls back to the top, where the first
 		// operation is the one in view.
-		await page.getByLabel("Example language").first().click();
+		await page.getByLabel("Example language").last().click();
 		await wait(600);
 		await page.getByRole("option", { name: "Python", exact: true }).first().click();
 		await wait(1500);
@@ -669,7 +679,7 @@ try {
 		await expect("at the top", first);
 		await shot("api-reference-python");
 		// Leave the saved language as it was for later runs.
-		await page.getByLabel("Example language").first().click();
+		await page.getByLabel("Example language").last().click();
 		await wait(600);
 		await page.getByRole("option", { name: "CLI", exact: true }).first().click();
 		await wait(800);

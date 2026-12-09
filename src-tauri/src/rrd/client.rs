@@ -53,6 +53,7 @@ mod artifact;
 pub mod attunement;
 mod backup;
 pub mod configuration;
+pub(crate) mod documentation;
 mod engram;
 mod history;
 mod knowledge;
@@ -66,6 +67,7 @@ mod transaction;
 
 pub use artifact::{save_artifact, RrdAuditExportRequest, RrdQueryExportRequest};
 pub use backup::{RrdBackupCreateRequest, RrdBackupRestoreRequest, RrdBackupsRequest};
+pub use documentation::{DocumentedCall, RrdDocumentationRequest};
 pub use history::{RrdAuditRequest, RrdChangesFollowRequest, RrdChangesRequest};
 pub use knowledge::{RrdKnowledgeTreesRequest, RrdReplaceKnowledgeTreesRequest};
 pub use live::{LiveSink, RrdLiveOpenRequest};

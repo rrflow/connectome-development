@@ -233,6 +233,17 @@ pub(crate) fn schema_view(snapshot: &rrd_contract::DataSchemaSnapshot) -> Value 
         "tables": tables})
 }
 
+/// The requests the Documentation view shows for one table, built from the
+/// engine contract's own types against this engram's schema.
+#[tauri::command]
+pub async fn rrd_documentation(
+    profile: String,
+    request: client::RrdDocumentationRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<Vec<client::DocumentedCall>, RrdError> {
+    state.client(&profile).await?.documentation(request).await
+}
+
 #[tauri::command]
 pub async fn rrd_database(
     profile: String,

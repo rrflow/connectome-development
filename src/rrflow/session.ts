@@ -1099,7 +1099,7 @@ function commandError(error: unknown): Error {
  * Invokes a native RRD command, turning its error into an `Error`, and records
  * the call in this window's call log when the person has turned it on.
  */
-async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
+export async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
 	const startedAt = Date.now();
 	const clock = performance.now();
 	try {

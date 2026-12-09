@@ -43,7 +43,7 @@
 
 *Tests:* `scripts/test-config-migration.mjs` (new, 3 tests): a version 2 profile keeps its name and tabs, gets an empty address and no token, and loses the inherited block; a version 2 template the same; a version 3 file is left unchanged. `scripts/test-templates.mjs` and `scripts/test-runtime-profile.mjs` updated to the new shape.
 
-*Ledger:* four rows move to native: "Connection record shape", "Config migrations and version guard", "Credential handling in config backup and templates" and "Instance-managed connections". Of 348, 162 are native (was 158), 52 partial (was 53) and 21 have engine support with no native UI (was 24); 163 are not yet native (was 167).
+*Ledger:* four rows move to native: "Connection record shape", "Config migrations and version guard", "Credential handling in config backup and templates" and "Instance-managed connections". Of 348, 162 are native (was 158), 52 partial (was 53) and 21 have engine support with no native UI (was 24); 163 are not yet native (was 167). After main's Documentation view (pull request 138) was merged in: 164 native, 56 partial, 15 with engine support and no native UI, 5 missing, 85 the engine cannot do, 23 not applicable; 161 not yet native.
 
 *Local verification (Linux):*
 - `npm run check`: passed (tsc, biome, every check and unit test in the script).

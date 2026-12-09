@@ -25,8 +25,12 @@ import {
 } from "~/rrflow/runtime";
 import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
-import classes from "../style.module.scss";
-import { EXAMPLE_LANGUAGES, exampleLanguage, operationExamples } from "./examples";
+import {
+	EXAMPLE_LANGUAGES,
+	exampleLanguage,
+	operationExamples,
+} from "../services/operation-examples";
+import classes from "./style.module.scss";
 
 const AUTHENTICATION: Record<RrdOperation["authentication"], string> = {
 	public: "No credentials",
@@ -60,7 +64,13 @@ const READER_INPUT = ["wheel", "touchmove", "keydown", "pointerdown"] as const;
  * example in each language RRFlow ships a client for. The catalogue is public,
  * so the reference reads without a session.
  */
-export function ApiReference({ endpoint, instance }: { endpoint: string; instance?: string }) {
+export function OperationReference({
+	endpoint,
+	instance,
+}: {
+	endpoint: string;
+	instance?: string;
+}) {
 	const catalogue = useQuery({
 		queryKey: ["rrd-operation-catalogue", endpoint],
 		queryFn: () => new RrdRuntimeClient(endpoint, instance).catalogue(),
