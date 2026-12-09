@@ -4,7 +4,12 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexDefinition, indexedColumns, indexHint } from "../src/rrflow/client/query-indexes.ts";
+import {
+	indexDefinition,
+	indexedColumns,
+	indexHint,
+	tableIndexes,
+} from "../src/rrflow/client/query-indexes.ts";
 
 const listed = [
 	{
@@ -64,4 +69,26 @@ test("each column of one table lists the indexes that cover it", () => {
 		indexHint(columns.get("status")),
 		'note_open (materialized view, building) where status = "open" AND rank > 2',
 	);
+});
+
+test("a table's definition lists every index over it, count indexes included", () => {
+	const built = listed.map((index, position) => ({
+		...index,
+		generation: position + 1,
+		artifact_rows: index.state === "ready" ? 3 : null,
+	}));
+	const indexes = tableIndexes(built, "record", "note");
+	assert.deepEqual(
+		indexes.map((index) => [index.id, index.fields, index.where, index.rows]),
+		[
+			["note_title", ["title"], null, 3],
+			["note_open", ["status", "title"], 'status = "open" AND rank > 2', null],
+			["note_count", [], null, 3],
+		],
+	);
+	assert.deepEqual(
+		tableIndexes(built, "relation", "cites").map((index) => index.id),
+		["cites_weight"],
+	);
+	assert.deepEqual(tableIndexes(built, "record", "missing"), []);
 });

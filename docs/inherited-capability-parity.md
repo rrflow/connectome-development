@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 164 | the native client already does it, equal or better |
+| native | 165 | the native client already does it, equal or better |
 | partial | 56 | part is native; the stated part is not |
-| engine has it, no native UI | 15 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 14 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -28,8 +28,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
 | Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
-| Explorer and records | 34 | 7 | 0 | 0 | 0 | 2 |
-| Designer and schema | 15 | 14 | 2 | 9 | 0 | 2 |
+| Explorer and records | 35 | 6 | 0 | 0 | 0 | 2 |
+| Designer and schema | 15 | 15 | 1 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 7 | 7 | 5 | 3 | 0 | 9 |
@@ -172,7 +172,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Explorer and records
 
-### Native (34)
+### Native (35)
 
 - **Table list with count badge and variant icons.** Left pane lists every table of the database, shows a total count badge, an icon per variant (normal, view, relation), sorts normal then view then relation, and highlights the active table. Clicking a table opens its records. Shows 'Not connected', 'No tables found' or 'Unsupported auth mode' when empty.
   - Native: src/components/TablesPane/index.tsx, fed by src/features/explorer/components/ExplorerView.tsx from client.schema(): a count badge, an icon per model and records, events, relations, then the rest (src/components/TablesPane/entries.ts tableEntry and its order), pinned first, the active table highlighted, and 'Reading the schema…', 'The schema could not be read' or 'No tables found'. Smoke: tests/smoke/explorer.spec.ts.
@@ -190,6 +190,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Table context menu: view records, create record, open designer.** Right-click a table: 'View records', 'Create new record' (opens the creator on that table), 'Open designer'.
   - Native: View records, Create new record, Query this table, Pin, Show definition, Design table (opens Schema > Design tables on it), Export, Import rows, Clear table, Remove table (src/features/explorer/components/ExplorerView.tsx).
   - Gap: None.
+- **Show table definition.** Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.
+  - Native: 'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/explorer/components/TableDefinition.tsx, src/components/QueryIndexList, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).
+  - Gap: None for the user need. There is no DEFINE text: the registry entry is the definition, and the rrflowQL TABLE statement that restates it is shown in the Schema view.
+  - Second reader: (2026-11-18) A native path does exist and the classifier did not read it: src/features/runtime/models/models-tab.tsx lines 232-235 show a 'Table properties' block with JSON.stringify(table.properties) for the selected table, routed at /runtime/$id/knowledge/models. It is raw JSON of the schema entry, not reachable from the Tables view, and does not include query indexes.
 - **New table / Create table.** 'New table' button in the table list and 'Create table' button on the empty explorer open the table creator; disabled when not connected; requires an active database.
   - Native: The Explorer's table list has 'Create a table' and its empty state a 'Create a table' button; both open Schema > Design tables on a new table, which creates it with an rrflowQL TABLE program (src/features/explorer/components/ExplorerView.tsx).
   - Gap: None. Requires an open project session, as every Explorer action does.
@@ -286,12 +290,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: The palette lists 'Explore table <name>' for each table of the open project, read from the database read the project layout already keeps (src/providers/Commands/project-tables.ts, no engine call of its own); choosing one sends the explore-table intent, which opens the Explorer on it. scripts/test-palette-tables.mjs, 4 tests.
   - Gap: None. Not checked by a click in a browser.
 
-### Partial (7)
+### Partial (6)
 
-- **Show table definition.** Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.
-  - Native: 'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor (src/features/explorer/components/TableDefinition.tsx).
-  - Gap: The table's query indexes are not listed (rrd_storage query_indexes). There is no DEFINE text: the registry entry is the definition.
-  - Second reader: (2026-11-18) A native path does exist and the classifier did not read it: src/features/runtime/models/models-tab.tsx lines 232-235 show a 'Table properties' block with JSON.stringify(table.properties) for the selected table, routed at /runtime/$id/knowledge/models. It is raw JSON of the schema entry, not reachable from the Tables view, and does not include query indexes.
 - **Clear table.** Context menu 'Clear table' deletes every record in the table after a confirmation (Shift-click skips it), then refreshes open record lists.
   - Native: 'Clear table' asks the engine for the table's count, reads every row in 1,000-row OFFSET windows at one valid time, and previews one retire_data per record; the engine's preview is shown and nothing is written until it is committed (src/features/explorer/hooks/useRecordActions.tsx). Retired records stay in history.
   - Gap: Engine: no retire-by-kind. One change carries up to 4,096 mutations, so a larger table cannot be cleared here; the view gives the count and says why. Not run live as a clear.
@@ -375,7 +375,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.
   - Gap: None.
 
-### Partial (14)
+### Partial (15)
 
 - **Create table modal (Table / Relation / View).** Modal opened from the pane '+', graph '+', graph context menu, empty-state buttons, command palette 'Create new table' (mod+N) and the `new-table` intent. Segmented type Table/Relation/View; table name; schema mode Schemaless/Schemafull; for Relation, searchable multi-select of incoming and outgoing tables (also auto-defines `in`/`out` record fields); for View, a multi-line SELECT editor. Validation: name required, relation needs both sides, view needs a query. Form resets on open. After create, schema re-syncs and, in the explorer, the new table is opened.
   - Native: Schema > Design tables > New table (src/features/runtime/designer/designer-view.tsx, table-editor.tsx) writes an rrflowQL TABLE statement (program.ts tableStatement) and sends it as one transaction program through the new native command rrd_query_program (src-tauri/src/rrd/client/program.rs, engine operation query-transaction-execute, POST /v1/query/transactions). Proven on a live RRD on 2026-12-08 (rrd-proof/table-designer).
@@ -408,6 +408,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Remove table.** Drawer header 'Remove table' and list context menu 'Remove table' ask for confirmation ('...remove this table and all data contained within it. This action cannot be undone.'), skippable by holding Shift; the drawer closes, the table is removed, schema re-syncs and the active selection clears.
   - Native: Drop in Schema > Design tables sends DROP TABLE after the operator types the table name. The live RRD dropped an empty table and refused one holding a live row.
   - Gap: Engine: the refusal for a table with live rows reads 'Record table type note is not registered in the catalogue', which misstates the reason. A relation that names a dropped table keeps naming it; the engine accepts the dangling end (live, 2026-12-08). No drop of a table that holds rows: clear it first.
+- **Diagram node appearance modes (Fields / Summary / Simple).** 'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.
+  - Native: The schema diagram's toolbar and Settings (Tables show: Names or Counts, defaultDiagramNodeContent) draw each node as its name or as its name with how many properties it declares and how many query indexes the engine holds over it (nodeLabel in src/features/runtime/models/schema-graph.ts). Hovering a node lists its model and mode, a relation's from and to, and its properties with value type and required, up to eight (src/features/runtime/models/schema-hover.tsx). Live proof: rrd-proof/schema-indexes (2026-12-09).
+  - Gap: UI: properties are listed in the hover card, not drawn inside the node, because the shared canvas draws one-line labels; no strict or schemaless border on the node (the hover card names the mode); constraints are not counted. Engine: none.
 - **Diagram layout options (algorithm, direction, strategy, line style).** Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.
   - Native: Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.
   - Gap: UI: a layered (left-to-right) layout for the schema diagram with direction, drawn by code Connectome authors; then the setting returns. No per-project override yet. Engine: none.
@@ -426,14 +429,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
 
-### Engine has it, no native UI (2)
+### Engine has it, no native UI (1)
 
 - **Accordion sections remembered.** Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).
   - Native: models-tab.tsx uses a plain <details> for properties; no persisted section state.
   - Gap: UI: persisted section state in the native editor. Engine: none.
-- **Diagram node appearance modes (Fields / Summary / Simple).** 'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.
-  - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) draws each table as a node coloured by model, with a hover card naming it; clicking a table shows its full definition (properties, types, required, constraints) beside the diagram. Nodes do not show their fields.
-  - Gap: UI: node modes that draw properties with value_type and required (Fields), counts of properties, query indexes and constraints (Summary), or icon and name (Simple); a strict or schemaless border; a relation's from and to on its node. Engine: none.
 
 ### Engine cannot do it (9)
 
@@ -1124,8 +1124,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Choosing among several principals or roles for one project needs the engine's account operations, which have no public route yet (replace_security_authority, issue_principal_jwt; rrd-endpoints-needed.md section 1 and 2.1). Engine work first.
   - Second reader: The evidence claim that the engine has nothing comparable is wrong. The engine declares a security-policy capability: 'revisioned principals, inherited roles, credentials, issuers, external identity bindings, exact resource grants, and compiled tenant/row/field rrflowQL policy' (rrflow/crates/transport/rrd-server/src/http/capabilities.rs:354-363), an RRD-issued HS256 JWT bearer exchange (capabilities.rs:251, --jwt-key-file in cli.rs:34), and TLS 1.3 mutual authentication for remote transport (cli.rs:126 load_mtls, http/server.rs:93-101 bind_mtls). These are the engine counterparts of access levels, token sign-in and record/row access. The native UI offers one thing only: an operator credential file on loopback, desktop only (features/runtime/session/session.tsx:120-130 shows an alert in the browser build; src-tauri/src/rrd/client.rs:346-353 refuses remote). There is no token/JWT entry, no principal or role choice, no client-certificate setup, and no way to authenticate at all in the browser or Docker build. Namespace/database levels themselves have no engine counterpart.
 - **Diagram options and defaults.** Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.
-  - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) and its hover focus (defaultDiagramHoverFocus, also switched on the diagram's toolbar) from the settings, and lays out by force on the shared graph canvas.
-  - Gap: UI: layout algorithm, direction and strategy (the inherited layered layout) and node modes. Engine: none for display.
+  - Native: The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) its hover focus (defaultDiagramHoverFocus) and what a node shows (defaultDiagramNodeContent: name, or name with property and index counts), the last two also switched on the diagram's toolbar, from the settings, and lays out by force on the shared graph canvas.
+  - Gap: UI: layout algorithm, direction and strategy (the inherited layered layout). Node content covers names and counts; fields drawn inside a node are not (see Diagram node appearance modes). Engine: none for display.
 - **Feature flags.** Flags per environment with VITE_FFLAG_* overrides: per-view switches (query, explorer, graphql, designer, auth, functions, parameters, apidocs, v3_migration_tooling), feature_flags, themes, syntax_themes, database_version_check, highlight_tool, changelog, sidebar_customization; Settings > Feature Flags with search, per-flag select and reset-to-default.
   - Native: Native views are gated by what the engine actually serves, not by a local flag: src/rrflow/views.ts (VIEW_NEEDS, viewState) and src/features/runtime/project/view-gate.tsx (missing operations, unavailable or experimental capabilities, instance lifecycle).
   - Gap: UI: delete the nine inherited-view flags with their views; keep feature_flags, themes, syntax_themes, changelog, highlight_tool, sidebar_customization if their consumers stay. VIEW_NEEDS covers 11 of the native route files; views without an entry are ungated (views.ts:13). Engine: none.

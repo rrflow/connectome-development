@@ -86,3 +86,45 @@ export function indexHint(indexes: readonly ColumnIndex[]): string {
 		)
 		.join("; ");
 }
+
+/** One query index defined over a table, as the table's definition lists it. */
+export interface TableIndex {
+	id: string;
+	kind: string;
+	state: string;
+	generation: number;
+	/** Rows the built index holds; null until the engine reports a build. */
+	rows: number | null;
+	/** The projected fields; empty for a count index (PROJECT *). */
+	fields: string[];
+	where: string | null;
+	definition: string;
+}
+
+/**
+ * The query indexes defined over `family:kind`, in the order the engine lists
+ * them, including count indexes that cover no column.
+ */
+export function tableIndexes(
+	indexes: readonly (ListedQueryIndex & { generation: number; artifact_rows: number | null })[],
+	family: string,
+	kind: string,
+): TableIndex[] {
+	const found: TableIndex[] = [];
+	for (const index of indexes) {
+		const definition = indexDefinition(index.definition_query);
+		if (!definition || definition.family !== family.toLowerCase() || definition.kind !== kind)
+			continue;
+		found.push({
+			id: index.index_id,
+			kind: index.kind,
+			state: index.state,
+			generation: index.generation,
+			rows: index.artifact_rows,
+			fields: definition.fields,
+			where: definition.where,
+			definition: index.definition_query,
+		});
+	}
+	return found;
+}

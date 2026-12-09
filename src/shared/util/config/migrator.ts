@@ -97,6 +97,8 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		const focus = settings.defaultDiagramHoverFocus;
 		settings.defaultDiagramHoverFocus =
 			focus === "none" || focus === "chain" || focus === "recursive" ? focus : "neighbours";
+		settings.defaultDiagramNodeContent =
+			settings.defaultDiagramNodeContent === "name" ? "name" : "summary";
 		for (const key of DROPPED_DIAGRAM_SETTINGS) delete settings[key];
 	}
 	applyToConnections(config, (con) => {

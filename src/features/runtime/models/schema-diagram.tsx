@@ -17,6 +17,8 @@ import { useMemo, useState } from "react";
 import { TablesPane } from "~/components/TablesPane";
 import { tableEntry } from "~/components/TablesPane/entries";
 import { useSetting } from "~/hooks/app/config";
+import { tableIndexes } from "~/rrflow/client/query-indexes";
+import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { iconModel } from "~/shared/assets/icons";
@@ -25,7 +27,8 @@ import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { useConfigStore } from "~/shell/stores/config";
 import { DiagramPanels } from "./diagram-panels";
-import { neighbourhood, schemaGraph } from "./schema-graph";
+import { neighbourhood, nodeLabel, schemaGraph } from "./schema-graph";
+import { SchemaHover } from "./schema-hover";
 import { TableDetail } from "./table-detail";
 
 /** Fills the pane under the project bar and this view's own controls. */
@@ -94,11 +97,19 @@ export function SchemaDiagram({
 		queryFn: () => client.schema(),
 		retry: false,
 	});
+	const storage = useQuery({
+		queryKey: ["rrd-storage", sessionKey],
+		queryFn: () => client.storage(),
+		retry: false,
+		staleTime: 30_000,
+		select: (view) => view.query_indexes,
+	});
 	const [selected, setSelected] = useState<string | null>(null);
 	const [scope, setScope] = useState<Scope>("all");
 	const [lineStyle] = useSetting("appearance", "defaultDiagramLineStyle");
 	const [linkMode] = useSetting("appearance", "defaultDiagramLinkMode");
 	const [hoverFocus, setHoverFocus] = useSetting("appearance", "defaultDiagramHoverFocus");
+	const [nodeContent, setNodeContent] = useSetting("appearance", "defaultDiagramNodeContent");
 	const project = useConfigStore((state) =>
 		state.connections.find((entry) => entry.id === connection),
 	);
@@ -137,7 +148,18 @@ export function SchemaDiagram({
 		return { groupOf, groups };
 	}, [graph]);
 	const nodeOf = useMemo(() => new Map(graph.nodes.map((node) => [node.id, node])), [graph]);
-	const table = tables.find((entry) => entry.name === selected);
+	const tableOf = useMemo(() => new Map(tables.map((entry) => [entry.name, entry])), [tables]);
+	const indexCount = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const entry of tables) {
+			const source = rowSource(entry.model);
+			if (source && storage.data) {
+				counts.set(entry.name, tableIndexes(storage.data, source, entry.name).length);
+			}
+		}
+		return counts;
+	}, [tables, storage.data]);
+	const table = tableOf.get(selected ?? "");
 
 	if (schema.isError) {
 		return (
@@ -208,6 +230,15 @@ export function SchemaDiagram({
 							Show tables
 						</Button>
 					)}
+					<SegmentedControl
+						aria-label="Tables show"
+						value={nodeContent}
+						onChange={(value) => setNodeContent(value as typeof nodeContent)}
+						data={[
+							{ value: "name", label: "Names" },
+							{ value: "summary", label: "Counts" },
+						]}
+					/>
 					<Select
 						w={210}
 						aria-label="Hovering a table lights"
@@ -282,8 +313,14 @@ export function SchemaDiagram({
 							h="100%"
 							nodes={shown.nodes.map((node) => ({
 								id: node.id,
-								label: node.label,
+								label: nodeLabel(
+									node.label,
+									tableOf.get(node.id),
+									nodeContent,
+									indexCount.get(node.id) ?? 0,
+								),
 							}))}
+							labelLength={nodeContent === "summary" ? 72 : undefined}
 							edges={shown.edges}
 							directed
 							curved={lineStyle === "curved"}
@@ -296,24 +333,13 @@ export function SchemaDiagram({
 							layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${scope}:${scope === "near" ? selected : ""}`}
 							onSelect={setSelected}
 							hint="Arrows run from where a relation starts to where it ends · click a table to read it"
-							renderHover={(id) => {
-								const node = nodeOf.get(id);
-								return (
-									<Stack gap={4}>
-										<Text
-											fw={700}
-											c="bright"
-										>
-											{id}
-										</Text>
-										<Text fz="xs">
-											{node?.model === "undeclared"
-												? "Named by a relation or event; no table declares it"
-												: `${node?.model.replaceAll("_", " ")} · ${node?.mode}`}
-										</Text>
-									</Stack>
-								);
-							}}
+							renderHover={(id) => (
+								<SchemaHover
+									id={id}
+									node={nodeOf.get(id)}
+									table={tableOf.get(id)}
+								/>
+							)}
 						/>
 					</Paper>
 				}
@@ -325,6 +351,8 @@ export function SchemaDiagram({
 							warnings={graph.warnings.filter(
 								(warning) => warning.table === selected,
 							)}
+							indexes={storage.data}
+							indexRefusal={storage.isError ? storage.error.message : null}
 							onDesign={onDesign}
 						/>
 					</ScrollArea>

@@ -12,6 +12,8 @@ export type DiagramLineStyle = "curved" | "straight";
 export type DiagramLinks = "all" | "relations";
 /** What hovering a table lights; `HoverFocus` in `shared/ui/graph/focus.ts`. */
 export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
+/** What a schema diagram node shows: its name, or its name and counts. */
+export type DiagramNodeContent = "name" | "summary";
 export type InstallMode = "fresh" | "existing";
 /** How the combined result shows a query that returned zero rows. */
 export type EmptyResultMode = "show" | "hide" | "collapse";
@@ -305,6 +307,7 @@ export interface ConnectomeAppearanceSettings {
 	defaultDiagramLineStyle: DiagramLineStyle;
 	defaultDiagramLinkMode: DiagramLinks;
 	defaultDiagramHoverFocus: DiagramHoverFocus;
+	defaultDiagramNodeContent: DiagramNodeContent;
 	sidebarMode: SidebarMode;
 	queryOrientation: Orientation;
 	disableAnimations: boolean;
