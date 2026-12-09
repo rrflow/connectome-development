@@ -12,14 +12,14 @@ import {
 	Stack,
 	Text,
 } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { TablesPane } from "~/components/TablesPane";
 import { tableEntry } from "~/components/TablesPane/entries";
 import { tableIndexes } from "~/rrflow/client/query-indexes";
 import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
-import type { RrdSessionClient } from "~/rrflow/session";
+import type { RrdQueryIndexEnsureRequest, RrdSessionClient } from "~/rrflow/session";
 import { iconModel } from "~/shared/assets/icons";
 import { DESIGNER_HOVER_FOCUS, DESIGNER_LAYOUTS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
@@ -104,6 +104,12 @@ export function SchemaDiagram({
 		staleTime: 30_000,
 		select: (view) => view.query_indexes,
 	});
+	const queryClient = useQueryClient();
+	const addIndex = async (request: RrdQueryIndexEnsureRequest) => {
+		const ensured = await client.ensureQueryIndex(request);
+		await queryClient.invalidateQueries({ queryKey: ["rrd-storage", sessionKey] });
+		return ensured;
+	};
 	const [selected, setSelected] = useState<string | null>(null);
 	const [scope, setScope] = useState<Scope>("all");
 	const diagram = useDiagramOptions(connection);
@@ -372,6 +378,7 @@ export function SchemaDiagram({
 							)}
 							indexes={storage.data}
 							indexRefusal={storage.isError ? storage.error.message : null}
+							onAddIndex={addIndex}
 							onDesign={onDesign}
 						/>
 					</ScrollArea>

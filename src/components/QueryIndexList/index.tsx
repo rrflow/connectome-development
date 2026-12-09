@@ -1,7 +1,14 @@
-import { Stack, Table, Text } from "@mantine/core";
+import { Button, Group, Stack, Table, Text } from "@mantine/core";
+import { useState } from "react";
 import { tableIndexes } from "~/rrflow/client/query-indexes";
 import { rowSource } from "~/rrflow/client/row-query";
-import type { RrdQueryIndexView, RrdSchemaView } from "~/rrflow/session";
+import type {
+	RrdQueryIndexEnsuredView,
+	RrdQueryIndexEnsureRequest,
+	RrdQueryIndexView,
+	RrdSchemaView,
+} from "~/rrflow/session";
+import { AddQueryIndex } from "./AddQueryIndex";
 
 export interface QueryIndexListProps {
 	table: RrdSchemaView["tables"][number];
@@ -9,6 +16,8 @@ export interface QueryIndexListProps {
 	indexes: RrdQueryIndexView[] | undefined;
 	/** Why the storage read failed, when it did. */
 	refusal?: string | null;
+	/** Defines a new index; without it the list only reads. */
+	onAdd?: (request: RrdQueryIndexEnsureRequest) => Promise<RrdQueryIndexEnsuredView>;
 }
 
 /**
@@ -16,12 +25,33 @@ export interface QueryIndexListProps {
  * definition: what each covers, its kind, its build state and its rows. The
  * full definition query shows on hover.
  */
-export function QueryIndexList({ table, indexes, refusal }: QueryIndexListProps) {
+export function QueryIndexList({ table, indexes, refusal, onAdd }: QueryIndexListProps) {
 	const source = rowSource(table.model);
 	const defined = source && indexes ? tableIndexes(indexes, source, table.name) : [];
+	const [adding, setAdding] = useState(false);
 	return (
 		<Stack gap="xs">
-			<Text fw={600}>Query indexes</Text>
+			<Group justify="space-between">
+				<Text fw={600}>Query indexes</Text>
+				{onAdd && source && !adding && (
+					<Button
+						size="xs"
+						variant="light"
+						onClick={() => setAdding(true)}
+					>
+						Add index
+					</Button>
+				)}
+			</Group>
+			{onAdd && source && adding && (
+				<AddQueryIndex
+					key={table.name}
+					table={table}
+					family={source}
+					onAdd={onAdd}
+					onClose={() => setAdding(false)}
+				/>
+			)}
 			{refusal ? (
 				<Text
 					size="sm"

@@ -34,7 +34,7 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
         let client = NativeRrdClient::connect(engram.connect_request())
             .await
             .expect("connection");
-        let before = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let before = client.schema_view().await.expect("the schema view");
         assert!(!names(&before).contains(&"designer_note".to_owned()));
 
         let checked = client
@@ -45,7 +45,7 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
             .expect("a cancelled schema program is accepted");
         assert_eq!(checked.state, TransactionState::Aborted);
         assert!(checked.commit.is_none());
-        let unchanged = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let unchanged = client.schema_view().await.expect("the schema view");
         assert!(!names(&unchanged).contains(&"designer_note".to_owned()));
         assert_eq!(unchanged["schema_revision"], before["schema_revision"]);
 
@@ -66,7 +66,7 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
         assert_eq!(created.state, TransactionState::Committed);
         assert!(created.commit.is_some());
         assert!(created.canonical_program.contains("TABLE designer_note"));
-        let after = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let after = client.schema_view().await.expect("the schema view");
         let table = after["tables"]
             .as_array()
             .expect("tables")
@@ -114,7 +114,7 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
             refused.is_err(),
             "rows that lack a required field refuse it"
         );
-        let still = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let still = client.schema_view().await.expect("the schema view");
         assert_eq!(still["schema_revision"], after["schema_revision"]);
 
         let dropped = client
@@ -122,7 +122,7 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
             .await
             .expect("an empty table drops");
         assert_eq!(dropped.state, TransactionState::Committed);
-        let gone = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let gone = client.schema_view().await.expect("the schema view");
         assert!(!names(&gone).contains(&"designer_note".to_owned()));
     });
 }

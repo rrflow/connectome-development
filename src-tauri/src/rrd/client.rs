@@ -56,12 +56,14 @@ pub mod configuration;
 pub(crate) mod documentation;
 mod engram;
 mod history;
+mod index;
 mod knowledge;
 mod live;
 mod program;
 mod projection;
 mod quantization;
 mod query;
+mod schema;
 pub mod tasks;
 mod transaction;
 
@@ -69,6 +71,7 @@ pub use artifact::{save_artifact, RrdAuditExportRequest, RrdQueryExportRequest};
 pub use backup::{RrdBackupCreateRequest, RrdBackupRestoreRequest, RrdBackupsRequest};
 pub use documentation::{DocumentedCall, RrdDocumentationRequest};
 pub use history::{RrdAuditRequest, RrdChangesFollowRequest, RrdChangesRequest};
+pub use index::{QueryIndexEnsuredView, RrdQueryIndexEnsureRequest};
 pub use knowledge::{RrdKnowledgeTreesRequest, RrdReplaceKnowledgeTreesRequest};
 pub use live::{LiveSink, RrdLiveOpenRequest};
 pub use program::RrdQueryProgramRequest;
@@ -835,7 +838,29 @@ impl NativeRrdClient {
     }
 
     pub async fn database(&self) -> Result<DatabaseView, RrdError> {
-        Ok(view::database(&self.diagnostic_snapshot().await?))
+        let snapshot = self.diagnostic_snapshot().await?;
+        let tables = if snapshot.schema.is_some() {
+            self.schema_tables(snapshot.read.runtime_cursor)
+                .await?
+                .into_iter()
+                .map(|row| {
+                    let text = |column: &str| {
+                        row.get(column)
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or_default()
+                            .to_owned()
+                    };
+                    view::TableView {
+                        name: text("table"),
+                        model: text("model"),
+                        mode: text("mode"),
+                    }
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        view::database(&snapshot, tables)
     }
 
     pub async fn storage(&self) -> Result<StorageView, RrdError> {

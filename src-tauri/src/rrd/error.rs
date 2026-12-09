@@ -29,8 +29,10 @@ pub struct QueryErrorView {
 }
 
 /// How the engine renders a parse refusal at the pinned revision: its query
-/// error's debug form around the parser's message.
-const PARSE_REFUSAL: (&str, &str) = ("Query(\"query parse error at byte ", "\")");
+/// error's plain message around the parser's own, unquoted. The engine sends
+/// no structured offset yet (docs/rrd-endpoints-needed.md), so the live
+/// golden (process/language.rs) holds this to what the engine says.
+const PARSE_REFUSAL: &str = "query: query parse error at byte ";
 
 impl RrdError {
     /// Keeps the SDK's message and the engine's retry classification.
@@ -53,11 +55,8 @@ impl RrdError {
     /// Locates a parse refusal of `query` in the query's own text.
     pub fn in_query(mut self, query: &str) -> Self {
         let parsed = self.refusal.as_deref().and_then(|message| {
-            let (offset, reason) = message
-                .strip_prefix(PARSE_REFUSAL.0)?
-                .strip_suffix(PARSE_REFUSAL.1)?
-                .split_once(": ")?;
-            Some((offset.parse::<usize>().ok()?, unescape_debug(reason)?))
+            let (offset, reason) = message.strip_prefix(PARSE_REFUSAL)?.split_once(": ")?;
+            Some((offset.parse::<usize>().ok()?, reason.to_owned()))
         });
         if let Some((offset, reason)) = parsed {
             self.query = Some(QueryErrorView {
@@ -77,35 +76,6 @@ fn utf16_offset(text: &str, offset: usize) -> usize {
         .take_while(|(start, _)| *start < offset)
         .map(|(_, character)| character.len_utf16())
         .sum()
-}
-
-/// Reverses `str::escape_debug`, which is how the engine's message quotes the
-/// parser's: `\t`, `\r`, `\n`, `\\`, `\"`, `\'`, `\0` and `\u{…}`.
-fn unescape_debug(text: &str) -> Option<String> {
-    let mut out = String::with_capacity(text.len());
-    let mut characters = text.chars();
-    while let Some(character) = characters.next() {
-        if character != '\\' {
-            out.push(character);
-            continue;
-        }
-        out.push(match characters.next()? {
-            't' => '\t',
-            'r' => '\r',
-            'n' => '\n',
-            '0' => '\0',
-            escaped @ ('\\' | '"' | '\'') => escaped,
-            'u' => {
-                if characters.next()? != '{' {
-                    return None;
-                }
-                let hex: String = characters.by_ref().take_while(|&c| c != '}').collect();
-                char::from_u32(u32::from_str_radix(&hex, 16).ok()?)?
-            }
-            _ => return None,
-        });
-    }
-    Some(out)
 }
 
 impl From<String> for RrdError {
@@ -171,7 +141,7 @@ mod tests {
         let query = "FROM record:é𝄞 AT VALID 1 KNOWN HEAD PROJECT * LIMIT 0x";
         let at = |byte: usize| {
             refused(&format!(
-                r#"Query("query parse error at byte {byte}: unexpected token \"0x\"")"#
+                r#"query: query parse error at byte {byte}: unexpected token "0x""#
             ))
             .in_query(query)
             .query
@@ -194,14 +164,14 @@ mod tests {
 
     #[test]
     fn only_a_parse_refusal_of_an_argument_is_located() {
-        let message = r#"Query("query parse error at byte 0: expected FROM, found end of query")"#;
+        let message = "query: query parse error at byte 0: expected FROM, found end of query";
         assert!(refused(message).in_query("").query.is_some());
         for unlocated in [
             RrdError::sdk(api(ErrorCode::FailedPrecondition, message, false)),
-            refused(r#"Query("unknown record type \"document\"")"#),
-            refused(r#"Query("query parse error at byte x: reason")"#),
-            refused(r#"Query("query parse error at byte 1 reason")"#),
-            refused(r#"Query("query parse error at byte 1: bad \q escape")"#),
+            refused(r#"query: unknown record type "document""#),
+            refused("query: query parse error at byte x: reason"),
+            refused("query: query parse error at byte 1 reason"),
+            refused("query parse error at byte 1: no service prefix"),
             RrdError::from(message),
         ] {
             assert_eq!(
@@ -213,20 +183,18 @@ mod tests {
     }
 
     #[test]
-    fn the_parsers_message_is_unquoted_exactly() {
-        assert_eq!(
-            unescape_debug(r#"expected \"x\" \\ \t\r\n \' \0 \u{7f} é"#).as_deref(),
-            Some("expected \"x\" \\ \t\r\n ' \0 \u{7f} é")
-        );
-        for refused in [r"\", r"\q", r"\u7f", r"\u{110000}", r"\u{zz}"] {
-            assert_eq!(unescape_debug(refused), None, "{refused}");
-        }
+    fn the_parsers_message_is_kept_as_the_engine_wrote_it() {
+        let error = refused(r#"query: query parse error at byte 4: expected "x" \ é"#)
+            .in_query("FROM x")
+            .query
+            .expect("located");
+        assert_eq!(error.reason, r#"expected "x" \ é"#);
     }
 
     #[test]
     fn the_location_reaches_the_webview_and_the_engine_message_does_not() {
         let message =
-            r#"Query("query parse error at byte 5: expected source family, found end of query")"#;
+            "query: query parse error at byte 5: expected source family, found end of query";
         let error = serde_json::to_value(refused(message).in_query("FROM ")).expect("json");
         assert_eq!(
             error["query"],

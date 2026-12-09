@@ -25,6 +25,8 @@ export interface RrdSchemaView {
 	schema_revision: number | null;
 	/** The registry's migration label; null when no schema is installed. */
 	migration: string | null;
+	/** The catalogue as the engine sent it: rrflowQL TABLE statements. */
+	statements: string | null;
 	domains: Record<string, RrdSchemaDomain>;
 	categories: Record<string, RrdSchemaCategory>;
 	tables: {

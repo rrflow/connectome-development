@@ -7,6 +7,31 @@
  * `scripts/test-query-indexes.mjs` checks it without a window.
  */
 
+/** One query index as the engine lists it (rrd_storage query_indexes). */
+export interface RrdQueryIndexView {
+	index_id: string;
+	kind: string;
+	state: string;
+	generation: number;
+	artifact_rows: number | null;
+	definition_query: string;
+}
+
+/** A query index for the engine to define, exactly as the designer wrote it. */
+export interface RrdQueryIndexEnsureRequest {
+	index_id: string;
+	definition_query: string;
+	kind: "scalar" | "count" | "geo" | "materialized_view" | "aggregate_count" | "bm25";
+	unique: boolean;
+}
+
+/** The index the engine defined, as it lists it. */
+export interface RrdQueryIndexEnsuredView {
+	index: RrdQueryIndexView;
+	idempotent_replay: boolean;
+	selected_versions: number;
+}
+
 /** The parts of a listed query index this reads. */
 export interface ListedQueryIndex {
 	index_id: string;
@@ -127,4 +152,50 @@ export function tableIndexes(
 		});
 	}
 	return found;
+}
+
+/** The index kinds the designer defines. The engine names each one. */
+export type DesignedIndexKind = "scalar" | "bm25" | "count";
+
+/** What the designer's form chooses for a new index. */
+export interface IndexDraft {
+	kind: DesignedIndexKind;
+	/** The fields it covers; a count index covers none. */
+	fields: string[];
+	/** An optional rrflowQL condition, the rows the index holds. */
+	where: string;
+}
+
+/**
+ * The definition the engine is sent for a draft, in its canonical form. The
+ * engine parses and checks it; this only writes it out, built at `validAt`.
+ */
+export function indexDefinitionText(
+	family: string,
+	kind: string,
+	draft: IndexDraft,
+	validAt: number,
+): string {
+	const where = draft.where.trim();
+	const projected = draft.kind === "count" ? "*" : draft.fields.join(", ");
+	return `FROM ${family}:${kind} AT VALID ${validAt} KNOWN HEAD${where ? ` WHERE ${where}` : ""} PROJECT ${projected}`;
+}
+
+/** A name for a draft that the engine's identifier rules accept. */
+export function suggestedIndexName(kind: string, draft: IndexDraft): string {
+	const covers = draft.kind === "count" ? "rows" : draft.fields.join("-") || "fields";
+	const suffix = draft.kind === "bm25" ? "words" : draft.kind;
+	const name = `${kind}-${covers}-${suffix}`.toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
+	return /^[a-z0-9]/.test(name) ? name : `index-${name}`;
+}
+
+/** The property names a table declares, which an index may cover. */
+export function indexableFields(properties: Record<string, unknown>): string[] {
+	const names = new Set<string>();
+	for (const part of ["record", "relation", "event"]) {
+		const declared = (properties[part] as { properties?: Record<string, unknown> } | null)
+			?.properties;
+		for (const name of Object.keys(declared ?? {})) names.add(name);
+	}
+	return [...names].sort();
 }

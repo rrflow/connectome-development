@@ -234,16 +234,16 @@ pub fn mutation(mutation: &TransactionMutation) -> MutationView {
                 ],
             ),
         ),
-        TransactionMutation::PutSchema { registry } => view(
+        TransactionMutation::PutSchema { schema } => view(
             "put_schema",
             "schema".into(),
             None,
             with(
                 BTreeMap::new(),
                 [
-                    ("revision", registry.revision.to_string()),
-                    ("migration", registry.migration.clone()),
-                    ("tables", registry.tables.len().to_string()),
+                    ("revision", schema.revision.to_string()),
+                    ("migration", schema.migration.clone()),
+                    ("statements", bounded(schema.statements.clone())),
                 ],
             ),
         ),

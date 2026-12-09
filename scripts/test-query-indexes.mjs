@@ -5,9 +5,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+	indexableFields,
 	indexDefinition,
+	indexDefinitionText,
 	indexedColumns,
 	indexHint,
+	suggestedIndexName,
 	tableIndexes,
 } from "../src/rrflow/client/query-indexes.ts";
 
@@ -91,4 +94,69 @@ test("a table's definition lists every index over it, count indexes included", (
 		["cites_weight"],
 	);
 	assert.deepEqual(tableIndexes(built, "record", "missing"), []);
+});
+
+test("the designer writes a definition the reader reads back", () => {
+	const words = indexDefinitionText(
+		"record",
+		"document",
+		{ kind: "bm25", fields: ["title"], where: "" },
+		1700,
+	);
+	assert.equal(words, "FROM record:document AT VALID 1700 KNOWN HEAD PROJECT title");
+	assert.deepEqual(indexDefinition(words), {
+		family: "record",
+		kind: "document",
+		fields: ["title"],
+		where: null,
+	});
+	const open = indexDefinitionText(
+		"record",
+		"note",
+		{ kind: "scalar", fields: ["status", "title"], where: ' status = "open" ' },
+		5,
+	);
+	assert.equal(
+		open,
+		'FROM record:note AT VALID 5 KNOWN HEAD WHERE status = "open" PROJECT status, title',
+	);
+	assert.equal(indexDefinition(open)?.where, 'status = "open"');
+	assert.equal(
+		indexDefinitionText(
+			"relation",
+			"cites",
+			{ kind: "count", fields: ["ignored"], where: "" },
+			9,
+		),
+		"FROM relation:cites AT VALID 9 KNOWN HEAD PROJECT *",
+	);
+});
+
+test("a suggested name is one the engine's identifiers accept", () => {
+	const accepted = /^[a-z0-9][a-z0-9._-]*$/;
+	for (const name of [
+		suggestedIndexName("document", { kind: "bm25", fields: ["title"], where: "" }),
+		suggestedIndexName("Note", { kind: "scalar", fields: ["Due Date"], where: "" }),
+		suggestedIndexName("_x", { kind: "count", fields: [], where: "" }),
+	]) {
+		assert.match(name, accepted);
+	}
+	assert.equal(
+		suggestedIndexName("document", { kind: "bm25", fields: ["title"], where: "" }),
+		"document-title-words",
+	);
+});
+
+test("an index may cover the fields a table declares", () => {
+	assert.deepEqual(
+		indexableFields({
+			table: null,
+			record: { properties: { title: {}, group: {} } },
+			relation: null,
+			event: null,
+		}),
+		["group", "title"],
+	);
+	assert.deepEqual(indexableFields({ relation: { properties: { weight: {} } } }), ["weight"]);
+	assert.deepEqual(indexableFields({}), []);
 });

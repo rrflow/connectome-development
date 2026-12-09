@@ -58,7 +58,7 @@ fn the_engine_refuses_record_contents_in_the_words_the_editor_repeats() {
             .expect("the table commits");
         assert_eq!(created.state, TransactionState::Committed);
 
-        let view = crate::rrd::schema_view(&client.schema().await.expect("schema"));
+        let view = client.schema_view().await.expect("the schema view");
         let table = view["tables"]
             .as_array()
             .expect("tables")

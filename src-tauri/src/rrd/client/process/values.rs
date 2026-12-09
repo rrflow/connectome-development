@@ -70,19 +70,13 @@ fn the_value_model_golden_matches_the_engine() {
             .await
             .expect("connection");
         let current = client.schema().await.expect("schema").schema;
-        let mut registry = current
-            .map(|registry| serde_json::to_value(registry).expect("registry"))
-            .expect("an installed registry");
-        registry["revision"] = json!(registry["revision"].as_u64().expect("revision") + 1);
-        registry["migration"] = json!("Connectome value model golden");
-        registry["tables"]["sample"] = json!({ "model": "relational", "mode": "strict" });
-        registry["records"]["sample"] = json!({
-            "properties": {},
-            "allow_additional_properties": true,
-            "unique_properties": []
-        });
+        assert!(current.is_some(), "an installed registry");
         for change in [
-            json!([{ "mutation": "put_schema", "registry": registry }]),
+            json!([super::put_schema(
+                current.as_ref(),
+                "Connectome value model golden",
+                "TABLE sample relational OPEN;\n",
+            )]),
             json!([{
                 "mutation": "put_record",
                 "reference": { "kind": "sample", "id": "every" },

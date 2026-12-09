@@ -53,11 +53,6 @@ export type DataLogicalModel = Mutation<"retire_data">["model"];
 export type VectorQuantizationMethod = RequestPayload<"vector-quantization-build">["method"];
 export type TurboQuantBits = Extract<VectorQuantizationMethod, { method: "turbo_quant" }>["bits"];
 
-/** The result of `data-schema-read`. */
-export type DataSchemaSnapshot = SuccessPayload<"data-schema-read">;
-export type DataSchemaRegistry = NonNullable<DataSchemaSnapshot["schema"]>;
-export type DataTableSchema = DataSchemaRegistry["tables"][string];
-
 /** Every value type the contract has, in its own order. */
 export const VALUE_TYPES = [
 	"null",

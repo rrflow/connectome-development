@@ -20,6 +20,7 @@ mod query_value;
 pub use query_value::ValueView;
 
 use super::cluster;
+use super::error::RrdError;
 use rrd_contract::{
     ColdHistoryFailureCode, ColdHistoryReadResult, DataReference, DataVectorValue,
     DiagnosticRrflowKvSnapshot, DiagnosticRuntimeReference, DiagnosticSnapshot,
@@ -434,6 +435,18 @@ pub struct QueryIndexView {
     pub definition_query: String,
 }
 
+/// One query index as the engine lists it.
+pub(crate) fn query_index(index: &rrd_contract::QueryIndexSnapshot) -> QueryIndexView {
+    QueryIndexView {
+        index_id: index.index_id.as_str().into(),
+        kind: label(&index.kind),
+        state: label(&index.state),
+        generation: index.generation,
+        artifact_rows: index.artifact_rows,
+        definition_query: index.definition_query.clone(),
+    }
+}
+
 /// The snake_case wire name of a contract enum, which is how it renders.
 /// Characters of a digest-like id kept when nothing better names a record.
 const SHORT_ID: usize = 8;
@@ -601,22 +614,12 @@ fn cluster_views(nodes: &mut [NodeView], links: &[(usize, usize)]) -> Vec<Cluste
         .collect()
 }
 
-pub fn database(snapshot: &DiagnosticSnapshot) -> DatabaseView {
-    let tables = snapshot
-        .schema
-        .as_ref()
-        .map(|schema| {
-            schema
-                .tables
-                .iter()
-                .map(|(name, table)| TableView {
-                    name: name.as_str().into(),
-                    model: label(&table.model),
-                    mode: label(&table.mode),
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+/// The database view of one diagnostic snapshot. `tables` is the schema the
+/// engine described at the snapshot's cursor (`FROM schema:table`).
+pub fn database(
+    snapshot: &DiagnosticSnapshot,
+    tables: Vec<TableView>,
+) -> Result<DatabaseView, RrdError> {
     let mut nodes: Vec<NodeView> = snapshot
         .graph
         .records
@@ -661,7 +664,7 @@ pub fn database(snapshot: &DiagnosticSnapshot) -> DatabaseView {
         .map(|edge| (index[edge.from.as_str()], index[edge.to.as_str()]))
         .collect();
     let clusters = cluster_views(&mut nodes, &links);
-    DatabaseView {
+    Ok(DatabaseView {
         observed_at_unix_ms: snapshot.observed_at_unix_ms,
         runtime_cursor: snapshot.read.runtime_cursor,
         schema_revision: snapshot.read.schema_revision,
@@ -698,7 +701,7 @@ pub fn database(snapshot: &DiagnosticSnapshot) -> DatabaseView {
                 known_at_cursor: section.known_at_cursor,
             })
             .collect(),
-    }
+    })
 }
 
 pub fn query_row(row: &QueryRowSnapshot) -> RowView {
@@ -845,14 +848,7 @@ pub fn storage(snapshot: &DiagnosticSnapshot, storage_profile: &str) -> StorageV
             .query_indexes
             .indexes
             .iter()
-            .map(|index| QueryIndexView {
-                index_id: index.index_id.as_str().into(),
-                kind: label(&index.kind),
-                state: label(&index.state),
-                generation: index.generation,
-                artifact_rows: index.artifact_rows,
-                definition_query: index.definition_query.clone(),
-            })
+            .map(query_index)
             .collect(),
         physical: physical(&snapshot.storage),
     }
