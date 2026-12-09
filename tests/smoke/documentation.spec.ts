@@ -48,6 +48,7 @@ test("the Documentation view guides a reader through one of the project's own ta
 		"filter",
 		"search-index",
 		"search",
+		"live",
 		"write-begin",
 		"write-preview",
 		"write-commit",
