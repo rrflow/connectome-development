@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 170 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
+| native | 171 | the native client already does it, equal or better |
+| partial | 51 | part is native; the stated part is not |
 | engine has it, no native UI | 13 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -35,7 +35,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Migration and documentation | 9 | 5 | 5 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
-| Configuration model and constants | 29 | 8 | 0 | 5 | 0 | 2 |
+| Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
 | Value model and query utilities | 22 | 9 | 1 | 3 | 0 | 0 |
 
 ## Query studio
@@ -1020,7 +1020,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Configuration model and constants
 
-### Native (29)
+### Native (30)
 
 - **Connection record shape (the saved profile).** Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.
   - Native: A saved profile is RRD-only (src/shared/types.tsx Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). Pre-release keeps no compatibility: a profile saved before version 3 is not converted; it keeps its name, tabs and history and its address is entered again (src/shared/util/config/migrator.ts, scripts/test-config-migration.mjs). A served project's address is written again when it is next served.
@@ -1094,6 +1094,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Version-based gating.** Views and features switch on the server version: migrations view only for >=2.6.1 <3.0.0, SDB_2_0_0 / SDB_3_0_0 thresholds, alpha/beta detection, 'Version check timeout' preference, database_version_check flag.
   - Native: Native negotiates protocol and capabilities instead of versions: src/rrflow/runtime.ts handshake (rejects a protocol other than rrd v1 or an instance mismatch) and the view gate (src/features/runtime/project/view-gate.tsx). The inherited version helpers, the migrations entry and the unused 'Version check timeout' preference are removed.
   - Gap: None. The handshake timeout is fixed natively (4 s connect / 15 s total) and not user-settable.
+- **Sidebar appearance and per-view hiding.** Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).
+  - Native: The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/screens/connectome/project-navigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (migrator.ts). Tested in scripts/test-config-migration.mjs and tests/smoke/sidebar-areas.spec.ts.
+  - Gap: None. Engine: none.
 - **Window and appearance preferences.** Always on top (title shows '(Pinned)'), window scale 75-125 % (webview zoom; intents to step 75-150), theme Automatic/Light/Dark, syntax theme Default/Vivid, editor scale, disable animations.
   - Native: Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/components/CodeEditor/index.tsx:52-61, 79-87; used by src/shared/ui/QueryEditor.tsx:51).
   - Gap: UI: 'Disable animations' is honoured only by the migration view's sparkles; the native graph, live layout and guides ignore it: wire it or it becomes a dead switch. SCALE_STEPS lacks 150 although the type and clamp allow it. Engine: none.
@@ -1113,7 +1116,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Client-neutral store actions; native plan/tasks keep their own recovery keys in localStorage (features/runtime/plan/plan.tsx:169-180, tasks/tasks.tsx:546).
   - Gap: UI: openDesignerPanels and the sandbox onboarding keys go with their views; updateChecker defaults false and has no consumer; sidekickPanel has no consumer. Engine: none.
 
-### Partial (8)
+### Partial (7)
 
 - **Authentication levels and record access.** Choose Root / Namespace / Database / Record Access / Token / Anonymous; username + password; namespace and database fields per level; access method name; access fields editor (add/remove rows, password masking for password/pass/secret); auth level derived from mode or JWT NS/DB claims.
   - Native: The inherited levels, access methods and sign-in fields are gone from the code (no AUTH_MODES, getAuth*, AuthModeSchema or access fields; a template now holds only the address and runtime fields). Proving who you are is the operator credential file the native process reads (src/features/runtime/session/session.tsx).
@@ -1134,9 +1137,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Overview is native (src/features/overview/index.tsx, 'NATIVE RRFLOW CONTROL SURFACE'); activeResource restore works for /runtime paths (hooks/routing.tsx:14-24). On /runtime routes the app sidebar shows these global entries beside the native area rail.
   - Gap: UI: the Embed entry depends on the mini runner (other audit); when it goes, GLOBAL_PAGES has one entry and can become a route-file-generated list like the project menu. Engine: none for Overview.
   - Second reader: Overview is native and activeResource restore works for any path (shell/components/App/hooks/routing.tsx:13-24; the cited hooks/routing.tsx does not exist). 'Embed Connectome' is not native: /mini/new renders features/embed-builder, which builds an iframe for the inherited mini-embed runner (embedder.tsx uses RESULT_MODES, ORIENTATIONS, dataset and setup script). The mini-embed runner is on the removal list, and there is no RRFlow embed target, so this global page has no native replacement once it is removed.
-- **Sidebar appearance and per-view hiding.** Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).
-  - Native: The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx).
-  - Gap: UI: no way to hide or reorder native areas or tabs; the inherited per-view checklist (sidebarViews) is gone. Re-author hiding over the generated area and tab paths, or state that hiding is dropped. Engine: none.
 - **File type filters and result export formats.** File dialogs: 'RRFlow Schema' (.rrflowql, .sql) for function/migration/data export and import; JSON for config backup and diagnostics; CSV for exporting a query result.
   - Native: Engine export is Parquet for one query (query-export) and JSON lines for audit; native client has exportQuery, exportAudit, saveArtifact (src/rrflow/session.ts) with no caller under src/features/runtime (grep for exportQuery/saveArtifact/csv returns nothing).
   - Gap: UI: Export button in the Query lab (Parquet via exportQuery + saveArtifact; CSV and JSON built in the webview from the rows on screen) and Audit export. Engine: no CSV, no statement dump, no import: CSV/JSON beyond the returned page (export caps 1,024 rows / 512 KiB) and any import are engine gaps.

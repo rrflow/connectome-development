@@ -316,6 +316,8 @@ export interface ConnectomeAppearanceSettings {
 	defaultDiagramNodeContent: DiagramNodeContent;
 	defaultDiagramLayout: DiagramLayout;
 	sidebarMode: SidebarMode;
+	/** Project areas left off the sidebar, by folder name; still reachable by address. */
+	hiddenSidebarAreas: string[];
 	queryOrientation: Orientation;
 	disableAnimations: boolean;
 }

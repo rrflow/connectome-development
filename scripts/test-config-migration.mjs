@@ -86,3 +86,17 @@ test("the schema diagram layout loads as a known layout", () => {
 	config.settings.appearance.defaultDiagramLayout = "down";
 	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramLayout, "down");
 });
+
+test("hidden sidebar areas load as a list of names and the inherited view list is dropped", () => {
+	const config = {
+		configVersion: 3,
+		settings: {
+			...settings(),
+			appearance: { hiddenSidebarAreas: ["knowledge", 3], sidebarViews: { query: false } },
+		},
+		connections: [],
+	};
+	const appearance = applyMigrations(config).settings.appearance;
+	assert.deepEqual(appearance.hiddenSidebarAreas, ["knowledge"]);
+	assert.equal(appearance.sidebarViews, undefined);
+});

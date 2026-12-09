@@ -114,6 +114,11 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		settings.defaultDiagramLayout =
 			layout === "spaced" || layout === "left" || layout === "down" ? layout : "right";
 		for (const key of DROPPED_DIAGRAM_SETTINGS) delete settings[key];
+		const hidden = settings.hiddenSidebarAreas;
+		settings.hiddenSidebarAreas = isArray(hidden)
+			? hidden.filter((area): area is string => typeof area === "string")
+			: [];
+		delete settings.sidebarViews;
 	}
 	applyToConnections(config, (con) => {
 		for (const key of DROPPED_CONNECTION_FIELDS) delete con[key];

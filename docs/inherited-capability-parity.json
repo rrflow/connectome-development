@@ -4361,10 +4361,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Sidebar appearance and per-view hiding",
-			"status": "partial",
+			"status": "native",
 			"what": "Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).",
-			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx).",
-			"gap": "UI: no way to hide or reorder native areas or tabs; the inherited per-view checklist (sidebarViews) is gone. Re-author hiding over the generated area and tab paths, or state that hiding is dropped. Engine: none.",
+			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/screens/connectome/project-navigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (migrator.ts). Tested in scripts/test-config-migration.mjs and tests/smoke/sidebar-areas.spec.ts.",
+			"gap": "None. Engine: none.",
 			"dependsOn": "View catalogue replacement.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (SIDEBAR_MODES)",
