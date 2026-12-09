@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 165 | the native client already does it, equal or better |
-| partial | 56 | part is native; the stated part is not |
+| native | 166 | the native client already does it, equal or better |
+| partial | 55 | part is native; the stated part is not |
 | engine has it, no native UI | 14 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
 | Explorer and records | 35 | 6 | 0 | 0 | 0 | 2 |
-| Designer and schema | 15 | 15 | 1 | 9 | 0 | 2 |
+| Designer and schema | 16 | 14 | 1 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 7 | 7 | 5 | 3 | 0 | 9 |
@@ -323,7 +323,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (15)
+### Native (16)
 
 - **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
   - Native: src-tauri/src/rrd.rs rrd_schema returns schema_view: every table (no cap), each with its model, mode, table/record/relation/event schema, domain and tags, plus the registry's revision, migration, domains and tag categories (engine op data-schema-read). Read under ['rrd-schema', sessionKey] with react-query defaults (re-read on focus) by the designer (src/features/runtime/designer/designer-view.tsx), Explorer, inspector, import, dump and Schema views; after each designer save (one rrflowQL program) the schema is invalidated and read again. Proven on a live pinned engine by src-tauri/src/rrd/client/process.rs the_lenses_read_a_live_engram (table count, domain, tags, migration and revision match the registry).
@@ -365,6 +365,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **App-wide designer defaults in Settings.** Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.
   - Native: Settings > 'Schema diagram' (src/shared/util/config/preferences.tsx) holds the three settings the native diagram honours: Links (curved or straight, GraphCanvas curved prop), Links drawn (all or relations only), Hovering a table lights (none, direct links, chain, everything connected); suggested defaults curved, all, direct links (defaults.tsx). The four inherited options the force layout cannot draw (algorithm, direction, strategy, table appearance) and the seven per-connection diagram fields nothing read were removed, and the migrator drops their stored values and maps old line style and hover values to the kept ones.
   - Gap: None for the kept settings. A layered layout (algorithm, direction, strategy) is row 112's gap.
+- **Diagram navigation: zoom, fit, reset, tiny mode.** Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.
+  - Native: Every graph on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has floating Zoom in, Zoom out, Fit to view and, where the drawing updates in place (layoutKey), Lay out again buttons. Right-clicking the canvas opens its own menu (src/shared/ui/graph/GraphMenu.tsx, sigma's rightClickNode and rightClickStage): select the node under the pointer, zoom, fit, lay out again. Lay out again discards the in-place drawing and runs the ForceAtlas2 layout afresh. The dotted background pans and scales with the camera and is hidden when zoomed far out (camera.ts followDots, scripts/test-graph-camera.mjs). Compact rendering: sigma draws every node as a dot at every zoom and drops labels as nodes shrink below 9 pixels (labelRenderedSizeThreshold), and it draws only what is on screen. The inherited tiny mode existed because its nodes were field cards; the field list is row 110's gap. tests/smoke/connectome.spec.ts opens the menu and lays a graph out again.
+  - Gap: None. No engine gap.
 - **Focus table in diagram.** List context menu 'Focus table' (and the `focus-table` intent) animates the viewport to that table's node (300 ms).
   - Native: 'Find a table' in src/features/runtime/models/schema-diagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).
   - Gap: None.
@@ -375,7 +378,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: With no tables, src/features/runtime/models/schema-diagram.tsx says that a table is written with an rrflowQL TABLE statement, which the designer builds, and offers 'Create a table', which opens the designer on a new table. Without a session the Schema view is not drawn (routes/runtime/$id/knowledge/models.tsx). The earlier text named MUTATE $schema, which the designer does not use.
   - Gap: None.
 
-### Partial (15)
+### Partial (14)
 
 - **Create table modal (Table / Relation / View).** Modal opened from the pane '+', graph '+', graph context menu, empty-state buttons, command palette 'Create new table' (mod+N) and the `new-table` intent. Segmented type Table/Relation/View; table name; schema mode Schemaless/Schemafull; for Relation, searchable multi-select of incoming and outgoing tables (also auto-defines `in`/`out` record fields); for View, a multi-line SELECT editor. Validation: name required, relation needs both sides, view needs a query. Form resets on open. After create, schema re-syncs and, in the explorer, the new table is opened.
   - Native: Schema > Design tables > New table (src/features/runtime/designer/designer-view.tsx, table-editor.tsx) writes an rrflowQL TABLE statement (program.ts tableStatement) and sends it as one transaction program through the new native command rrd_query_program (src-tauri/src/rrd/client/program.rs, engine operation query-transaction-execute, POST /v1/query/transactions). Proven on a live RRD on 2026-12-08 (rrd-proof/table-designer).
@@ -414,9 +417,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Diagram layout options (algorithm, direction, strategy, line style).** Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.
   - Native: Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.
   - Gap: UI: a layered (left-to-right) layout for the schema diagram with direction, drawn by code Connectome authors; then the setting returns. No per-project override yet. Engine: none.
-- **Diagram navigation: zoom, fit, reset, tiny mode.** Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.
-  - Native: GraphCanvas, which the Schema diagram uses, has zoom in, zoom out and reset buttons.
-  - Gap: UI: no context menu, no re-layout action, and no compact rendering at low zoom. Engine: none.
 - **Designer feature flag, sidebar entry and command palette entries.** The designer appears in the sidebar group with authentication/parameters/functions, is gated by feature flag designer_view, is one of the portal-mounted database views, and contributes 'Design table <name>' commands for every table plus 'Create new table' (mod+N).
   - Native: The Schema route (src/routes/runtime/$id/knowledge/models.tsx) is in the generated menu and opens on the diagram.
   - Gap: The command palette's Project group (src/providers/Commands/commands.tsx) has 'Design tables' (aliases New table, Create table, Drop table), which opens the Schema view on its Design tables tab through the route's tab search (src/routes/runtime/$id/knowledge/models.tsx). UI: no per-table 'Design table <name>' command. Engine: none.
