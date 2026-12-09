@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 172 | the native client already does it, equal or better |
-| partial | 51 | part is native; the stated part is not |
-| engine has it, no native UI | 12 | an engine operation exists; no native screen uses it |
+| native | 173 | the native client already does it, equal or better |
+| partial | 52 | part is native; the stated part is not |
+| engine has it, no native UI | 10 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 10 | 5 | 4 | 3 | 0 | 9 |
+| Migration and documentation | 11 | 6 | 2 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
@@ -696,7 +696,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Migration and documentation
 
-### Native (10)
+### Native (11)
 
 - **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
   - Native: The need (save a set of record identities to a file) is met where rows are shown: the Query results pane saves the rows as CSV, identity first (src/features/query/services/export.ts saveCsv, called from src/features/query/components/results/ResultPane.tsx), or has the engine export them as Parquet and saves the verified file (saveParquet: exportQuery then saveArtifact); Explorer exports a whole table read at one point (src/features/explorer/hooks/useTableExport.ts). Live proof: process/effects.rs exports_and_backups_round_trip_through_the_native_process (Parquet export held, saved, digest matches).
@@ -725,11 +725,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Docs: Tables section — per-table read examples (select fields, select all).** Articles titled with the chosen table as a badge, showing how to read all fields or one named field (the first field that is not id/in/out) of that table in each language.
   - Native: For the chosen table the guide shows Read rows (PROJECT *), Select properties (the table's first declared properties) and Filter with a parameter, each an rrflowQL query-execute request built from the contract's ExecuteQuery against the table's schema, in six languages. The process test reads the fixture's eight documents with them.
   - Gap: 
+- **Docs: 'Learn more' external links section.** A final topic section with three entries (Documentation, RRFlowQL, Integration) that open external URLs in the system browser, shown with an open-external icon; inline links inside articles do the same.
+  - Native: The Clients section of the Documentation view ends with Learn more: the RRFlow reference, rrflowQL and Clients and SDKs, each opening the engine's own page in its public repository in the system browser with an open-external icon (the engine repository's reference index, query reference and SDK index; src/shared/config/example-languages.ts ENGINE_REFERENCES). scripts/test-documentation.mjs checks every link stays under the engine's reference folder.
+  - Gap: None in the view. The inherited articles' inline links have no counterpart because the native reference has no prose articles to put them in.
 - **Docs: operation metadata (native-only enhancement).** Not present in the inherited view: for every operation the native reference shows HTTP method and path, authentication kind (No credentials / API key / Session), 'Changes state' versus 'Read only', the security action, operation id, request and response type names, a count line ('N operations in M families, protocol rrd v1'), family titles and descriptions — all read live from the engine so a new engine operation appears without a Connectome change.
   - Native: src/features/documentation/components/OperationReference.tsx lines 251-353; data from endpoint-catalogue (crates/transport/rrd-contract/src/operation_reference.rs owns family/summary/description).
   - Gap: None. Listed so the replacement is credited where it already exceeds the inherited view.
 
-### Partial (5)
+### Partial (6)
 
 - **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
   - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it. Schema > Database file saves the whole database, or the tables chosen, into one file of rrflowQL TABLE statements and current rows, and restores it (src/features/runtime/dump).
@@ -738,6 +741,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/documentation/components/OperationReference.tsx lines 70-71 and 173-182: Select 'Example language' bound to the same behavior.docsLanguage setting; src/features/documentation/services/operation-examples.ts EXAMPLE_LANGUAGES = CLI (curl), TypeScript, Python, Go, Java, .NET; exampleLanguage() falls back to curl for a saved language RRFlow has no client for.
   - Gap: UI: native options have no language logos or check mark. Language set differs: native adds a working Java example (inherited Java was a stub) but has no Rust, PHP or C. PHP and C have no RRFlow client (sdks/ holds dotnet, go, java, python, typescript) so they are not applicable; Rust is a real gap — a first-party Rust client exists (crates/transport/rrd-client: RrdClient, create_session, call_operation) but operation-examples.ts has no Rust generator.
   - Second reader: Not equal. The inherited selector offers 9 languages with logos, including Rust (src/shared/config/constants.tsx DRIVERS, CodeLang in src/shared/types). The native list (src/features/documentation/services/operation-examples.ts:15-22) has 6 and no Rust, yet the engine ships a Rust client described as 'Supported asynchronous Rust client for the RRD v1 service contract' (crates/transport/rrd-client/Cargo.toml). A user who saved 'rust' is silently switched to curl by exampleLanguage(). The native Select also has no language logos, and its 'CLI' entry is curl, not the rrflow CLI. PHP and C have no RRFlow client, so dropping those is correct.
+- **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
+  - Native: The project's Documentation view opens with a Clients section (src/features/documentation/components/ReferenceIntroduction.tsx): what a client is and that each builds its calls from the operation catalogue the page reads; a grid of tiles, one per language RRFlow ships a client for (CLI, TypeScript, Python, Go, Java, .NET), two to six columns by width, the chosen one gradient-filled, which sets the language every example on the page shows; and 'Visit the <language> reference', which opens that client's reference in the engine's public repository (its SDK page, or the public contract for the CLI). The list and links have one owner, src/shared/config/example-languages.ts. Smoke test in tests/smoke/documentation.spec.ts.
+  - Gap: UI: the tiles show the language's name, not its logo. No greyed tiles: RRFlow ships a Java client, and offers no C client at all. Engine: none.
 - **Docs: Authentication articles (Sign up, Sign in, Tokens, Access user data).** Four articles with per-language examples: record/scope sign-up, sign-in as root/namespace/database/scope user (CLI text differs from SDK text), authenticating with a previously issued JWT, and reading the signed-in user's data. Topics are hidden per language where the SDK lacks the call.
   - Native: Open a session documents the one authentication RRFlow has: an API key exchanged for a session id and bearer token, which every later example sends.
   - Gap: Engine: no sign-up, no sign-in with a user's own password, no token issued to an application user, and no operation that returns the signed-in user's record. Those four articles are removed, not rewritten.
@@ -749,20 +755,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: For the eight guide requests the whole request body is shown: the curl example prints the envelope the native layer built, and each SDK example the payload.
   - Gap: The reference's per-operation examples still name the request type without a body, and no response body is shown anywhere. /v1/schema/openapi has both; the native transport does not allow it yet.
 
-### Engine has it, no native UI (4)
+### Engine has it, no native UI (2)
 
-- **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
-  - Native: Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).
-  - Gap: UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.
 - **Docs: Schema > Analyzers and Concepts > Full-text search articles.** Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).
   - Native: Engine: query-index-ensure POST /v1/query/indexes/ensure with kind bm25 and QueryFullTextConfiguration (analyzer, tokenizer, ascii folding, stop words, stemmer none|english, BM25 k1/b), query-index-list, and MATCH in rrflowQL. The native reference lists both index operations with generic examples (index.tsx renders every catalogue endpoint). No native client method for index ensure/list (not in session.ts method list) and no concept article.
   - Gap: UI: author a full-text guide (ensure a bm25 index, then FROM record:<kind> ... WHERE field MATCH "text") and a native index list/ensure surface. Native client: add index list/ensure commands. Engine gaps versus inherited: no named reusable analyzers, no n-gram/edge-n-gram, no highlight or score function in query text, no index drop/rebuild operation.
 - **Docs: Tables section — live query example.** Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.
   - Native: Engine: query-live-poll POST /v1/query/live/poll, subscription-open/close and GET /v1/ws deliveries. Native client: rrd_live_open / rrd_live_close, RrdSessionClient.openLive (used by src/features/runtime/live/use-live-changes.ts). The reference lists these operations (including the WebSocket endpoint, index.tsx:79-97) with generic examples.
   - Gap: UI: no worked live example per kind (open a live_query subscription with a KNOWN HEAD query, attach over the socket, handle added/updated/removed, ack and resume). Engine differs from inherited: deltas are rows added/updated{before,after}/removed, not JSON-patch DIFF; max 256 delta rows.
-- **Docs: 'Learn more' external links section.** A final topic section with three entries (Documentation, RRFlowQL, Integration) that open external URLs in the system browser, shown with an open-external icon; inline links inside articles do the same.
-  - Native: Native ApiReference (opened) renders no outbound links at all.
-  - Gap: UI: add links from the native reference to the engine's own documentation (query language reference, SDK READMEs). All inherited URLs currently point at the same GitHub repository root, so nothing of substance is lost, but the affordance is absent. No engine work.
 
 ### Engine cannot do it (3)
 

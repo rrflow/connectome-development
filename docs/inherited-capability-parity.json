@@ -2769,10 +2769,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: introduction article with language tile picker and 'Visit docs' button",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.",
-			"native": "Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).",
-			"gap": "UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.",
+			"native": "The project's Documentation view opens with a Clients section (src/features/documentation/components/ReferenceIntroduction.tsx): what a client is and that each builds its calls from the operation catalogue the page reads; a grid of tiles, one per language RRFlow ships a client for (CLI, TypeScript, Python, Go, Java, .NET), two to six columns by width, the chosen one gradient-filled, which sets the language every example on the page shows; and 'Visit the <language> reference', which opens that client's reference in the engine's public repository (its SDK page, or the public contract for the CLI). The list and links have one owner, src/shared/config/example-languages.ts. Smoke test in tests/smoke/documentation.spec.ts.",
+			"gap": "UI: the tiles show the language's name, not its logo. No greyed tiles: RRFlow ships a Java client, and offers no C client at all. Engine: none.",
 			"dependsOn": "Docs: preview-language selector",
 			"inheritedPaths": [
 				"src/features/documentation/content/topics/global/introduction.tsx",
@@ -2999,10 +2999,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: 'Learn more' external links section",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "A final topic section with three entries (Documentation, RRFlowQL, Integration) that open external URLs in the system browser, shown with an open-external icon; inline links inside articles do the same.",
-			"native": "Native ApiReference (opened) renders no outbound links at all.",
-			"gap": "UI: add links from the native reference to the engine's own documentation (query language reference, SDK READMEs). All inherited URLs currently point at the same GitHub repository root, so nothing of substance is lost, but the affordance is absent. No engine work.",
+			"native": "The Clients section of the Documentation view ends with Learn more: the RRFlow reference, rrflowQL and Clients and SDKs, each opening the engine's own page in its public repository in the system browser with an open-external icon (the engine repository's reference index, query reference and SDK index; src/shared/config/example-languages.ts ENGINE_REFERENCES). scripts/test-documentation.mjs checks every link stays under the engine's reference folder.",
+			"gap": "None in the view. The inherited articles' inline links have no counterpart because the native reference has no prose articles to put them in.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/features/documentation/content/index.tsx",
