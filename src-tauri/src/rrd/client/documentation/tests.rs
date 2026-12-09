@@ -47,6 +47,7 @@ fn a_record_table_gets_every_request_in_reading_order() {
             "filter",
             "search-index",
             "search",
+            "live",
             "write-begin",
             "write-preview",
             "write-commit"
@@ -129,7 +130,7 @@ fn a_table_only_gets_the_requests_its_model_supports() {
     // Events are read by rows and are not written as records.
     assert_eq!(
         topics(&calls(&table(Some("event"), &[]))),
-        ["session", "schema", "rows"]
+        ["session", "schema", "rows", "live"]
     );
     // A model with no row source can still be found in the schema.
     assert_eq!(topics(&calls(&table(None, &[]))), ["session", "schema"]);
@@ -141,6 +142,7 @@ fn a_table_only_gets_the_requests_its_model_supports() {
             "schema",
             "rows",
             "fields",
+            "live",
             "write-begin",
             "write-preview",
             "write-commit"

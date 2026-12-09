@@ -58,6 +58,12 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
 			"MATCH ranks the rows whose text holds any of the words, best first, so ORDER BY is refused with it; MATCH ALL keeps only rows holding every word. Each row comes back with _score, the _matched_terms and a _highlight that marks them. A query holds one MATCH, joined to the rest of WHERE by AND.",
 	},
 	{
+		topic: "live",
+		title: "Follow changes with a live poll",
+		body: (table) =>
+			`A live poll runs a read of ${table} at two points in history and answers with the rows added, updated (before and after) and removed between them. From after_cursor 0 it is the baseline: every current row is added. Send the answer's through_cursor as the next after_cursor, with its result_identity_version, to get only what changed since. wait_timeout_ms holds the poll open for up to 5 seconds until something commits; a change larger than max_delta_rows is refused, not cut short.`,
+	},
+	{
 		topic: "write-begin",
 		title: "Write a record: begin",
 		body: () =>
