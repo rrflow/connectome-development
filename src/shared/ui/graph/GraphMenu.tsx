@@ -1,4 +1,5 @@
 import { Box, Menu } from "@mantine/core";
+import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import {
 	iconFullscreen,
@@ -15,18 +16,60 @@ export interface MenuPoint {
 	node: string | null;
 }
 
-export interface GraphMenuProps {
-	at: MenuPoint | null;
-	/** The label of the node the menu opened on. */
-	nodeLabel: (node: string) => string;
-	onClose: () => void;
+/** What the toolbar and the right-click menu both do to the view. */
+export interface ViewActions {
 	onZoomIn: () => void;
 	onZoomOut: () => void;
 	onFit: () => void;
 	/** A drawing updated in place can be laid out afresh; one laid out on every change cannot. */
 	canLayout: boolean;
 	onLayout: () => void;
+}
+
+export interface GraphMenuProps extends ViewActions {
+	at: MenuPoint | null;
+	/** The label of the node the menu opened on. */
+	nodeLabel: (node: string) => string;
+	onClose: () => void;
 	onSelect: (node: string) => void;
+}
+
+/** The toolbar's view buttons: zoom, fit the drawing and lay it out again. */
+export function ViewButtons({ onZoomIn, onZoomOut, onFit, canLayout, onLayout }: ViewActions) {
+	return (
+		<>
+			<ActionButton
+				label="Zoom in"
+				variant="subtle"
+				onClick={onZoomIn}
+			>
+				<Icon path={iconMagnifyPlus} />
+			</ActionButton>
+			<ActionButton
+				label="Zoom out"
+				variant="subtle"
+				onClick={onZoomOut}
+			>
+				<Icon path={iconMagnifyMinus} />
+			</ActionButton>
+			<ActionButton
+				label="Fit to view"
+				variant="subtle"
+				onClick={onFit}
+			>
+				<Icon path={iconFullscreen} />
+			</ActionButton>
+			{canLayout && (
+				<ActionButton
+					label="Lay out again"
+					variant="subtle"
+					onClick={onLayout}
+				>
+					<Icon path={iconRefresh} />
+				</ActionButton>
+			)}
+		</>
+	);
 }
 
 /**
