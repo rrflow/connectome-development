@@ -1,5 +1,6 @@
 import type { ProjectArea } from "~/app/router/project-menu";
 import {
+	iconBook,
 	iconDownload,
 	iconModel,
 	iconRefresh,
@@ -7,7 +8,9 @@ import {
 	iconTransfer,
 	iconUpload,
 } from "~/shared/assets/icons";
-import { intent } from "./actions";
+import { EXAMPLE_LANGUAGES } from "~/shared/config/example-languages";
+import { useConfigStore } from "~/shell/stores/config";
+import { intent, launch } from "./actions";
 import type { CommandCategory } from "./types";
 
 /**
@@ -114,4 +117,25 @@ export function viewCommands(
 			action: at(tab.path),
 		})),
 	);
+}
+
+/**
+ * One command per language RRFlow ships a client for: it opens the project's
+ * API reference with its examples in that language, which the reference and
+ * the table guide then keep showing.
+ */
+export function docsCommands(project: string, go: (path: string) => void): CommandCategory {
+	return {
+		name: "API reference",
+		commands: EXAMPLE_LANGUAGES.map(({ value, label }) => ({
+			id: `docs-language-${value}`,
+			name: `Show API examples in ${label}`,
+			aliases: [`API reference ${label}`, `${label} examples`, `Docs in ${label}`],
+			icon: iconBook,
+			action: launch(() => {
+				useConfigStore.getState().updateBehaviorSettings({ docsLanguage: value });
+				go(`/runtime/${project}/system/api`);
+			}),
+		})),
+	};
 }

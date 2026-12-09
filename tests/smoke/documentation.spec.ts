@@ -99,3 +99,19 @@ test("the guide and the reference follow one language, and another table asks ag
 	await page.getByRole("tab", { name: "API reference", exact: true }).click();
 	await expect(page.getByRole("textbox", { name: "Table", exact: true })).toHaveValue("links_to");
 });
+
+test("the palette opens the API reference with its examples in a chosen language", async ({
+	page,
+}) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+
+	await page.keyboard.press("ControlOrMeta+k");
+	await page.getByPlaceholder("What would you like to do?").fill("Show API examples in Python");
+	await page.getByText("Show API examples in Python", { exact: true }).click();
+
+	await expect(page).toHaveURL(/\/system\/api$/);
+	const languages = page.getByRole("textbox", { name: "Example language", exact: true });
+	await expect(languages.first()).toHaveValue("Python");
+	await expect(languages.last()).toHaveValue("Python");
+});

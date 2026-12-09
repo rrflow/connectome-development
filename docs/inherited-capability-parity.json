@@ -2784,10 +2784,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: command-palette language switch",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.",
-			"native": "src/features/documentation/components/OperationReference.tsx has no useIntent; INTENT_REGISTRY maps docs-switch-language only to the inherited ViewPage 'documentation' (src/shared/util/platform/intents.tsx:45).",
-			"gap": "UI: no command reaches the native API reference or changes its language. Author a runtime command (navigate to /runtime/$id/system/api and set docsLanguage) limited to EXAMPLE_LANGUAGES. No engine work.",
+			"native": "With a project open, the command palette's API reference group has one command per language RRFlow ships a client for (CLI, TypeScript, Python, Go, Java, .NET), 'Show API examples in <language>': it saves the documentation language and opens the project's API reference, whose examples and the table guide's then show that language (src/providers/Commands/project-commands.tsx docsCommands; the language list has one owner, src/shared/config/example-languages.ts). Smoke test: tests/smoke/documentation.spec.ts.",
+			"gap": "None. The inherited group also listed Rust, PHP and C; RRFlow ships no client in those, so they are not offered.",
 			"dependsOn": "Import rewiring of the command provider onto authored modules.",
 			"inheritedPaths": [
 				"src/providers/Commands/commands.tsx",

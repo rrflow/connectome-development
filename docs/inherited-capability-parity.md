@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 171 | the native client already does it, equal or better |
+| native | 172 | the native client already does it, equal or better |
 | partial | 51 | part is native; the stated part is not |
-| engine has it, no native UI | 13 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 12 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 9 | 5 | 5 | 3 | 0 | 9 |
+| Migration and documentation | 10 | 5 | 4 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
@@ -696,7 +696,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Migration and documentation
 
-### Native (9)
+### Native (10)
 
 - **Migration: download affected record IDs.** In a grouped record card, 'Download affected record IDs' formats all affected record ids as text and opens a save dialog with default name '<kind-slug>-affected-records.rrflowql' and the .rrflowql filter.
   - Native: The need (save a set of record identities to a file) is met where rows are shown: the Query results pane saves the rows as CSV, identity first (src/features/query/services/export.ts saveCsv, called from src/features/query/components/results/ResultPane.tsx), or has the engine export them as Parquet and saves the verified file (saveParquet: exportQuery then saveArtifact); Explorer exports a whole table read at one point (src/features/explorer/hooks/useTableExport.ts). Live proof: process/effects.rs exports_and_backups_round_trip_through_the_native_process (Parquet export held, saved, digest matches).
@@ -707,6 +707,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Docs: topic list with scroll-spy and jump.** Left 'Topics' pane (300 px): every topic as a clickable entry that scrolls the article into view; the entry for the article currently on screen is highlighted as you scroll (article whose top is within 100 px); sections ('Authentication', 'Schema', 'Tables', 'Concepts', 'Learn more') have a header that collapses/expands their entries; group topics auto-expand while one of their children is active; fade strip at the top of each scroll area; 50vh bottom padding so the last article can reach the top.
   - Native: src/features/documentation/components/OperationReference.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips. src/features/documentation/components/TopicList.tsx: each family header is a button with a chevron and aria-expanded that folds its topics (Collapse); a family holding the active topic is held open, as the inherited list auto-expands; the list sets data-scrolled once scrolled and .apiTopics[data-scrolled] masks a 24 px fade at its top (src/features/documentation/components/style.module.scss).
   - Gap: None. No engine gap.
+- **Docs: command-palette language switch.** Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.
+  - Native: With a project open, the command palette's API reference group has one command per language RRFlow ships a client for (CLI, TypeScript, Python, Go, Java, .NET), 'Show API examples in <language>': it saves the documentation language and opens the project's API reference, whose examples and the table guide's then show that language (src/providers/Commands/project-commands.tsx docsCommands; the language list has one owner, src/shared/config/example-languages.ts). Smoke test: tests/smoke/documentation.spec.ts.
+  - Gap: None. The inherited group also listed Rust, PHP and C; RRFlow ships no client in those, so they are not offered.
 - **Docs: code snippet block.** Each article shows a titled, read-only code block with a copy button; text is dedented; when the chosen language has no snippet it shows 'No example available for this language'; topics and whole sections are hidden for languages listed in excludeLanguages (for example Java and C see only the introduction).
   - Native: src/features/documentation/components/OperationReference.tsx lines 355-371 uses the same CodeBlock with a per-language title; src/features/documentation/services/operation-examples.ts operationExamples() generates all six languages for every operation from the catalogue entry, so no operation is ever missing an example and nothing needs excluding.
   - Gap: None. The block colours rrflowQL, JSON and 22 more language names (src/components/CodeBlock/languages.ts); the inherited one coloured rrflowQL only.
@@ -746,14 +749,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: For the eight guide requests the whole request body is shown: the curl example prints the envelope the native layer built, and each SDK example the payload.
   - Gap: The reference's per-operation examples still name the request type without a body, and no response body is shown anywhere. /v1/schema/openapi has both; the native transport does not allow it yet.
 
-### Engine has it, no native UI (5)
+### Engine has it, no native UI (4)
 
 - **Docs: introduction article with language tile picker and 'Visit docs' button.** Opening article explaining client libraries and the CLI; a responsive grid (1 to 6 columns) of square language tiles with logos where the active tile is gradient-highlighted and Java/C are greyed; a 'Visit <language> docs' button that opens that language's documentation URL in the browser.
   - Native: Native ApiReference (opened) has only the Section description line 'Every public operation this engine serves...' and the dropdown; no introduction, no tile picker, no outbound link per language. DriverSelector has no importer outside the documentation feature (grep).
   - Gap: UI: author an introduction block for the native reference (what the clients are, how to get one) plus the tile picker and a per-language 'open SDK docs' link. Engine side: the SDKs exist in-repo (sdks/*) but the catalogue carries no per-SDK documentation URL, so links would be Connectome constants.
-- **Docs: command-palette language switch.** Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.
-  - Native: src/features/documentation/components/OperationReference.tsx has no useIntent; INTENT_REGISTRY maps docs-switch-language only to the inherited ViewPage 'documentation' (src/shared/util/platform/intents.tsx:45).
-  - Gap: UI: no command reaches the native API reference or changes its language. Author a runtime command (navigate to /runtime/$id/system/api and set docsLanguage) limited to EXAMPLE_LANGUAGES. No engine work.
 - **Docs: Schema > Analyzers and Concepts > Full-text search articles.** Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).
   - Native: Engine: query-index-ensure POST /v1/query/indexes/ensure with kind bm25 and QueryFullTextConfiguration (analyzer, tokenizer, ascii folding, stop words, stemmer none|english, BM25 k1/b), query-index-list, and MATCH in rrflowQL. The native reference lists both index operations with generic examples (index.tsx renders every catalogue endpoint). No native client method for index ensure/list (not in session.ts method list) and no concept article.
   - Gap: UI: author a full-text guide (ensure a bm25 index, then FROM record:<kind> ... WHERE field MATCH "text") and a native index list/ensure surface. Native client: add index list/ensure commands. Engine gaps versus inherited: no named reusable analyzers, no n-gram/edge-n-gram, no highlight or score function in query text, no index drop/rebuild operation.
