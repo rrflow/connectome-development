@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import { type ProjectTab, projectAreas } from "~/app/router/project-menu";
 import { Icon } from "~/components/Icon";
 import { NavigationIcon } from "~/components/NavigationIcon";
+import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
-import { iconChevronRight, iconPlay, iconPlus } from "~/shared/assets/icons";
+import { iconChevronRight, iconEye, iconEyeOff, iconPlay, iconPlus } from "~/shared/assets/icons";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 
@@ -20,6 +21,9 @@ export function ProjectNavigation({ compact }: { compact: boolean }) {
 		(project) =>
 			location.startsWith(`/runtime/${project.id}/`) || location === `/runtime/${project.id}`,
 	);
+	const [hidden, setHidden] = useSetting("appearance", "hiddenSidebarAreas");
+	const shown = areas.filter((area) => !hidden.includes(area.id));
+	const left = areas.filter((area) => hidden.includes(area.id));
 	const [pending, setPending] = useState<ProjectTab | null>(null);
 	const [selected, setSelected] = useState<string | null>(null);
 	const open = (tab: ProjectTab) => {
@@ -54,7 +58,7 @@ export function ProjectNavigation({ compact }: { compact: boolean }) {
 						match={["/runtime/*/reasoning/workbench"]}
 					/>
 				)}
-				{areas.map((area) => (
+				{shown.map((area) => (
 					<Group
 						key={area.id}
 						gap={0}
@@ -94,10 +98,50 @@ export function ProjectNavigation({ compact }: { compact: boolean }) {
 										{tab.label}
 									</Menu.Item>
 								))}
+								<Menu.Divider />
+								<Menu.Item
+									leftSection={<Icon path={iconEyeOff} />}
+									onClick={() => setHidden([...hidden, area.id])}
+								>
+									Hide from the sidebar
+								</Menu.Item>
 							</Menu.Dropdown>
 						</Menu>
 					</Group>
 				))}
+				{left.length > 0 && (
+					<Menu
+						position="right-start"
+						withinPortal
+					>
+						<Menu.Target>
+							<div>
+								<NavigationIcon
+									name={`${left.length} hidden ${left.length === 1 ? "area" : "areas"}`}
+									icon={iconEyeOff}
+									withTooltip={compact}
+									// The menu around it opens on the click.
+									onClick={() => {}}
+								/>
+							</div>
+						</Menu.Target>
+						<Menu.Dropdown>
+							<Menu.Label>Hidden from the sidebar</Menu.Label>
+							{left.map((area) => (
+								<Menu.Item
+									key={area.id}
+									leftSection={<Icon path={iconEye} />}
+									onClick={() => setHidden(hidden.filter((id) => id !== area.id))}
+								>
+									Show {area.label}
+								</Menu.Item>
+							))}
+							{left.length > 1 && (
+								<Menu.Item onClick={() => setHidden([])}>Show all</Menu.Item>
+							)}
+						</Menu.Dropdown>
+					</Menu>
+				)}
 			</Stack>
 			<Modal
 				opened={pending !== null}

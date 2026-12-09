@@ -64,6 +64,7 @@ export function createBaseSettings(): ConnectomeSettings {
 			defaultDiagramNodeContent: "summary",
 			defaultDiagramLayout: "right",
 			sidebarMode: "wide",
+			hiddenSidebarAreas: [],
 			queryOrientation: "vertical",
 			disableAnimations: false,
 		},
