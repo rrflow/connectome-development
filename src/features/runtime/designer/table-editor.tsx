@@ -1,4 +1,5 @@
 import {
+	Accordion,
 	Alert,
 	Badge,
 	Button,
@@ -19,6 +20,8 @@ import { useMutation } from "@tanstack/react-query";
 import { programText } from "~/rrflow/client/schema-program";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
+import type { DesignerPanel } from "~/shared/types";
+import { useConfigStore } from "~/shell/stores/config";
 import {
 	draftChanged,
 	draftProblems,
@@ -68,6 +71,7 @@ export function TableEditor({
 	onSaved,
 }: TableEditorProps) {
 	const relation = isRelation(draft);
+	const panels = useConfigStore((state) => state.openDesignerPanels);
 	const problems = draftProblems(draft, tableNames);
 	const statement = tableStatement(draft);
 	const checks = liveRowChecks(original, draft);
@@ -131,158 +135,199 @@ export function TableEditor({
 					</Badge>
 				)}
 			</Group>
-			<Group grow>
-				<TextInput
-					label="Table name"
-					value={draft.name}
-					disabled={original !== null}
-					onChange={(event) => onChange({ ...draft, name: event.currentTarget.value })}
-				/>
-				<Select
-					label="Model"
-					data={[...TABLE_MODELS]}
-					value={draft.model}
-					disabled={original !== null}
-					allowDeselect={false}
-					onChange={(value) =>
-						value && onChange({ ...draft, model: value as TableModel })
-					}
-				/>
-			</Group>
-			{relation && (
-				<Group
-					grow
-					align="flex-start"
-				>
-					<MultiSelect
-						label="From tables"
-						data={tableNames}
-						value={draft.from}
-						onChange={(from) => onChange({ ...draft, from })}
-					/>
-					<MultiSelect
-						label="To tables"
-						data={tableNames}
-						value={draft.to}
-						onChange={(to) => onChange({ ...draft, to })}
-					/>
-					<NumberInput
-						label="Max out per start"
-						min={1}
-						value={draft.maxOut ?? ""}
-						onChange={(value) => onChange({ ...draft, maxOut: count(value) })}
-					/>
-					<NumberInput
-						label="Max in per end"
-						min={1}
-						value={draft.maxIn ?? ""}
-						onChange={(value) => onChange({ ...draft, maxIn: count(value) })}
-					/>
-				</Group>
-			)}
-			<Table>
-				<Table.Thead>
-					<Table.Tr>
-						<Table.Th>Field</Table.Th>
-						<Table.Th>Type</Table.Th>
-						<Table.Th>Required</Table.Th>
-						<Table.Th>Unique</Table.Th>
-						<Table.Th />
-					</Table.Tr>
-				</Table.Thead>
-				<Table.Tbody>
-					{draft.fields.map((field, index) => (
-						<Table.Tr key={index}>
-							<Table.Td>
-								<TextInput
-									aria-label="Field name"
-									value={field.name}
-									onChange={(event) =>
-										setField(index, { name: event.currentTarget.value })
-									}
+			<Accordion
+				multiple
+				variant="separated"
+				value={panels}
+				onChange={(open) =>
+					useConfigStore.getState().setOpenDesignerPanels(open as DesignerPanel[])
+				}
+			>
+				<Accordion.Item value="general">
+					<Accordion.Control>General</Accordion.Control>
+					<Accordion.Panel>
+						<Group grow>
+							<TextInput
+								label="Table name"
+								value={draft.name}
+								disabled={original !== null}
+								onChange={(event) =>
+									onChange({ ...draft, name: event.currentTarget.value })
+								}
+							/>
+							<Select
+								label="Model"
+								data={[...TABLE_MODELS]}
+								value={draft.model}
+								disabled={original !== null}
+								allowDeselect={false}
+								onChange={(value) =>
+									value && onChange({ ...draft, model: value as TableModel })
+								}
+							/>
+						</Group>
+						{relation && (
+							<Group
+								grow
+								align="flex-start"
+							>
+								<MultiSelect
+									label="From tables"
+									data={tableNames}
+									value={draft.from}
+									onChange={(from) => onChange({ ...draft, from })}
 								/>
-							</Table.Td>
-							<Table.Td>
-								<Select
-									aria-label="Field type"
-									data={[...FIELD_TYPES]}
-									value={field.type}
-									allowDeselect={false}
+								<MultiSelect
+									label="To tables"
+									data={tableNames}
+									value={draft.to}
+									onChange={(to) => onChange({ ...draft, to })}
+								/>
+								<NumberInput
+									label="Max out per start"
+									min={1}
+									value={draft.maxOut ?? ""}
 									onChange={(value) =>
-										value && setField(index, { type: value as FieldType })
+										onChange({ ...draft, maxOut: count(value) })
 									}
 								/>
-							</Table.Td>
-							<Table.Td>
+								<NumberInput
+									label="Max in per end"
+									min={1}
+									value={draft.maxIn ?? ""}
+									onChange={(value) =>
+										onChange({ ...draft, maxIn: count(value) })
+									}
+								/>
+							</Group>
+						)}
+					</Accordion.Panel>
+				</Accordion.Item>
+				<Accordion.Item value="fields">
+					<Accordion.Control>Fields ({draft.fields.length})</Accordion.Control>
+					<Accordion.Panel>
+						<Table>
+							<Table.Thead>
+								<Table.Tr>
+									<Table.Th>Field</Table.Th>
+									<Table.Th>Type</Table.Th>
+									<Table.Th>Required</Table.Th>
+									<Table.Th>Unique</Table.Th>
+									<Table.Th />
+								</Table.Tr>
+							</Table.Thead>
+							<Table.Tbody>
+								{draft.fields.map((field, index) => (
+									<Table.Tr key={index}>
+										<Table.Td>
+											<TextInput
+												aria-label="Field name"
+												value={field.name}
+												onChange={(event) =>
+													setField(index, {
+														name: event.currentTarget.value,
+													})
+												}
+											/>
+										</Table.Td>
+										<Table.Td>
+											<Select
+												aria-label="Field type"
+												data={[...FIELD_TYPES]}
+												value={field.type}
+												allowDeselect={false}
+												onChange={(value) =>
+													value &&
+													setField(index, { type: value as FieldType })
+												}
+											/>
+										</Table.Td>
+										<Table.Td>
+											<Checkbox
+												aria-label="Required"
+												checked={field.required}
+												onChange={(event) =>
+													setField(index, {
+														required: event.currentTarget.checked,
+													})
+												}
+											/>
+										</Table.Td>
+										<Table.Td>
+											<Checkbox
+												aria-label="Unique"
+												disabled={relation}
+												checked={field.unique && !relation}
+												onChange={(event) =>
+													setField(index, {
+														unique: event.currentTarget.checked,
+													})
+												}
+											/>
+										</Table.Td>
+										<Table.Td>
+											<Button
+												variant="subtle"
+												color="red"
+												size="xs"
+												onClick={() =>
+													onChange({
+														...draft,
+														fields: draft.fields.filter(
+															(_, at) => at !== index,
+														),
+													})
+												}
+											>
+												Remove
+											</Button>
+										</Table.Td>
+									</Table.Tr>
+								))}
+							</Table.Tbody>
+						</Table>
+						<Group>
+							<Button
+								variant="light"
+								size="xs"
+								onClick={() =>
+									onChange({
+										...draft,
+										fields: [...draft.fields, { ...NEW_FIELD }],
+									})
+								}
+							>
+								Add field
+							</Button>
+							<Checkbox
+								label="Accept fields this table does not declare"
+								checked={draft.open}
+								onChange={(event) =>
+									onChange({ ...draft, open: event.currentTarget.checked })
+								}
+							/>
+							{relation && (
 								<Checkbox
-									aria-label="Required"
-									checked={field.required}
+									label="At most one edge per start and end pair"
+									checked={draft.uniquePair}
 									onChange={(event) =>
-										setField(index, { required: event.currentTarget.checked })
-									}
-								/>
-							</Table.Td>
-							<Table.Td>
-								<Checkbox
-									aria-label="Unique"
-									disabled={relation}
-									checked={field.unique && !relation}
-									onChange={(event) =>
-										setField(index, { unique: event.currentTarget.checked })
-									}
-								/>
-							</Table.Td>
-							<Table.Td>
-								<Button
-									variant="subtle"
-									color="red"
-									size="xs"
-									onClick={() =>
 										onChange({
 											...draft,
-											fields: draft.fields.filter((_, at) => at !== index),
+											uniquePair: event.currentTarget.checked,
 										})
 									}
-								>
-									Remove
-								</Button>
-							</Table.Td>
-						</Table.Tr>
-					))}
-				</Table.Tbody>
-			</Table>
-			<Group>
-				<Button
-					variant="light"
-					size="xs"
-					onClick={() =>
-						onChange({ ...draft, fields: [...draft.fields, { ...NEW_FIELD }] })
-					}
-				>
-					Add field
-				</Button>
-				<Checkbox
-					label="Accept fields this table does not declare"
-					checked={draft.open}
-					onChange={(event) => onChange({ ...draft, open: event.currentTarget.checked })}
-				/>
-				{relation && (
-					<Checkbox
-						label="At most one edge per start and end pair"
-						checked={draft.uniquePair}
-						onChange={(event) =>
-							onChange({ ...draft, uniquePair: event.currentTarget.checked })
-						}
-					/>
-				)}
-			</Group>
-			<Text
-				size="sm"
-				fw={600}
-			>
-				The statement sent
-			</Text>
-			<Code block>{statement}</Code>
+								/>
+							)}
+						</Group>
+					</Accordion.Panel>
+				</Accordion.Item>
+				<Accordion.Item value="statement">
+					<Accordion.Control>The statement sent</Accordion.Control>
+					<Accordion.Panel>
+						<Code block>{statement}</Code>
+					</Accordion.Panel>
+				</Accordion.Item>
+			</Accordion>
 			{problems.length > 0 && (
 				<Alert color="yellow">
 					<List size="sm">

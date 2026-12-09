@@ -10,6 +10,7 @@ import type {
 	ConnectomeConfig,
 	ConnectomeServingSettings,
 	ConnectomeTemplateSettings,
+	DesignerPanel,
 	HistoryQuery,
 	PartialId,
 	QueryTab,
@@ -67,7 +68,7 @@ export type ConfigStore = ConnectomeConfig & {
 	updateViewedNews: () => void;
 	completeOnboarding: (key: string) => void;
 	resetOnboardings: () => void;
-	setOpenDesignerPanels: (openDesignerPanels: string[]) => void;
+	setOpenDesignerPanels: (openDesignerPanels: DesignerPanel[]) => void;
 	setKeybinding: (command: string, action: string[]) => void;
 	removeKeybinding: (command: string) => void;
 };

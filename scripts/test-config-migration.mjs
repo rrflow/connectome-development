@@ -65,3 +65,24 @@ test("a version 3 file is left as it is", () => {
 	};
 	assert.deepEqual(applyMigrations(config).connections[0], connection);
 });
+
+test("the designer keeps its own open sections and drops the inherited drawer's", () => {
+	const config = {
+		configVersion: 3,
+		settings: settings(),
+		connections: [],
+		openDesignerPanels: ["general", "permissions", "fields", "events"],
+	};
+	assert.deepEqual(applyMigrations(config).openDesignerPanels, ["general", "fields"]);
+});
+
+test("the schema diagram layout loads as a known layout", () => {
+	const config = {
+		configVersion: 3,
+		settings: { ...settings(), appearance: { defaultDiagramLayout: "elk" } },
+		connections: [],
+	};
+	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramLayout, "right");
+	config.settings.appearance.defaultDiagramLayout = "down";
+	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramLayout, "down");
+});
