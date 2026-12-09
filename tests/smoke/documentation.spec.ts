@@ -48,6 +48,7 @@ test("the Documentation view guides a reader through one of the project's own ta
 		"filter",
 		"search-index",
 		"search",
+		"live",
 		"write-begin",
 		"write-preview",
 		"write-commit",
@@ -64,6 +65,8 @@ test("the Documentation view guides a reader through one of the project's own ta
 	await expect(article(page, "search-index")).toContainText("/v1/query/indexes/ensure");
 	await expect(article(page, "search-index")).toContainText('"kind": "bm25"');
 	await expect(article(page, "search")).toContainText('WHERE group MATCH \\"example\\"');
+	await expect(article(page, "live")).toContainText("/v1/query/live/poll");
+	await expect(article(page, "live")).toContainText('"after_cursor": 0');
 	await expect(article(page, "write-commit")).toContainText(
 		"/v1/transactions/$TRANSACTION/commit",
 	);

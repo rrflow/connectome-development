@@ -2986,10 +2986,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: Tables section — live query example",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.",
-			"native": "Engine: query-live-poll POST /v1/query/live/poll, subscription-open/close and GET /v1/ws deliveries. Native client: rrd_live_open / rrd_live_close, RrdSessionClient.openLive (used by src/features/runtime/live/use-live-changes.ts). The reference lists these operations (including the WebSocket endpoint, index.tsx:79-97) with generic examples.",
-			"gap": "UI: no worked live example per kind (open a live_query subscription with a KNOWN HEAD query, attach over the socket, handle added/updated/removed, ack and resume). Engine differs from inherited: deltas are rows added/updated{before,after}/removed, not JSON-patch DIFF; max 256 delta rows.",
+			"native": "The Documentation view's table guide has a 'Follow changes with a live poll' article for every table the engine reads by rows, built by the native layer (src-tauri/src/rrd/client/documentation.rs) from the engine contract's PollLiveQuery: query-live-poll, POST /v1/query/live/poll, over the same KNOWN HEAD read as the rows article, from after_cursor 0, printed in every client language, with prose on resuming from through_cursor and result_identity_version, wait_timeout_ms and max_delta_rows. Proved against a live RRD (src-tauri/src/rrd/client/process/documentation.rs): the baseline poll lists the eight fixture documents as added; resumed from its cursor after the guide's write, it lists only the written record as added, none updated or removed. The app's own live view uses subscriptions (src/features/runtime/live/use-live-changes.ts).",
+			"gap": "UI: the guide shows the poll path only; it has no worked subscription example (subscription-open, attach over the socket, ack and resume). Engine differs from inherited: deltas are rows added, updated with before and after, and removed, not JSON-patch DIFF; the engine's live poll evaluates the query twice rather than from commit impact (its own live-query reference says so).",
 			"dependsOn": "Docs: table picker.",
 			"inheritedPaths": [
 				"src/features/documentation/content/topics/tables/live-selecting.tsx"

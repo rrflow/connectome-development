@@ -84,6 +84,14 @@ fn rows(answer: &Value) -> usize {
         .len()
 }
 
+/// How many rows a live poll's answer lists under `key`.
+fn changed(answer: &Value, key: &str) -> usize {
+    found(answer, key)
+        .and_then(Value::as_array)
+        .unwrap_or_else(|| panic!("the answer has no {key}: {answer}"))
+        .len()
+}
+
 #[test]
 #[ignore = "drives a real RRD process: set RRFLOW_BIN and run with --ignored"]
 fn the_documented_requests_work_as_written_against_a_live_engram() {
@@ -110,6 +118,7 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
                 "filter",
                 "search-index",
                 "search",
+                "live",
                 "write-begin",
                 "write-preview",
                 "write-commit"
@@ -174,6 +183,11 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
         assert!(found(&ensured, "full_text").is_some(), "{ensured}");
         assert_eq!(rows(&ask("search").await), 0);
 
+        // The live poll from cursor zero is the baseline: all eight
+        // documents arrive as added.
+        let baseline = ask("live").await;
+        assert_eq!(changed(&baseline, "added"), 8, "{baseline}");
+
         // The write: begin, preview, then commit exactly what was previewed,
         // completing the two placeholders from the earlier answers.
         let begun = ask("write-begin").await;
@@ -205,6 +219,33 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
         // The documented reads now see the documented write.
         assert_eq!(rows(&ask("rows").await), 9);
         assert_eq!(rows(&ask("filter").await), 1);
+
+        // Resumed from the baseline's cursor, the live poll answers with
+        // only the documented write.
+        let live_call = call("live");
+        let mut resume = live_call.envelope.clone();
+        resume["payload"]["after_cursor"] = found(&baseline, "through_cursor")
+            .cloned()
+            .expect("the baseline's cursor");
+        resume["payload"]["result_identity_version"] = found(&baseline, "result_identity_version")
+            .cloned()
+            .expect("the baseline's identity version");
+        let delta = send(
+            &http,
+            &endpoint,
+            live_call,
+            &live_call.path,
+            &resume,
+            session.clone(),
+        )
+        .await;
+        assert_eq!(changed(&delta, "added"), 1, "{delta}");
+        assert_eq!(changed(&delta, "updated"), 0, "{delta}");
+        assert_eq!(changed(&delta, "removed"), 0, "{delta}");
+        assert!(
+            delta.to_string().contains("record:document:example-1"),
+            "{delta}"
+        );
 
         // The search ranks the written record, with its score and the words
         // it matched marked in its text.

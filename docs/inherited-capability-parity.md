@@ -17,8 +17,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 173 | the native client already does it, equal or better |
-| partial | 53 | part is native; the stated part is not |
-| engine has it, no native UI | 9 | an engine operation exists; no native screen uses it |
+| partial | 54 | part is native; the stated part is not |
+| engine has it, no native UI | 8 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 11 | 7 | 1 | 3 | 0 | 9 |
+| Migration and documentation | 11 | 8 | 0 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
@@ -732,7 +732,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/documentation/components/OperationReference.tsx lines 251-353; data from endpoint-catalogue (crates/transport/rrd-contract/src/operation_reference.rs owns family/summary/description).
   - Gap: None. Listed so the replacement is credited where it already exceeds the inherited view.
 
-### Partial (7)
+### Partial (8)
 
 - **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
   - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it. Schema > Database file saves the whole database, or the tables chosen, into one file of rrflowQL TABLE statements and current rows, and restores it (src/features/runtime/dump).
@@ -754,15 +754,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Docs: Tables section — per-table write examples (create, insert, update, delete).** Articles showing, for the chosen table, how to create a record (random or specific id), insert one or many, update all or one, and delete all or one, in each language.
   - Native: The guide shows a record write as the engine does it: transaction-begin, transaction-preview and transaction-commit with a put_record the table's schema accepts (every required property given a typed example value). The process test commits it and reads it back.
   - Gap: No example for changing an existing record (the same put_record with an existing id), for retiring one, or for relations, events and geo values. A table whose required property has no example value type gets no write example.
+- **Docs: Tables section — live query example.** Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.
+  - Native: The Documentation view's table guide has a 'Follow changes with a live poll' article for every table the engine reads by rows, built by the native layer (src-tauri/src/rrd/client/documentation.rs) from the engine contract's PollLiveQuery: query-live-poll, POST /v1/query/live/poll, over the same KNOWN HEAD read as the rows article, from after_cursor 0, printed in every client language, with prose on resuming from through_cursor and result_identity_version, wait_timeout_ms and max_delta_rows. Proved against a live RRD (src-tauri/src/rrd/client/process/documentation.rs): the baseline poll lists the eight fixture documents as added; resumed from its cursor after the guide's write, it lists only the written record as added, none updated or removed. The app's own live view uses subscriptions (src/features/runtime/live/use-live-changes.ts).
+  - Gap: UI: the guide shows the poll path only; it has no worked subscription example (subscription-open, attach over the socket, ack and resume). Engine differs from inherited: deltas are rows added, updated with before and after, and removed, not JSON-patch DIFF; the engine's live poll evaluates the query twice rather than from commit impact (its own live-query reference says so).
 - **Docs: request and response body detail.** Inherited snippets show the concrete call with its arguments and field values (for example signin with username/password fields, insert with a record body), so a reader can copy a complete call.
   - Native: For the eight guide requests the whole request body is shown: the curl example prints the envelope the native layer built, and each SDK example the payload.
   - Gap: The reference's per-operation examples still name the request type without a body, and no response body is shown anywhere. /v1/schema/openapi has both; the native transport does not allow it yet.
-
-### Engine has it, no native UI (1)
-
-- **Docs: Tables section — live query example.** Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.
-  - Native: Engine: query-live-poll POST /v1/query/live/poll, subscription-open/close and GET /v1/ws deliveries. Native client: rrd_live_open / rrd_live_close, RrdSessionClient.openLive (used by src/features/runtime/live/use-live-changes.ts). The reference lists these operations (including the WebSocket endpoint, index.tsx:79-97) with generic examples.
-  - Gap: UI: no worked live example per kind (open a live_query subscription with a KNOWN HEAD query, attach over the socket, handle added/updated/removed, ack and resume). Engine differs from inherited: deltas are rows added/updated{before,after}/removed, not JSON-patch DIFF; max 256 delta rows.
 
 ### Engine cannot do it (3)
 

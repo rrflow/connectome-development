@@ -12,9 +12,10 @@
 
 use super::*;
 use rrd_contract::{
-    endpoint_catalogue, BeginTransaction, CommitTransaction, EnsureQueryIndex, PreviewTransaction,
-    QueryFullTextConfiguration, QueryIndexKind, ReadDataSchema, RequestContext, RequestEnvelope,
-    ResourceId, ResourceKind, ResourcePath, TransactionMutation, PROTOCOL, PROTOCOL_VERSION,
+    endpoint_catalogue, BeginTransaction, CommitTransaction, EnsureQueryIndex, PollLiveQuery,
+    PreviewTransaction, QueryFullTextConfiguration, QueryIndexKind, ReadDataSchema, RequestContext,
+    RequestEnvelope, ResourceId, ResourceKind, ResourcePath, TransactionMutation, PROTOCOL,
+    PROTOCOL_VERSION,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -28,6 +29,9 @@ const EXAMPLE_RECORD: &str = "example-1";
 /// The words an example search asks for. The example record holds them, so
 /// a reader who follows the write sees it ranked.
 const EXAMPLE_WORDS: &str = "example";
+/// The most changed rows one live poll may answer with; a bigger change
+/// fails rather than arriving in part.
+const LIVE_DELTA_ROWS: u64 = 256;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -236,11 +240,8 @@ pub(super) fn documented_calls(
             table.name
         );
         let read = |query: String| execute_query(&query, scope.to_owned(), budget);
-        calls.add(
-            "rows",
-            "query-execute",
-            read(format!("{from} PROJECT * LIMIT {EXAMPLE_ROWS}"))?,
-        )?;
+        let rows = format!("{from} PROJECT * LIMIT {EXAMPLE_ROWS}");
+        calls.add("rows", "query-execute", read(rows.clone())?)?;
         let named: Vec<&str> = table
             .properties
             .iter()
@@ -286,6 +287,21 @@ pub(super) fn documented_calls(
                 ))?,
             )?;
         }
+        // A poll from cursor zero is the baseline: every current row comes
+        // back as added. The reader resumes from the answer's through_cursor
+        // and result_identity_version.
+        let live = PollLiveQuery {
+            scope: scope.to_owned(),
+            query: rows,
+            parameters: BTreeMap::new(),
+            after_cursor: 0,
+            result_identity_version: None,
+            budget: budget.clone(),
+            max_delta_rows: LIVE_DELTA_ROWS,
+            wait_timeout_ms: 0,
+        };
+        live.validate().map_err(|error| error.to_string())?;
+        calls.add("live", "query-live-poll", live)?;
     }
 
     if let Some(mutation) = example_record(table)? {
