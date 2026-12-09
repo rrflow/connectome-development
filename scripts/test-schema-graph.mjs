@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
 	neighbourhood,
+	nodeLabel,
 	propertyRows,
 	schemaGraph,
 	tableDefinition,
@@ -150,4 +151,11 @@ test("the neighbourhood follows links both ways", () => {
 	const graph = schemaGraph([note, cites, edited]);
 	assert.deepEqual([...neighbourhood(graph, "edited", 1)].sort(), ["edited", "note"]);
 	assert.deepEqual([...neighbourhood(graph, "edited", 2)].sort(), ["cites", "edited", "note"]);
+});
+
+test("a node shows its name, or its name with its property and index counts", () => {
+	assert.equal(nodeLabel("note", note, "name", 2), "note");
+	assert.equal(nodeLabel("note", note, "summary", 2), "note (2 properties, 2 indexes)");
+	assert.equal(nodeLabel("note", note, "summary", 1), "note (2 properties, 1 index)");
+	assert.equal(nodeLabel("ghost", undefined, "summary", 0), "ghost");
 });

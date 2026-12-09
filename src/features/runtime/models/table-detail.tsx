@@ -11,6 +11,8 @@ import {
 	Text,
 } from "@mantine/core";
 import { CodeBlock } from "~/components/CodeBlock";
+import { QueryIndexList } from "~/components/QueryIndexList";
+import type { RrdQueryIndexView } from "~/rrflow/session";
 import { draftFromTable, tableStatement } from "../designer/program";
 import { propertyRows, type SchemaTable, shapesOf, tableDefinition } from "./schema-graph";
 
@@ -19,11 +21,17 @@ export function TableDetail({
 	table,
 	name,
 	warnings,
+	indexes,
+	indexRefusal,
 	onDesign,
 }: {
 	table: SchemaTable | undefined;
 	name: string | null;
 	warnings: { message: string }[];
+	/** The engine's query indexes from its storage read; undefined while it loads. */
+	indexes?: RrdQueryIndexView[];
+	/** Why the storage read failed, when it did. */
+	indexRefusal?: string | null;
 	/** Opens the table designer on this table, or on a new table with this name. */
 	onDesign?: (table: string) => void;
 }) {
@@ -161,6 +169,11 @@ export function TableDetail({
 						</Table.Tbody>
 					</Table>
 				)}
+				<QueryIndexList
+					table={table}
+					indexes={indexes}
+					refusal={indexRefusal}
+				/>
 				{restated.draft ? (
 					<CodeBlock
 						title="As an rrflowQL statement"

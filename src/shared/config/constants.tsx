@@ -15,6 +15,7 @@ import type {
 	DiagramHoverFocus,
 	DiagramLineStyle,
 	DiagramLinks,
+	DiagramNodeContent,
 	EmptyResultMode,
 	GlobalPage,
 	GlobalPageInfo,
@@ -155,6 +156,11 @@ export const ORIENTATIONS: Selectable<Orientation>[] = [
 export const DESIGNER_LINE_STYLES: Selectable<DiagramLineStyle>[] = [
 	{ label: "Curved", value: "curved" },
 	{ label: "Straight", value: "straight" },
+];
+
+export const DESIGNER_NODE_CONTENT: Selectable<DiagramNodeContent>[] = [
+	{ label: "Name", value: "name" },
+	{ label: "Name and counts", value: "summary" },
 ];
 
 export const DESIGNER_HOVER_FOCUS: Selectable<DiagramHoverFocus>[] = [

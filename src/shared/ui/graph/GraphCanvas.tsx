@@ -30,7 +30,7 @@ import {
 import { bringIntoView } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import type { ColorGroup } from "./groups";
-import { coverage, createLabelLayer } from "./labels";
+import { canvasLabel, coverage, createLabelLayer, MAX_CANVAS_LABEL } from "./labels";
 import {
 	type EdgeAttributes,
 	type LayoutGraph,
@@ -41,8 +41,6 @@ import {
 import { SnapshotMenu } from "./SnapshotMenu";
 import { graphSvg, type Snapshot } from "./snapshot";
 
-/** Longest label drawn on the canvas; the hover card shows the full text. */
-const MAX_CANVAS_LABEL = 40;
 /** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
 const MAX_FORCED_LABELS = 30;
 /** Legend rows are fixed width so long group names truncate instead of pushing counts out. */
@@ -106,10 +104,8 @@ export interface GraphCanvasProps extends BoxProps {
 	hoverFocus?: HoverFocus;
 	/** Title of a saved picture and the start of its file name, such as "Schema". */
 	snapshotName?: string;
-}
-
-function canvasLabel(label: string): string {
-	return label.length > MAX_CANVAS_LABEL ? `${label.slice(0, MAX_CANVAS_LABEL - 1)}…` : label;
+	/** Longest label drawn on the canvas, in characters; 40 when left out. */
+	labelLength?: number;
 }
 
 /**
@@ -131,6 +127,7 @@ export function GraphCanvas({
 	curved = false,
 	hoverFocus = "neighbours",
 	snapshotName = "Graph",
+	labelLength = MAX_CANVAS_LABEL,
 	dimUnselected,
 	onSelect,
 	renderHover,
@@ -177,19 +174,20 @@ export function GraphCanvas({
 
 	const drawing = useRef<{ key: string; directed: boolean; model: LayoutGraph } | null>(null);
 	const layout = useMemo(() => {
+		const label = (text: string) => canvasLabel(text, labelLength);
 		const previous = drawing.current;
 		if (
 			layoutKey !== undefined &&
 			previous?.key === layoutKey &&
 			previous.directed === directed &&
-			reconcileGraph(previous.model, nodes, edges, canvasLabel)
+			reconcileGraph(previous.model, nodes, edges, label)
 		) {
 			return previous.model;
 		}
-		const model = layoutGraph(nodes, edges, directed, canvasLabel);
+		const model = layoutGraph(nodes, edges, directed, label);
 		drawing.current = layoutKey === undefined ? null : { key: layoutKey, directed, model };
 		return model;
-	}, [nodes, edges, directed, layoutKey]);
+	}, [nodes, edges, directed, layoutKey, labelLength]);
 
 	const legend = useMemo(() => {
 		const drawn = new Map<string, number>();
