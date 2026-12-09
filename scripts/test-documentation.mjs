@@ -148,3 +148,13 @@ test("each language says what the engine requires of the request", () => {
 		assert.doesNotMatch(session[language], /session comes from/, language);
 	}
 });
+
+test("every client and engine reference points into the engine's public repository", async () => {
+	const { ENGINE_DOCS, ENGINE_REFERENCES } = await import(
+		"../src/shared/config/example-languages.ts"
+	);
+	assert.equal(ENGINE_DOCS, "https://github.com/rrflow/rrflow-development/blob/main");
+	for (const { docs } of [...EXAMPLE_LANGUAGES, ...ENGINE_REFERENCES]) {
+		assert.match(docs, /^docs\/reference\/[A-Za-z/-]+\.md$/);
+	}
+});

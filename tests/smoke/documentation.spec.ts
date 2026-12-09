@@ -115,3 +115,16 @@ test("the palette opens the API reference with its examples in a chosen language
 	await expect(languages.first()).toHaveValue("Python");
 	await expect(languages.last()).toHaveValue("Python");
 });
+
+test("a language tile sets every example's language and links that client's reference", async ({
+	page,
+}) => {
+	await openDocumentation(page);
+	const tiles = page.getByRole("radiogroup", { name: "Client language" });
+	await tiles.getByRole("radio", { name: /Go/ }).click();
+	await expect(tiles.getByRole("radio", { name: /Go/ })).toHaveAttribute("aria-checked", "true");
+	const languages = page.getByRole("textbox", { name: "Example language", exact: true });
+	await expect(languages.last()).toHaveValue("Go");
+	await expect(page.getByRole("button", { name: "Visit the Go reference" })).toBeVisible();
+	await expect(page.getByRole("button", { name: "rrflowQL" })).toBeVisible();
+});
