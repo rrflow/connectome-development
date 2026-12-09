@@ -66,7 +66,7 @@
 	&[data-active] {
 		border-color: transparent;
 		color: var(--mantine-color-white);
-		background: linear-gradient(135deg, var(--mantine-color-violet-6), var(--mantine-color-grape-6));
+		background: linear-gradient(135deg, var(--connectome-gradient-from), var(--connectome-gradient-to));
 
 		& p {
 			color: inherit;
