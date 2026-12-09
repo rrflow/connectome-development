@@ -1,15 +1,4 @@
-import {
-	Box,
-	type BoxProps,
-	Collapse,
-	Group,
-	Paper,
-	ScrollArea,
-	Stack,
-	Text,
-	UnstyledButton,
-	useMantineTheme,
-} from "@mantine/core";
+import { Box, type BoxProps, Group, Paper, Text, useMantineTheme } from "@mantine/core";
 import { createEdgeCurveProgram } from "@sigma/edge-curve";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Sigma from "sigma";
@@ -19,16 +8,17 @@ import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
 import { getIsLight, useIsLight } from "~/hooks/ui/theme";
 import {
-	iconChevronDown,
-	iconChevronUp,
 	iconFullscreen,
 	iconMagnifyMinus,
 	iconMagnifyPlus,
 	iconMaximize,
 	iconMinimize,
+	iconRefresh,
 } from "~/shared/assets/icons";
 import { bringIntoView } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
+import { GraphLegend } from "./GraphLegend";
+import { GraphMenu, type MenuPoint } from "./GraphMenu";
 import type { ColorGroup } from "./groups";
 import { canvasLabel, coverage, createLabelLayer, MAX_CANVAS_LABEL } from "./labels";
 import {
@@ -43,8 +33,6 @@ import { graphSvg, type Snapshot } from "./snapshot";
 
 /** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
 const MAX_FORCED_LABELS = 30;
-/** Legend rows are fixed width so long group names truncate instead of pushing counts out. */
-const LEGEND_ROW_WIDTH = 264;
 /** Ranks highlighted records' labels above every other label when they compete for space. */
 const HIGHLIGHT_LABEL_PRIORITY = 1000;
 const HOVER_OFFSET = 14;
@@ -146,7 +134,9 @@ export function GraphCanvas({
 	const [hover, setHover] = useState<{ id: string; left: number; top: number } | null>(null);
 	const [activeGroup, setActiveGroup] = useState<string | null>(null);
 	const [expanded, setExpanded] = useState(false);
-	const [legendOpen, setLegendOpen] = useState(true);
+	const [menu, setMenu] = useState<MenuPoint | null>(null);
+	// Raised by "Lay out again": the next layout starts afresh instead of updating in place.
+	const [generation, setGeneration] = useState(0);
 
 	const colors = useMemo(
 		() =>
@@ -172,7 +162,12 @@ export function GraphCanvas({
 		lit: null,
 	});
 
-	const drawing = useRef<{ key: string; directed: boolean; model: LayoutGraph } | null>(null);
+	const drawing = useRef<{
+		key: string;
+		directed: boolean;
+		generation: number;
+		model: LayoutGraph;
+	} | null>(null);
 	const layout = useMemo(() => {
 		const label = (text: string) => canvasLabel(text, labelLength);
 		const previous = drawing.current;
@@ -180,14 +175,16 @@ export function GraphCanvas({
 			layoutKey !== undefined &&
 			previous?.key === layoutKey &&
 			previous.directed === directed &&
+			previous.generation === generation &&
 			reconcileGraph(previous.model, nodes, edges, label)
 		) {
 			return previous.model;
 		}
 		const model = layoutGraph(nodes, edges, directed, label);
-		drawing.current = layoutKey === undefined ? null : { key: layoutKey, directed, model };
+		drawing.current =
+			layoutKey === undefined ? null : { key: layoutKey, directed, generation, model };
 		return model;
-	}, [nodes, edges, directed, layoutKey, labelLength]);
+	}, [nodes, edges, directed, layoutKey, labelLength, generation]);
 
 	const legend = useMemo(() => {
 		const drawn = new Map<string, number>();
@@ -385,7 +382,19 @@ export function GraphCanvas({
 		});
 		instance.on("clickNode", ({ node }) => handleSelect(node));
 		instance.on("clickStage", () => handleSelect(null));
-		instance.getCamera().on("updated", () => setHover(null));
+		// The canvas's own menu replaces the browser's.
+		instance.on("rightClickNode", ({ node, event }) => {
+			event.original.preventDefault();
+			setMenu({ x: event.x, y: event.y, node });
+		});
+		instance.on("rightClickStage", ({ event }) => {
+			event.original.preventDefault();
+			setMenu({ x: event.x, y: event.y, node: null });
+		});
+		instance.getCamera().on("updated", () => {
+			setHover(null);
+			setMenu(null);
+		});
 
 		sigmaRef.current = instance;
 		// A neighbourhood subgraph is already framed by the initial camera.
@@ -474,6 +483,15 @@ export function GraphCanvas({
 				>
 					<Icon path={iconFullscreen} />
 				</ActionButton>
+				{layoutKey !== undefined && (
+					<ActionButton
+						label="Lay out again"
+						variant="subtle"
+						onClick={() => setGeneration((value) => value + 1)}
+					>
+						<Icon path={iconRefresh} />
+					</ActionButton>
+				)}
 				<SnapshotMenu
 					name={snapshotName}
 					take={takeSnapshot}
@@ -488,104 +506,30 @@ export function GraphCanvas({
 			</Group>
 
 			{legend.length > 0 && (
-				<Paper
-					ref={legendRef}
-					pos="absolute"
-					bottom={8}
-					left={8}
-					p={6}
-					w={290}
-					bg={isLight ? "obsidian.0" : "obsidian.8"}
-				>
-					<UnstyledButton
-						px={4}
-						mb={legendOpen ? 2 : 0}
-						onClick={() => setLegendOpen((open) => !open)}
-						title={legendOpen ? "Hide the legend" : "Show the legend"}
-					>
-						<Group
-							gap={6}
-							wrap="nowrap"
-						>
-							<Text
-								fz="xs"
-								fw={600}
-							>
-								{legendTitle}
-							</Text>
-							<Icon
-								path={legendOpen ? iconChevronDown : iconChevronUp}
-								size="sm"
-							/>
-						</Group>
-					</UnstyledButton>
-					<Collapse in={legendOpen}>
-						<ScrollArea.Autosize
-							mah={200}
-							scrollbars="y"
-							type="auto"
-							offsetScrollbars="y"
-						>
-							<Stack
-								gap={0}
-								w={LEGEND_ROW_WIDTH}
-							>
-								{legend.map((group) => {
-									const active = activeGroup === group.id;
-									return (
-										<UnstyledButton
-											key={group.id}
-											display="block"
-											w="100%"
-											px={4}
-											py={2}
-											title={
-												active
-													? "Show every group"
-													: `Show only ${group.label}`
-											}
-											onClick={() => setActiveGroup(active ? null : group.id)}
-											style={{
-												borderRadius: "var(--mantine-radius-sm)",
-												opacity: activeGroup && !active ? 0.5 : 1,
-											}}
-										>
-											<Group
-												gap={6}
-												wrap="nowrap"
-											>
-												<Box
-													w={9}
-													h={9}
-													bg={colors.get(group.id)}
-													style={{ borderRadius: "50%", flexShrink: 0 }}
-												/>
-												<Text
-													fz="xs"
-													truncate
-													flex={1}
-													miw={0}
-													fw={active ? 700 : undefined}
-												>
-													{group.label}
-												</Text>
-												<Text
-													fz="xs"
-													c="slate"
-													ml="auto"
-													style={{ flexShrink: 0 }}
-												>
-													{group.drawn}
-												</Text>
-											</Group>
-										</UnstyledButton>
-									);
-								})}
-							</Stack>
-						</ScrollArea.Autosize>
-					</Collapse>
-				</Paper>
+				<GraphLegend
+					legendRef={legendRef}
+					title={legendTitle}
+					groups={legend}
+					colors={colors}
+					active={activeGroup}
+					onActivate={setActiveGroup}
+					isLight={isLight}
+				/>
 			)}
+
+			<GraphMenu
+				at={menu}
+				nodeLabel={(node) =>
+					layout.hasNode(node) ? layout.getNodeAttribute(node, "label") : node
+				}
+				canLayout={layoutKey !== undefined}
+				onClose={() => setMenu(null)}
+				onZoomIn={() => sigmaRef.current?.getCamera().animatedZoom()}
+				onZoomOut={() => sigmaRef.current?.getCamera().animatedUnzoom()}
+				onFit={() => sigmaRef.current?.getCamera().animatedReset()}
+				onLayout={() => setGeneration((value) => value + 1)}
+				onSelect={handleSelect}
+			/>
 
 			{hover && (
 				<Paper
