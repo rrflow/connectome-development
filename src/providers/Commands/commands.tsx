@@ -1,8 +1,10 @@
+import { useRouter } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { dash } from "radash";
 import { useMemo } from "react";
 import { adapter, isDesktop } from "~/adapter";
 import type { DesktopAdapter } from "~/adapter/desktop";
+import { projectAreas } from "~/app/router/project-menu";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useConnectionList } from "~/hooks/connection/connection";
 import {
@@ -70,6 +72,8 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	const [path] = useAbsoluteLocation();
 	const project = projectOfPath(path);
 	const tables = useProjectTables(project ?? undefined);
+	const router = useRouter();
+	const areas = useMemo(() => projectAreas(Object.values(router.routesById)), [router]);
 
 	const original = useComputedPreferences();
 	const preferences = useMemo(() => {
@@ -117,7 +121,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 			},
 		);
 
-		if (project) categories.push(projectCommands(project, tables));
+		if (project) categories.push(projectCommands(project, tables, areas));
 
 		if (isDesktop) {
 			categories.push({
@@ -360,6 +364,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 		path,
 		project,
 		tables,
+		areas,
 		connections,
 		commandHistory,
 		isServing,

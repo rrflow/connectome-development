@@ -44,10 +44,10 @@ export type MigrationIssueKind = "incompatible feature";
 export type MigrationIssueTruncation = "none" | "start" | "end" | "both";
 export type GlobalPage = "/overview";
 /**
- * Where an intent takes the window: an inherited view of the active
- * connection, or the active project's Query view or Explorer.
+ * Where an intent or a `connectome://` link takes the window: a view of the open
+ * project, named by its path under the project, such as `workbench/query`.
  */
-export type IntentTarget = "project-query" | "project-tables";
+export type IntentTarget = string;
 
 export type AppMenuItemType =
 	| "Separator"

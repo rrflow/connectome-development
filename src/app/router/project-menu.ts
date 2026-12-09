@@ -67,3 +67,52 @@ export function projectAreas(routes: Iterable<AnyRoute>): ProjectArea[] {
 export function areaOf(areas: ProjectArea[], path: string): ProjectArea | undefined {
 	return areas.find((area) => path === area.id || path.startsWith(`${area.id}/`));
 }
+
+/** The tab a path under the project shows, with its area. The longest tab path wins. */
+export function viewAt(
+	areas: ProjectArea[],
+	path: string,
+): { area: ProjectArea; tab: ProjectTab } | undefined {
+	const clean = path.split(/[?#]/)[0].replace(/^\/+|\/+$/g, "");
+	let found: { area: ProjectArea; tab: ProjectTab } | undefined;
+	for (const area of areas) {
+		for (const tab of area.tabs) {
+			const matches = clean === tab.path || clean.startsWith(`${tab.path}/`);
+			if (matches && (!found || tab.path.length > found.tab.path.length)) {
+				found = { area, tab };
+			}
+		}
+	}
+	return found;
+}
+
+/** The window title: the open view, then the project, then the app's name. */
+export function windowTitle(parts: {
+	app: string;
+	pinned: boolean;
+	project?: string;
+	view?: string;
+}): string {
+	const head = [parts.view, parts.project, parts.app].filter(Boolean).join(" - ");
+	return parts.pinned ? `${head} (Pinned)` : head;
+}
+
+/** The two short deep-link hosts the desktop app has always answered. */
+const LINK_ALIASES: Record<string, string> = {
+	query: "workbench/query",
+	tables: "knowledge/tables",
+};
+
+/**
+ * The project view a `connectome://` link names: `connectome://query` and
+ * `connectome://tables` keep their meaning, and any other link names a view by
+ * its path, such as `connectome://knowledge/models`. A link that names no view
+ * of the route tree opens nothing.
+ */
+export function linkedView(areas: ProjectArea[], host: string, path = ""): string | undefined {
+	const named =
+		LINK_ALIASES[host] ?? [host, path.replace(/^\/+|\/+$/g, "")].filter(Boolean).join("/");
+	const view = viewAt(areas, named);
+	if (view) return named;
+	return areas.find((area) => area.id === named)?.tabs[0]?.path;
+}
