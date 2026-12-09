@@ -111,3 +111,17 @@ test("the schema diagram's node content loads as names, counts or fields", () =>
 	config.settings.appearance.defaultDiagramNodeContent = "fields";
 	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramNodeContent, "fields");
 });
+
+test("a project's own diagram choices keep only known options with known values", () => {
+	const config = {
+		configVersion: 3,
+		settings: settings(),
+		connections: [
+			{ id: "a", diagram: { layout: "down", nodeContent: "simple", strategy: "x" } },
+			{ id: "b", diagram: "aligned" },
+		],
+	};
+	const [a, b] = applyMigrations(config).connections;
+	assert.deepEqual(a.diagram, { layout: "down" });
+	assert.equal(b.diagram, undefined);
+});

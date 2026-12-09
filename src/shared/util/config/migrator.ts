@@ -19,6 +19,15 @@ const DROPPED_DIAGRAM_SETTINGS = [
 
 const DESIGNER_PANELS: unknown[] = ["general", "fields", "statement"];
 
+/** The values a project's own schema diagram choice may take; any other is forgotten. */
+const DIAGRAM_CHOICES: Record<string, unknown[]> = {
+	layout: ["spaced", "right", "left", "down"],
+	nodeContent: ["name", "summary", "fields"],
+	lineStyle: ["curved", "straight"],
+	linkMode: ["all", "relations"],
+	hoverFocus: ["none", "neighbours", "chain", "recursive"],
+};
+
 const DROPPED_CONNECTION_FIELDS = [
 	"diagramAlgorithm",
 	"diagramDirection",
@@ -123,6 +132,14 @@ export function applyMigrations(config: any): ConnectomeConfig {
 	}
 	applyToConnections(config, (con) => {
 		for (const key of DROPPED_CONNECTION_FIELDS) delete con[key];
+		if (!isObject(con.diagram)) {
+			delete con.diagram;
+			return;
+		}
+		const choices = con.diagram as Record<string, unknown>;
+		con.diagram = Object.fromEntries(
+			Object.entries(choices).filter(([key, value]) => DIAGRAM_CHOICES[key]?.includes(value)),
+		);
 	});
 
 	// 3.5.8 -> 3.6.0: Add default diagnostics history size

@@ -16,7 +16,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { TablesPane } from "~/components/TablesPane";
 import { tableEntry } from "~/components/TablesPane/entries";
-import { useSetting } from "~/hooks/app/config";
 import { tableIndexes } from "~/rrflow/client/query-indexes";
 import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
@@ -26,6 +25,7 @@ import { DESIGNER_HOVER_FOCUS, DESIGNER_LAYOUTS } from "~/shared/config/constant
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { useConfigStore } from "~/shell/stores/config";
+import { DiagramOptionsMenu, useDiagramOptions } from "./diagram-options";
 import { DiagramPanels } from "./diagram-panels";
 import { neighbourhood, nodeCard, nodeLabel, schemaGraph } from "./schema-graph";
 import { SchemaHover } from "./schema-hover";
@@ -106,11 +106,8 @@ export function SchemaDiagram({
 	});
 	const [selected, setSelected] = useState<string | null>(null);
 	const [scope, setScope] = useState<Scope>("all");
-	const [lineStyle] = useSetting("appearance", "defaultDiagramLineStyle");
-	const [linkMode] = useSetting("appearance", "defaultDiagramLinkMode");
-	const [hoverFocus, setHoverFocus] = useSetting("appearance", "defaultDiagramHoverFocus");
-	const [nodeContent, setNodeContent] = useSetting("appearance", "defaultDiagramNodeContent");
-	const [layout, setLayout] = useSetting("appearance", "defaultDiagramLayout");
+	const diagram = useDiagramOptions(connection);
+	const { layout, nodeContent, lineStyle, linkMode, hoverFocus } = diagram.options;
 	const project = useConfigStore((state) =>
 		state.connections.find((entry) => entry.id === connection),
 	);
@@ -234,7 +231,9 @@ export function SchemaDiagram({
 					<SegmentedControl
 						aria-label="Tables show"
 						value={nodeContent}
-						onChange={(value) => setNodeContent(value as typeof nodeContent)}
+						onChange={(value) =>
+							diagram.choose("nodeContent", value as typeof nodeContent)
+						}
 						data={[
 							{ value: "name", label: "Names" },
 							{ value: "summary", label: "Counts" },
@@ -247,7 +246,9 @@ export function SchemaDiagram({
 						data={DESIGNER_LAYOUTS}
 						value={layout}
 						allowDeselect={false}
-						onChange={(value) => value && setLayout(value as typeof layout)}
+						onChange={(value) =>
+							value && diagram.choose("layout", value as typeof layout)
+						}
 					/>
 					<Select
 						w={210}
@@ -255,7 +256,9 @@ export function SchemaDiagram({
 						data={HOVER_CHOICES}
 						value={hoverFocus}
 						allowDeselect={false}
-						onChange={(value) => value && setHoverFocus(value as typeof hoverFocus)}
+						onChange={(value) =>
+							value && diagram.choose("hoverFocus", value as typeof hoverFocus)
+						}
 					/>
 					<Select
 						searchable
@@ -273,6 +276,7 @@ export function SchemaDiagram({
 							{ value: "near", label: "Selected and linked" },
 						]}
 					/>
+					<DiagramOptionsMenu {...diagram} />
 					<Button
 						variant="light"
 						loading={schema.isFetching}
