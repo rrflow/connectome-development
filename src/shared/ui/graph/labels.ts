@@ -18,6 +18,14 @@ type LabelData = PartialButFor<NodeDisplayData, "x" | "y" | "size" | "label" | "
 /** The renderers read only display settings, so they serve every graph type. */
 type AnySettings = Settings<any, any, any>;
 
+/** Longest label drawn on the canvas; the hover card shows the full text. */
+export const MAX_CANVAS_LABEL = 40;
+
+/** A node's label cut to `longest` characters, ending in an ellipsis when cut. */
+export function canvasLabel(label: string, longest = MAX_CANVAS_LABEL): string {
+	return label.length > longest ? `${label.slice(0, longest - 1)}…` : label;
+}
+
 /** Clear space kept around each label, in pixels. */
 const LABEL_GAP = 2;
 /** Gap drawLabel leaves between a node's edge and its text. */

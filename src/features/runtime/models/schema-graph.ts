@@ -246,3 +246,24 @@ export function neighbourhood(graph: SchemaGraph, start: string, depth: number):
 	}
 	return seen;
 }
+
+function counted(count: number, one: string, many: string): string {
+	return `${count} ${count === 1 ? one : many}`;
+}
+
+/**
+ * The text a schema diagram draws on a table's node. `name` draws the name;
+ * `summary` adds how many properties the table declares and how many query
+ * indexes the engine holds over it. A kind no table declares has nothing to
+ * count, so it shows its name either way.
+ */
+export function nodeLabel(
+	name: string,
+	table: SchemaTable | undefined,
+	content: "name" | "summary",
+	indexes: number,
+): string {
+	if (content === "name" || !table) return name;
+	const properties = propertyRows(table).length;
+	return `${name} (${counted(properties, "property", "properties")}, ${counted(indexes, "index", "indexes")})`;
+}

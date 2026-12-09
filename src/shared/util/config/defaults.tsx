@@ -61,6 +61,7 @@ export function createBaseSettings(): ConnectomeSettings {
 			defaultDiagramLineStyle: "curved",
 			defaultDiagramLinkMode: "all",
 			defaultDiagramHoverFocus: "neighbours",
+			defaultDiagramNodeContent: "summary",
 			sidebarMode: "wide",
 			queryOrientation: "vertical",
 			disableAnimations: false,

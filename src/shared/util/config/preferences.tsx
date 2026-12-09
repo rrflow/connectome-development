@@ -4,6 +4,7 @@ import {
 	DESIGNER_HOVER_FOCUS,
 	DESIGNER_LINE_STYLES,
 	DESIGNER_LINKS,
+	DESIGNER_NODE_CONTENT,
 	EMPTY_RESULT_MODES,
 	ORIENTATIONS,
 	RESULT_MODES,
@@ -441,6 +442,20 @@ export function useComputedPreferences(): PreferenceSection[] {
 							reader: (config) => config.settings.appearance.defaultDiagramHoverFocus,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramHoverFocus = value;
+							},
+						}),
+					},
+					{
+						id: "default-relational-node-content",
+						name: "Tables show",
+						description:
+							"Each table's name, or its name with how many properties and query indexes it has",
+						controller: new SelectionController({
+							options: DESIGNER_NODE_CONTENT,
+							reader: (config) =>
+								config.settings.appearance.defaultDiagramNodeContent,
+							writer: (config, value) => {
+								config.settings.appearance.defaultDiagramNodeContent = value;
 							},
 						}),
 					},

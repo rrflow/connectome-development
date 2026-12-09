@@ -627,10 +627,10 @@
 		{
 			"area": "explorer-records",
 			"name": "Show table definition",
-			"status": "partial",
+			"status": "native",
 			"what": "Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.",
-			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor (src/features/explorer/components/TableDefinition.tsx).",
-			"gap": "The table's query indexes are not listed (rrd_storage query_indexes). There is no DEFINE text: the registry entry is the definition.",
+			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/explorer/components/TableDefinition.tsx, src/components/QueryIndexList, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).",
+			"gap": "None for the user need. There is no DEFINE text: the registry entry is the definition, and the rrflowQL TABLE statement that restates it is shown in the Schema view.",
 			"dependsOn": "none",
 			"inheritedPaths": [
 				"src/components/TablesPane/index.tsx",
@@ -1577,10 +1577,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram node appearance modes (Fields / Summary / Simple)",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.",
-			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) draws each table as a node coloured by model, with a hover card naming it; clicking a table shows its full definition (properties, types, required, constraints) beside the diagram. Nodes do not show their fields.",
-			"gap": "UI: node modes that draw properties with value_type and required (Fields), counts of properties, query indexes and constraints (Summary), or icon and name (Simple); a strict or schemaless border; a relation's from and to on its node. Engine: none.",
+			"native": "The schema diagram's toolbar and Settings (Tables show: Names or Counts, defaultDiagramNodeContent) draw each node as its name or as its name with how many properties it declares and how many query indexes the engine holds over it (nodeLabel in src/features/runtime/models/schema-graph.ts). Hovering a node lists its model and mode, a relation's from and to, and its properties with value type and required, up to eight (src/features/runtime/models/schema-hover.tsx). Live proof: rrd-proof/schema-indexes (2026-12-09).",
+			"gap": "UI: properties are listed in the hover card, not drawn inside the node, because the shared canvas draws one-line labels; no strict or schemaless border on the node (the hover card names the mode); constraints are not counted. Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/nodes/BaseTableNode.tsx",
@@ -4192,8 +4192,8 @@
 			"name": "Diagram options and defaults",
 			"status": "partial",
 			"what": "Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.",
-			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) and its hover focus (defaultDiagramHoverFocus, also switched on the diagram's toolbar) from the settings, and lays out by force on the shared graph canvas.",
-			"gap": "UI: layout algorithm, direction and strategy (the inherited layered layout) and node modes. Engine: none for display.",
+			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) its hover focus (defaultDiagramHoverFocus) and what a node shows (defaultDiagramNodeContent: name, or name with property and index counts), the last two also switched on the diagram's toolbar, from the settings, and lays out by force on the shared graph canvas.",
+			"gap": "UI: layout algorithm, direction and strategy (the inherited layered layout). Node content covers names and counts; fields drawn inside a node are not (see Diagram node appearance modes). Engine: none for display.",
 			"dependsOn": "Designer view audit; native Models/Tables views.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (DESIGNER_*)",
