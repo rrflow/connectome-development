@@ -185,6 +185,96 @@
 				"request_id": "example-request-6"
 			},
 			"payload": {
+				"budget": {
+					"max_batch_rows": 256,
+					"max_elapsed_ms": 30000,
+					"max_memory_bytes": 67108864,
+					"max_output_bytes": 524288,
+					"max_rows": 10000,
+					"max_spill_bytes": 268435456,
+					"max_storage_keys": 100000
+				},
+				"definition_query": "FROM record:document AT VALID 1700000000000 KNOWN HEAD PROJECT group",
+				"full_text": {
+					"analyzer": "unicode_lowercase",
+					"ascii_folding": false,
+					"b_micros": 750000,
+					"identifiers": "pieces",
+					"k1_micros": 1200000,
+					"max_token_chars": 40,
+					"min_token_chars": 1,
+					"stemmer": "none",
+					"stop_words": [],
+					"tokenizer": "unicode_alphanumeric"
+				},
+				"index_id": "document-group-search",
+				"kind": "bm25",
+				"scope": "instance:instance-a",
+				"unique": false
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": true,
+		"operation": "query-index-ensure",
+		"path": "/v1/query/indexes/ensure",
+		"topic": "search-index"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"operation_id": "example-operation-7",
+				"request_id": "example-request-7"
+			},
+			"payload": {
+				"budget": {
+					"max_batch_rows": 256,
+					"max_elapsed_ms": 30000,
+					"max_memory_bytes": 67108864,
+					"max_output_bytes": 524288,
+					"max_rows": 10000,
+					"max_spill_bytes": 268435456,
+					"max_storage_keys": 100000
+				},
+				"query": "FROM record:document AT VALID 1700000000000 KNOWN HEAD WHERE group MATCH \"example\" PROJECT * LIMIT 10",
+				"scope": "instance:instance-a"
+			},
+			"protocol": "rrd",
+			"protocol_version": 1,
+			"resource": {
+				"segments": [
+					{
+						"id": "instance-a",
+						"kind": "instance"
+					}
+				]
+			}
+		},
+		"method": "post",
+		"mutation": false,
+		"operation": "query-execute",
+		"path": "/v1/query",
+		"topic": "search"
+	},
+	{
+		"authentication": "session_bearer",
+		"envelope": {
+			"context": {
+				"idempotency_key": "example-key-8",
+				"operation_id": "example-operation-8",
+				"request_id": "example-request-8"
+			},
+			"payload": {
 				"scope": "data",
 				"timeout_ms": 300000
 			},
@@ -209,9 +299,9 @@
 		"authentication": "session_bearer",
 		"envelope": {
 			"context": {
-				"idempotency_key": "example-key-7",
-				"operation_id": "example-operation-7",
-				"request_id": "example-request-7"
+				"idempotency_key": "example-key-9",
+				"operation_id": "example-operation-9",
+				"request_id": "example-request-9"
 			},
 			"payload": {
 				"max_storage_keys": 1000000,
@@ -258,9 +348,9 @@
 		"envelope": {
 			"context": {
 				"deadline_unix_ms": 1700000300000,
-				"idempotency_key": "example-key-8",
-				"operation_id": "example-operation-8",
-				"request_id": "example-request-8"
+				"idempotency_key": "example-key-10",
+				"operation_id": "example-operation-10",
+				"request_id": "example-request-10"
 			},
 			"payload": {
 				"mutations": [

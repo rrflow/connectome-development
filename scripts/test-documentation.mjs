@@ -40,13 +40,13 @@ function jsonIn(text, from = 0) {
 	throw new Error("no JSON object found");
 }
 
-test("the native fixture holds the eight requests the guide has articles for", () => {
+test("the native fixture holds the ten requests the guide has articles for", () => {
 	assert.deepEqual(
 		calls.map((entry) => entry.topic),
 		GUIDE_ARTICLES.map((article) => article.topic),
 	);
 	const entries = guideEntries(calls);
-	assert.equal(entries.length, 8);
+	assert.equal(entries.length, 10);
 	for (const { article, call: shown } of entries) {
 		assert.equal(shown.topic, article.topic);
 		assert.ok(article.body("document").length > 40, article.topic);
@@ -57,7 +57,7 @@ test("a table gets only the articles its requests exist for", () => {
 	const readOnly = calls.filter((entry) => !entry.topic.startsWith("write"));
 	assert.deepEqual(
 		guideEntries(readOnly).map(({ article }) => article.topic),
-		["session", "schema", "rows", "fields", "filter"],
+		["session", "schema", "rows", "fields", "filter", "search-index", "search"],
 	);
 	assert.deepEqual(guideEntries([]), []);
 });

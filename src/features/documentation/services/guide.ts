@@ -46,6 +46,18 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
 			"A value never goes into the query text. Write a $name in the query and send its value in parameters, typed as the contract types it; the engine refuses a query whose parameter is missing.",
 	},
 	{
+		topic: "search-index",
+		title: "Index a property for full-text search",
+		body: (table) =>
+			`A BM25 index keeps word postings for one text property of ${table}, updated in the same commit as every write. Ensuring it again with the same definition changes nothing. full_text sets the analysis: lowercase Unicode words of 1 to 40 characters here, with optional ASCII folding, stop words and an English stemmer, and the BM25 constants k1 and b in millionths.`,
+	},
+	{
+		topic: "search",
+		title: "Search by words",
+		body: () =>
+			"MATCH ranks the rows whose text holds any of the words, best first, so ORDER BY is refused with it; MATCH ALL keeps only rows holding every word. Each row comes back with _score, the _matched_terms and a _highlight that marks them. A query holds one MATCH, joined to the rest of WHERE by AND.",
+	},
+	{
 		topic: "write-begin",
 		title: "Write a record: begin",
 		body: () =>

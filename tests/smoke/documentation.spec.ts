@@ -59,6 +59,9 @@ test("the Documentation view guides a reader through one of the project's own ta
 		"FROM record:document AT VALID 1700000000000 KNOWN HEAD PROJECT * LIMIT 10",
 	);
 	await expect(article(page, "filter")).toContainText("WHERE group = $value");
+	await expect(article(page, "search-index")).toContainText("/v1/query/indexes/ensure");
+	await expect(article(page, "search-index")).toContainText('"kind": "bm25"');
+	await expect(article(page, "search")).toContainText('WHERE group MATCH \\"example\\"');
 	await expect(article(page, "write-commit")).toContainText(
 		"/v1/transactions/$TRANSACTION/commit",
 	);

@@ -45,6 +45,8 @@ fn a_record_table_gets_every_request_in_reading_order() {
             "rows",
             "fields",
             "filter",
+            "search-index",
+            "search",
             "write-begin",
             "write-preview",
             "write-commit"

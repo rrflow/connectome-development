@@ -12,9 +12,9 @@
 
 use super::*;
 use rrd_contract::{
-    endpoint_catalogue, BeginTransaction, CommitTransaction, PreviewTransaction, ReadDataSchema,
-    RequestContext, RequestEnvelope, ResourceId, ResourceKind, ResourcePath, TransactionMutation,
-    PROTOCOL, PROTOCOL_VERSION,
+    endpoint_catalogue, BeginTransaction, CommitTransaction, EnsureQueryIndex, PreviewTransaction,
+    QueryFullTextConfiguration, QueryIndexKind, ReadDataSchema, RequestContext, RequestEnvelope,
+    ResourceId, ResourceKind, ResourcePath, TransactionMutation, PROTOCOL, PROTOCOL_VERSION,
 };
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -25,6 +25,9 @@ pub const PREVIEWED_DIGEST: &str = "<operation_sha256 from the preview>";
 const EXAMPLE_ROWS: u32 = 10;
 /// The id of the record an example writes.
 const EXAMPLE_RECORD: &str = "example-1";
+/// The words an example search asks for. The example record holds them, so
+/// a reader who follows the write sees it ranked.
+const EXAMPLE_WORDS: &str = "example";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -272,6 +275,16 @@ pub(super) fn documented_calls(
                     BTreeMap::from([("value".to_owned(), value)]),
                 )?,
             )?;
+            if let Some(index) = search_index(table, property, &from, scope, budget)? {
+                calls.add("search-index", "query-index-ensure", index)?;
+            }
+            calls.add(
+                "search",
+                "query-execute",
+                read(format!(
+                    "{from} WHERE {property} MATCH \"{EXAMPLE_WORDS}\" PROJECT * LIMIT {EXAMPLE_ROWS}"
+                ))?,
+            )?;
         }
     }
 
@@ -303,6 +316,36 @@ pub(super) fn documented_calls(
         )?;
     }
     Ok(calls.calls)
+}
+
+/// A full-text index over one text property of a record table, with the
+/// engine's default analysis: lowercase Unicode words of 1 to 40 characters,
+/// no stemmer, BM25 k1 1.2 and b 0.75. `None` when the table holds no
+/// records or its name cannot form an index id.
+fn search_index(
+    table: &DocumentedTable,
+    property: &str,
+    from: &str,
+    scope: &str,
+    budget: &QueryBudget,
+) -> Result<Option<EnsureQueryIndex>, RrdError> {
+    if table.source != Some("record") {
+        return Ok(None);
+    }
+    let Ok(index_id) = CanonicalId::new(format!("{}-{property}-search", table.name)) else {
+        return Ok(None);
+    };
+    let index = EnsureQueryIndex {
+        scope: scope.to_owned(),
+        index_id,
+        definition_query: format!("{from} PROJECT {property}"),
+        unique: false,
+        kind: QueryIndexKind::Bm25,
+        full_text: Some(QueryFullTextConfiguration::default()),
+        budget: budget.clone(),
+    };
+    index.validate().map_err(|error| error.to_string())?;
+    Ok(Some(index))
 }
 
 /// A record the table's schema accepts: every required property given an
