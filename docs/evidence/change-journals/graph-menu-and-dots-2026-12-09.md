@@ -5,7 +5,7 @@
 
 ## Change brief
 
-**Baseline:** `main` at `da5ba003` (pull request 141 merged); `main` is merged in again after pull request 142 lands, before the ledger update.
+**Baseline:** `main` at `da5ba003` (pull request 141 merged); `main` at `a90290ad` (pull request 142 merged) is merged in before the counts.
 
 **Why:** the owner, 2026-12-07, asked for the inherited client's code to be authored as RRFlow and taken out of Connectome. The row "Diagram navigation: zoom, fit, reset, tiny mode" was partial: the canvas had no context menu, no re-layout action and no compact rendering at low zoom. The inherited canvas also drew a dotted background.
 
@@ -44,7 +44,14 @@
 - `scripts/test-graph-camera.mjs` (new, in `npm run check`): four tests covering the starting spacing, zoom and pan, hiding when far out, and listener cleanup.
 - `tests/smoke/connectome.spec.ts`: right-clicks the record graph, expects Fit to view and Lay out again, lays it out again and expects the menu closed and the graph still drawn.
 
-*Ledger:* "Diagram navigation: zoom, fit, reset, tiny mode" moves from partial to native.
+*Ledger:* "Diagram navigation: zoom, fit, reset, tiny mode" moves from partial to native. Counted after merging pull request 142, of 348:
+
+| Status | Rows | Before |
+| --- | --- | --- |
+| Native | 168 | 167 |
+| Partial | 53 | 54 |
+
+157 are not yet native.
 
 *Local verification (Linux):* `npm run check` and `vite build` passed.
 
