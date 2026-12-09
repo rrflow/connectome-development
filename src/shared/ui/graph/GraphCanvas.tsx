@@ -15,7 +15,7 @@ import {
 	iconMinimize,
 	iconRefresh,
 } from "~/shared/assets/icons";
-import { bringIntoView } from "./camera";
+import { bringIntoView, followDots } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import { GraphLegend } from "./GraphLegend";
 import { GraphMenu, type MenuPoint } from "./GraphMenu";
@@ -199,6 +199,7 @@ export function GraphCanvas({
 
 	const edgeColor = isLight ? theme.colors.obsidian[2] : theme.colors.obsidian[6];
 	const labelColor = isLight ? theme.colors.obsidian[9] : theme.colors.obsidian[0];
+	const dotColor = isLight ? theme.colors.obsidian[2] : theme.colors.obsidian[7];
 
 	/** The whole graph as drawn by the layout, every node and edge, in the legend's colors. */
 	const takeSnapshot = useStable((): Snapshot => {
@@ -397,10 +398,12 @@ export function GraphCanvas({
 		});
 
 		sigmaRef.current = instance;
+		const stopDots = followDots(instance, ref.current);
 		// A neighbourhood subgraph is already framed by the initial camera.
 		const { selected: selection, dimUnselected: dimming, lit } = focusRef.current;
 		if (selection && dimming) bringIntoView(instance, lit ?? [selection]);
 		return () => {
+			stopDots();
 			instance.kill();
 			sigmaRef.current = null;
 		};
@@ -435,6 +438,7 @@ export function GraphCanvas({
 			<Box
 				ref={ref}
 				h="100%"
+				style={{ backgroundImage: `radial-gradient(${dotColor} 1px, transparent 1.5px)` }}
 			/>
 
 			<Paper

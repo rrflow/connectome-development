@@ -32,3 +32,30 @@ export function bringIntoView(
 		.getCamera()
 		.animate({ x: (minX + maxX) / 2, y: (minY + maxY) / 2, ratio }, { duration: 400 });
 }
+
+/** Gap between background dots at the camera's starting zoom, in pixels. */
+const DOT_SPACING = 24;
+/** Closer than this the dots read as a texture, so they are not drawn. */
+const MIN_DOT_SPACING = 8;
+
+/**
+ * Moves and scales the element's dotted background with the camera, so the
+ * dots pan and zoom with the drawing. Returns the function that stops it.
+ */
+export function followDots(instance: Sigma<NodeAttributes, EdgeAttributes>, element: HTMLElement) {
+	const camera = instance.getCamera();
+	const place = () => {
+		const spacing = DOT_SPACING / camera.getState().ratio;
+		const anchor = instance.framedGraphToViewport({ x: 0, y: 0 });
+		element.style.backgroundSize =
+			spacing < MIN_DOT_SPACING ? "0 0" : `${spacing}px ${spacing}px`;
+		element.style.backgroundPosition = `${anchor.x % spacing}px ${anchor.y % spacing}px`;
+	};
+	place();
+	camera.on("updated", place);
+	instance.on("resize", place);
+	return () => {
+		camera.removeListener("updated", place);
+		instance.removeListener("resize", place);
+	};
+}
