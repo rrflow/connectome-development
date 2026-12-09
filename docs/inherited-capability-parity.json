@@ -2736,10 +2736,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: topic list with scroll-spy and jump",
-			"status": "partial",
+			"status": "native",
 			"what": "Left 'Topics' pane (300 px): every topic as a clickable entry that scrolls the article into view; the entry for the article currently on screen is highlighted as you scroll (article whose top is within 100 px); sections ('Authentication', 'Schema', 'Tables', 'Concepts', 'Learn more') have a header that collapses/expands their entries; group topics auto-expand while one of their children is active; fade strip at the top of each scroll area; 50vh bottom padding so the last article can reach the top.",
-			"native": "src/features/documentation/components/OperationReference.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips; styles .apiTopics/.apiTopic in src/features/runtime/style.module.scss.",
-			"gap": "UI only: native family groups cannot be collapsed (inherited sections can), and there is no top fade strip. Both are small; collapse matters once the list holds 84 operations. No engine gap.",
+			"native": "src/features/documentation/components/OperationReference.tsx: sticky nav 'API topics' grouped by catalogue family (familyGroups), jump() with smooth scroll and a 'jumped' latch so a topic near the end stays selected, requestAnimationFrame scroll-spy over [data-operation], active topic kept inside the list's own viewport, aria-current and title tooltips. src/features/documentation/components/TopicList.tsx: each family header is a button with a chevron and aria-expanded that folds its topics (Collapse); a family holding the active topic is held open, as the inherited list auto-expands; the list sets data-scrolled once scrolled and .apiTopics[data-scrolled] masks a 24 px fade at its top (src/features/documentation/components/style.module.scss).",
+			"gap": "None. No engine gap.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/features/documentation/TopicsPane/index.tsx",
@@ -2749,7 +2749,7 @@
 				"src/features/documentation/components/ScrollFader/index.tsx",
 				"src/features/documentation/content/types.tsx"
 			],
-			"skeptic": "Not enhanced: two inherited behaviours are absent. The inherited topic list (src/features/documentation/TopicsPane/topics.tsx:93-122) gives every section a chevron that collapses and expands it, and auto-expands group topics (line 64). The native list (src/features/documentation/components/OperationReference.tsx:213-243) renders each family as a fixed Label plus a flat Stack with no collapse, although it lists about 83 operations, so the reader cannot fold families away. The fade strip (ScrollFader) is also not carried. Jump, scroll-spy, the jumped latch and aria-current are present as claimed."
+			"skeptic": ""
 		},
 		{
 			"area": "migration-docs",
@@ -2939,10 +2939,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: Tables section — table picker",
-			"status": "partial",
+			"status": "native",
 			"what": "Section header with a blue 'Preview a table' alert containing a clearable dropdown of the connection's table names (placeholder example_table). The chosen table is remembered in the interface store and drives every table article; with no choice a built-in example_table with one field is used; with zero tables a warning 'The current schema has no tables defined' is shown instead of the dropdown.",
-			"native": "TableGuide.tsx has a searchable table picker fed by RrdSessionClient.schema(), offering the tables the engine reads by rows; the choice is kept while the view is open, and a table that is gone falls back to the first.",
-			"gap": "The choice is not remembered between visits.",
+			"native": "TableGuide.tsx has a searchable table picker fed by RrdSessionClient.schema(), offering the tables the engine reads by rows. The choice is kept on the saved connection (Connection.docsTable in src/shared/types.tsx, written with updateConnection), so a later visit opens on it; a table that is gone falls back to the first. tests/smoke/documentation.spec.ts leaves the view and comes back to check it.",
+			"gap": "None. No engine gap.",
 			"dependsOn": "Docs: Tables section — per-table CRUD examples",
 			"inheritedPaths": [
 				"src/features/documentation/content/topics/tables/selector.tsx",
