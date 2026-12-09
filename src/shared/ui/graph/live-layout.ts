@@ -1,6 +1,7 @@
 import Graph from "graphology";
 import { circular } from "graphology-layout";
 import forceAtlas2 from "graphology-layout-forceatlas2";
+import { type LayerDirection, layerGraph } from "./layered.ts";
 
 export interface NodeAttributes {
 	label: string;
@@ -16,6 +17,9 @@ export interface EdgeAttributes {
 }
 
 export type LayoutGraph = Graph<NodeAttributes, EdgeAttributes>;
+
+/** How a drawing is arranged: ForceAtlas2 ("spaced") or layers along its links. */
+export type Arrangement = "spaced" | LayerDirection;
 
 interface LiveNode {
 	id: string;
@@ -155,15 +159,16 @@ const BARNES_HUT_THRESHOLD = 500;
 const LAYOUT_SETTINGS = { linLogMode: true, strongGravityMode: true, gravity: 1 } as const;
 
 /**
- * A fresh ForceAtlas2 layout of nodes and edges: node size follows degree,
- * and an edge to a node that is not drawn is left out. The canvas and the
- * saved picture both draw from this.
+ * A fresh layout of nodes and edges, ForceAtlas2 or layered: node size
+ * follows degree, and an edge to a node that is not drawn is left out. The
+ * canvas and the saved picture both draw from this.
  */
 export function layoutGraph(
 	nodes: readonly LiveNode[],
 	edges: readonly LiveEdge[],
 	directed: boolean,
 	labelOf: (label: string) => string,
+	arrangement: Arrangement = "spaced",
 ): LayoutGraph {
 	const model = new Graph<NodeAttributes, EdgeAttributes>({
 		multi: true,
@@ -184,7 +189,9 @@ export function layoutGraph(
 	model.forEachNode((node) => {
 		model.setNodeAttribute(node, "size", nodeSize(model.degree(node)));
 	});
-	if (model.order > 0) {
+	if (model.order > 0 && arrangement !== "spaced") {
+		layerGraph(model, arrangement);
+	} else if (model.order > 0) {
 		circular.assign(model);
 		forceAtlas2.assign(model, {
 			iterations: LAYOUT_ITERATIONS,

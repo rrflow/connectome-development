@@ -1605,8 +1605,8 @@
 			"name": "Diagram layout options (algorithm, direction, strategy, line style)",
 			"status": "partial",
 			"what": "Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.",
-			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Layout is ForceAtlas2 only (src/shared/ui/graph/live-layout.ts); the inherited algorithm, direction and strategy settings were removed because nothing drew them.",
-			"gap": "UI: a layered (left-to-right) layout for the schema diagram with direction, drawn by code Connectome authors; then the setting returns. No per-project override yet. Engine: none.",
+			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Algorithm and direction are native: the diagram's Layout control and Settings > Schema diagram > Layout pick layered left to right (the default), right to left or top to bottom, or spaced by links (ForceAtlas2). The layered drawing is Connectome's own code (src/shared/ui/graph/layered.ts): back links are reversed to break cycles, layers by longest path, order within a layer by barycenter sweeps, and unlinked tables stand in columns after the last layer. Tested in scripts/test-graph-layers.mjs.",
+			"gap": "UI: one placement strategy only (barycenter ordering) where the inherited view offered three ELK strategies; no orthogonal (Metro) link routing; the choice is app-wide, not kept per project; nodes cannot be dragged. Engine: none.",
 			"dependsOn": "Native schema diagram; authored constants module; per-project preference storage",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",

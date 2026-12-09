@@ -13,6 +13,7 @@ import {
 } from "~/shared/assets/icons";
 import type {
 	DiagramHoverFocus,
+	DiagramLayout,
 	DiagramLineStyle,
 	DiagramLinks,
 	DiagramNodeContent,
@@ -161,6 +162,13 @@ export const DESIGNER_LINE_STYLES: Selectable<DiagramLineStyle>[] = [
 export const DESIGNER_NODE_CONTENT: Selectable<DiagramNodeContent>[] = [
 	{ label: "Name", value: "name" },
 	{ label: "Name and counts", value: "summary" },
+];
+
+export const DESIGNER_LAYOUTS: Selectable<DiagramLayout>[] = [
+	{ label: "Layered, left to right", value: "right" },
+	{ label: "Layered, right to left", value: "left" },
+	{ label: "Layered, top to bottom", value: "down" },
+	{ label: "Spaced by links", value: "spaced" },
 ];
 
 export const DESIGNER_HOVER_FOCUS: Selectable<DiagramHoverFocus>[] = [

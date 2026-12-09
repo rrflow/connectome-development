@@ -22,7 +22,7 @@ import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { iconModel } from "~/shared/assets/icons";
-import { DESIGNER_HOVER_FOCUS } from "~/shared/config/constants";
+import { DESIGNER_HOVER_FOCUS, DESIGNER_LAYOUTS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { useConfigStore } from "~/shell/stores/config";
@@ -110,6 +110,7 @@ export function SchemaDiagram({
 	const [linkMode] = useSetting("appearance", "defaultDiagramLinkMode");
 	const [hoverFocus, setHoverFocus] = useSetting("appearance", "defaultDiagramHoverFocus");
 	const [nodeContent, setNodeContent] = useSetting("appearance", "defaultDiagramNodeContent");
+	const [layout, setLayout] = useSetting("appearance", "defaultDiagramLayout");
 	const project = useConfigStore((state) =>
 		state.connections.find((entry) => entry.id === connection),
 	);
@@ -240,6 +241,14 @@ export function SchemaDiagram({
 						]}
 					/>
 					<Select
+						w={200}
+						aria-label="Layout"
+						data={DESIGNER_LAYOUTS}
+						value={layout}
+						allowDeselect={false}
+						onChange={(value) => value && setLayout(value as typeof layout)}
+					/>
+					<Select
 						w={210}
 						aria-label="Hovering a table lights"
 						data={HOVER_CHOICES}
@@ -330,7 +339,8 @@ export function SchemaDiagram({
 							legendTitle="Color: Model"
 							selected={selected}
 							dimUnselected={scope === "all"}
-							layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${scope}:${scope === "near" ? selected : ""}`}
+							arrangement={layout}
+							layoutKey={`schema:${schema.data.known_at_cursor}:${linkMode}:${layout}:${scope}:${scope === "near" ? selected : ""}`}
 							onSelect={setSelected}
 							hint="Arrows run from where a relation starts to where it ends · click a table to read it"
 							renderHover={(id) => (

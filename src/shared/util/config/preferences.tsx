@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { isDesktop } from "~/adapter";
 import {
 	DESIGNER_HOVER_FOCUS,
+	DESIGNER_LAYOUTS,
 	DESIGNER_LINE_STYLES,
 	DESIGNER_LINKS,
 	DESIGNER_NODE_CONTENT,
@@ -442,6 +443,19 @@ export function useComputedPreferences(): PreferenceSection[] {
 							reader: (config) => config.settings.appearance.defaultDiagramHoverFocus,
 							writer: (config, value) => {
 								config.settings.appearance.defaultDiagramHoverFocus = value;
+							},
+						}),
+					},
+					{
+						id: "default-relational-layout",
+						name: "Layout",
+						description:
+							"Layered along the links in a direction, or spaced so linked tables sit near each other",
+						controller: new SelectionController({
+							options: DESIGNER_LAYOUTS,
+							reader: (config) => config.settings.appearance.defaultDiagramLayout,
+							writer: (config, value) => {
+								config.settings.appearance.defaultDiagramLayout = value;
 							},
 						}),
 					},

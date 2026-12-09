@@ -7,21 +7,15 @@ import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
 import { getIsLight, useIsLight } from "~/hooks/ui/theme";
-import {
-	iconFullscreen,
-	iconMagnifyMinus,
-	iconMagnifyPlus,
-	iconMaximize,
-	iconMinimize,
-	iconRefresh,
-} from "~/shared/assets/icons";
+import { iconMaximize, iconMinimize } from "~/shared/assets/icons";
 import { bringIntoView, followDots } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import { GraphLegend } from "./GraphLegend";
-import { GraphMenu, type MenuPoint } from "./GraphMenu";
+import { GraphMenu, type MenuPoint, type ViewActions, ViewButtons } from "./GraphMenu";
 import type { ColorGroup } from "./groups";
 import { canvasLabel, coverage, createLabelLayer, MAX_CANVAS_LABEL } from "./labels";
 import {
+	type Arrangement,
 	type EdgeAttributes,
 	type LayoutGraph,
 	layoutGraph,
@@ -94,6 +88,8 @@ export interface GraphCanvasProps extends BoxProps {
 	snapshotName?: string;
 	/** Longest label drawn on the canvas, in characters; 40 when left out. */
 	labelLength?: number;
+	/** ForceAtlas2 ("spaced", the default) or layers along the links, laid out afresh on every change. */
+	arrangement?: Arrangement;
 }
 
 /**
@@ -116,6 +112,7 @@ export function GraphCanvas({
 	hoverFocus = "neighbours",
 	snapshotName = "Graph",
 	labelLength = MAX_CANVAS_LABEL,
+	arrangement = "spaced",
 	dimUnselected,
 	onSelect,
 	renderHover,
@@ -137,6 +134,14 @@ export function GraphCanvas({
 	const [menu, setMenu] = useState<MenuPoint | null>(null);
 	// Raised by "Lay out again": the next layout starts afresh instead of updating in place.
 	const [generation, setGeneration] = useState(0);
+	const view: ViewActions = {
+		onZoomIn: () => sigmaRef.current?.getCamera().animatedZoom(),
+		onZoomOut: () => sigmaRef.current?.getCamera().animatedUnzoom(),
+		onFit: () => sigmaRef.current?.getCamera().animatedReset(),
+		// Only a spaced drawing updated in place comes out differently laid out again.
+		canLayout: layoutKey !== undefined && arrangement === "spaced",
+		onLayout: () => setGeneration((value) => value + 1),
+	};
 
 	const colors = useMemo(
 		() =>
@@ -176,15 +181,16 @@ export function GraphCanvas({
 			previous?.key === layoutKey &&
 			previous.directed === directed &&
 			previous.generation === generation &&
+			arrangement === "spaced" &&
 			reconcileGraph(previous.model, nodes, edges, label)
 		) {
 			return previous.model;
 		}
-		const model = layoutGraph(nodes, edges, directed, label);
+		const model = layoutGraph(nodes, edges, directed, label, arrangement);
 		drawing.current =
 			layoutKey === undefined ? null : { key: layoutKey, directed, generation, model };
 		return model;
-	}, [nodes, edges, directed, layoutKey, labelLength, generation]);
+	}, [nodes, edges, directed, layoutKey, labelLength, generation, arrangement]);
 
 	const legend = useMemo(() => {
 		const drawn = new Map<string, number>();
@@ -466,36 +472,7 @@ export function GraphCanvas({
 				top={8}
 				right={8}
 			>
-				<ActionButton
-					label="Zoom in"
-					variant="subtle"
-					onClick={() => sigmaRef.current?.getCamera().animatedZoom()}
-				>
-					<Icon path={iconMagnifyPlus} />
-				</ActionButton>
-				<ActionButton
-					label="Zoom out"
-					variant="subtle"
-					onClick={() => sigmaRef.current?.getCamera().animatedUnzoom()}
-				>
-					<Icon path={iconMagnifyMinus} />
-				</ActionButton>
-				<ActionButton
-					label="Fit to view"
-					variant="subtle"
-					onClick={() => sigmaRef.current?.getCamera().animatedReset()}
-				>
-					<Icon path={iconFullscreen} />
-				</ActionButton>
-				{layoutKey !== undefined && (
-					<ActionButton
-						label="Lay out again"
-						variant="subtle"
-						onClick={() => setGeneration((value) => value + 1)}
-					>
-						<Icon path={iconRefresh} />
-					</ActionButton>
-				)}
+				<ViewButtons {...view} />
 				<SnapshotMenu
 					name={snapshotName}
 					take={takeSnapshot}
@@ -526,12 +503,8 @@ export function GraphCanvas({
 				nodeLabel={(node) =>
 					layout.hasNode(node) ? layout.getNodeAttribute(node, "label") : node
 				}
-				canLayout={layoutKey !== undefined}
+				{...view}
 				onClose={() => setMenu(null)}
-				onZoomIn={() => sigmaRef.current?.getCamera().animatedZoom()}
-				onZoomOut={() => sigmaRef.current?.getCamera().animatedUnzoom()}
-				onFit={() => sigmaRef.current?.getCamera().animatedReset()}
-				onLayout={() => setGeneration((value) => value + 1)}
 				onSelect={handleSelect}
 			/>
 
