@@ -21,13 +21,10 @@ import {
 	type RrdOperationFamily,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
+import { EXAMPLE_LANGUAGES, exampleLanguage } from "~/shared/config/example-languages";
 import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
-import {
-	EXAMPLE_LANGUAGES,
-	exampleLanguage,
-	operationExamples,
-} from "../services/operation-examples";
+import { operationExamples } from "../services/operation-examples";
 import classes from "./style.module.scss";
 import { type FamilyGroup, TopicList } from "./TopicList";
 

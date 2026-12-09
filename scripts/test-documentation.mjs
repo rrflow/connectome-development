@@ -13,8 +13,8 @@ import {
 	GUIDE_ARTICLES,
 	guideEntries,
 } from "../src/features/documentation/services/guide.ts";
-import { EXAMPLE_LANGUAGES } from "../src/features/documentation/services/operation-examples.ts";
 import { requestExamples } from "../src/features/documentation/services/request-examples.ts";
+import { EXAMPLE_LANGUAGES } from "../src/shared/config/example-languages.ts";
 
 const calls = JSON.parse(
 	readFileSync(new URL("../src/rrflow/fixtures/documented-calls.json", import.meta.url), "utf8"),

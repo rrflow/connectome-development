@@ -7,10 +7,10 @@
  * sends the whole request body; each SDK example passes the payload, because
  * the SDK writes the envelope around it.
  */
+import type { ExampleLanguage } from "~/shared/config/example-languages";
 import type { RrdDocumentedCall } from "./documented-calls.ts";
 import {
 	dotnetOperation,
-	type ExampleLanguage,
 	type ExampleTarget,
 	goOperation,
 	javaOperation,

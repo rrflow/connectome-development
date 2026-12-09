@@ -16,6 +16,18 @@ export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
 export type DiagramLayout = "spaced" | "right" | "left" | "down";
 /** What a schema diagram node shows: its name, or its name and counts. */
 export type DiagramNodeContent = "name" | "summary" | "fields";
+
+/** How a schema diagram is drawn; Settings hold the app's defaults. */
+export interface DiagramOptions {
+	layout: DiagramLayout;
+	nodeContent: DiagramNodeContent;
+	lineStyle: DiagramLineStyle;
+	linkMode: DiagramLinks;
+	hoverFocus: DiagramHoverFocus;
+}
+
+/** A project's own diagram choices; one it has not made follows the default. */
+export type DiagramChoices = Partial<DiagramOptions>;
 /** A section of the table designer; the open ones are remembered app-wide. */
 export type DesignerPanel = "general" | "fields" | "statement";
 export type InstallMode = "fresh" | "existing";
@@ -260,6 +272,8 @@ export interface Connection {
 	controlToken?: string;
 	pinnedTables: string[];
 	designerTableList: boolean;
+	/** This project's own schema diagram choices. */
+	diagram?: DiagramChoices;
 	/** The table the API reference's guide last documented. */
 	docsTable?: string;
 	explorerTableList: boolean;

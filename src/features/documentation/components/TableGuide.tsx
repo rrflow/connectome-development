@@ -5,12 +5,12 @@ import { CodeBlock } from "~/components/CodeBlock";
 import { useSetting } from "~/hooks/app/config";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
+import { EXAMPLE_LANGUAGES, exampleLanguage } from "~/shared/config/example-languages";
 import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
 import { useConfigStore } from "~/shell/stores/config";
 import { documentedCalls } from "../services/documented-calls";
 import { documentedTables, guideEntries } from "../services/guide";
-import { EXAMPLE_LANGUAGES, exampleLanguage } from "../services/operation-examples";
 import { requestExamples } from "../services/request-examples";
 import classes from "./style.module.scss";
 

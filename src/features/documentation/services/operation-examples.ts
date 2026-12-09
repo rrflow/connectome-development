@@ -9,24 +9,7 @@
  * without a change in Connectome.
  */
 import type { RrdOperation } from "~/rrflow/runtime";
-
-export type ExampleLanguage = "cli" | "js" | "py" | "go" | "java" | "csharp";
-
-export const EXAMPLE_LANGUAGES: { value: ExampleLanguage; label: string; title: string }[] = [
-	{ value: "cli", label: "CLI", title: "curl" },
-	{ value: "js", label: "TypeScript", title: "TypeScript" },
-	{ value: "py", label: "Python", title: "Python" },
-	{ value: "go", label: "Go", title: "Go" },
-	{ value: "java", label: "Java", title: "Java" },
-	{ value: "csharp", label: ".NET", title: "C#" },
-];
-
-/** A saved documentation language RRFlow has no client for falls back to curl. */
-export function exampleLanguage(saved: string | undefined): ExampleLanguage {
-	return EXAMPLE_LANGUAGES.some((language) => language.value === saved)
-		? (saved as ExampleLanguage)
-		: "cli";
-}
+import type { ExampleLanguage } from "~/shared/config/example-languages";
 
 export interface ExampleTarget {
 	/** The engine's base URL, for example `http://127.0.0.1:9477`. */

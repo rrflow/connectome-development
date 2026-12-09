@@ -43,7 +43,7 @@ import { optional } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { intent, launch } from "./actions";
-import { projectCommands } from "./project-commands";
+import { docsCommands, projectCommands } from "./project-commands";
 import { useProjectTables } from "./project-tables";
 import { queryCommands } from "./query-commands";
 import type { CommandCategory } from "./types";
@@ -69,7 +69,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	const isServing = useDatabaseStore((state) => state.isServing);
 	const navigateConnection = useConnectionNavigator();
 
-	const [path] = useAbsoluteLocation();
+	const [path, go] = useAbsoluteLocation();
 	const project = projectOfPath(path);
 	const tables = useProjectTables(project ?? undefined);
 	const router = useRouter();
@@ -122,6 +122,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 		);
 
 		if (project) categories.push(projectCommands(project, tables, areas));
+		if (project) categories.push(docsCommands(project, go));
 
 		if (isDesktop) {
 			categories.push({

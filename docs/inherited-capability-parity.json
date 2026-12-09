@@ -1605,8 +1605,8 @@
 			"name": "Diagram layout options (algorithm, direction, strategy, line style)",
 			"status": "partial",
 			"what": "Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.",
-			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Algorithm and direction are native: the diagram's Layout control and Settings > Schema diagram > Layout pick layered left to right (the default), right to left or top to bottom, or spaced by links (ForceAtlas2). The layered drawing is Connectome's own code (src/shared/ui/graph/layered.ts): back links are reversed to break cycles, layers by longest path, order within a layer by barycenter sweeps, and unlinked tables stand in columns after the last layer. Tested in scripts/test-graph-layers.mjs.",
-			"gap": "UI: one placement strategy only (barycenter ordering) where the inherited view offered three ELK strategies; no orthogonal (Metro) link routing; the choice is app-wide, not kept per project; nodes cannot be dragged. Engine: none.",
+			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Algorithm and direction are native: the diagram's Layout control and Settings > Schema diagram > Layout pick layered left to right (the default), right to left or top to bottom, or spaced by links (ForceAtlas2). The layered drawing is Connectome's own code (src/shared/ui/graph/layered.ts): back links are reversed to break cycles, layers by longest path, order within a layer by barycenter sweeps, and unlinked tables stand in columns after the last layer. Tested in scripts/test-graph-layers.mjs. Each choice is kept per project: a change made on the diagram (Layout, Tables show, hover, and Diagram options for line style and links drawn) is that project's own and holds when the Settings default changes; choosing the default again, or Diagram options > Use the app's defaults, makes the project follow Settings (src/features/runtime/models/diagram-choices.ts, diagram-options.tsx; tested in scripts/test-diagram-choices.mjs, unknown saved values dropped by the config migration).",
+			"gap": "UI: one placement strategy only (barycenter ordering) where the inherited view offered three ELK strategies; no orthogonal (Metro) link routing; nodes cannot be dragged. Engine: none.",
 			"dependsOn": "Native schema diagram; authored constants module; per-project preference storage",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
@@ -2784,10 +2784,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: command-palette language switch",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Command palette group 'API Docs' with one command per language ('Preview snippets in <id>'); running it navigates to the documentation view and switches the snippet language.",
-			"native": "src/features/documentation/components/OperationReference.tsx has no useIntent; INTENT_REGISTRY maps docs-switch-language only to the inherited ViewPage 'documentation' (src/shared/util/platform/intents.tsx:45).",
-			"gap": "UI: no command reaches the native API reference or changes its language. Author a runtime command (navigate to /runtime/$id/system/api and set docsLanguage) limited to EXAMPLE_LANGUAGES. No engine work.",
+			"native": "With a project open, the command palette's API reference group has one command per language RRFlow ships a client for (CLI, TypeScript, Python, Go, Java, .NET), 'Show API examples in <language>': it saves the documentation language and opens the project's API reference, whose examples and the table guide's then show that language (src/providers/Commands/project-commands.tsx docsCommands; the language list has one owner, src/shared/config/example-languages.ts). Smoke test: tests/smoke/documentation.spec.ts.",
+			"gap": "None. The inherited group also listed Rust, PHP and C; RRFlow ships no client in those, so they are not offered.",
 			"dependsOn": "Import rewiring of the command provider onto authored modules.",
 			"inheritedPaths": [
 				"src/providers/Commands/commands.tsx",
@@ -4192,8 +4192,8 @@
 			"name": "Diagram options and defaults",
 			"status": "partial",
 			"what": "Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.",
-			"native": "The schema diagram (src/features/runtime/models/schema-diagram.tsx) takes its line style (defaultDiagramLineStyle), which links it draws (defaultDiagramLinkMode) its hover focus (defaultDiagramHoverFocus) and what a node shows (defaultDiagramNodeContent: name, or name with property and index counts), the last two also switched on the diagram's toolbar, from the settings, and lays out by force on the shared graph canvas.",
-			"gap": "UI: layout algorithm, direction and strategy (the inherited layered layout). Node content covers names and counts; fields drawn inside a node are not (see Diagram node appearance modes). Engine: none for display.",
+			"native": "Settings > Schema diagram holds the app's defaults for layout (layered left to right, right to left or top to bottom, or spaced), what a table shows (name, counts, or a card of its fields), line style (curved or straight), links drawn and hover focus. Each project keeps its own choice for any of them, made on the diagram's toolbar or its Diagram options; a choice it has not made follows the default, and choosing the default forgets the choice (src/features/runtime/models/diagram-choices.ts, diagram-options.tsx; scripts/test-diagram-choices.mjs). The config migration keeps only known options with known values.",
+			"gap": "UI: no placement strategy choice and no Metro line style (see Diagram layout options). Engine: none for display.",
 			"dependsOn": "Designer view audit; native Models/Tables views.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (DESIGNER_*)",
