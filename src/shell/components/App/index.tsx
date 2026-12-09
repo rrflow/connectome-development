@@ -5,6 +5,7 @@ import { Globals } from "./globals";
 import { CommandPaletteModal } from "./modals/commands";
 import { ConnectionsModal } from "./modals/connections";
 import { ConsoleDrawer } from "./modals/console";
+import { HighlightModal } from "./modals/highlight";
 import { UpdaterDialog } from "./modals/updater";
 import { Settings } from "./settings";
 
@@ -24,6 +25,7 @@ export function App() {
 			<ConnectionsModal />
 			<CommandPaletteModal />
 			<ConsoleDrawer />
+			<HighlightModal />
 
 			{isDesktop && <UpdaterDialog />}
 		</Scaffold>

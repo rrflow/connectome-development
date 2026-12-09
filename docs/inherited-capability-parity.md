@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 168 | the native client already does it, equal or better |
-| partial | 53 | part is native; the stated part is not |
+| native | 169 | the native client already does it, equal or better |
+| partial | 52 | part is native; the stated part is not |
 | engine has it, no native UI | 14 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -34,7 +34,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 9 | 5 | 5 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
-| Sandbox, embed, import and export | 7 | 5 | 4 | 10 | 0 | 1 |
+| Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 29 | 8 | 0 | 5 | 0 | 2 |
 | Value model and query utilities | 22 | 9 | 1 | 3 | 0 | 0 |
 
@@ -920,7 +920,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Sandbox, embed, import and export
 
-### Native (7)
+### Native (8)
 
 - **Sandbox: first-run starter queries.** On first sandbox open (desktop/browser, not Docker or mini) three query tabs are created automatically: 'RRFlowQL Basics', 'Graph Queries', and a vector tab, chosen by engine version (v2 vs v3 text); existing sample tabs and empty tabs are replaced, user tabs kept.
   - Native: An untouched console (no tab with text) gets three starter tabs, rrflowQL basics, Graph queries and Search queries, written from the engine's real schema and a sample row and saved like any tab (src/features/query/hooks/useStarterTabs.ts, src/features/query/services/starters.ts); user tabs are kept. When the schema cannot be read, the console keeps one empty tab.
@@ -941,11 +941,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Local serving launcher and console.** Desktop: start/stop a local engine for a project, see its staged startup, add, start, stop and remove any number of engines, each by itself, and open a 'Serving output' drawer with the engine's ANSI-coloured log, online/offline badge, clear and close; commands 'Start/Stop database serving' and 'Open serving console'; overview card 'Start local RRFlow'.
   - Native: src/adapter/desktop.tsx previewEngram/serveEngram/projectInstances/stopEngram invoke rrd_engram_preview/serve/status/stop and listen to engram:stage, engram:lifecycle, engram:output; src/components/ActionBar/projects.tsx handles 'toggle-serving', previews the install plan before applying it, attaches to engines started elsewhere; console.tsx renders engram:output.
   - Gap: Already native and richer than the inherited launcher (install preview with plan digest, multi-project registry, attach). Nothing to author for removal. Leftover inherited wording: command label 'database serving', adapter doc comment 'Wails desktop app'. Browser/Docker builds report not supported, same as before.
+- **Highlight Tool modal.** Hidden developer tool (intent 'highlight-tool', sets a feature flag): paste code, pick a language from the DRIVERS list, pick dark/light theme, 'Format' the query, 'Copy to clipboard' as highlighted HTML plus plain text.
+  - Native: Command palette > Tools > Copy highlighted code (intent open-highlight-tool, src/shell/components/App/modals/highlight.tsx): paste code, pick rrflowQL, JSON or one of fourteen other languages, dark or light colours and the Default or Vivid syntax theme, Format rrflowQL (layoutScript in src/editor/rrflowql/engine/format.ts, the same layout as the Query view), preview exactly what is copied, and Copy puts highlighted HTML with inline colours and plain text on the clipboard (highlightHtml in src/editor/core/highlight-html.ts). Where the window's clipboard takes text only it copies plain text and says so. It is listed in the palette, not hidden behind a flag. Tested in scripts/test-highlight-html.mjs and tests/smoke/highlight-tool.spec.ts.
+  - Gap: None. Engine: none.
 - **Connection-menu entry points for import/export and schema sync.** Hovering the connection button shows a menu with Sync schema, Import database, Export database (disabled unless connected; both require a selected database first), plus the same two actions in the Explorer view and as bindable palette commands.
   - Native: The project bar's connection badge ('RRD connected') opens on hover or click (src/features/runtime/project/connection-menu.tsx) with 'Import rows from a file' and 'Save or restore the database', both disabled with 'Sign in to the project first' until a session is open, opening the Schema view's Import rows and Database file tabs. The palette has 'Import rows from a file' and 'Save or restore the database as a file' (src/providers/Commands/project-commands.tsx), and the Explorer has 'Import rows' per table and 'Save or restore the database' in its table list. System > Backups is in the generated menu.
   - Gap: Schema sync has no native counterpart because the schema is read from the engine on every view; nothing to sync. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.
 
-### Partial (5)
+### Partial (4)
 
 - **Export database: whole-database dump to file.** 'Export database' (connection menu, Explorer view, command palette with keybinding) saves a single .rrflowql text dump named <connection-slug>-YYYY-MM-DD.rrflowql that can be re-imported; progress notification, success/failure notification with the error message.
   - Native: Schema view > Database file > Save database (also the palette's 'Save or restore the database as a file' and the Explorer's table list) saves rrflow-YYYY-MM-DD.rrflow.ndjson: a header line holding the schema as one rrflowQL program of TABLE statements (records' tables before relations'), then one line per current row with every property as the engine typed it (src/features/runtime/dump/database-dump.ts, run-dump.ts). Restore runs the program, then writes the rows in previewed changes of 256, records before relations, and lists each refusal; it asks before replacing a definition the database already has. Engine-owned rrflow- tables are left out and named. Proven on two live RRD instances (engine main a724c89, 2026-12-08, rrd-proof/database-dump) with Connectome's own exportDatabase and restoreDatabase: 1,500 records (string, integer, decimal, map and list properties, a unique title) and 400 relations exported from A in 2.1 s (627 KB); restored into an empty B in 2.6 s (schema program committed, 6 and 2 changes, 0 refused); every row of both tables read back from A and B identical apart from valid times, and both table definitions identical; a second restore into B replaced the definitions and rewrote all 1,900 rows.
@@ -961,9 +964,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/documentation/services/operation-examples.ts EXAMPLE_LANGUAGES (curl, TypeScript, Python, Go, Java, .NET) with operationExamples() generated from the engine's live operation catalogue; index.tsx reads and saves the same 'docsLanguage' setting and falls back to curl for a language RRFlow has no client for.
   - Gap: Native covers the six languages RRFlow ships a client for, with examples derived from the catalogue rather than hand-written. Not carried: Rust, PHP and C entries (RRFlow has no such SDK, so they would be false), language icons, and the command-palette 'Preview snippets in <lang>' entries (intent 'docs-switch-language' is only heard by the inherited documentation view). UI to author if wanted: palette entries that set docsLanguage for the native reference.
   - Second reader: src/features/documentation/services/operation-examples.ts lists six languages (curl, TypeScript, Python, Go, Java, .NET) against the inherited nine. Rust is dropped although the engine ships a supported Rust client (crates/transport/rrd-client, 'Supported asynchronous Rust client for the RRD v1 service contract'); the 'CLI' entry is curl, not rrflow-cli; PHP and C have no engine SDK (sdks/ holds dotnet, go, java, python, typescript). Two of the three inherited uses are not carried: the palette commands 'Preview snippets in <lang>' still map over the inherited DRIVERS constant and dispatch docs-switch-language, which only the inherited documentation ArticlePane listens to (the native ApiReference has no useIntent); the Highlight Tool still imports DRIVERS from the constants catalogue. The live-catalogue generation and the shared docsLanguage setting are real improvements, and the view is routed at /runtime/$id/system/api.
-- **Highlight Tool modal.** Hidden developer tool (intent 'highlight-tool', sets a feature flag): paste code, pick a language from the DRIVERS list, pick dark/light theme, 'Format' the query, 'Copy to clipboard' as highlighted HTML plus plain text.
-  - Native: The hidden tool was removed with the inherited client (commit f2eb8e18). Code blocks highlight rrflowQL and the other example languages and copy plain text (src/components/CodeBlock/index.tsx); the Query view formats rrflowQL (src/features/query/services/format.ts over src/editor/rrflowql/engine/format.ts layout).
-  - Gap: UI: no paste-in tool that copies highlighted HTML. Engine: none.
 
 ### Engine has it, no native UI (4)
 
