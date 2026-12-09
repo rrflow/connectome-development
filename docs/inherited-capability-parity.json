@@ -1461,10 +1461,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Accordion sections remembered",
-			"status": "engine has it, no native UI",
+			"status": "native",
 			"what": "Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).",
-			"native": "models-tab.tsx uses a plain <details> for properties; no persisted section state.",
-			"gap": "UI: persisted section state in the native editor. Engine: none.",
+			"native": "The table designer's editor (src/features/runtime/designer/table-editor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (migrator.ts, tested in scripts/test-config-migration.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.",
+			"gap": "None. Engine: none.",
 			"dependsOn": "Native table-definition editor",
 			"inheritedPaths": [
 				"src/providers/Designer/drawer.tsx",

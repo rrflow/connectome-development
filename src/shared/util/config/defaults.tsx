@@ -23,7 +23,7 @@ export function createBaseConfig(): ConnectomeConfig {
 		featureFlags: {},
 		commandHistory: [],
 		lastViewedNewsAt: null,
-		openDesignerPanels: ["general"],
+		openDesignerPanels: ["general", "fields"],
 		keybindings: {},
 		onboarding: [],
 		settings,

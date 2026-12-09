@@ -17,6 +17,8 @@ const DROPPED_DIAGRAM_SETTINGS = [
 	"defaultDiagramMode",
 ];
 
+const DESIGNER_PANELS: unknown[] = ["general", "fields", "statement"];
+
 const DROPPED_CONNECTION_FIELDS = [
 	"diagramAlgorithm",
 	"diagramDirection",
@@ -73,6 +75,15 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		appearance.defaultEmptyResultMode ??= emptyMode(appearance.defaultNoneResultMode);
 		delete appearance.defaultNoneResultMode;
 		delete appearance.defaultResultFormat;
+	}
+
+	// The table designer remembers its open sections; the inherited drawer's
+	// other section names are dropped.
+
+	if (isArray(config.openDesignerPanels)) {
+		config.openDesignerPanels = config.openDesignerPanels.filter((panel: unknown) =>
+			DESIGNER_PANELS.includes(panel),
+		);
 	}
 
 	// Queries carry a type.

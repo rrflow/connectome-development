@@ -16,6 +16,8 @@ export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
 export type DiagramLayout = "spaced" | "right" | "left" | "down";
 /** What a schema diagram node shows: its name, or its name and counts. */
 export type DiagramNodeContent = "name" | "summary";
+/** A section of the table designer; the open ones are remembered app-wide. */
+export type DesignerPanel = "general" | "fields" | "statement";
 export type InstallMode = "fresh" | "existing";
 /** How the combined result shows a query that returned zero rows. */
 export type EmptyResultMode = "show" | "hide" | "collapse";
@@ -459,7 +461,7 @@ export interface ConnectomeConfig {
 	settings: ConnectomeSettings; // TODO Rename to preferences and flatten inner objects
 	keybindings: KeyBindings;
 	featureFlags: Partial<FeatureFlagMap>;
-	openDesignerPanels: string[];
+	openDesignerPanels: DesignerPanel[];
 	commandHistory: string[];
 	onboarding: string[];
 }

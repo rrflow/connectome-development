@@ -5,9 +5,9 @@
 		"capabilities": 348,
 		"statuses": {
 			"engine cannot do it": 85,
-			"engine has it, no native UI": 14,
+			"engine has it, no native UI": 13,
 			"missing": 5,
-			"native": 169,
+			"native": 170,
 			"not applicable": 23,
 			"partial": 52
 		},

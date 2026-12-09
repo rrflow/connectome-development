@@ -16,9 +16,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 169 | the native client already does it, equal or better |
+| native | 170 | the native client already does it, equal or better |
 | partial | 52 | part is native; the stated part is not |
-| engine has it, no native UI | 14 | an engine operation exists; no native screen uses it |
+| engine has it, no native UI | 13 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -29,7 +29,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 |---|---|---|---|---|---|---|
 | Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
 | Explorer and records | 35 | 6 | 0 | 0 | 0 | 2 |
-| Designer and schema | 16 | 14 | 1 | 9 | 0 | 2 |
+| Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
 | Migration and documentation | 9 | 5 | 5 | 3 | 0 | 9 |
@@ -323,7 +323,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Designer and schema
 
-### Native (16)
+### Native (17)
 
 - **Schema load and sync for the designer.** On focusing the designer view the full schema (tables, fields, indexes, events, plus KV/NS/DB info) is re-read; after each save only the touched table is re-synced; a notification appears when some tables fail to sync; a syncing flag is set while reading.
   - Native: src-tauri/src/rrd.rs rrd_schema returns schema_view: every table (no cap), each with its model, mode, table/record/relation/event schema, domain and tags, plus the registry's revision, migration, domains and tag categories (engine op data-schema-read). Read under ['rrd-schema', sessionKey] with react-query defaults (re-read on focus) by the designer (src/features/runtime/designer/designer-view.tsx), Explorer, inspector, import, dump and Schema views; after each designer save (one rrflowQL program) the schema is invalidated and read again. Proven on a live pinned engine by src-tauri/src/rrd/client/process.rs the_lenses_read_a_live_engram (table count, domain, tags, migration and revision match the registry).
@@ -345,6 +345,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Drawer header: variant, name copy, unsaved / invalid badges.** Header shows the table variant icon and '<Variant> table', the table name with a copy-to-clipboard button (check mark feedback), and a badge 'Unsaved changes' (blue) or 'Missing required fields' (pink) while edited.
   - Native: src/features/runtime/designer/table-editor.tsx heads the editor with the table name, a 'Copy name' button, an edit-state badge ('Unsaved changes', 'Same as the engine', or 'Empty' for a new table, from draftChanged in program.ts) and a red badge counting the draft's problems.
   - Gap: None.
+- **Accordion sections remembered.** Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).
+  - Native: The table designer's editor (src/features/runtime/designer/table-editor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (migrator.ts, tested in scripts/test-config-migration.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.
+  - Gap: None. Engine: none.
 - **Show table definition (DDL text).** List context menu 'Show definition' opens a modal with the complete definition as highlighted code: the DEFINE TABLE statement, then FIELDS, INDEXES and EVENTS sections with comment headers; errors show 'Failed to generate table definition'.
   - Native: Selecting a table in src/features/runtime/models/schema-diagram.tsx shows its definition as an rrflowQL TABLE statement, highlighted (src/features/runtime/models/table-detail.tsx: draftFromTable and tableStatement from src/features/runtime/designer/program.ts, the same statement the designer sends), or names why no TABLE statement can state it; under it the registry's own shape (table, record, relation or event schema and organisation: domain and tags) with a copy button (schema-graph.ts tableDefinition). 'Show definition' in the Explorer list (src/features/explorer/components/TableDefinition.tsx) shows the registry entry.
   - Gap: Query indexes are not in the definition (the storage tab reads them). Engine: event tables, schemaless or table-level properties, relation delete rules and 8 of the 15 models have no TABLE statement, so those tables show only the registry shape.
@@ -428,12 +431,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Native index definition queries are shown as plain monospace text in storage-tab.tsx; no native schema form uses CodeInput. CodeInput itself does not import the inherited client.
   - Gap: UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.
   - Second reader: Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list).
-
-### Engine has it, no native UI (1)
-
-- **Accordion sections remembered.** Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).
-  - Native: models-tab.tsx uses a plain <details> for properties; no persisted section state.
-  - Gap: UI: persisted section state in the native editor. Engine: none.
 
 ### Engine cannot do it (9)
 
