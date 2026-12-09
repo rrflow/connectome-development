@@ -20,9 +20,9 @@ use client::{
     RrdChangesFollowRequest, RrdChangesRequest, RrdConnectRequest, RrdKnowledgeTreesRequest,
     RrdLaunchObserveFlightRequest, RrdLiveOpenRequest, RrdQuantizationApplyRequest,
     RrdQuantizationProposeRequest, RrdQuantizationsRequest, RrdQueryExportRequest,
-    RrdQueryProgramRequest, RrdQueryRequest, RrdReadPromptFlightRequest,
-    RrdReplaceKnowledgeTreesRequest, RrdVectorCompareRequest, RrdVectorMapRequest,
-    RrdVectorPointsRequest, RrdVectorSearchRequest,
+    RrdQueryIndexEnsureRequest, RrdQueryProgramRequest, RrdQueryRequest,
+    RrdReadPromptFlightRequest, RrdReplaceKnowledgeTreesRequest, RrdVectorCompareRequest,
+    RrdVectorMapRequest, RrdVectorPointsRequest, RrdVectorSearchRequest,
 };
 use error::RrdError;
 use transport::public_rrd_url;
@@ -172,65 +172,14 @@ pub async fn rrd_read_prompt_flight(
         .await
 }
 
+/// The whole schema the engine read, described by the engine itself as
+/// rrflowQL rows (`FROM schema:table`, `schema:domain`, `schema:category`).
 #[tauri::command]
 pub async fn rrd_schema(
     profile: String,
     state: State<'_, RrdClientState>,
 ) -> Result<Value, RrdError> {
-    let snapshot = state.client(&profile).await?.schema().await?;
-    Ok(schema_view(&snapshot))
-}
-
-/// The whole schema registry the engine read, as the client's views use it:
-/// every table with its properties, domain and tags, and the registry's
-/// migration, domains and categories. Only catalogue metadata; no credential
-/// or application records cross this command.
-pub(crate) fn schema_view(snapshot: &rrd_contract::DataSchemaSnapshot) -> Value {
-    let Some(schema) = snapshot.schema.as_ref() else {
-        return serde_json::json!({"known_at_cursor": snapshot.known_at_cursor,
-            "read_manifest_sha256": snapshot.read_manifest_sha256,
-            "schema_revision": null, "migration": null, "domains": {}, "categories": {},
-            "tables": []});
-    };
-    let organisation = &schema.organisation;
-    let tables = schema
-        .tables
-        .iter()
-        .map(|(name, table)| {
-            let domain = organisation.kind_domains.get(name).map_or_else(
-                || {
-                    if name
-                        .as_str()
-                        .starts_with(rrd_contract::DATA_ENGINE_OWNED_PREFIX)
-                    {
-                        rrd_contract::DATA_ENGINE_DOMAIN.to_owned()
-                    } else {
-                        rrd_contract::DATA_DEFAULT_DOMAIN.to_owned()
-                    }
-                },
-                |domain| domain.as_str().to_owned(),
-            );
-            let tags = organisation
-                .kind_tags
-                .get(name)
-                .map(|tags| {
-                    tags.iter()
-                        .map(|tag| serde_json::json!({"category": tag.category, "tag": tag.tag}))
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default();
-            serde_json::json!({"name": name, "model": table.model, "mode": table.mode,
-            "properties": {"table": table.properties, "record": schema.records.get(name),
-                "relation": schema.relations.get(name), "event": schema.events.get(name)},
-            "additional_properties": table.allow_additional_properties,
-            "domain": domain, "tags": tags})
-        })
-        .collect::<Vec<_>>();
-    serde_json::json!({"known_at_cursor": snapshot.known_at_cursor,
-        "read_manifest_sha256": snapshot.read_manifest_sha256,
-        "schema_revision": schema.revision, "migration": schema.migration,
-        "domains": organisation.domains, "categories": organisation.categories,
-        "tables": tables})
+    state.client(&profile).await?.schema_view().await
 }
 
 /// The requests the Documentation view shows for one table, built from the
@@ -403,6 +352,21 @@ pub async fn rrd_vector_quantization_apply(
         .client(&profile)
         .await?
         .apply_quantization(request)
+        .await
+}
+
+/// Defines a query index exactly as the operator wrote it; the engine checks
+/// the definition and builds the index.
+#[tauri::command]
+pub async fn rrd_query_index_ensure(
+    profile: String,
+    request: RrdQueryIndexEnsureRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<client::QueryIndexEnsuredView, RrdError> {
+    state
+        .client(&profile)
+        .await?
+        .ensure_query_index(request)
         .await
 }
 

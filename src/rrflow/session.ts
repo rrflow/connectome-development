@@ -2,6 +2,11 @@ import { Channel, type InvokeArgs, invoke, isTauri } from "@tauri-apps/api/core"
 import type { AttunementCommand, AttunementReply } from "~/rrflow/attunement";
 import type { ConfigurationCommand, ConfigurationReply } from "~/rrflow/configuration";
 import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
+import type {
+	RrdQueryIndexEnsuredView,
+	RrdQueryIndexEnsureRequest,
+	RrdQueryIndexView,
+} from "./client/query-indexes";
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
 import type { RrdSchemaView } from "./client/schema-views";
@@ -158,6 +163,11 @@ export interface RrdConnectionView {
 	service: RrdServiceView;
 }
 
+export type {
+	RrdQueryIndexEnsuredView,
+	RrdQueryIndexEnsureRequest,
+	RrdQueryIndexView,
+} from "./client/query-indexes";
 export type { RrdSchemaCategory, RrdSchemaDomain, RrdSchemaView } from "./client/schema-views";
 
 /** The engine's `QueryTransactionResult` for one transaction program. */
@@ -540,15 +550,6 @@ export interface RrdVectorArtifactView {
 	object_length: number;
 	media_type: string;
 	published_at_unix_ms: number;
-}
-
-export interface RrdQueryIndexView {
-	index_id: string;
-	kind: string;
-	state: string;
-	generation: number;
-	artifact_rows: number | null;
-	definition_query: string;
 }
 
 export type RrdMetricUnit = "count" | "bytes" | "ratio";
@@ -1334,6 +1335,12 @@ export class RrdSessionClient {
 		return this.call<RrdQuantizationAppliedView>("rrd_vector_quantization_apply", {
 			request: { handle: proposal.handle },
 		});
+	}
+
+	/** Defines a query index; the engine checks the definition and builds it. */
+	async ensureQueryIndex(request: RrdQueryIndexEnsureRequest): Promise<RrdQueryIndexEnsuredView> {
+		this.requireNative();
+		return this.call<RrdQueryIndexEnsuredView>("rrd_query_index_ensure", { request });
 	}
 
 	async discardQuantization(handle: string): Promise<void> {

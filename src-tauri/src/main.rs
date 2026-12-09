@@ -140,6 +140,7 @@ fn main() {
             rrd::rrd_vector_quantizations,
             rrd::rrd_vector_quantization_propose,
             rrd::rrd_vector_quantization_apply,
+            rrd::rrd_query_index_ensure,
             rrd::rrd_vector_quantization_discard,
             rrd::rrd_vector_compare,
             rrd::rrd_change_preview,

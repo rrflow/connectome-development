@@ -1,5 +1,5 @@
 {
-	"engine": "72630086f9f144887648a2990704ce7f59e4b800",
+	"engine": "760d5e1675bbf027e0e5368c42202bbffa2f06f3",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",
@@ -38,7 +38,7 @@
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title < \"z\" AND title <= \"z\" AND title > \"\" AND title >= \"\" PROJECT id"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: filter value for \\\"status\\\" does not match accepted types [Null, String]\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: filter value for \"status\" does not match accepted types [Null, String]",
 			"name": "scalar_literals",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status != null AND status != true AND status != 7 PROJECT id"
@@ -62,7 +62,7 @@
 			"query": "FROM record:document JOIN record:document ON id = id AT VALID 100 KNOWN HEAD PROJECT *"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: record type document is not registered at this cursor\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: record type document is not registered at this cursor",
 			"name": "known_cursor",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN 1 PROJECT *"
@@ -74,19 +74,19 @@
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT * EXPLAIN ANALYZE"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: field \\\"properties.title\\\" is not present in the selected source\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: field \"properties.title\" is not present in the selected source",
 			"name": "dotted_field",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT properties.title"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: record type missing is not registered at this cursor\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: record type missing is not registered at this cursor",
 			"name": "unknown_kind",
 			"outcome": "unlocated",
 			"query": "FROM record:missing AT VALID 100 KNOWN HEAD PROJECT *"
 		},
 		{
-			"message": "RRD API 400 Bad Request: InvalidArgument: Query(\"RRD query engine binding error: field \\\"nope\\\" is not present in the selected source\")",
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: field \"nope\" is not present in the selected source",
 			"name": "unknown_field",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT nope"

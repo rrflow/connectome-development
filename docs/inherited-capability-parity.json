@@ -1742,9 +1742,9 @@
 			"name": "Code inputs with query-language highlighting in the designer",
 			"status": "partial",
 			"what": "Permission, value, assertion, default, index and event editors are CodeMirror inputs with the query-language grammar, theme following app settings, placeholder text, Enter-to-submit on single-line inputs and Tab acceptance on multi-line ones.",
-			"native": "Native index definition queries are shown as plain monospace text in storage-tab.tsx; no native schema form uses CodeInput. CodeInput itself does not import the inherited client.",
-			"gap": "UI: reuse CodeInput for the index definition_query editor (rrflowQL grammar, with located parse refusals from RrdQueryError) in the native index editor. The other expression editors depend on the engine gaps above. Engine: none.",
-			"dependsOn": "Native index editor",
+			"native": "The native index editor (src/components/QueryIndexList/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/components/Inputs/index.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
+			"gap": "UI: a refused definition is shown as the engine's sentence under the editor, not underlined at the refused token. Connectome can locate a parse refusal only by reading the byte offset out of the message text (src-tauri/src/rrd/error.rs in_query). The permission, value, assertion, default and event editors depend on the engine gaps above. Engine: give a parse refusal a structured offset in its error details (on the engine request list).",
+			"dependsOn": "",
 			"inheritedPaths": ["src/components/Inputs/index.tsx"],
 			"skeptic": "Most of what these inputs edit has no engine counterpart: DataPropertySchema is only {value_type, required} (data.rs:44) - no field value, assertion, default or permission expression - and there are no table permissions or trigger events in DataSchemaRegistry. Only two inputs map to the engine: an index definition query and a view query (both query-index-ensure, kinds scalar/count/geo/materialized_view/aggregate_count/bm25), and the native client has no command for that operation (src-tauri/src/main.rs command list)."
 		},
@@ -2917,8 +2917,8 @@
 			"status": "partial",
 			"what": "Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).",
 			"native": "The Documentation view's table guide now carries two full-text articles after the filter one, built by the native layer (src-tauri/src/rrd/client/documentation.rs) from the engine contract's own EnsureQueryIndex and query types: 'Index a property for full-text search' (query-index-ensure, POST /v1/query/indexes/ensure, kind bm25, the default full_text analysis spelled out: unicode_lowercase, unicode_alphanumeric, 1 to 40 characters, no stemmer, k1 1.2, b 0.75) on the table's first text property, and 'Search by words' (query-execute with WHERE <property> MATCH \"example\"), each printed in every client language. Proved against a live RRD (src-tauri/src/rrd/client/process/documentation.rs): the index is ensured as printed, the search finds nothing before the guide's write and the written record after it, the engine selects the commit-maintained index for it, and the row carries _score, _matched_terms and _highlight \"<em>example</em>\".",
-			"gap": "UI: no native surface lists or ensures indexes outside the guide, and the guide shows the default analysis only (no worked stop-word, folding or stemmer variant). Native client: no index list/ensure command for the designer. Engine differs from inherited: no named reusable analyzers, no n-gram or edge-n-gram, no index drop or rebuild operation; score and highlights come back as _score and _highlight columns, not as functions in query text.",
-			"dependsOn": "Designer/index area audit.",
+			"gap": "UI: indexes are listed per table and a lookup, full-text or count index is added from the schema diagram (src/components/QueryIndexList/AddQueryIndex.tsx through the native rrd_query_index_ensure command); the guide shows the default analysis only, with no worked stop-word, folding or stemmer variant. Engine differs from inherited: no named reusable analyzers, no n-gram or edge-n-gram, no index drop or rebuild operation (on the engine request list); score and highlights come back as _score and _highlight columns, not as functions in query text.",
+			"dependsOn": "Engine: index drop and rebuild, named analyzers.",
 			"inheritedPaths": [
 				"src/features/documentation/content/topics/schema/analyzers.tsx",
 				"src/features/documentation/content/topics/concepts/full-text-search.tsx"
@@ -3520,11 +3520,11 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Sandbox: strict mode preference",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "Settings > Sandbox > 'Strict mode' checkbox makes the sandbox database refuse writes to undefined tables.",
-			"native": "Engine: DataTableSchema.mode strict|schemaless per table, written by the put_schema mutation (reference section 12). Native client: session.previewChange/commitChange exist (src/rrflow/session.ts:1372,1380) but have no UI caller.",
-			"gap": "RRFlow has no database-wide strict flag; strictness is per table in the schema registry. UI: a schema editor that sets a table's mode (and, for a sandbox, a default mode applied on creation) through preview -> commit of put_schema. No engine change required.",
-			"dependsOn": "Native schema editing view (put_schema via change preview/commit)",
+			"native": "Strictness is per table and is set natively: the table designer (src/features/runtime/designer/program.ts tableStatement) writes rrflowQL TABLE statements through the query program command, strict by default, with OPEN to accept undeclared fields. The schema view reads each table's mode and open flag from the engine's own description (FROM schema:table, src-tauri/src/rrd/client/schema.rs).",
+			"gap": "RRFlow has no database-wide strict flag, so there is no single preference to mirror. UI: the designer offers no SCHEMALESS choice and no default mode for new tables. Engine: none.",
+			"dependsOn": "",
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx",
 				"src/connection/connection.tsx"
@@ -4819,11 +4819,11 @@
 		{
 			"area": "value-model-ql-utils",
 			"name": "Extract record tables from a field type (designer links)",
-			"status": "engine has it, no native UI",
+			"status": "partial",
 			"what": "The schema diagram derives edges between tables by parsing each field's declared type (record<a|b>, option<record<..>>, array<record<..>>, set, either) and collecting the referenced tables; relation tables use their in/out field kinds.",
-			"native": "Engine schema has no record-link property type; relations declare endpoints structurally: DataRelationSchema allowed from/to kinds, unique_pair, max_outgoing/incoming (reference section 12). session.ts database() returns graph{nodes, edges, clusters} and models; rrd_schema returns tables[].properties.relation. Used by src/features/runtime/models/models-tab.tsx and records-tab.tsx (not opened line by line in this audit for the diagram itself).",
-			"gap": "No type-string parsing is needed: relation endpoints are data. Gap is conceptual: a property that holds a reference to another record cannot be declared as such in the schema (no typed record-link value type), so property-level links cannot be drawn; only relations can. Engine: consider a reference value type. UI: confirm the native schema diagram draws allowed from/to kinds (owned by the designer audit area).",
-			"dependsOn": "Designer / models view audit.",
+			"native": "Relations declare their endpoints as data, and the native schema diagram draws them: src/features/runtime/models/schema-graph.ts links each graph_relation table from its allowed start kinds to its allowed end kinds (properties.relation.from / to from rrd_schema, which the engine now describes itself through FROM schema:table), and event tables to their subject kinds. No type string is parsed.",
+			"gap": "A property that holds a reference to another record cannot be declared as one (the engine has no record-reference value type), so property-level links cannot be drawn; only relations and event subjects are. Engine: a reference value type. UI: none beyond that.",
+			"dependsOn": "Engine: record-reference value type.",
 			"inheritedPaths": [
 				"src/shared/util/rrflowql/v2.tsx",
 				"src/shared/util/rrflowql/v3.tsx"

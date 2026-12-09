@@ -90,22 +90,18 @@ fn example_value(value_type: &str) -> Option<Value> {
     })
 }
 
-pub(super) fn documented_table(
-    snapshot: &rrd_contract::DataSchemaSnapshot,
-    name: &str,
-) -> Result<DocumentedTable, RrdError> {
-    let schema = snapshot
-        .schema
-        .as_ref()
-        .ok_or("this engram has no schema yet, so there is no table to document")?;
-    // Read as the JSON the engine publishes, so this names no key type of the
-    // registry and follows the contract's own field names.
-    let schema = serde_json::to_value(schema).map_err(|error| error.to_string())?;
+/// One table of the schema view (`NativeRrdClient::schema_view`): its row
+/// source and the properties its record definition declares.
+pub(super) fn documented_table(schema: &Value, name: &str) -> Result<DocumentedTable, RrdError> {
+    if schema["schema_revision"].is_null() {
+        return Err("this engram has no schema yet, so there is no table to document".into());
+    }
     let table = schema["tables"]
-        .get(name)
+        .as_array()
+        .and_then(|tables| tables.iter().find(|table| table["name"] == name))
         .ok_or_else(|| format!("the schema has no table named {name}"))?;
     let source = table["model"].as_str().and_then(row_source);
-    let properties = schema["records"][name]["properties"]
+    let properties = table["properties"]["record"]["properties"]
         .as_object()
         .map(|properties| {
             properties
@@ -399,7 +395,7 @@ impl NativeRrdClient {
         &self,
         request: RrdDocumentationRequest,
     ) -> Result<Vec<DocumentedCall>, RrdError> {
-        let table = documented_table(&self.schema().await?, &request.table)?;
+        let table = documented_table(&self.schema_view().await?, &request.table)?;
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(|error| error.to_string())?

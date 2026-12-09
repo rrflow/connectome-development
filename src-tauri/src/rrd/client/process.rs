@@ -13,8 +13,8 @@ use crate::rrd::engram::{
     ServeObserver, ServedEngram,
 };
 use rrd_contract::{
-    BeginTransaction, CommitTransaction, DataSchemaRegistry, EnsureVectorCollection,
-    PreviewTransaction, TransactionMutation,
+    BeginTransaction, CommitTransaction, EnsureVectorCollection, PreviewTransaction,
+    TransactionMutation,
 };
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -26,6 +26,7 @@ mod designer;
 mod documentation;
 mod effects;
 mod elsewhere;
+mod index;
 mod language;
 mod live;
 mod many;
@@ -502,7 +503,11 @@ async fn load_fixture_at(request: RrdConnectRequest, address: SocketAddr) {
         &client,
         session,
         &ids,
-        json!([{ "mutation": "put_schema", "registry": fixture_schema(current) }]),
+        json!([put_schema(
+            current.as_ref(),
+            "Connectome RRD process fixture",
+            FIXTURE_TABLES
+        )]),
     )
     .await;
 
@@ -568,46 +573,39 @@ async fn load_fixture_at(request: RrdConnectRequest, address: SocketAddr) {
     commit(&client, session, &ids, Value::Array(batch)).await;
 }
 
-/// The current registry plus the fixture's document, relation, and vector kinds.
-fn fixture_schema(current: Option<DataSchemaRegistry>) -> Value {
-    let mut registry = current
-        .map(|registry| serde_json::to_value(registry).expect("the registry serializes"))
-        .unwrap_or_else(|| json!({ "revision": 0, "migration": "", "tables": {} }));
-    let revision = registry["revision"].as_u64().unwrap_or(0) + 1;
-    registry["revision"] = json!(revision);
-    registry["migration"] = json!("Connectome RRD process fixture");
-    registry["tables"]["document"] = json!({ "model": "relational", "mode": "strict" });
-    registry["tables"]["links_to"] = json!({ "model": "graph_relation", "mode": "strict" });
-    registry["tables"]["embedding"] = json!({ "model": "vector", "mode": "schemaless" });
-    for (name, model) in [
-        ("settings", "key_value"),
-        ("series_root", "relational"),
-        ("observed", "event"),
-        ("sample", "time_series"),
-        ("location", "geo"),
-        ("object", "object"),
-    ] {
-        registry["tables"][name] = json!({"model":model,"mode": if matches!(name, "observed" | "settings") { "strict" } else { "schemaless" }});
-    }
-    registry["records"]["settings"] = json!({"properties":{"enabled":{"value_type":"bool","required":true}},"allow_additional_properties":false,"unique_properties":[]});
-    registry["events"]["observed"] = json!({"subject_required":true,"subject_types":["document"],"properties":{},"allow_additional_properties":true});
-    registry["records"]["document"] = json!({
-        "properties": {
-            "title": { "value_type": "string", "required": true },
-            "group": { "value_type": "string", "required": true }
-        },
-        "allow_additional_properties": false,
-        "unique_properties": []
+/// A `put_schema` mutation that adds rrflowQL `TABLE` statements to the
+/// installed catalogue text, one revision on: the schema travels as text, and
+/// the engine alone parses it.
+pub(super) fn put_schema(
+    current: Option<&rrd_contract::DataSchema>,
+    migration: &str,
+    tables: &str,
+) -> Value {
+    let (revision, statements) = current.map_or((0, ""), |schema| {
+        (schema.revision, schema.statements.as_str())
     });
-    registry["relations"]["links_to"] = json!({
-        "from": ["document"],
-        "to": ["document"],
-        "properties": {},
-        "allow_additional_properties": false,
-        "unique_pair": true
-    });
-    registry
+    json!({
+        "mutation": "put_schema",
+        "schema": {
+            "revision": revision + 1,
+            "migration": migration,
+            "statements": format!("{statements}{tables}"),
+        }
+    })
 }
+
+/// The fixture's document, relation, vector and other model kinds.
+const FIXTURE_TABLES: &str = "\
+TABLE document relational (\"group\" string REQUIRED, title string REQUIRED);
+TABLE embedding vector SCHEMALESS;
+TABLE links_to graph_relation FROM document TO document UNIQUE PAIR;
+TABLE location geo SCHEMALESS;
+TABLE object object SCHEMALESS;
+TABLE observed event SUBJECT REQUIRED OF document OPEN;
+TABLE sample time_series SCHEMALESS;
+TABLE series_root relational SCHEMALESS;
+TABLE settings key_value (enabled bool REQUIRED);
+";
 
 fn link(from: &str, to: &str) -> Value {
     json!({
@@ -754,42 +752,36 @@ fn the_lenses_read_a_live_engram() {
         let schema = client.schema().await.expect("authenticated native schema");
         assert!(schema.known_at_cursor > 0);
         // The command's view carries every table, its domain and the registry's migration.
-        let view = crate::rrd::schema_view(&schema);
-        let registry = schema.schema.expect("installed schema");
+        let view = client.schema_view().await.expect("the schema view");
+        let text = schema.schema.as_ref().expect("an installed schema");
         let tables = view["tables"].as_array().expect("tables");
-        assert_eq!(tables.len(), registry.tables.len());
+        assert_eq!(
+            tables.len(),
+            text.statements
+                .lines()
+                .filter(|line| line.starts_with("TABLE "))
+                .count(),
+            "the engine describes every table its catalogue text declares"
+        );
         let document = tables
             .iter()
             .find(|table| table["name"] == "document")
             .expect("the document table");
         assert_eq!(document["domain"], "default");
         assert_eq!(document["tags"], serde_json::json!([]));
-        assert_eq!(view["migration"], registry.migration.as_str());
-        assert_eq!(view["schema_revision"], registry.revision);
-        assert_eq!(
-            registry
-                .tables
-                .get(&canonical("document", "table").unwrap())
-                .unwrap()
-                .model,
-            rrd_contract::DataLogicalModel::Relational
-        );
-        assert_eq!(
-            registry
-                .tables
-                .get(&canonical("links_to", "table").unwrap())
-                .unwrap()
-                .model,
-            rrd_contract::DataLogicalModel::GraphRelation
-        );
-        assert_eq!(
-            registry
-                .tables
-                .get(&canonical("embedding", "table").unwrap())
-                .unwrap()
-                .model,
-            rrd_contract::DataLogicalModel::Vector
-        );
+        assert_eq!(view["migration"], text.migration.as_str());
+        assert_eq!(view["schema_revision"], text.revision);
+        assert_eq!(view["known_at_cursor"], schema.known_at_cursor);
+        let model = |name: &str| {
+            tables
+                .iter()
+                .find(|table| table["name"] == name)
+                .map(|table| table["model"].clone())
+                .expect("the table")
+        };
+        assert_eq!(model("document"), "relational");
+        assert_eq!(model("links_to"), "graph_relation");
+        assert_eq!(model("embedding"), "vector");
 
         // Records & relations: the graph and its clusters. A fresh engram also
         // holds the engine's own records, so the fixture's kinds are counted.

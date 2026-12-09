@@ -167,9 +167,15 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
             )
         };
 
-        // The schema read names the table being documented.
+        // The schema read names the table being documented, in the rrflowQL
+        // text the engine sends its catalogue as.
         let schema = ask("schema").await;
-        assert!(schema.to_string().contains("\"document\""), "{schema}");
+        assert!(
+            schema["outcome"]["payload"]["schema"]["statements"]
+                .as_str()
+                .is_some_and(|text| text.contains("TABLE document ")),
+            "{schema}"
+        );
 
         // The fixture holds eight documents; none is the example yet.
         assert_eq!(rows(&ask("rows").await), 8);

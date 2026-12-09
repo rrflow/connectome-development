@@ -203,37 +203,16 @@ fn the_rrflowql_golden_matches_the_engine() {
         let client = NativeRrdClient::connect(engram.connect_request())
             .await
             .expect("connection");
-        let mut registry = serde_json::to_value(
-            client
-                .schema()
-                .await
-                .expect("schema")
-                .schema
-                .expect("an installed registry"),
-        )
-        .expect("registry");
-        registry["revision"] = json!(registry["revision"].as_u64().expect("revision") + 1);
-        registry["migration"] = json!("Connectome rrflowQL golden");
-        registry["tables"]["document"] = json!({ "model": "relational", "mode": "strict" });
-        registry["tables"]["depends_on"] = json!({ "model": "graph_relation", "mode": "strict" });
-        registry["records"]["document"] = json!({
-            "properties": {
-                "status": { "value_type": "string", "required": false },
-                "title": { "value_type": "string", "required": false }
-            },
-            "allow_additional_properties": false,
-            "unique_properties": []
-        });
-        registry["relations"]["depends_on"] = json!({
-            "from": ["document"],
-            "to": ["document"],
-            "properties": {},
-            "allow_additional_properties": false,
-            "unique_pair": true
-        });
+        let current = client.schema().await.expect("schema").schema;
+        assert!(current.is_some(), "an installed registry");
         change(
             &client,
-            json!([{ "mutation": "put_schema", "registry": registry }]),
+            json!([super::put_schema(
+                current.as_ref(),
+                "Connectome rrflowQL golden",
+                "TABLE depends_on graph_relation FROM document TO document UNIQUE PAIR;\n\
+                 TABLE document relational (status string, title string);\n",
+            )]),
         )
         .await;
         let record = |id: &str, status: &str| {

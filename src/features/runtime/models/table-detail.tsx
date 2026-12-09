@@ -12,7 +12,11 @@ import {
 } from "@mantine/core";
 import { CodeBlock } from "~/components/CodeBlock";
 import { QueryIndexList } from "~/components/QueryIndexList";
-import type { RrdQueryIndexView } from "~/rrflow/session";
+import type {
+	RrdQueryIndexEnsuredView,
+	RrdQueryIndexEnsureRequest,
+	RrdQueryIndexView,
+} from "~/rrflow/session";
 import { draftFromTable, tableStatement } from "../designer/program";
 import { propertyRows, type SchemaTable, shapesOf, tableDefinition } from "./schema-graph";
 
@@ -23,6 +27,7 @@ export function TableDetail({
 	warnings,
 	indexes,
 	indexRefusal,
+	onAddIndex,
 	onDesign,
 }: {
 	table: SchemaTable | undefined;
@@ -32,6 +37,8 @@ export function TableDetail({
 	indexes?: RrdQueryIndexView[];
 	/** Why the storage read failed, when it did. */
 	indexRefusal?: string | null;
+	/** Defines a query index over the table. */
+	onAddIndex?: (request: RrdQueryIndexEnsureRequest) => Promise<RrdQueryIndexEnsuredView>;
 	/** Opens the table designer on this table, or on a new table with this name. */
 	onDesign?: (table: string) => void;
 }) {
@@ -173,6 +180,7 @@ export function TableDetail({
 					table={table}
 					indexes={indexes}
 					refusal={indexRefusal}
+					onAdd={onAddIndex}
 				/>
 				{restated.draft ? (
 					<CodeBlock
