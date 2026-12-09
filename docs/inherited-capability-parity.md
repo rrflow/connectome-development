@@ -17,8 +17,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 173 | the native client already does it, equal or better |
-| partial | 52 | part is native; the stated part is not |
-| engine has it, no native UI | 10 | an engine operation exists; no native screen uses it |
+| partial | 53 | part is native; the stated part is not |
+| engine has it, no native UI | 9 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 85 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
@@ -32,7 +32,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 3 | 1 | 2 | 16 | 1 | 1 |
 | Parameters, functions and GraphQL | 0 | 1 | 0 | 31 | 3 | 1 |
-| Migration and documentation | 11 | 6 | 2 | 3 | 0 | 9 |
+| Migration and documentation | 11 | 7 | 1 | 3 | 0 | 9 |
 | Connection layer | 17 | 1 | 1 | 6 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 4 | 4 | 10 | 0 | 1 |
 | Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
@@ -732,7 +732,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/features/documentation/components/OperationReference.tsx lines 251-353; data from endpoint-catalogue (crates/transport/rrd-contract/src/operation_reference.rs owns family/summary/description).
   - Gap: None. Listed so the replacement is credited where it already exceeds the inherited view.
 
-### Partial (6)
+### Partial (7)
 
 - **Migration: export database hand-off.** 'Export database' on the all-clear screen dispatches intent export-database with {v3:"true", tables:"*", resources:"*"}; the export modal re-syncs the schema, pre-selects every table and all 11 resource kinds, shows a blue 'You are exporting your database for use with RRFlow 3.0' banner and passes v3:true to the export so the dump is written in 3.0 syntax.
   - Native: src/features/runtime/backups/backups-view.tsx (System > Backups, src/routes/runtime/$id/system/backups.tsx) lists the backup catalogue with optional archive verification, shows each backup's contents and per-family coverage, creates a backup with a label, and restores one into its own verified root beside the engram (client.backups, createBackup, restoreBackup). Proven on a live RRD (engine main a724c89) with the payloads the native process sends: list (empty), create (label before-import.2026; the engine appends a suffix), a label with a space refused, list with archives verified, restore (reopened and verified), the same restore again answered as a replay, and the running engram still answering after it. Schema > Database file saves the whole database, or the tables chosen, into one file of rrflowQL TABLE statements and current rows, and restores it (src/features/runtime/dump).
@@ -748,6 +748,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Open a session documents the one authentication RRFlow has: an API key exchanged for a session id and bearer token, which every later example sends.
   - Gap: Engine: no sign-up, no sign-in with a user's own password, no token issued to an application user, and no operation that returns the signed-in user's record. Those four articles are removed, not rewritten.
   - Second reader: Not-applicable is wrong for two of the four articles. The engine has a direct equivalent of Sign in and Tokens: session-create (API key to session lease), session-renew and session-close (crates/transport/rrd-contract/src/catalogue/data.rs:63-77), and every SDK has a dedicated helper (TypeScript createSession at sdks/typescript/src/client.ts:66, Python create_session, Go CreateSession, Java createSession, .NET CreateSessionAsync). The native reference only lists these three operations with the generic 'payload is a CreateSession' call (operation-examples.ts:103-108); it never shows the createSession helper with a principal and credential, or how the returned session is passed to later calls. Only Sign up (record sign-up) and Access user data have no engine counterpart.
+- **Docs: Schema > Analyzers and Concepts > Full-text search articles.** Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).
+  - Native: The Documentation view's table guide now carries two full-text articles after the filter one, built by the native layer (src-tauri/src/rrd/client/documentation.rs) from the engine contract's own EnsureQueryIndex and query types: 'Index a property for full-text search' (query-index-ensure, POST /v1/query/indexes/ensure, kind bm25, the default full_text analysis spelled out: unicode_lowercase, unicode_alphanumeric, 1 to 40 characters, no stemmer, k1 1.2, b 0.75) on the table's first text property, and 'Search by words' (query-execute with WHERE <property> MATCH "example"), each printed in every client language. Proved against a live RRD (src-tauri/src/rrd/client/process/documentation.rs): the index is ensured as printed, the search finds nothing before the guide's write and the written record after it, the engine selects the commit-maintained index for it, and the row carries _score, _matched_terms and _highlight "<em>example</em>".
+  - Gap: UI: no native surface lists or ensures indexes outside the guide, and the guide shows the default analysis only (no worked stop-word, folding or stemmer variant). Native client: no index list/ensure command for the designer. Engine differs from inherited: no named reusable analyzers, no n-gram or edge-n-gram, no index drop or rebuild operation; score and highlights come back as _score and _highlight columns, not as functions in query text.
 - **Docs: Tables section — per-table write examples (create, insert, update, delete).** Articles showing, for the chosen table, how to create a record (random or specific id), insert one or many, update all or one, and delete all or one, in each language.
   - Native: The guide shows a record write as the engine does it: transaction-begin, transaction-preview and transaction-commit with a put_record the table's schema accepts (every required property given a typed example value). The process test commits it and reads it back.
   - Gap: No example for changing an existing record (the same put_record with an existing id), for retiring one, or for relations, events and geo values. A table whose required property has no example value type gets no write example.
@@ -755,11 +758,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: For the eight guide requests the whole request body is shown: the curl example prints the envelope the native layer built, and each SDK example the payload.
   - Gap: The reference's per-operation examples still name the request type without a body, and no response body is shown anywhere. /v1/schema/openapi has both; the native transport does not allow it yet.
 
-### Engine has it, no native UI (2)
+### Engine has it, no native UI (1)
 
-- **Docs: Schema > Analyzers and Concepts > Full-text search articles.** Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).
-  - Native: Engine: query-index-ensure POST /v1/query/indexes/ensure with kind bm25 and QueryFullTextConfiguration (analyzer, tokenizer, ascii folding, stop words, stemmer none|english, BM25 k1/b), query-index-list, and MATCH in rrflowQL. The native reference lists both index operations with generic examples (index.tsx renders every catalogue endpoint). No native client method for index ensure/list (not in session.ts method list) and no concept article.
-  - Gap: UI: author a full-text guide (ensure a bm25 index, then FROM record:<kind> ... WHERE field MATCH "text") and a native index list/ensure surface. Native client: add index list/ensure commands. Engine gaps versus inherited: no named reusable analyzers, no n-gram/edge-n-gram, no highlight or score function in query text, no index drop/rebuild operation.
 - **Docs: Tables section — live query example.** Article 'Live queries' for the chosen table showing LIVE SELECT DIFF and the JS/.NET live-subscription APIs; hidden for PHP.
   - Native: Engine: query-live-poll POST /v1/query/live/poll, subscription-open/close and GET /v1/ws deliveries. Native client: rrd_live_open / rrd_live_close, RrdSessionClient.openLive (used by src/features/runtime/live/use-live-changes.ts). The reference lists these operations (including the WebSocket endpoint, index.tsx:79-97) with generic examples.
   - Gap: UI: no worked live example per kind (open a live_query subscription with a KNOWN HEAD query, attach over the socket, handle added/updated/removed, ack and resume). Engine differs from inherited: deltas are rows added/updated{before,after}/removed, not JSON-patch DIFF; max 256 delta rows.

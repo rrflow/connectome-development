@@ -108,6 +108,8 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
                 "rows",
                 "fields",
                 "filter",
+                "search-index",
+                "search",
                 "write-begin",
                 "write-preview",
                 "write-commit"
@@ -165,6 +167,13 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
         assert_eq!(rows(&ask("fields").await), 8);
         assert_eq!(rows(&ask("filter").await), 0);
 
+        // The full-text index, ensured as written; ensuring it again is a
+        // replay, not a second index. No fixture document holds the example
+        // words yet.
+        let ensured = ask("search-index").await;
+        assert!(found(&ensured, "full_text").is_some(), "{ensured}");
+        assert_eq!(rows(&ask("search").await), 0);
+
         // The write: begin, preview, then commit exactly what was previewed,
         // completing the two placeholders from the earlier answers.
         let begun = ask("write-begin").await;
@@ -196,5 +205,36 @@ fn the_documented_requests_work_as_written_against_a_live_engram() {
         // The documented reads now see the documented write.
         assert_eq!(rows(&ask("rows").await), 9);
         assert_eq!(rows(&ask("filter").await), 1);
+
+        // The search ranks the written record, with its score and the words
+        // it matched marked in its text.
+        let searched = ask("search").await;
+        assert_eq!(rows(&searched), 1, "{searched}");
+        for evidence in ["_score", "_matched_terms", "_highlight"] {
+            assert!(
+                found(&searched, evidence).is_some(),
+                "{evidence}: {searched}"
+            );
+        }
+        assert_eq!(
+            found(&searched, "_highlight").map(|value| &value["value"]),
+            Some(&json!("<em>example</em>")),
+            "{searched}"
+        );
+        // The engine answered from the index the guide ensures, not by
+        // reading every document.
+        let selected = found(&searched, "candidates")
+            .and_then(Value::as_array)
+            .and_then(|candidates| {
+                candidates
+                    .iter()
+                    .find(|candidate| candidate["selected"] == json!(true))
+            })
+            .map(|candidate| candidate["name"].clone());
+        assert_eq!(
+            selected,
+            Some(json!("commit_index:document-group-search")),
+            "{searched}"
+        );
     });
 }
