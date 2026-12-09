@@ -207,6 +207,17 @@ test("the graph opens a cluster and returns to the overview", async ({ page }) =
 	await expect(page.getByText("2 records", { exact: false })).toBeVisible();
 	await page.getByRole("button", { name: "All clusters", exact: true }).click();
 	await expect(page.getByText("2 clusters", { exact: false })).toBeVisible();
+
+	// The canvas has its own right-click menu, and a drawing updated in place can be laid out afresh.
+	await page
+		.locator("canvas.sigma-mouse")
+		.first()
+		.click({ button: "right", position: { x: 6, y: 6 } });
+	await expect(page.getByRole("menuitem", { name: "Fit to view", exact: true })).toBeVisible();
+	await expect(page.getByRole("menuitem", { name: "Lay out again", exact: true })).toBeVisible();
+	await page.getByRole("menuitem", { name: "Lay out again", exact: true }).click();
+	await expect(page.getByRole("menuitem", { name: "Fit to view", exact: true })).toBeHidden();
+	await expect(page.getByText(/Grouping 4 of 4 records|2 clusters/).first()).toBeVisible();
 });
 
 test("visualizations expose an empty graph and a failed storage refresh", async ({ page }) => {

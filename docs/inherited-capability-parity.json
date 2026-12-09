@@ -1651,10 +1651,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Diagram navigation: zoom, fit, reset, tiny mode",
-			"status": "partial",
+			"status": "native",
 			"what": "Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.",
-			"native": "GraphCanvas, which the Schema diagram uses, has zoom in, zoom out and reset buttons.",
-			"gap": "UI: no context menu, no re-layout action, and no compact rendering at low zoom. Engine: none.",
+			"native": "Every graph on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has floating Zoom in, Zoom out, Fit to view and, where the drawing updates in place (layoutKey), Lay out again buttons. Right-clicking the canvas opens its own menu (src/shared/ui/graph/GraphMenu.tsx, sigma's rightClickNode and rightClickStage): select the node under the pointer, zoom, fit, lay out again. Lay out again discards the in-place drawing and runs the ForceAtlas2 layout afresh. The dotted background pans and scales with the camera and is hidden when zoomed far out (camera.ts followDots, scripts/test-graph-camera.mjs). Compact rendering: sigma draws every node as a dot at every zoom and drops labels as nodes shrink below 9 pixels (labelRenderedSizeThreshold), and it draws only what is on screen. The inherited tiny mode existed because its nodes were field cards; the field list is row 110's gap. tests/smoke/connectome.spec.ts opens the menu and lays a graph out again.",
+			"gap": "None. No engine gap.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
 				"src/features/designer/TableGraphPane/index.tsx",
