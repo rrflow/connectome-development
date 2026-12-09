@@ -51,6 +51,7 @@ pub struct FileResource {
 #[derive(Serialize)]
 pub struct LinkResource {
     pub host: String,
+    pub path: String,
     pub params: String,
 }
 
@@ -82,9 +83,10 @@ pub fn get_opened_resources(state: State<OpenResourceState>) -> Vec<OpenedResour
             }
             "connectome" => {
                 let host = u.host_str().unwrap_or_default().to_owned();
+                let path = u.path().trim_matches('/').to_owned();
                 let params = u.query().unwrap_or_default().to_owned();
 
-                OpenedResource::Link(LinkResource { host, params })
+                OpenedResource::Link(LinkResource { host, path, params })
             }
             _ => OpenedResource::Unknown,
         })

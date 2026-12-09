@@ -1,3 +1,4 @@
+import type { ProjectArea } from "~/app/router/project-menu";
 import {
 	iconDownload,
 	iconModel,
@@ -12,10 +13,15 @@ import type { CommandCategory } from "./types";
 /**
  * The open project's views that the palette reaches directly: its records,
  * the schema diagram, the table designer, file import, the database file,
- * backups, this window's call log, reconnecting to the engine, reading the schema again, and each
- * table in the Explorer.
+ * backups, this window's call log, reconnecting to the engine, reading the schema again, each
+ * table in the Explorer, and every view of the route tree as "Open <area>: <view>", each of
+ * which takes a keyboard shortcut in Settings.
  */
-export function projectCommands(project: string, tables: string[]): CommandCategory {
+export function projectCommands(
+	project: string,
+	tables: string[],
+	areas: ProjectArea[],
+): CommandCategory {
 	const at = (view: string) =>
 		({ type: "navigate", path: `/runtime/${project}/${view}` }) as const;
 	return {
@@ -88,6 +94,24 @@ export function projectCommands(project: string, tables: string[]): CommandCateg
 				icon: iconTable,
 				action: intent("explore-table", { table }),
 			})),
+			...viewCommands(areas, at),
 		],
 	};
+}
+
+/** One bindable command per view of the route tree, so every view has a shortcut. */
+export function viewCommands(
+	areas: ProjectArea[],
+	at: (view: string) => { type: "navigate"; path: string },
+) {
+	return areas.flatMap((area) =>
+		area.tabs.map((tab) => ({
+			id: `open-view-${tab.path.replaceAll("/", "-")}`,
+			name: `Open ${area.label}: ${tab.label}`,
+			aliases: [tab.label, `${tab.label} view`],
+			icon: tab.icon,
+			binding: true as const,
+			action: at(tab.path),
+		})),
+	);
 }

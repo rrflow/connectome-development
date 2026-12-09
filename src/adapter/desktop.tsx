@@ -48,6 +48,7 @@ interface FileResource {
 
 interface LinkResource {
 	host: string;
+	path: string;
 	params: string;
 }
 
@@ -431,15 +432,13 @@ export class DesktopAdapter implements ConnectomeAdapter {
 					addQueryTab(connection.id, { type: "file", name: name, query: path });
 				}
 
-				NavigateViewEvent.dispatch("project-query");
+				NavigateViewEvent.dispatch("workbench/query");
 				await invoke("clear_opened_resources");
 			} else if (Link) {
-				const { host, params } = Link;
+				const { host, path, params } = Link;
 
-				if (host === "query" || host === "tables") {
-					NavigateViewEvent.dispatch(
-						host === "query" ? "project-query" : "project-tables",
-					);
+				if (host) {
+					NavigateViewEvent.dispatch([host, path].filter(Boolean).join("/"));
 				}
 
 				if (params) {
