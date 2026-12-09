@@ -33,19 +33,25 @@ const DROPPED_CONNECTION_FIELDS = [
 export function applyMigrations(config: any): ConnectomeConfig {
 	const _version = config.configVersion ?? -1;
 
-	// Connections hold only an RRD address and a control-plane token; signing in
-	// is RRD's own, with the operator credential the native process reads.
+	// A profile holds the engine's address as `endpoint` and a control plane's
+	// bearer as `controlToken`. Pre-release keeps no compatibility: a profile or
+	// template saved before version 3 is not converted. It keeps its name, tabs
+	// and history, its address starts empty to be entered again, and the
+	// inherited block is dropped unread. A served project's address is written
+	// again the next time it is served. Signing in to RRD is the engine's own,
+	// with the operator credential the native process reads.
 
 	applyToConnections(config, (con) => {
-		const auth = con.authentication ?? {};
-		con.authentication = {
-			protocol: auth.protocol === "https" || auth.protocol === "wss" ? "https" : "http",
-			hostname: typeof auth.hostname === "string" ? auth.hostname : "",
-			token: typeof auth.token === "string" ? auth.token : "",
-		};
-		con.lastNamespace = undefined;
-		con.lastDatabase = undefined;
+		con.endpoint ??= { protocol: "http", host: "" };
+		delete con.authentication;
+		delete con.lastNamespace;
+		delete con.lastDatabase;
 	});
+
+	for (const template of config.settings?.templates?.list ?? []) {
+		template.endpoint ??= { protocol: "http", host: "" };
+		delete template.values;
+	}
 
 	// Query results are JSON, and zero-row results replace NONE results: the
 	// Query view runs rrflowQL, which has neither value literals nor NONE.

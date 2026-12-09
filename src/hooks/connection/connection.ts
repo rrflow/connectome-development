@@ -137,7 +137,7 @@ function filterConnections(
 		if (search) {
 			const needle = search.toLowerCase();
 			const name = target.name.toLowerCase();
-			const hostname = target.authentication.hostname.toLowerCase();
+			const hostname = target.endpoint.host.toLowerCase();
 
 			if (!fuzzyMatch(needle, name) && !fuzzyMatch(needle, hostname)) {
 				return false;

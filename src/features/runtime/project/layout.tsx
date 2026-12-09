@@ -9,6 +9,7 @@ import { AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { InspectorHost } from "~/providers/Inspector";
+import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import { connectionProject } from "~/rrflow/instances";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
@@ -61,9 +62,7 @@ export function ProjectLayout({ id }: { id: string }) {
 	const connection = useConfigStore((state) =>
 		state.connections.find((candidate) => candidate.id === id),
 	);
-	const endpoint = connection
-		? `${connection.authentication.protocol}://${connection.authentication.hostname}`
-		: "";
+	const endpoint = connection ? endpointUrl(connection.endpoint) : "";
 	const query = useQuery({
 		queryKey: [
 			"rrd-runtime-handshake",

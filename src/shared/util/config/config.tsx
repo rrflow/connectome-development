@@ -165,17 +165,7 @@ export function backupConfig({ stripSensitive, connections }: ConfigBackupOption
 	// Remove sensitive data
 	if (stripSensitive) {
 		for (const connection of config.connections ?? []) {
-			connection.authentication = {
-				...connection.authentication,
-				token: "",
-			};
-		}
-
-		for (const template of config.settings?.templates?.list ?? []) {
-			template.values = {
-				...template.values,
-				token: "",
-			};
+			delete connection.controlToken;
 		}
 	}
 

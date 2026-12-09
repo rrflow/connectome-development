@@ -13,7 +13,7 @@ const details = {
 	name: "Team engine",
 	icon: 3,
 	labels: ["team", "staging"],
-	authentication: { protocol: "https", hostname: "engine.example:9477", token: "" },
+	endpoint: { protocol: "https", host: "engine.example:9477" },
 	runtimeInstance: "instance-1",
 	runtimeSshHost: "build-box",
 	runtimeProject: "/work/project",
@@ -25,15 +25,15 @@ test("a template keeps labels and the runtime fields", () => {
 	assert.deepEqual(template.labels, ["team", "staging"]);
 	assert.equal(template.runtimeInstance, "instance-1");
 	assert.equal(template.runtimeSshHost, "build-box");
-	assert.equal(template.values.hostname, "engine.example:9477");
-	assert.notEqual(template.values, details.authentication, "the address is copied, not shared");
+	assert.equal(template.endpoint.host, "engine.example:9477");
+	assert.notEqual(template.endpoint, details.endpoint, "the address is copied, not shared");
 });
 
 test("applying a template fills a draft, and empty fields stay empty", () => {
 	const draft = {
 		name: "",
 		icon: 0,
-		authentication: { protocol: "http", hostname: "", token: "" },
+		endpoint: { protocol: "http", host: "" },
 	};
 	applyTemplate(draft, templateOf(details, "t1"));
 	assert.equal(draft.name, "Team engine");
@@ -53,8 +53,8 @@ test("the served engram's template carries what the desktop is serving", () => {
 		installed: true,
 		origin: "desktop",
 	});
-	assert.deepEqual(template.values, { protocol: "http", hostname: "127.0.0.1:9477", token: "" });
+	assert.deepEqual(template.endpoint, { protocol: "http", host: "127.0.0.1:9477" });
 	assert.equal(template.runtimeInstance, "served-1");
 	assert.equal(template.runtimeProject, "/work/p");
-	assert.equal(Object.keys(template.values).length, 3, "no inherited sign-in fields");
+	assert.equal(Object.keys(template.endpoint).length, 2, "an address and nothing else");
 });

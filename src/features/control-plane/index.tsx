@@ -18,6 +18,7 @@ import { AppLink, AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import { RRFlowControlPlaneClient, type RRFlowManagedInstance } from "~/rrflow/control-plane";
 import { iconDatabase, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { useConfigStore } from "~/shell/stores/config";
@@ -36,12 +37,10 @@ export function ControlPlanePage({ id }: { id: string }) {
 		state.connections.find((candidate) => candidate.id === id),
 	);
 
-	const endpoint = connection
-		? `${connection.authentication.protocol}://${connection.authentication.hostname}`
-		: "";
+	const endpoint = connection ? endpointUrl(connection.endpoint) : "";
 	const client = useMemo(
-		() => new RRFlowControlPlaneClient(endpoint, connection?.authentication.token ?? ""),
-		[connection?.authentication.token, endpoint],
+		() => new RRFlowControlPlaneClient(endpoint, connection?.controlToken ?? ""),
+		[connection?.controlToken, endpoint],
 	);
 	const query = useQuery({
 		queryKey: ["rrflow-control-plane", id, endpoint],

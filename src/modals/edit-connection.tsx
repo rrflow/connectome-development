@@ -33,8 +33,8 @@ export function openConnectionEditModal(connection: Connection) {
 function controlPlaneProblems(profile: Connection): string[] {
 	const problems: string[] = [];
 	if (!profile.name.trim()) problems.push("Give the control plane a name.");
-	if (!profile.authentication.hostname.trim()) problems.push("Enter the control-plane host.");
-	if (!profile.authentication.token) problems.push("Enter the enterprise access token.");
+	if (!profile.endpoint.host.trim()) problems.push("Enter the control-plane host.");
+	if (!profile.controlToken) problems.push("Enter the enterprise access token.");
 	return problems;
 }
 
@@ -118,22 +118,22 @@ function ConnectionEditor({ value }: { value: Connection }) {
 						<TextInput
 							label="Control-plane host"
 							placeholder="control.example.com"
-							value={connection.authentication.hostname}
+							value={connection.endpoint.host}
 							onChange={(event) => {
 								const hostname = event.currentTarget.value;
 								setConnection((draft) => {
-									draft.authentication.hostname = hostname;
+									draft.endpoint.host = hostname;
 								});
 							}}
 						/>
 						<PasswordInput
 							label="Enterprise access token"
 							placeholder="rrf_ent_…"
-							value={connection.authentication.token}
+							value={connection.controlToken}
 							onChange={(event) => {
 								const token = event.currentTarget.value;
 								setConnection((draft) => {
-									draft.authentication.token = token;
+									draft.controlToken = token;
 								});
 							}}
 						/>

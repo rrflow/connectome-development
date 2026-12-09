@@ -21,6 +21,7 @@ import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { openConnectionEditModal } from "~/modals/edit-connection";
+import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
 	describeRrdError,
 	isUnreachable,
@@ -40,8 +41,7 @@ import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/h
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 
-const endpointOf = (connection: Connection) =>
-	`${connection.authentication.protocol}://${connection.authentication.hostname}`;
+const endpointOf = (connection: Connection) => endpointUrl(connection.endpoint);
 
 const words = (value: string) => value.replaceAll("_", " ");
 

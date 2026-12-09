@@ -5,11 +5,11 @@
 		"capabilities": 348,
 		"statuses": {
 			"engine cannot do it": 85,
-			"engine has it, no native UI": 18,
+			"engine has it, no native UI": 15,
 			"missing": 5,
-			"native": 160,
+			"native": 164,
 			"not applicable": 23,
-			"partial": 57
+			"partial": 56
 		},
 		"unreadFiles": 85,
 		"missedCapabilities": 26

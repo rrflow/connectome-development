@@ -43,7 +43,7 @@ export function RuntimeEndpointDetails({
 	onChange,
 	withRuntime = true,
 }: RuntimeEndpointDetailsProps) {
-	const { protocol, hostname } = value.authentication;
+	const { protocol, host: hostname } = value.endpoint;
 	const [dropped, setDropped] = useState("");
 	const problem = hostname ? endpointProblem(protocol, hostname) : null;
 	const ssh = value.runtimeSshHost ? sshProblem(value.runtimeSshHost, protocol, hostname) : null;
@@ -54,10 +54,10 @@ export function RuntimeEndpointDetails({
 		setDropped(split?.dropped ?? "");
 		onChange((draft) => {
 			if (split) {
-				draft.authentication.protocol = split.protocol;
-				draft.authentication.hostname = split.hostname;
+				draft.endpoint.protocol = split.protocol;
+				draft.endpoint.host = split.host;
 			} else {
-				draft.authentication.hostname = text.trim();
+				draft.endpoint.host = text.trim();
 			}
 		});
 	};
@@ -86,7 +86,7 @@ export function RuntimeEndpointDetails({
 				value={protocol === "https" ? "https" : "http"}
 				onChange={(next) =>
 					onChange((draft) => {
-						draft.authentication.protocol = next as "http" | "https";
+						draft.endpoint.protocol = next as "http" | "https";
 					})
 				}
 				data={[
@@ -131,7 +131,7 @@ export function RuntimeEndpointDetails({
 						variant="light"
 						onClick={() =>
 							onChange((draft) => {
-								draft.authentication.protocol = "http";
+								draft.endpoint.protocol = "http";
 							})
 						}
 					>

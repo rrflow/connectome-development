@@ -71,8 +71,8 @@ export function CreateConnectionPage() {
 		const runtimeURL = parseRuntimeEndpoint(runtime);
 		draft.name = runtimeURL ? "Managed RRFlow" : "Local RRFlow";
 		draft.target = "runtime";
-		draft.authentication.protocol = runtimeURL?.protocol === "https:" ? "https" : "http";
-		draft.authentication.hostname = runtimeURL?.host ?? "localhost:9477";
+		draft.endpoint.protocol = runtimeURL?.protocol === "https:" ? "https" : "http";
+		draft.endpoint.host = runtimeURL?.host ?? "localhost:9477";
 
 		return draft;
 	});
@@ -80,11 +80,7 @@ export function CreateConnectionPage() {
 
 	const isValid = useMemo(() => {
 		if (connection.target === "control-plane") {
-			return Boolean(
-				connection.name &&
-					connection.authentication.hostname &&
-					connection.authentication.token,
-			);
+			return Boolean(connection.name && connection.endpoint.host && connection.controlToken);
 		}
 
 		return profileProblems(connection).length === 0;
@@ -115,13 +111,13 @@ export function CreateConnectionPage() {
 			draft.target = target === "control-plane" ? "control-plane" : "runtime";
 			if (draft.target === "control-plane") {
 				draft.name = "RRFlow Enterprise";
-				draft.authentication.protocol = "https";
-				draft.authentication.hostname = "";
+				draft.endpoint.protocol = "https";
+				draft.endpoint.host = "";
 			} else {
 				draft.name = "Local RRFlow";
-				draft.authentication.protocol = "http";
-				draft.authentication.hostname = "localhost:9477";
-				draft.authentication.token = "";
+				draft.endpoint.protocol = "http";
+				draft.endpoint.host = "localhost:9477";
+				draft.controlToken = "";
 			}
 		});
 	};
@@ -400,20 +396,20 @@ export function CreateConnectionPage() {
 								<TextInput
 									label="Control-plane host"
 									placeholder="control.example.com"
-									value={connection.authentication.hostname}
+									value={connection.endpoint.host}
 									onChange={(event) =>
 										setConnection((draft) => {
-											draft.authentication.hostname = event.target.value;
+											draft.endpoint.host = event.target.value;
 										})
 									}
 								/>
 								<PasswordInput
 									label="Enterprise access token"
 									placeholder="rrf_ent_…"
-									value={connection.authentication.token}
+									value={connection.controlToken}
 									onChange={(event) =>
 										setConnection((draft) => {
-											draft.authentication.token = event.target.value;
+											draft.controlToken = event.target.value;
 										})
 									}
 								/>

@@ -22,6 +22,7 @@ import { AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
 	type LaunchVyrmFlight,
 	playbackStepMs,
@@ -49,9 +50,7 @@ export function RuntimeDiagnosticsPage({ id }: { id: string }) {
 	const connection = useConfigStore((state) =>
 		state.connections.find((candidate) => candidate.id === id),
 	);
-	const endpoint = connection
-		? `${connection.authentication.protocol}://${connection.authentication.hostname}`
-		: "";
+	const endpoint = connection ? endpointUrl(connection.endpoint) : "";
 	const client = useMemo(() => new VyrmDiagnosticsClient(endpoint), [endpoint]);
 	const queryClient = useQueryClient();
 	const runtime = useQuery({

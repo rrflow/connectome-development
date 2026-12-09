@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { INSTANCE_CONFIG } from "~/shared/config/constants";
 import { type InstanceConfig, InstanceConfigSchema } from "~/shared/config/schemas";
 import type { ConnectomeConfig } from "~/shared/types";
-import { createBaseAuthentication, createBaseConnection } from "~/shared/util/config/defaults";
+import { createBaseConnection } from "~/shared/util/config/defaults";
 import { showErrorNotification } from "~/shared/util/text/helpers";
 import { BrowserAdapter } from "./browser";
 
@@ -76,10 +76,9 @@ export class DockerAdapter extends BrowserAdapter {
 
 			connection.name = con.name;
 			connection.instance = true;
-			connection.authentication = {
-				...createBaseAuthentication(),
-				...con.authentication,
-			};
+			if (con.endpoint) connection.endpoint = { ...con.endpoint };
+			connection.runtimeInstance = con.runtimeInstance;
+			connection.labels = con.labels ? [...con.labels] : undefined;
 		}
 
 		// Remove previously managed connections
