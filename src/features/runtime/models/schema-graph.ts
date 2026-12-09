@@ -254,16 +254,49 @@ function counted(count: number, one: string, many: string): string {
 /**
  * The text a schema diagram draws on a table's node. `name` draws the name;
  * `summary` adds how many properties the table declares and how many query
- * indexes the engine holds over it. A kind no table declares has nothing to
+ * indexes the engine holds over it; `fields` draws the name and leaves the
+ * properties to `nodeCard`. A kind no table declares has nothing to
  * count, so it shows its name either way.
  */
 export function nodeLabel(
 	name: string,
 	table: SchemaTable | undefined,
-	content: "name" | "summary",
+	content: "name" | "summary" | "fields",
 	indexes: number,
 ): string {
-	if (content === "name" || !table) return name;
+	if (content !== "summary" || !table) return name;
 	const properties = propertyRows(table).length;
 	return `${name} (${counted(properties, "property", "properties")}, ${counted(indexes, "index", "indexes")})`;
+}
+
+/** Most property lines a table's card draws; the rest are counted on one line. */
+export const CARD_PROPERTIES = 12;
+
+/**
+ * The card a schema diagram draws beside a table when it shows fields: a
+ * relation's ends, then each property with its value type, marked when
+ * required. A strict table has a solid border and any other mode a dashed one.
+ * A kind no table declares has no card.
+ */
+export function nodeCard(
+	table: SchemaTable | undefined,
+): { lines: string[]; dashed: boolean } | undefined {
+	if (!table) return undefined;
+	const lines: string[] = [];
+	const relation = shapesOf(table).relation;
+	if (relation) {
+		lines.push(`from ${(relation.from ?? []).join(", ") || "any"}`);
+		lines.push(`to ${(relation.to ?? []).join(", ") || "any"}`);
+	}
+	const rows = propertyRows(table);
+	if (rows.length === 0) lines.push("No properties declared.");
+	for (const row of rows.slice(0, CARD_PROPERTIES)) {
+		lines.push(`${row.name}: ${row.value_type || "none"}${row.required ? ", required" : ""}`);
+	}
+	if (rows.length > CARD_PROPERTIES) {
+		lines.push(
+			`and ${counted(rows.length - CARD_PROPERTIES, "more property", "more properties")}`,
+		);
+	}
+	return { lines, dashed: table.mode !== "strict" };
 }

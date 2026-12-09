@@ -27,7 +27,7 @@ import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { useConfigStore } from "~/shell/stores/config";
 import { DiagramPanels } from "./diagram-panels";
-import { neighbourhood, nodeLabel, schemaGraph } from "./schema-graph";
+import { neighbourhood, nodeCard, nodeLabel, schemaGraph } from "./schema-graph";
 import { SchemaHover } from "./schema-hover";
 import { TableDetail } from "./table-detail";
 
@@ -238,6 +238,7 @@ export function SchemaDiagram({
 						data={[
 							{ value: "name", label: "Names" },
 							{ value: "summary", label: "Counts" },
+							{ value: "fields", label: "Fields" },
 						]}
 					/>
 					<Select
@@ -328,6 +329,10 @@ export function SchemaDiagram({
 									nodeContent,
 									indexCount.get(node.id) ?? 0,
 								),
+								card:
+									nodeContent === "fields"
+										? nodeCard(tableOf.get(node.id))
+										: undefined,
 							}))}
 							labelLength={nodeContent === "summary" ? 72 : undefined}
 							edges={shown.edges}

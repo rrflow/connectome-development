@@ -1,6 +1,7 @@
 import type { Settings } from "sigma/settings";
 import type { NodeDisplayData, PartialButFor } from "sigma/types";
-import { drawHover, drawLabel } from "./drawing";
+import { cardText, drawCard, drawHover, drawLabel, measureCard } from "./drawing";
+import type { NodeCard } from "./live-layout.ts";
 
 /*
  * Label placement for the runtime graphs. sigma chooses which labels to try
@@ -11,7 +12,8 @@ import { drawHover, drawLabel } from "./drawing";
  * label goes right of its node, or left of it when the right side is taken,
  * and is left out when neither side is clear of the canvas edges, the
  * controls, the boxed label of the selected or hovered node, and every label
- * already drawn.
+ * already drawn. A node with a card draws the card there instead, and falls
+ * back to its one-line label when the card fits on neither side.
  */
 
 type LabelData = PartialButFor<NodeDisplayData, "x" | "y" | "size" | "label" | "color">;
@@ -121,6 +123,49 @@ function place(
 	return null;
 }
 
+/** The card a node carries, if any; sigma passes node attributes through to its renderers. */
+const cardOf = (data: LabelData): NodeCard | undefined => (data as { card?: NodeCard }).card;
+
+/** Where a node's card fits: right of its node, else left of it, else nowhere. */
+function placeCard(
+	context: CanvasRenderingContext2D,
+	data: LabelData,
+	card: NodeCard,
+	settings: AnySettings,
+	canvas: { width: number; height: number },
+	taken: ScreenBox[],
+): { box: ScreenBox; draw: () => void } | null {
+	const size = setFont(context, data, settings);
+	const text = cardText(data.label ?? "", card.lines);
+	const { width, height } = measureCard(context, text, size, settings);
+	const reach = data.size + LABEL_OFFSET;
+	const top = data.y - height / 2;
+	for (const left of [data.x + reach, data.x - reach - width]) {
+		const box = {
+			left: left - LABEL_GAP,
+			right: left + width + LABEL_GAP,
+			top: top - LABEL_GAP,
+			bottom: top + height + LABEL_GAP,
+		};
+		if (box.left < 0 || box.top < 0 || box.right > canvas.width || box.bottom > canvas.height) {
+			continue;
+		}
+		if (taken.some((other) => overlaps(box, other))) continue;
+		const color = data.labelColor || settings.labelColor.color || "#000";
+		const options = {
+			size,
+			dashed: card.dashed === true,
+			highlighted: data.highlighted === true,
+			color,
+		};
+		return {
+			box,
+			draw: () => drawCard(context, { left, top, width, height }, text, options, settings),
+		};
+	}
+	return null;
+}
+
 interface PendingLabel {
 	key: string;
 	data: LabelData;
@@ -158,6 +203,11 @@ export function createLabelLayer(
 			pending.push({ key: data.key, data: { ...data }, settings });
 		},
 		drawHover(context, data, settings) {
+			// A card node keeps its card, drawn highlighted; the hover only rings the node.
+			if (cardOf(data)) {
+				drawHover(context, { ...data, label: "", hoverLabel: null }, settings);
+				return;
+			}
 			if (typeof data.key === "string") {
 				reserved.push({ key: data.key, box: hoverBox(context, data, settings) });
 			}
@@ -182,6 +232,14 @@ export function createLabelLayer(
 				.filter((entry) => !boxed.has(entry.key))
 				.sort((a, b) => priority(b.key) - priority(a.key) || a.key.localeCompare(b.key));
 			for (const entry of queue) {
+				const card = cardOf(entry.data);
+				const boxed =
+					card && placeCard(context, entry.data, card, entry.settings, canvas, taken);
+				if (boxed) {
+					taken.push(boxed.box);
+					boxed.draw();
+					continue;
+				}
 				const placement = place(context, entry.data, entry.settings, canvas, taken);
 				if (!placement) continue;
 				taken.push(placement.box);

@@ -15,7 +15,7 @@ export type DiagramHoverFocus = "none" | "neighbours" | "chain" | "recursive";
 /** How the schema diagram places tables: spaced by links, or layered along them; `Arrangement` in `shared/ui/graph/live-layout.ts`. */
 export type DiagramLayout = "spaced" | "right" | "left" | "down";
 /** What a schema diagram node shows: its name, or its name and counts. */
-export type DiagramNodeContent = "name" | "summary";
+export type DiagramNodeContent = "name" | "summary" | "fields";
 /** A section of the table designer; the open ones are remembered app-wide. */
 export type DesignerPanel = "general" | "fields" | "statement";
 export type InstallMode = "fresh" | "existing";

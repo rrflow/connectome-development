@@ -16,6 +16,7 @@ import type { ColorGroup } from "./groups";
 import { canvasLabel, coverage, createLabelLayer, MAX_CANVAS_LABEL } from "./labels";
 import {
 	type Arrangement,
+	type CanvasNode,
 	type EdgeAttributes,
 	type LayoutGraph,
 	layoutGraph,
@@ -34,10 +35,7 @@ const HOVER_WIDTH = 300;
 /** Room kept below a hover card so it stays inside the canvas. */
 const HOVER_HEIGHT = 150;
 
-export interface CanvasNode {
-	id: string;
-	label: string;
-}
+export type { CanvasNode, NodeCard } from "./live-layout";
 
 export interface CanvasEdge {
 	id: string;

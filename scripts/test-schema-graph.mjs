@@ -7,7 +7,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+	CARD_PROPERTIES,
 	neighbourhood,
+	nodeCard,
 	nodeLabel,
 	propertyRows,
 	schemaGraph,
@@ -158,4 +160,34 @@ test("a node shows its name, or its name with its property and index counts", ()
 	assert.equal(nodeLabel("note", note, "summary", 2), "note (2 properties, 2 indexes)");
 	assert.equal(nodeLabel("note", note, "summary", 1), "note (2 properties, 1 index)");
 	assert.equal(nodeLabel("ghost", undefined, "summary", 0), "ghost");
+});
+
+test("a fields card lists each property with its type, and a relation's ends", () => {
+	assert.equal(nodeLabel("note", note, "fields", 2), "note");
+	assert.deepEqual(nodeCard(note), {
+		lines: ["body: string", "title: string, required"],
+		dashed: false,
+	});
+	assert.deepEqual(nodeCard(cites)?.lines, ["from note", "to note, source", "weight: decimal"]);
+	assert.deepEqual(nodeCard(edited), { lines: ["No properties declared."], dashed: false });
+	assert.equal(nodeCard(undefined), undefined);
+});
+
+test("a fields card is dashed for a table that is not strict and caps its property lines", () => {
+	const properties = Object.fromEntries(
+		Array.from({ length: CARD_PROPERTIES + 2 }, (_, i) => [
+			`p${String(i).padStart(2, "0")}`,
+			{ value_type: "", required: false },
+		]),
+	);
+	const loose = {
+		...note,
+		mode: "flexible",
+		properties: { ...note.properties, record: { properties } },
+	};
+	const card = nodeCard(loose);
+	assert.equal(card?.dashed, true);
+	assert.equal(card?.lines.length, CARD_PROPERTIES + 1);
+	assert.equal(card?.lines[0], "p00: none");
+	assert.equal(card?.lines.at(-1), "and 2 more properties");
 });

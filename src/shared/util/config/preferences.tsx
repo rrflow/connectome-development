@@ -463,7 +463,7 @@ export function useComputedPreferences(): PreferenceSection[] {
 						id: "default-relational-node-content",
 						name: "Tables show",
 						description:
-							"Each table's name, or its name with how many properties and query indexes it has",
+							"Each table's name, its name with how many properties and query indexes it has, or a card listing its fields",
 						controller: new SelectionController({
 							options: DESIGNER_NODE_CONTENT,
 							reader: (config) =>

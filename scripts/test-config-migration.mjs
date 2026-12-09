@@ -100,3 +100,14 @@ test("hidden sidebar areas load as a list of names and the inherited view list i
 	assert.deepEqual(appearance.hiddenSidebarAreas, ["knowledge"]);
 	assert.equal(appearance.sidebarViews, undefined);
 });
+
+test("the schema diagram's node content loads as names, counts or fields", () => {
+	const config = {
+		configVersion: 3,
+		settings: { ...settings(), appearance: { defaultDiagramNodeContent: "simple" } },
+		connections: [],
+	};
+	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramNodeContent, "summary");
+	config.settings.appearance.defaultDiagramNodeContent = "fields";
+	assert.equal(applyMigrations(config).settings.appearance.defaultDiagramNodeContent, "fields");
+});

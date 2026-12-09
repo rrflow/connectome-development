@@ -162,6 +162,7 @@ export const DESIGNER_LINE_STYLES: Selectable<DiagramLineStyle>[] = [
 export const DESIGNER_NODE_CONTENT: Selectable<DiagramNodeContent>[] = [
 	{ label: "Name", value: "name" },
 	{ label: "Name and counts", value: "summary" },
+	{ label: "Name and fields", value: "fields" },
 ];
 
 export const DESIGNER_LAYOUTS: Selectable<DiagramLayout>[] = [
