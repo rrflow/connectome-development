@@ -256,6 +256,8 @@ export interface Connection {
 	controlToken?: string;
 	pinnedTables: string[];
 	designerTableList: boolean;
+	/** The table the API reference's guide last documented. */
+	docsTable?: string;
 	explorerTableList: boolean;
 	queryTabList: boolean;
 	graphLabels?: Record<string, string[]>;

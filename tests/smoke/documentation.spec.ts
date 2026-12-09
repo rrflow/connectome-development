@@ -93,4 +93,9 @@ test("the guide and the reference follow one language, and another table asks ag
 	await expect
 		.poll(() => capture(page, (test) => test.documentationRequests()))
 		.toContainEqual({ table: "links_to" });
+
+	// The saved connection keeps the choice, so a later visit opens on it.
+	await page.getByRole("tab", { name: "Policies and preferences", exact: true }).click();
+	await page.getByRole("tab", { name: "API reference", exact: true }).click();
+	await expect(page.getByRole("textbox", { name: "Table", exact: true })).toHaveValue("links_to");
 });

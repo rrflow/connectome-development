@@ -21,8 +21,15 @@ function View() {
 	const { endpoint, handshake, connection, client, session, sessionKey } = useProject();
 	const instance = handshake?.service.instance.id ?? connection.runtimeInstance;
 	const workspace = useMemo(
-		() => ({ client, sessionKey, endpoint, instance, hasSession: Boolean(session) }),
-		[client, sessionKey, endpoint, instance, session],
+		() => ({
+			connection: connection.id,
+			client,
+			sessionKey,
+			endpoint,
+			instance,
+			hasSession: Boolean(session),
+		}),
+		[connection.id, client, sessionKey, endpoint, instance, session],
 	);
 	return <DocumentationView workspace={workspace} />;
 }

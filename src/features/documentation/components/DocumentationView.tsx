@@ -4,6 +4,8 @@ import { OperationReference } from "./OperationReference";
 import { TableGuide } from "./TableGuide";
 
 export interface DocumentationWorkspace {
+	/** The saved connection, which keeps the guide's chosen table. */
+	connection: string;
 	client: RrdSessionClient;
 	sessionKey: string;
 	endpoint: string;
@@ -23,6 +25,7 @@ export function DocumentationView({ workspace }: { workspace: DocumentationWorks
 		<Stack gap="xl">
 			{workspace.hasSession && workspace.instance && (
 				<TableGuide
+					connection={workspace.connection}
 					client={workspace.client}
 					sessionKey={workspace.sessionKey}
 					endpoint={workspace.endpoint}
