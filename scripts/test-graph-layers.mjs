@@ -90,3 +90,16 @@ test("an undirected graph is layered by its links too", () => {
 	layerGraph(model);
 	assert.equal(new Set(["a", "b", "c"].map((node) => x(model, node))).size, 3);
 });
+
+test("layoutGraph lays out in layers when asked, top to bottom", async () => {
+	const { layoutGraph } = await import("../src/shared/ui/graph/live-layout.ts");
+	const nodes = ["a", "b", "c"].map((id) => ({ id, label: id }));
+	const edges = [
+		{ id: "ab", from: "a", to: "b" },
+		{ id: "bc", from: "b", to: "c" },
+	];
+	const model = layoutGraph(nodes, edges, true, (label) => label, "down");
+	assert.ok(y(model, "a") > y(model, "b"));
+	assert.ok(y(model, "b") > y(model, "c"));
+	assert.ok(model.getNodeAttribute("b", "size") > 0);
+});
