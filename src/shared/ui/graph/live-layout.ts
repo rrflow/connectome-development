@@ -3,8 +3,18 @@ import { circular } from "graphology-layout";
 import forceAtlas2 from "graphology-layout-forceatlas2";
 import { type LayerDirection, layerGraph } from "./layered.ts";
 
+/**
+ * A node drawn as a card beside it instead of a one-line label: its name, then
+ * a line per entry, in a solid or dashed border.
+ */
+export interface NodeCard {
+	lines: string[];
+	dashed?: boolean;
+}
+
 export interface NodeAttributes {
 	label: string;
+	card?: NodeCard;
 	x: number;
 	y: number;
 	size: number;
@@ -21,10 +31,20 @@ export type LayoutGraph = Graph<NodeAttributes, EdgeAttributes>;
 /** How a drawing is arranged: ForceAtlas2 ("spaced") or layers along its links. */
 export type Arrangement = "spaced" | LayerDirection;
 
-interface LiveNode {
+/** A node to draw: its id, its one-line label and, optionally, a card. */
+export interface CanvasNode {
 	id: string;
 	label: string;
+	card?: NodeCard;
 }
+
+const sameCard = (a?: NodeCard, b?: NodeCard) =>
+	a === b ||
+	(a !== undefined &&
+		b !== undefined &&
+		a.dashed === b.dashed &&
+		a.lines.length === b.lines.length &&
+		a.lines.every((line, i) => line === b.lines[i]));
 
 interface LiveEdge {
 	id: string;
@@ -61,7 +81,7 @@ function angleOf(id: string): number {
  */
 export function reconcileGraph(
 	model: LayoutGraph,
-	nodes: readonly LiveNode[],
+	nodes: readonly CanvasNode[],
 	edges: readonly LiveEdge[],
 	labelOf: (label: string) => string,
 ): boolean {
@@ -99,6 +119,7 @@ export function reconcileGraph(
 	for (const node of added) {
 		model.addNode(node.id, {
 			label: labelOf(node.label),
+			card: node.card,
 			x: center.x,
 			y: center.y,
 			size: 3,
@@ -137,6 +158,9 @@ export function reconcileGraph(
 		if (model.getNodeAttribute(node.id, "label") !== label) {
 			model.setNodeAttribute(node.id, "label", label);
 		}
+		if (!sameCard(model.getNodeAttribute(node.id, "card"), node.card)) {
+			model.setNodeAttribute(node.id, "card", node.card);
+		}
 	}
 	// No attribute hint: sigma would answer one with a partial repaint, and that
 	// throws for the nodes added above, which it has not indexed yet.
@@ -164,7 +188,7 @@ const LAYOUT_SETTINGS = { linLogMode: true, strongGravityMode: true, gravity: 1 
  * canvas and the saved picture both draw from this.
  */
 export function layoutGraph(
-	nodes: readonly LiveNode[],
+	nodes: readonly CanvasNode[],
 	edges: readonly LiveEdge[],
 	directed: boolean,
 	labelOf: (label: string) => string,
@@ -176,7 +200,14 @@ export function layoutGraph(
 		allowSelfLoops: true,
 	});
 	for (const node of nodes) {
-		model.addNode(node.id, { label: labelOf(node.label), x: 0, y: 0, size: 3, color: "" });
+		model.addNode(node.id, {
+			label: labelOf(node.label),
+			card: node.card,
+			x: 0,
+			y: 0,
+			size: 3,
+			color: "",
+		});
 	}
 	for (const edge of edges) {
 		if (model.hasNode(edge.from) && model.hasNode(edge.to)) {

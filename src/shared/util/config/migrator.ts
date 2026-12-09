@@ -108,8 +108,9 @@ export function applyMigrations(config: any): ConnectomeConfig {
 		const focus = settings.defaultDiagramHoverFocus;
 		settings.defaultDiagramHoverFocus =
 			focus === "none" || focus === "chain" || focus === "recursive" ? focus : "neighbours";
+		const content = settings.defaultDiagramNodeContent;
 		settings.defaultDiagramNodeContent =
-			settings.defaultDiagramNodeContent === "name" ? "name" : "summary";
+			content === "name" || content === "fields" ? content : "summary";
 		const layout = settings.defaultDiagramLayout;
 		settings.defaultDiagramLayout =
 			layout === "spaced" || layout === "left" || layout === "down" ? layout : "right";
