@@ -53,7 +53,7 @@ async function loadLanguage(lang: string): Promise<Extension | null> {
  * language is loading for the first time; a name nothing colours is shown as
  * plain text.
  */
-function useLanguageExtension(lang: string | undefined) {
+export function useLanguageExtension(lang: string | undefined) {
 	const name = lang?.toLowerCase();
 	const immediate = name === undefined || name === "json" || loaded.has(name);
 	const [, setArrived] = useState(0);

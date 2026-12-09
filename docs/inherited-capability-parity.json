@@ -3851,10 +3851,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Highlight Tool modal",
-			"status": "partial",
+			"status": "native",
 			"what": "Hidden developer tool (intent 'highlight-tool', sets a feature flag): paste code, pick a language from the DRIVERS list, pick dark/light theme, 'Format' the query, 'Copy to clipboard' as highlighted HTML plus plain text.",
-			"native": "The hidden tool was removed with the inherited client (commit f2eb8e18). Code blocks highlight rrflowQL and the other example languages and copy plain text (src/components/CodeBlock/index.tsx); the Query view formats rrflowQL (src/features/query/services/format.ts over src/editor/rrflowql/engine/format.ts layout).",
-			"gap": "UI: no paste-in tool that copies highlighted HTML. Engine: none.",
+			"native": "Command palette > Tools > Copy highlighted code (intent open-highlight-tool, src/shell/components/App/modals/highlight.tsx): paste code, pick rrflowQL, JSON or one of fourteen other languages, dark or light colours and the Default or Vivid syntax theme, Format rrflowQL (layoutScript in src/editor/rrflowql/engine/format.ts, the same layout as the Query view), preview exactly what is copied, and Copy puts highlighted HTML with inline colours and plain text on the clipboard (highlightHtml in src/editor/core/highlight-html.ts). Where the window's clipboard takes text only it copies plain text and says so. It is listed in the palette, not hidden behind a flag. Tested in scripts/test-highlight-html.mjs and tests/smoke/highlight-tool.spec.ts.",
+			"gap": "None. Engine: none.",
 			"dependsOn": "rrflowQL formatter (engine or SDK); constants catalogue split",
 			"inheritedPaths": ["src/shell/components/App/modals/highlight-tool.tsx"],
 			"skeptic": ""

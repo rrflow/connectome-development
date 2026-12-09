@@ -10,6 +10,7 @@ import {
 	iconCog,
 	iconCommand,
 	iconConsole,
+	iconCopy,
 	iconDatabase,
 	iconDownload,
 	iconFlag,
@@ -250,6 +251,18 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 						name: "View About",
 						icon: iconHelp,
 						action: intent("open-settings", { tab: "about" }),
+					},
+				],
+			},
+			{
+				name: "Tools",
+				commands: [
+					{
+						id: "open-highlight-tool",
+						name: "Copy highlighted code",
+						aliases: ["Highlight tool", "Copy code as HTML"],
+						icon: iconCopy,
+						action: intent("open-highlight-tool"),
 					},
 				],
 			},

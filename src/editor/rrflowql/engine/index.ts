@@ -1,5 +1,5 @@
 export { type ClassifiedToken, classify, type Role } from "./classify.ts";
-export { layout } from "./format.ts";
+export { type LayoutChange, layout, layoutChanges, layoutScript } from "./format.ts";
 export { FAMILIES, KEYWORDS, SCHEMA_KEYWORDS, STATEMENT_KEYWORDS } from "./keywords.ts";
 export { type RecordIdSpan, recordIds } from "./record-id.ts";
 export { refusalRange } from "./refusal.ts";

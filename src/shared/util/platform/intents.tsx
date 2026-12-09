@@ -9,6 +9,7 @@ const INTENT_REGISTRY = {
 	"reconnect-engine": null,
 	"refresh-schema": null,
 	"open-serving-console": null,
+	"open-highlight-tool": null,
 	"increase-window-scale": null,
 	"decrease-window-scale": null,
 	"increase-editor-scale": null,

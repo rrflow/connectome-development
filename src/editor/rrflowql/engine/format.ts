@@ -7,6 +7,7 @@
  */
 
 import { classify } from "./classify.ts";
+import { readScript } from "./script.ts";
 
 /**
  * The clauses that start a new line. `FROM` breaks only after `SELECT`'s list,
@@ -44,4 +45,45 @@ export function layout(source: string, pretty = true): string {
 		previousEnd = token.to;
 	}
 	return (output + source.slice(previousEnd)).trim();
+}
+
+/** One query's span of a script and its laid-out text. */
+export interface LayoutChange {
+	from: number;
+	to: number;
+	insert: string;
+}
+
+/**
+ * The changes that lay out each query of `doc`, or each one the selection
+ * touches. A query with a note inside it is left as written, because laying
+ * it out would move the note, and so is a transaction program, which is not
+ * one query. Changes come in order and never overlap.
+ */
+export function layoutChanges(
+	doc: string,
+	selection?: { from: number; to: number },
+): LayoutChange[] {
+	const script = readScript(doc);
+	return script.queries
+		.filter((query) => !query.program)
+		.filter((query) => !selection || (query.from < selection.to && query.to > selection.from))
+		.filter(
+			(query) => !script.notes.some((note) => note.from > query.from && note.to < query.to),
+		)
+		.map((query) => ({
+			from: query.from,
+			to: query.to,
+			insert: layout(doc.slice(query.from, query.to)),
+		}))
+		.filter((change) => change.insert !== doc.slice(change.from, change.to));
+}
+
+/** `doc` with every query laid out; see `layoutChanges`. */
+export function layoutScript(doc: string): string {
+	let text = doc;
+	for (const change of layoutChanges(doc).reverse()) {
+		text = text.slice(0, change.from) + change.insert + text.slice(change.to);
+	}
+	return text;
 }
