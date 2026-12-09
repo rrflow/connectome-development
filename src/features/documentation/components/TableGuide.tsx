@@ -1,12 +1,13 @@
 import { Alert, Box, Group, Loader, Paper, Select, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
 import { useSetting } from "~/hooks/app/config";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
 import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
+import { useConfigStore } from "~/shell/stores/config";
 import { documentedCalls } from "../services/documented-calls";
 import { documentedTables, guideEntries } from "../services/guide";
 import { EXAMPLE_LANGUAGES, exampleLanguage } from "../services/operation-examples";
@@ -14,6 +15,8 @@ import { requestExamples } from "../services/request-examples";
 import classes from "./style.module.scss";
 
 export interface TableGuideProps {
+	/** The saved connection, which keeps the chosen table between visits. */
+	connection: string;
 	client: RrdSessionClient;
 	/** Changes when the session does, so nothing read under an old one is shown. */
 	sessionKey: string;
@@ -27,11 +30,21 @@ export interface TableGuideProps {
  * schema, and printed here in the chosen language. A table gets only the
  * requests its model supports.
  */
-export function TableGuide({ client, sessionKey, endpoint, instance }: TableGuideProps) {
+export function TableGuide({
+	connection,
+	client,
+	sessionKey,
+	endpoint,
+	instance,
+}: TableGuideProps) {
 	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
 	const language = exampleLanguage(saved);
-	// The chosen table, kept while the view is open.
-	const [remembered, remember] = useState("");
+	// The chosen table, kept on the saved connection between visits.
+	const remembered = useConfigStore(
+		(state) => state.connections.find((entry) => entry.id === connection)?.docsTable ?? "",
+	);
+	const remember = (table: string) =>
+		useConfigStore.getState().updateConnection({ id: connection, docsTable: table });
 
 	// The Explorer reads the schema under the same key, so the two share one read.
 	const schema = useQuery<RrdSchemaView>({

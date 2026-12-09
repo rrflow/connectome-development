@@ -10,12 +10,10 @@ import {
 	Select,
 	Stack,
 	Text,
-	UnstyledButton,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
-import { Label } from "~/components/Label";
 import { useSetting } from "~/hooks/app/config";
 import {
 	describeRrdError,
@@ -31,17 +29,13 @@ import {
 	operationExamples,
 } from "../services/operation-examples";
 import classes from "./style.module.scss";
+import { type FamilyGroup, TopicList } from "./TopicList";
 
 const AUTHENTICATION: Record<RrdOperation["authentication"], string> = {
 	public: "No credentials",
 	api_key: "API key",
 	session_bearer: "Session",
 };
-
-interface FamilyGroup {
-	family: RrdOperationFamily;
-	operations: RrdOperation[];
-}
 
 /** Operations grouped by the catalogue's own families, in its order. */
 function familyGroups(families: RrdOperationFamily[], operations: RrdOperation[]): FamilyGroup[] {
@@ -211,48 +205,12 @@ export function OperationReference({
 					wrap="nowrap"
 					gap="xl"
 				>
-					<Box
-						ref={topics}
-						component="nav"
-						aria-label="API topics"
-						w={260}
-						miw={260}
-						className={classes.apiTopics}
-					>
-						<Stack gap="md">
-							{groups.map(({ family, operations: members }) => (
-								<Box key={family.family}>
-									<Label>{family.title}</Label>
-									<Stack gap={2}>
-										{members.map((operation) => (
-											<UnstyledButton
-												key={operation.operation}
-												onClick={() => jump(operation.operation)}
-												className={classes.apiTopic}
-												data-topic={operation.operation}
-												data-active={
-													active === operation.operation || undefined
-												}
-												aria-current={
-													active === operation.operation
-														? "true"
-														: undefined
-												}
-												title={`${operation.summary} (${operation.operation})`}
-											>
-												<Text
-													fz="sm"
-													truncate
-												>
-													{operation.summary}
-												</Text>
-											</UnstyledButton>
-										))}
-									</Stack>
-								</Box>
-							))}
-						</Stack>
-					</Box>
+					<TopicList
+						listRef={topics}
+						groups={groups}
+						active={active}
+						onJump={jump}
+					/>
 					<Stack
 						flex={1}
 						miw={0}

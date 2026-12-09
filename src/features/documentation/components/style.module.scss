@@ -4,6 +4,25 @@
 	/* The work pane scrolls; this list stays inside it under the project bar and tabs. */
 	max-height: calc(100dvh - 130px);
 	overflow-y: auto;
+
+	&[data-scrolled] {
+		mask-image: linear-gradient(to bottom, transparent 0, black 24px);
+	}
+}
+
+.apiFamily {
+	display: block;
+	width: 100%;
+	padding: 2px 4px;
+	border-radius: var(--mantine-radius-sm);
+
+	&:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--mantine-color-violet-6) 8%, transparent);
+	}
+
+	&:disabled {
+		cursor: default;
+	}
 }
 
 .apiTopic {
