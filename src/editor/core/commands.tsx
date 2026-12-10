@@ -3,14 +3,6 @@ import { EditorSelection, SelectionRange } from "@codemirror/state";
 import type { Command, EditorView } from "@codemirror/view";
 
 /**
- * Suggest completions at the start of each line
- */
-export const suggestCompletions: Command = (view: EditorView) => {
-	setTimeout(() => startCompletion(view));
-	return false;
-};
-
-/**
  * Mimicking other editors add a new cursor in the specified direction for
  * each selection.
  */

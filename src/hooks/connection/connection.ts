@@ -15,19 +15,6 @@ export function useConnectionList() {
 }
 
 /**
- * Select fields from all connections
- *
- * @param selector A function to select fields from a connection
- */
-export function useConnections<T>(selector: (con: Connection) => T): T[] {
-	return useConfigStore(
-		useShallow((s) => {
-			return s.connections.map(selector);
-		}),
-	);
-}
-
-/**
  * Returns a list of all used connection labels
  */
 export function useConnectionLabels() {

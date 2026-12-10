@@ -2,8 +2,6 @@ import type { ElementProps, MantineColorScheme } from "@mantine/core";
 import { AboutMetadata } from "@tauri-apps/api/menu";
 import type { FeatureFlagMap } from "~/shared/util/config/feature-flags";
 
-export type MiniAppearance = "normal" | "compact" | "plain";
-export type BannerType = "info" | "warning" | "important";
 export type Base = "ROOT" | "NAMESPACE" | "DATABASE";
 export type ColorScheme = "light" | "dark";
 /** How the schema diagram draws links. */
@@ -38,22 +36,16 @@ export type Platform = "darwin" | "windows" | "linux";
 export type Protocol = "http" | "https";
 export type ResultMode = "combined" | "single" | "table" | "graph" | "live" | "plan";
 export type ScaleStep = "75" | "90" | "100" | "110" | "125" | "150";
-export type SchemaMode = "schemaless" | "schemafull";
+
 export type SidebarMode = "expandable" | "compact" | "wide" | "fill";
-export type SourceMode = "schema" | "infer";
+
 export type SyntaxTheme = "default" | "vivid";
 export type TableType = "ANY" | "NORMAL" | "RELATION";
-export type TableVariant = "normal" | "relation" | "view";
+
 export type UrlTarget = "internal" | "external";
-export type ViewRequirement = "database";
+
 export type QueryType = "config" | "file";
-export type AuthState = "unknown" | "loading" | "authenticated" | "unauthenticated";
-export type MonitorType = "metrics" | "logs";
-export type MonitorSeverity = "info" | "warning" | "error";
-export type FunctionType = "function" | "model";
-export type MigrationIssueSeverity = "might_break" | "will_break" | "breaking_resolution";
-export type MigrationIssueKind = "incompatible feature";
-export type MigrationIssueTruncation = "none" | "start" | "end" | "both";
+
 export type GlobalPage = "/overview";
 /**
  * Where an intent or a `connectome://` link takes the window: a view of the open
@@ -86,7 +78,6 @@ export type AppMenuItemType =
 
 export type CodeLang = "cli" | "rust" | "js" | "go" | "py" | "csharp" | "java" | "php" | "c";
 
-export type OpenFn = (id: string | null) => void;
 export type ColumnSort = [string, "asc" | "desc"];
 export type KeyBindings = Record<string, string[]>;
 export type Open<T> = T & { [key: string]: any };
@@ -96,7 +87,7 @@ export type Listable<T extends string = string> = Selectable<T> & {
 	description?: string;
 	icon?: string;
 };
-export type Snippets = Partial<Record<CodeLang, string>>;
+
 export type Identified<T = object, I = string> = T & { id: I };
 export type PartialId<T extends { id: I }, I = string> = Pick<T, "id"> & Partial<T>;
 export type Assign<T, O extends object> = Omit<T, keyof O> & O;
@@ -482,34 +473,6 @@ export interface ConnectomeConfig {
 	onboarding: string[];
 }
 
-export interface AccessJwt {
-	issuer: {
-		alg: string;
-		key: string;
-	};
-	verify:
-		| {
-				url: string;
-		  }
-		| {
-				alg: string;
-				key: string;
-		  };
-}
-
-export interface TableView {
-	expr: string;
-	cond: string;
-	group: string;
-}
-
-export interface Permissions {
-	select: boolean | string;
-	create: boolean | string;
-	update: boolean | string;
-	delete: boolean | string;
-}
-
 export interface Kind {
 	kind: TableType;
 	enforced?: boolean;
@@ -534,13 +497,6 @@ export interface Dataset {
 	path: string;
 }
 
-export interface Driver {
-	id: CodeLang;
-	name: string;
-	icon: React.FC<{ active?: boolean } & ElementProps<"svg">>;
-	link: string;
-}
-
 export interface AppMenu {
 	id: string;
 	name: string;
@@ -556,70 +512,4 @@ export interface AppMenuItem {
 	disabled?: boolean;
 	binding?: string[];
 	action?: () => void;
-}
-
-export interface Monitor {
-	id: string;
-	type: MonitorType;
-	name: string;
-}
-
-export interface MigrationDiagnosticLocation {
-	column: number;
-	kind: string;
-	label: string;
-	length: number;
-	line: number;
-	source: string;
-	truncation: string;
-}
-
-export type MigrationDiagnosticResolution = {
-	action: "ignore" | "fix";
-};
-
-export type MigrationKind =
-	| "incompatible future"
-	| "stored closure"
-	| "all idiom"
-	| "field idiom followed"
-	| "function logical_and"
-	| "function logical_or"
-	| "function math::sqrt"
-	| "function math::min"
-	| "function math::max"
-	| "mock value"
-	| "number key ordering"
-	| "id field"
-	| "search index"
-	| "analyze statement"
-	| "record references"
-	| "like operator"
-	| "mtree index";
-
-export type MigrationSeverity = "unlikely_break" | "can_break" | "will_break";
-
-export type MigrationResourceType =
-	| "kv-user"
-	| "kv-access"
-	| "ns-user"
-	| "ns-access"
-	| "db-user"
-	| "db-api"
-	| "db-access"
-	| "db-param"
-	| "db-function"
-	| "db-tb-event"
-	| "db-tb-index"
-	| "db-tb-field"
-	| "db-tb-record";
-
-export interface MigrationDiagnosticResult {
-	error: string;
-	details: string;
-	kind: MigrationKind;
-	origin: string[];
-	severity: MigrationSeverity;
-	location?: MigrationDiagnosticLocation;
-	resolution?: MigrationDiagnosticResolution;
 }

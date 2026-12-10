@@ -22,5 +22,3 @@ export const adapter: ConnectomeAdapter = (() => {
 })();
 
 export const isDesktop = adapter instanceof DesktopAdapter;
-export const isBrowser = adapter instanceof BrowserAdapter;
-export const isDocker = adapter instanceof DockerAdapter;
