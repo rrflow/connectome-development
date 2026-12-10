@@ -13,8 +13,6 @@ import { applyMigrations } from "./migrator";
 
 export type Category = keyof ConnectomeConfig["settings"];
 export type Settings<T extends Category> = ConnectomeConfig["settings"][T];
-export type StoreType<T> = T extends UseBoundStore<StoreApi<infer I>> ? I : never;
-export type ConfigFields = (keyof ConnectomeConfig)[];
 
 /**
  * Watch a store for changes and invoke the callback when the

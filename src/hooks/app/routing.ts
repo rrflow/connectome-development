@@ -47,16 +47,6 @@ export function useAbsoluteLocation(): [string, Navigate] {
 }
 
 /**
- * Returns whether the pattern matches the current route, and its parameters
- */
-export function useAbsoluteRoute(pattern: string): [boolean, Record<string, string>] {
-	const [location] = useAbsoluteLocation();
-	const params = matchPath(pattern, location);
-
-	return [params !== null, params ?? {}];
-}
-
-/**
  * Returns whether any of the provided match patterns match the current route.
  */
 export function useRouteMatcher(match: string[]) {

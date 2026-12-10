@@ -30,8 +30,6 @@ import type {
 	SyntaxTheme,
 } from "../types";
 
-export type ProtocolOption = Selectable<Protocol> & { remote: boolean };
-
 export const MAX_HISTORY_SIZE = 50;
 export const MAX_HISTORY_QUERY_LENGTH = 7500;
 export const MAX_LIVE_MESSAGES = 50;
@@ -113,11 +111,6 @@ export const EMPTY_RESULT_MODES: Listable<EmptyResultMode>[] = [
 		icon: iconChevronUp,
 		description: "Collapse queries that returned no rows",
 	},
-];
-
-export const CONNECTION_PROTOCOLS: ProtocolOption[] = [
-	{ label: "HTTP", value: "http", remote: true },
-	{ label: "HTTPS", value: "https", remote: true },
 ];
 
 export const SIDEBAR_MODES: Selectable<SidebarMode>[] = [

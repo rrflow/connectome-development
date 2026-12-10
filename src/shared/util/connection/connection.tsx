@@ -1,22 +1,5 @@
 import { useConfigStore } from "~/shell/stores/config";
 
-/**
- * Returns the currently active connection
- *
- * FIXME: Completely repulsive hack, please lord forgive me for I have sinned
- */
-export function getActiveConnection() {
-	const parts = location.pathname.split("/");
-
-	parts.shift();
-
-	if (parts[0] === "c") {
-		return parts[1];
-	}
-
-	return null;
-}
-
 /** The project a window path is inside (`/runtime/<id>/…`), if any. */
 export function projectOfPath(path: string): string | null {
 	const [first, id] = path.split("/").filter(Boolean);
@@ -35,29 +18,10 @@ export function getActiveProjectConnection() {
 }
 
 /**
- * Returns the currently active connection
- */
-export function getConnection() {
-	const { connections } = useConfigStore.getState();
-	const activeConnection = getActiveConnection();
-
-	return connections.find((con) => con.id === activeConnection);
-}
-
-/**
  * Returns a connection by its ID
  */
 export function getConnectionById(connection: string) {
 	const { connections } = useConfigStore.getState();
 
 	return connections.find((con) => con.id === connection);
-}
-
-/**
- * Returns the active query tab
- */
-export function getActiveQuery() {
-	const connection = getConnection();
-
-	return connection?.queries.find((q) => q.id === connection.activeQuery);
 }
