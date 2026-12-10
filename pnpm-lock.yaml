@@ -111,8 +111,8 @@ importers:
         specifier: ^6.5.0
         version: 6.5.3(@codemirror/language@6.12.3)(@codemirror/state@6.6.0)(@codemirror/view@6.40.0)
       '@rrflow/rrd-client':
-        specifier: github:rrflow/rrflow-development#760d5e1675bbf027e0e5368c42202bbffa2f06f3&path:sdks/typescript
-        version: https://codeload.github.com/rrflow/rrflow-development/tar.gz/760d5e1675bbf027e0e5368c42202bbffa2f06f3#path:sdks/typescript
+        specifier: github:rrflow/rrflow-development#e2042ca1cc47a030ee4ff663b7c639aca0aec476&path:sdks/typescript
+        version: https://codeload.github.com/rrflow/rrflow-development/tar.gz/e2042ca1cc47a030ee4ff663b7c639aca0aec476#path:sdks/typescript
       '@sigma/edge-curve':
         specifier: ^3.1.0
         version: 3.1.0(sigma@3.0.2(graphology-types@0.24.8))
@@ -1264,8 +1264,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/760d5e1675bbf027e0e5368c42202bbffa2f06f3#path:sdks/typescript':
-    resolution: {gitHosted: true, integrity: sha512-OexqS4f2TyuTl23hO3SBY+nbJcVHKV+Hs1PTRkt0wDlFCnFLCTteRheZ7sZRRVx93arxBKflZlKan2IF2dTEwg==, path: sdks/typescript, tarball: https://codeload.github.com/rrflow/rrflow-development/tar.gz/760d5e1675bbf027e0e5368c42202bbffa2f06f3}
+  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/e2042ca1cc47a030ee4ff663b7c639aca0aec476#path:sdks/typescript':
+    resolution: {gitHosted: true, integrity: sha512-qUPAeJgLc2ndEvPDQIthN/KFZKvc6BkelNktYVk0KDtIEEgcKNdXsj62INnA/kpK8+dw0c6QOzL3OxY2nNtO+A==, path: sdks/typescript, tarball: https://codeload.github.com/rrflow/rrflow-development/tar.gz/e2042ca1cc47a030ee4ff663b7c639aca0aec476}
     version: 1.0.0
     engines: {node: '>=24.22.0'}
 
@@ -3538,7 +3538,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.60.0':
     optional: true
 
-  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/760d5e1675bbf027e0e5368c42202bbffa2f06f3#path:sdks/typescript':
+  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/e2042ca1cc47a030ee4ff663b7c639aca0aec476#path:sdks/typescript':
     dependencies:
       arktype: 2.2.8
 

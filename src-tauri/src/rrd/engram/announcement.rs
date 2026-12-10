@@ -9,6 +9,10 @@ use super::*;
 
 /// The loopback origin and instance a served engine announced.
 ///
+/// The engine lists every project it serves. Connectome starts it for one, so
+/// the announcement must list exactly one; an engine that announces several
+/// was not started by this code.
+///
 /// The address must be a canonical origin on `127.0.0.1` with a real port: no
 /// path, query, fragment or user part, so nothing announced can point the
 /// client at another host while looking local.
@@ -28,7 +32,17 @@ pub(super) fn announced_identity(announced: &Value) -> Result<(String, String), 
             "the engine's announcement must name a loopback HTTP origin on 127.0.0.1".into(),
         );
     }
-    let instance = announced["instance_id"]
+    let projects = announced["projects"]
+        .as_array()
+        .ok_or("the engine's announcement does not list the projects it serves")?;
+    let [project] = projects.as_slice() else {
+        return Err(format!(
+            "the engine's announcement lists {} projects, and Connectome started it for one",
+            projects.len()
+        )
+        .into());
+    };
+    let instance = project["instance_id"]
         .as_str()
         .ok_or("the engine's announcement does not name its instance")?;
     rrd_contract::CanonicalId::new(instance)
@@ -56,7 +70,7 @@ mod tests {
 
     #[test]
     fn announcement_requires_a_canonical_loopback_origin_and_instance() {
-        let announcement = |url: &str| json!({ "status": "listening", "url": url, "instance_id": "test-instance" });
+        let announcement = |url: &str| json!({ "status": "listening", "url": url, "projects": [{ "instance_id": "test-instance" }] });
         let (origin, instance) =
             announced_identity(&announcement("http://127.0.0.1:9477/")).unwrap();
         assert_eq!(origin, "http://127.0.0.1:9477");
@@ -76,15 +90,32 @@ mod tests {
             );
         }
         assert!(announced_identity(
-            &json!({ "status": "listening", "url": "http://127.0.0.1:9477", "instance_id": "" })
+            &json!({ "status": "listening", "url": "http://127.0.0.1:9477", "projects": [{ "instance_id": "" }] })
         )
         .is_err());
         assert!(announced_identity(&json!({
             "status": "ready",
             "url": "http://127.0.0.1:9477",
+            "projects": [{ "instance_id": "test-instance" }]
+        }))
+        .is_err());
+        // The engine's earlier announcement, and one for more than one project.
+        assert!(announced_identity(&json!({
+            "status": "listening",
+            "url": "http://127.0.0.1:9477",
             "instance_id": "test-instance"
         }))
         .is_err());
+        let several = announced_identity(&json!({
+            "status": "listening",
+            "url": "http://127.0.0.1:9477",
+            "projects": [{ "instance_id": "one" }, { "instance_id": "two" }]
+        }))
+        .unwrap_err();
+        assert!(
+            several.to_string().contains("lists 2 projects"),
+            "{several}"
+        );
     }
 
     #[test]
