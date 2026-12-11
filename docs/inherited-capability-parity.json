@@ -2103,10 +2103,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: list, count and auto-refresh",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Left pane lists every database function and ML model together, sorted by name, with a count badge, function/model icons and an empty state ('No functions defined'). The list re-reads the schema every time the view gains focus.",
-			"native": "Engine-only: crates/authority/rrd-engine/src/engine/function/catalogue.rs RrdEngine::function_catalogue (SecurityAction::FunctionCatalogueRead); contract type ListFunctionCatalogue in crates/transport/rrd-contract/src/function/catalogue.rs. grep of transport/rrd-contract/src/catalogue/*.rs for 'function' returns nothing; capabilities.rs marks every outward surface of 'embedded-functions' Planned (FUNCTION_SURFACE_PLAN_REASON, H-04/H-06). No native UI or Tauri command (grep of src and src-tauri for FunctionCatalogue/ExecuteFunction is empty).",
-			"gap": "Engine: add a catalogue operation (e.g. function-catalogue-read, POST, SessionBearer, read) wired to RrdEngine::function_catalogue. Client: Tauri command rrd_function_catalogue + RrdSessionClient.functionCatalogue() + view type. UI: a native runtime route with a list pane (name, runtime kind, revision, count, empty state) refreshed on focus / query invalidation.",
+			"native": "Labs › Functions lists the engine's function catalogue with a count and its revision, re-reads after every change, and has Refresh. src/features/functions (FunctionsView, FunctionEditor, FunctionRun), over rrd_functions, rrd_function_save, rrd_function_remove and rrd_function_run.",
+			"gap": "",
 			"dependsOn": "H-04 generated bindings for functions; rrd-client SDK regeneration; a new VIEW_NEEDS entry gated on a function capability",
 			"inheritedPaths": [
 				"src/features/functions/FunctionsView/index.tsx",
@@ -2118,10 +2118,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: search filter",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Type in 'Search functions...' to filter the list by case-insensitive substring; shows 'No functions matched'.",
-			"native": "No native function list exists (see list capability).",
-			"gap": "UI only once the list exists: client-side filter box over the native function list. Blocked by the missing list operation.",
+			"native": "The list keeps the functions whose name holds every word typed, in name order (matchingFunctions).",
+			"gap": "",
 			"dependsOn": "Functions: list",
 			"inheritedPaths": ["src/features/functions/FunctionsPanel/index.tsx"],
 			"skeptic": ""
@@ -2129,10 +2129,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: create (name modal)",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "'New function' (pane action and intro button, disabled when disconnected) opens a modal with an fn:: prefix; the name is sanitised live (whitespace to '_', anything outside [\\w:] removed); Continue is disabled when empty; a 'Creating' badge shows until first save; 'Create function' button saves. Requires a selected namespace/database first (useRequireDatabase opens the selector modal).",
-			"native": "Engine-only: RrdEngine::replace_function_catalogue (catalogue.rs:12, SecurityAction::FunctionCatalogueWrite) takes ReplaceFunctionCatalogue {expected_revision, catalogue} - whole-catalogue optimistic replace, max 64 functions. No catalogue operation, no native client.",
-			"gap": "Engine: catalogue operation function-catalogue-replace (keyed mutation). Client: preview/apply command pair like quantization (propose -> apply) carrying expected_revision. UI: create dialog validating the id as a canonical id (^[a-z0-9][a-z0-9._-]*$, <=128 bytes, per model.ts isCanonicalId) instead of the fn:: sanitiser; builds FunctionDefinition revision 1 + content-addressed FunctionArtifact (sha256, base64, byte_length) and the pinned runtime_profile/runtime_build_sha256 (javascript-es2020-json-v1 / webassembly-json-v1), which the UI must obtain from the engine rather than hardcode. Namespace/database gate is not applicable (scope is instance:<id>).",
+			"native": "New function asks for a name, refuses one outside the engine's identifier rule or already taken, and opens a draft that is written on Save as the engine's next catalogue revision. The native layer reads the engine's runtimes (function-runtime-read) and builds the definition with the contract's own types.",
+			"gap": "",
 			"dependsOn": "function-catalogue-read and -replace operations; a way to read the engine's runtime profile/build digests (not exposed today)",
 			"inheritedPaths": [
 				"src/features/functions/FunctionsView/index.tsx",
@@ -2144,10 +2144,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: source editor",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Edit the function body in a code editor: syntax highlighting, lint (rrflowqlLinting), autocomplete of the function's own $arguments, of other fn:: functions (snippet with parentheses) and of table names; autofocus; line numbers controlled by the 'Function editor' appearance setting (functionLineNumbers, default on).",
-			"native": "Engine functions are not query-language bodies: FunctionRuntime is java_script_es2020 (UTF-8 source <=64 KiB) or web_assembly_v1 (binary <=256 KiB, ABI json_v1) per crates/transport/rrd-contract/src/function/definition.rs. Native editor module src/editor/rrflowql only highlights rrflowQL; no JavaScript function editor exists in features/runtime.",
-			"gap": "UI: a JavaScript (ES2020) source editor (CodeMirror JS language, line-number setting kept, byte counter against 64 KiB) and a WASM artifact picker for the second runtime; completion of declared input-schema property names replaces $arg completion. Engine: nothing beyond the public catalogue operations. The the inherited query language body language itself has no RRFlow counterpart; the user need (stored server-side logic) is met by JS/WASM functions.",
+			"native": "The source is edited in the shared code editor with JavaScript highlighting, with its size against the engine's limit. A WebAssembly function is shown as a module and not edited.",
+			"gap": "A WebAssembly module cannot be written here.",
 			"dependsOn": "Functions: create; a JS language package owned by Connectome (dependency-ownership guard)",
 			"inheritedPaths": [
 				"src/features/functions/FunctionEditorPanel/index.tsx",
@@ -2160,10 +2160,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: arguments editor",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Add/remove/rename ordered arguments, each with a type chosen from an autocomplete of base kinds plus record<table> for every table; the new row is auto-focused.",
-			"native": "Engine equivalent is FunctionDefinition.input_schema: FunctionValueSchema {schema_id, revision, shape} with FunctionValueShape canonical_value_v1|null|boolean|integer|unsigned|decimal|string{max_bytes}|digest|list{items,max_items}|object{properties, required, allow_additional_properties} (definition.rs). It is richer (required set, bounds, nesting) but one object, not positional args. No native UI.",
-			"gap": "UI: an input-schema builder (property name, shape picker, required toggle, max bytes/items, nested list/object up to depth 32 / 1,024 items) that computes input_schema_sha256. No record<table> link type exists in the engine's value model; a reference is passed as a map or string. Engine: public operation only.",
+			"native": "RRFlow gives a function one typed input shape instead of named arguments. It is edited as the contract's JSON, checked as it is typed, and the engine validates it.",
+			"gap": "The shape is edited as JSON; there is no row editor for an object's properties.",
 			"dependsOn": "Functions: create",
 			"inheritedPaths": [
 				"src/features/functions/FunctionPropertiesPanel/index.tsx",
@@ -2175,10 +2175,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: return type",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Choose the declared return type from the same kind autocomplete; disabled when the server is older than 2.0.0.",
-			"native": "FunctionDefinition.output_schema + output_schema_sha256 (definition.rs); output is validated against it and bounded by limits.max_output_bytes. No native UI.",
-			"gap": "UI: output-schema builder sharing the input-schema component. Version gate is not applicable (single contract version FUNCTION_CONTRACT_VERSION=1).",
+			"native": "The output shape is edited as the contract's JSON beside the input shape.",
+			"gap": "Edited as JSON; no picker of kinds.",
 			"dependsOn": "Functions: arguments editor",
 			"inheritedPaths": ["src/features/functions/FunctionPropertiesPanel/index.tsx"],
 			"skeptic": ""
@@ -2211,10 +2211,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: save, revert, change tracking and errors",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Save is enabled only when the draft differs from the loaded definition; Revert restores it; a saving spinner shows; a database error is shown inline in a red alert above the editor (with the 'There was a problem with the database: ' prefix stripped) and blocks the save; a thrown error raises a 'Failed to apply schema' notification; on success the schema is re-synced.",
-			"native": "useSaveable/SaveBox are client-neutral and reusable. Engine replace is optimistic (StorageConflict 'function catalogue expected revision N but current revision is M', catalogue.rs) and enforces definition lineage (revision + predecessor_sha256) - stronger than OVERWRITE, but unreachable.",
-			"gap": "UI: keep useSaveable; on save bump revision, set predecessor_sha256 to the prior definition sha256, send the whole catalogue with expected_revision; surface RrdCommandError.message inline and treat a revision conflict as 'reload and re-apply'. Engine: public operation.",
+			"native": "Save is offered only when the draft differs from the stored function and can be read; Revert restores what the engine holds; the engine's refusal is shown in its own words; a change made from a revision that is no longer current is refused and the view reads again. A function a transaction binding pins is shown and cannot be changed.",
+			"gap": "",
 			"dependsOn": "function-catalogue-replace operation",
 			"inheritedPaths": [
 				"src/features/functions/FunctionsView/index.tsx",
@@ -2227,10 +2227,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: duplicate",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Context menu 'Duplicate function' opens the name modal pre-filled, then creates a new draft copying args, body, permissions, returns and comment.",
-			"native": "No native function UI. The engine stores artifacts content-addressed, so a duplicate would reuse the same artifact_sha256.",
-			"gap": "UI: duplicate action producing a new function_id at revision 1 that references the existing artifact. Blocked by the public operations.",
+			"native": "Duplicate opens a draft of the function under the first free name (name-copy, name-copy-2).",
+			"gap": "",
 			"dependsOn": "Functions: create",
 			"inheritedPaths": [
 				"src/features/functions/FunctionsPanel/index.tsx",
@@ -2241,10 +2241,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: remove",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Delete button in the properties pane and context-menu 'Remove function', behind a confirmation dialog that can be skipped ('skippable'); the selection clears afterwards.",
-			"native": "Removal is a catalogue replacement omitting the function; validate() refuses an unreferenced artifact and a binding that references an unknown function (catalogue.rs), so the UI must also drop the artifact and any transaction binding. Unreachable publicly.",
-			"gap": "UI: confirmation that names any transaction bindings that will be removed with the function. Engine: public operation; not verified whether validate_definition_lineage permits dropping a function - confirm in catalogue.rs before building.",
+			"native": "Remove asks first and writes the next catalogue revision without the function; a function a transaction binding pins cannot be removed.",
+			"gap": "",
 			"dependsOn": "function-catalogue-replace operation",
 			"inheritedPaths": [
 				"src/features/functions/FunctionsView/index.tsx",
@@ -2256,10 +2256,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: download definition",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "'Download function' saves <name>.rrflowql containing the full DEFINE FUNCTION statement through the platform save dialog.",
-			"native": "adapter.saveFile is client-neutral; grep finds no saveFile/openFile use under features/runtime. Function source is only inside the unreachable catalogue.",
-			"gap": "UI: save the JS source as <id>.js (or .wasm) and/or the FunctionDefinition JSON via adapter.saveFile. Blocked by catalogue read.",
+			"native": "Download saves name.function.json with the source, shapes, limits and digests.",
+			"gap": "",
 			"dependsOn": "Functions: list",
 			"inheritedPaths": ["src/features/functions/FunctionEditorPanel/index.tsx"],
 			"skeptic": ""
@@ -2267,10 +2267,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: format body",
-			"status": "engine cannot do it",
+			"status": "missing",
 			"what": "'Format function' pretty-prints the body; refuses with a 'Failed to format' notification if the body does not parse. The body is also auto-formatted when a function is opened (left untouched if invalid).",
-			"native": "Native formatter src/editor/rrflowql/engine/format.ts layout() lays out rrflowQL clauses only and is called by no UI (grep). There is no JavaScript formatter in the native surface.",
-			"gap": "UI: a JS formatter for function source (a Connectome-owned dependency) with the same invalid-source refusal. Engine: none.",
+			"native": "",
+			"gap": "Not built. It needs only a JavaScript formatter in Connectome; the engine is not involved.",
 			"dependsOn": "Functions: source editor",
 			"inheritedPaths": [
 				"src/features/functions/FunctionEditorPanel/index.tsx",
@@ -2281,10 +2281,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: copy name",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Header shows fn::<name>() and a copy button puts it on the clipboard with a confirmed state.",
-			"native": "No native function detail view.",
-			"gap": "UI only: copy function_id (and definition sha256) in the native detail header.",
+			"native": "Copy name puts the function's name on the clipboard.",
+			"gap": "",
 			"dependsOn": "Functions: list",
 			"inheritedPaths": ["src/features/functions/FunctionPropertiesPanel/index.tsx"],
 			"skeptic": ""
@@ -2294,8 +2294,8 @@
 			"name": "Functions: call from queries",
 			"status": "engine cannot do it",
 			"what": "A defined function can be invoked from any query (RETURN fn::greet(\"x\")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.",
-			"native": "rrflowQL has no function calls (reference section 9; parser keyword set). Engine alternatives: standalone RrdEngine::execute_function(ExecuteFunction {function_id, input}) returning a sealed FunctionInvocationReceipt (output, fuel/interrupts consumed, digests), and TransactionFunctionBinding (effect require_true | append_event{kind}) bound to a mutation kind (binding.rs). Neither has a catalogue operation or native UI.",
-			"gap": "Engine: public function-execute operation; calling a function from rrflowQL would be new language work (not present, not planned in the read sources). UI: a 'Run function' panel (JSON input validated against input_schema, shows output and receipt) and a transaction-bindings editor (mutation kind, optional kind, effect) - the bindings are an enhancement over the inherited client events, the in-query call is a loss.",
+			"native": "The Functions view runs a stored function on a typed input and shows the output and the engine's receipt (function-execute).",
+			"gap": "A query cannot call a function: rrflowQL has no call expression.",
 			"dependsOn": "function-execute operation; typed QueryValue reaching the webview (today cells are display text)",
 			"inheritedPaths": [
 				"src/editor/languages/functions.tsx",

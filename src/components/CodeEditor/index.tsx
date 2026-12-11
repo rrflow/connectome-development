@@ -127,9 +127,15 @@ export function CodeEditor(props: CodeEditorProps) {
 			externalCompartment.current.of(extensions ?? []),
 		];
 
+		// Without a saved state the editor is rebuilt around the text it shows.
+		// Extensions can arrive after the first render, a language that loads
+		// on demand for one, and a rebuild from nothing emptied the editor.
 		const newState = state
 			? EditorState.fromJSON(state, { extensions: combined }, serialize)
-			: EditorState.create({ extensions: combined });
+			: EditorState.create({
+					doc: editor.state.doc,
+					extensions: combined,
+				});
 
 		editor.setState(newState);
 		forceLinting(editor);

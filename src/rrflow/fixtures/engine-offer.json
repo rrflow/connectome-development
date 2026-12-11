@@ -101,7 +101,7 @@
 			"status": "experimental"
 		}
 	],
-	"engine": "e2042ca1cc47a030ee4ff663b7c639aca0aec476",
+	"engine": "0e4a9b52a8f78399683a47615773f05db5efb81a",
 	"operations": [
 		"attunement-cancel",
 		"attunement-job-list",
@@ -138,6 +138,10 @@
 		"flight-launch",
 		"flight-list",
 		"flight-read",
+		"function-catalogue-read",
+		"function-catalogue-replace",
+		"function-execute",
+		"function-runtime-read",
 		"health-live",
 		"health-ready",
 		"knowledge-tree-list",
