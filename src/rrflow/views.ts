@@ -24,6 +24,10 @@ export interface ViewNeeds {
 }
 
 export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
+	"system/access": {
+		operations: ["access-read"],
+		capabilities: [],
+	},
 	overview: {
 		operations: ["capabilities-read", "diagnostics-read", "vector-collection-list"],
 		capabilities: [],

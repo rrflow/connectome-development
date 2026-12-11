@@ -193,6 +193,15 @@ pub async fn rrd_documentation(
     state.client(&profile).await?.documentation(request).await
 }
 
+/// Who may sign in to this project's engine and what they may do.
+#[tauri::command]
+pub async fn rrd_access(
+    profile: String,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::AccessSnapshot, RrdError> {
+    state.client(&profile).await?.access().await
+}
+
 /// The project's functions and the runtimes that can run one.
 #[tauri::command]
 pub async fn rrd_functions(

@@ -49,6 +49,7 @@ use tokio::sync::{RwLock, RwLockReadGuard};
 use tokio::task::JoinSet;
 use uuid::Uuid;
 
+pub(crate) mod access;
 mod artifact;
 pub mod attunement;
 mod backup;

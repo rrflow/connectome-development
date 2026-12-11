@@ -167,6 +167,79 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 				new_function_limits: functionLimits,
 			};
 			const functionsView = () => JSON.parse(JSON.stringify(functionCatalogue));
+			// The Access view's read: two principals, a role that inherits another, an
+			// issuer and one identity bound to a principal.
+			const instancePrefix = { segments: [{ kind: "instance", id: "default" }] };
+			const accessSnapshot = {
+				enforced: true,
+				revision: 3,
+				principals: [
+					{
+						id: "ada",
+						kind: "user",
+						credential_revision: 2,
+						not_before_unix_ms: 1,
+						expires_at_unix_ms: 4000000000000,
+						disabled: false,
+						role_ids: ["team-lead"],
+						grants: [{ action: "session_create", resource_prefix: instancePrefix }],
+					},
+					{
+						id: "build-bot",
+						kind: "service",
+						credential_revision: 1,
+						not_before_unix_ms: 1,
+						expires_at_unix_ms: 18446744073709552000,
+						disabled: true,
+						role_ids: [],
+						grants: [{ action: "query_execute", resource_prefix: instancePrefix }],
+					},
+				],
+				roles: [
+					{
+						id: "team-lead",
+						inherits: ["team-reader"],
+						grants: [{ action: "query_index_list", resource_prefix: instancePrefix }],
+					},
+					{
+						id: "team-reader",
+						inherits: [],
+						grants: [
+							{
+								action: "query_execute",
+								resource_prefix: instancePrefix,
+								data_policy: {
+									rows: [
+										{ field: "team", value: { type: "string", value: "red" } },
+									],
+									allowed_fields: ["name", "team"],
+								},
+							},
+						],
+					},
+				],
+				bindings: [
+					{
+						id: "ada-at-company",
+						issuer: "https://sign-in.example.test",
+						subject: "ada@example.test",
+						audience: "rrflow",
+						principal_id: "ada",
+						disabled: false,
+					},
+				],
+				issuers: [
+					{
+						id: "company-sign-in",
+						issuer: "https://sign-in.example.test",
+						audience: "rrflow",
+						key_id: "key-2026",
+						not_before_unix_ms: 1,
+						expires_at_unix_ms: 4000000000000,
+						disabled: false,
+					},
+				],
+			};
 			const atFunctionRevision = (expected: number) => {
 				if (expected !== functionCatalogue.revision) {
 					throw new Error(
@@ -571,6 +644,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							documentationRequests.push(args.request);
 							return documented;
 						}
+						if (command === "rrd_access") return accessSnapshot;
 						if (command === "rrd_functions") return functionsView();
 						if (command === "rrd_function_save") {
 							const request = args.request as any;
