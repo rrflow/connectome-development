@@ -9,5 +9,6 @@
 	"activity/stream": "ready, experimental changefeed-follow",
 	"activity/audit": "ready",
 	"workbench/flights": "ready",
-	"reasoning/tasks": "ready"
+	"reasoning/tasks": "ready",
+	"system/access": "ready"
 }

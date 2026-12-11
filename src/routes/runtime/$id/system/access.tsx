@@ -1,0 +1,27 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { AccessView } from "~/features/access";
+import { useProject } from "~/features/runtime/project/context";
+import { iconAuth } from "~/shared/assets/icons";
+
+export const Route = createFileRoute("/runtime/$id/system/access")({
+	staticData: {
+		menu: {
+			label: "Access",
+			order: 7,
+			icon: iconAuth,
+			hint: "Who may sign in to this project's engine and what each may do: principals, roles and sign-in methods.",
+		},
+	},
+	component: View,
+});
+
+/** The Access view over this project's engine and session. */
+function View() {
+	const { client, session, sessionKey } = useProject();
+	const workspace = useMemo(
+		() => ({ profile: client.profile, sessionKey, hasSession: Boolean(session) }),
+		[client.profile, sessionKey, session],
+	);
+	return <AccessView workspace={workspace} />;
+}

@@ -1751,10 +1751,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Authentication view shell: three level panels",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Open the Authentication view (sidebar entry gated by feature flag auth_view) and see three side-by-side resizable panes (Root, Namespace, Database; min size 15% each, drag handles), each titled '<Level> Authentication' with its own icon and colour. Focusing the view re-reads the schema automatically. An empty level shows 'No <level> authentication found'.",
-			"native": "No native route: src/routes/runtime/$id/system holds api, capabilities, cluster, connections, engines, instance, storage only. Engine: authority/rrd-security/src/model.rs SecurityState {principals, roles, identity_bindings, jwt_issuers}; no catalogue operation reads it (SecurityAction::SecurityAdmin has no row; capability security-capability-controls is Planned, capabilities.rs:263).",
-			"gap": "Engine: add a catalogued read operation for the security authority (principals without credential digests, roles with inheritance, identity bindings, JWT issuers, policy revision). UI: a native 'Access' view under system/ listing those four groups for the instance, refreshed on focus. The three-level split has no meaning (see namespace/database capability); grouping should be by principal kind (user/service/node) and by role.",
+			"native": "src/features/access/components/AccessView.tsx (System > Access, route src/routes/runtime/$id/system/access.tsx) reads the engine's access-read operation through the native command rrd_access (src-tauri/src/rrd/client/access.rs) and shows principals, roles, token issuers and bound identities for the instance, read again each time the view is opened. Live proof: src-tauri/src/rrd/client/process/access.rs against engine 1cedc1bc. The three-level split is not carried: RRFlow has one authority for the instance, so the grouping is by what the engine holds.",
+			"gap": "None.",
 			"dependsOn": "New engine security-read operation; Tauri command + RrdSessionClient method; VIEW_NEEDS entry.",
 			"inheritedPaths": [
 				"src/features/authentication/AuthenticationView/index.tsx",
@@ -1768,10 +1768,10 @@
 		{
 			"area": "auth-admin",
 			"name": "List system users with roles and count",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Per level, a 'System Users' list with a count badge; each row shows the user name and its roles capitalised and comma-joined ('Owner, Editor'). Clicking a row opens the editor; a three-dot menu offers 'Edit system user' and 'Remove system user'.",
-			"native": "Engine model only: rrd-security model.rs Principal {id, kind, credential_sha256, credential_revision, not_before_unix_ms, expires_at_unix_ms, disabled, role_ids, grants}. Not publicly readable. Native UI shows only the signed-in principal id (src/features/runtime/session/session.tsx:148-155) and principals in audit rows (activity-view.tsx:201-214).",
-			"gap": "Engine: public list of principals (must never return credential_sha256). UI: principals table with kind, roles, direct grant count, validity window, disabled flag, count badge, row click to open. That is more than the inherited list shows (it has no disabled/expiry).",
+			"native": "src/features/access/components/AccessView.tsx lists every principal with its kind, whether it can sign in (active, disabled, not yet valid, expired), its roles, the number of its own grants and when it stops being valid, with a count and a search by name, kind or role. Choosing one opens src/features/access/components/AccessGrants.tsx: everything it may do, its own grants and each role's, inherited roles included, with the rows and fields a grant is narrowed to. The inherited list showed neither state nor expiry. No credential digest reaches the webview: the engine does not return one.",
+			"gap": "None. Editing and removing a principal are their own rows.",
 			"dependsOn": "Security-read operation.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/index.tsx (AuthList)",
@@ -1821,10 +1821,10 @@
 		{
 			"area": "auth-admin",
 			"name": "List access methods",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Per level, an 'Access Methods' list with count badge; row click or three-dot 'View access method' opens a read-only viewer; 'Remove access method' in the same menu.",
-			"native": "Engine model: JwtIssuer {id, issuer, audience, key_id, signing_key_sha256, not_before, expires_at, disabled} and IdentityBinding {issuer, subject, audience, principal_id, disabled} (model.rs:138-160). Not publicly readable; no native UI.",
-			"gap": "Engine: include JWT issuers and identity bindings in the security read. UI: 'Sign-in methods' section listing issuers (issuer, audience, key id, validity, disabled) and bindings (issuer/subject/audience -> principal).",
+			"native": "src/features/access/components/AccessView.tsx 'Sign-in methods' lists every token issuer (issuer, audience, key id, accepted or disabled, valid until) and every bound identity (subject, issuer, the principal it signs in as, accepted or disabled).",
+			"gap": "None. Removing one is its own row.",
 			"dependsOn": "Security-read operation.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/index.tsx",
@@ -1857,10 +1857,10 @@
 		{
 			"area": "auth-admin",
 			"name": "View existing access method (read-only)",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Opening an existing access method shows 'Viewing access method <name>' with every field read-only (type, authenticate clause, sign-up/sign-in, durations, JWKS/algorithm, comment) and only a Close button; editing is deliberately disabled ('NOTE temp'). JWT verify key/alg/url of the existing method are populated from the schema.",
-			"native": "Same as list access methods: JwtIssuer/IdentityBinding exist in rrd-security model.rs, no public read.",
-			"gap": "UI: read-only detail for an issuer/binding; native should allow editing (disable, validity) which the inherited view never did. Engine: security read.",
+			"native": "Every field the engine holds for an issuer or a binding is shown in the 'Sign-in methods' tables of src/features/access/components/AccessView.tsx; the signing key is never returned by the engine, which is stricter than the inherited viewer.",
+			"gap": "None for reading. Changing an issuer's validity or disabling it waits for the engine's access change operations.",
 			"dependsOn": "Security-read operation.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/models/access.tsx",

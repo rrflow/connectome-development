@@ -101,8 +101,9 @@
 			"status": "experimental"
 		}
 	],
-	"engine": "0e4a9b52a8f78399683a47615773f05db5efb81a",
+	"engine": "1cedc1bceda13122dbd4a246c8eb37128e315142",
 	"operations": [
+		"access-read",
 		"attunement-cancel",
 		"attunement-job-list",
 		"attunement-pause",

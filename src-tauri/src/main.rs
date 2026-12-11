@@ -123,6 +123,7 @@ fn main() {
             rrd::rrd_database,
             rrd::rrd_schema,
             rrd::rrd_documentation,
+            rrd::rrd_access,
             rrd::rrd_functions,
             rrd::rrd_function_save,
             rrd::rrd_function_remove,
