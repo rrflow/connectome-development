@@ -5000,6 +5000,53 @@
 				"src/connection/rrflow.tsx"
 			],
 			"skeptic": "The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale."
+		},
+		{
+			"area": "monitor",
+			"name": "Monitor: one view listing metric and log monitors",
+			"status": "partial",
+			"what": "A Monitor view for a hosted instance: a side pane lists its monitors, each a metrics monitor or a logs monitor with a name; choosing one opens its pane; the list can be hidden and revealed.",
+			"native": "What the engine measures is shown on separate screens: System > Storage (src/features/runtime/storage/storage-tab.tsx, read again every 5 seconds), the Engine tab (src/features/runtime/engine/engine-tab.tsx, storage and query observations with their own coordinates) and Activity (src/features/runtime/activity/activity-view.tsx, the engine's audit log).",
+			"gap": "UI: no single Monitor entry that lists these as monitors of one project's engine. Engine: none for the list itself.",
+			"dependsOn": "The two monitor rows below",
+			"inheritedPaths": [
+				"src/screens/connectome/views/monitor/MonitorView/index.tsx",
+				"src/screens/connectome/views/monitor/MonitorsPane/index.tsx",
+				"src/screens/connectome/views/monitor/helpers.tsx"
+			],
+			"skeptic": "Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented."
+		},
+		{
+			"area": "monitor",
+			"name": "Monitor: metrics over time (system, network, connections)",
+			"status": "engine cannot do it",
+			"what": "A metrics pane with panels for system load, network traffic and connections, each a chart over a chosen time range and resolution, per node of the instance, with a control to change the range.",
+			"native": "The current storage and query observations of diagnostics-read are shown and refreshed (src/features/runtime/storage/storage-tab.tsx, src/features/runtime/engine/engine-tab.tsx). Nothing is kept over time.",
+			"gap": "Engine: no operation returns processor, memory, network or connection measurements, and none returns any measurement over a time range. One is needed: a bounded read of the engine's own measurements over a window. UI: the charts, once it exists.",
+			"dependsOn": "Engine measurement-history operation",
+			"inheritedPaths": [
+				"src/screens/connectome/views/monitor/MetricPane/index.tsx",
+				"src/screens/connectome/views/monitor/MetricPane/actions.tsx",
+				"src/screens/connectome/views/monitor/MetricPane/metrics/system.tsx",
+				"src/screens/connectome/views/monitor/MetricPane/metrics/network.tsx",
+				"src/screens/connectome/views/monitor/MetricPane/metrics/connections.tsx"
+			],
+			"skeptic": "Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented."
+		},
+		{
+			"area": "monitor",
+			"name": "Monitor: logs with a severity filter and a volume chart",
+			"status": "engine cannot do it",
+			"what": "A logs pane: the instance's log lines, newest first, filtered by severity (info, warning, error) and time range, with a chart of how many lines arrived over time.",
+			"native": "The audit log, who asked the engine to do what and whether it was allowed, refused or failed, is native (src/features/runtime/activity/activity-view.tsx). The engine's process log is not shown anywhere.",
+			"gap": "Engine: no operation returns the engine's log lines. One is needed: a bounded, paged read of the process log by severity and time. UI: the pane, once it exists.",
+			"dependsOn": "Engine log-read operation",
+			"inheritedPaths": [
+				"src/screens/connectome/views/monitor/LogPane/index.tsx",
+				"src/screens/connectome/views/monitor/LogPane/actions.tsx",
+				"src/screens/connectome/views/monitor/LogPane/chart.tsx"
+			],
+			"skeptic": "Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented."
 		}
 	],
 	"missedCapabilities": [

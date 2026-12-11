@@ -12,14 +12,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Totals
 
-348 capabilities.
+351 capabilities.
 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 186 | the native client already does it, equal or better |
-| partial | 58 | part is native; the stated part is not |
+| partial | 59 | part is native; the stated part is not |
 | engine has it, no native UI | 6 | an engine operation exists; no native screen uses it |
-| engine cannot do it | 69 | the engine has no operation or language support for it |
+| engine cannot do it | 71 | the engine has no operation or language support for it |
 | missing | 6 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
@@ -37,6 +37,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Sandbox, embed, import and export | 8 | 5 | 3 | 10 | 0 | 1 |
 | Configuration model and constants | 30 | 7 | 0 | 5 | 0 | 2 |
 | Value model and query utilities | 22 | 10 | 0 | 3 | 0 | 0 |
+| Monitor | 0 | 1 | 0 | 2 | 0 | 0 |
 
 ## Query studio
 
@@ -1299,6 +1300,26 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Embedded in-browser engine (memory / IndexedDB) and remote engine set.** The inherited client is constructed with remote engines (http, https, ws, wss) plus WASM worker engines (mem://, indxdb://) with experimental features, functions, guest access, live-query notifications and network targets enabled. This powers the Sandbox and the mini embed with no server.
   - Native: Engine capability rows deployment-in-memory and deployment-wasm-browser are Planned with no implementation (reference section 16). Native replacement for 'try it locally' is the instance lifecycle: rrd_engram_preview/serve/status/stop (main.rs handler list; src/adapter/desktop.tsx), desktop only.
   - Gap: Engine: no in-memory or browser/WASM deployment, so a zero-install sandbox in the web build and the mini embed runner cannot be reproduced. Desktop: rrd_engram_serve starts a real local engine (enhanced: persistent, real). Browser build: RrdSessionClient throws outside Tauri, so there is no authenticated session at all in a browser. Decide: sandbox = a throwaway served engram on desktop (needs a 'scratch project' flow), and web/embed stays unavailable until deployment-wasm-browser exists.
+
+## Monitor
+
+### Partial (1)
+
+- **Monitor: one view listing metric and log monitors.** A Monitor view for a hosted instance: a side pane lists its monitors, each a metrics monitor or a logs monitor with a name; choosing one opens its pane; the list can be hidden and revealed.
+  - Native: What the engine measures is shown on separate screens: System > Storage (src/features/runtime/storage/storage-tab.tsx, read again every 5 seconds), the Engine tab (src/features/runtime/engine/engine-tab.tsx, storage and query observations with their own coordinates) and Activity (src/features/runtime/activity/activity-view.tsx, the engine's audit log).
+  - Gap: UI: no single Monitor entry that lists these as monitors of one project's engine. Engine: none for the list itself.
+  - Second reader: Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented.
+
+### Engine cannot do it (2)
+
+- **Monitor: metrics over time (system, network, connections).** A metrics pane with panels for system load, network traffic and connections, each a chart over a chosen time range and resolution, per node of the instance, with a control to change the range.
+  - Native: The current storage and query observations of diagnostics-read are shown and refreshed (src/features/runtime/storage/storage-tab.tsx, src/features/runtime/engine/engine-tab.tsx). Nothing is kept over time.
+  - Gap: Engine: no operation returns processor, memory, network or connection measurements, and none returns any measurement over a time range. One is needed: a bounded read of the engine's own measurements over a window. UI: the charts, once it exists.
+  - Second reader: Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented.
+- **Monitor: logs with a severity filter and a volume chart.** A logs pane: the instance's log lines, newest first, filtered by severity (info, warning, error) and time range, with a chart of how many lines arrived over time.
+  - Native: The audit log, who asked the engine to do what and whether it was allowed, refused or failed, is native (src/features/runtime/activity/activity-view.tsx). The engine's process log is not shown anywhere.
+  - Gap: Engine: no operation returns the engine's log lines. One is needed: a bounded, paged read of the process log by severity and time. UI: the pane, once it exists.
+  - Second reader: Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented.
 
 ## Missed by the ten readers
 

@@ -2,14 +2,14 @@
 	"inheritedDependencies": 0,
 	"importers": [],
 	"parity": {
-		"capabilities": 348,
+		"capabilities": 351,
 		"statuses": {
-			"engine cannot do it": 69,
+			"engine cannot do it": 71,
 			"engine has it, no native UI": 6,
 			"missing": 6,
 			"native": 186,
 			"not applicable": 23,
-			"partial": 58
+			"partial": 59
 		},
 		"unreadFiles": 85,
 		"missedCapabilities": 26

@@ -43,6 +43,7 @@ const AREAS = [
 	["sandbox-mini-importexport", "Sandbox, embed, import and export"],
 	["config-model-constants", "Configuration model and constants"],
 	["value-model-ql-utils", "Value model and query utilities"],
+	["monitor", "Monitor"],
 ];
 
 export function renderParity(data, header) {
