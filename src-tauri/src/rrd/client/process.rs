@@ -26,6 +26,7 @@ mod designer;
 mod documentation;
 mod effects;
 mod elsewhere;
+mod functions;
 mod index;
 mod language;
 mod live;

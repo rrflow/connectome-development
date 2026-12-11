@@ -193,6 +193,45 @@ pub async fn rrd_documentation(
     state.client(&profile).await?.documentation(request).await
 }
 
+/// The project's functions and the runtimes that can run one.
+#[tauri::command]
+pub async fn rrd_functions(
+    profile: String,
+    state: State<'_, RrdClientState>,
+) -> Result<client::functions::FunctionsView, RrdError> {
+    state.client(&profile).await?.functions().await
+}
+
+/// Writes one function, new or changed, as the next catalogue revision.
+#[tauri::command]
+pub async fn rrd_function_save(
+    profile: String,
+    request: client::functions::SaveFunctionRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<client::functions::FunctionsView, RrdError> {
+    state.client(&profile).await?.save_function(request).await
+}
+
+/// Removes one function as the next catalogue revision.
+#[tauri::command]
+pub async fn rrd_function_remove(
+    profile: String,
+    request: client::functions::RemoveFunctionRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<client::functions::FunctionsView, RrdError> {
+    state.client(&profile).await?.remove_function(request).await
+}
+
+/// Runs one function on an input.
+#[tauri::command]
+pub async fn rrd_function_run(
+    profile: String,
+    request: client::functions::RunFunctionRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<client::functions::FunctionRunView, RrdError> {
+    state.client(&profile).await?.run_function(request).await
+}
+
 #[tauri::command]
 pub async fn rrd_database(
     profile: String,

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/workbench")({
 			label: "Labs",
 			order: 2,
 			icon: iconHammer,
-			hint: "Prompt flights, pictures of the project and the query lab.",
+			hint: "Prompt flights, pictures of the project, the query lab and the functions the engine runs.",
 		},
 	},
 	component: Outlet,

@@ -126,6 +126,54 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			const liveRequests: unknown[] = [];
 			const changeRequests: { mutations: Record<string, unknown>[] }[] = [];
 			const documentationRequests: unknown[] = [];
+			// The Functions view's catalogue, kept the way the engine keeps it: one
+			// revision per change, and a change from another revision is refused.
+			const functionRequests: { command: string; request: any }[] = [];
+			const functionLimits = {
+				max_input_bytes: 4096,
+				max_output_bytes: 4096,
+				memory_bytes: 1048576,
+				stack_bytes: 65536,
+				max_interrupts: 1000,
+				max_fuel: 100000,
+			};
+			const functionCatalogue = {
+				revision: 1,
+				functions: [
+					{
+						id: "allow-claim",
+						revision: 1,
+						runtime: "java_script_es2020",
+						source: "() => true",
+						artifact_sha256: "2".repeat(64),
+						artifact_bytes: 10,
+						input_shape: { shape: "canonical_value_v1" },
+						output_shape: { shape: "boolean" },
+						limits: functionLimits,
+						definition_sha256: "a".repeat(64),
+						bound_by: ["claim-policy"],
+					},
+				] as any[],
+				runtimes: [
+					{
+						runtime: "java_script_es2020",
+						profile: "javascript-es2020-json-v1",
+						max_artifact_bytes: 65536,
+					},
+				],
+				max_functions: 64,
+				max_input_bytes: 262144,
+				max_output_bytes: 262144,
+				new_function_limits: functionLimits,
+			};
+			const functionsView = () => JSON.parse(JSON.stringify(functionCatalogue));
+			const atFunctionRevision = (expected: number) => {
+				if (expected !== functionCatalogue.revision) {
+					throw new Error(
+						`the function catalogue is at revision ${functionCatalogue.revision}, not ${expected}; read it again before changing it`,
+					);
+				}
+			};
 			let commits = 0;
 			// The Explorer's tables: two documents, the relation between them and a place.
 			const explorerSchema = {
@@ -291,6 +339,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					liveRequests: () => liveRequests,
 					changeRequests: () => changeRequests,
 					documentationRequests: () => documentationRequests,
+					functionRequests: () => functionRequests,
 					commits: () => commits,
 					showFlight: () => {
 						showFlight = true;
@@ -521,6 +570,66 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						if (command === "rrd_documentation") {
 							documentationRequests.push(args.request);
 							return documented;
+						}
+						if (command === "rrd_functions") return functionsView();
+						if (command === "rrd_function_save") {
+							const request = args.request as any;
+							functionRequests.push({ command, request });
+							atFunctionRevision(request.expected_revision);
+							if (request.source.includes("refuse me")) {
+								throw new Error(
+									"the engine contract refuses this function: bad source",
+								);
+							}
+							const earlier = functionCatalogue.functions.find(
+								(entry) => entry.id === request.id,
+							);
+							const written = {
+								id: request.id,
+								revision: (earlier?.revision ?? 0) + 1,
+								runtime: "java_script_es2020",
+								source: request.source,
+								artifact_sha256: "3".repeat(64),
+								artifact_bytes: request.source.length,
+								input_shape: request.input_shape,
+								output_shape: request.output_shape,
+								limits: request.limits,
+								definition_sha256: String(functionCatalogue.revision + 1)
+									.repeat(64)
+									.slice(0, 64),
+								bound_by: [],
+							};
+							functionCatalogue.functions = [
+								...functionCatalogue.functions.filter(
+									(entry) => entry.id !== request.id,
+								),
+								written,
+							];
+							functionCatalogue.revision += 1;
+							return functionsView();
+						}
+						if (command === "rrd_function_remove") {
+							const request = args.request as any;
+							functionRequests.push({ command, request });
+							atFunctionRevision(request.expected_revision);
+							functionCatalogue.functions = functionCatalogue.functions.filter(
+								(entry) => entry.id !== request.id,
+							);
+							functionCatalogue.revision += 1;
+							return functionsView();
+						}
+						if (command === "rrd_function_run") {
+							const request = args.request as any;
+							functionRequests.push({ command, request });
+							return {
+								function_id: request.id,
+								output: { ran: request.id, with: request.input },
+								invocation_id: "invocation-1",
+								catalogue_revision: functionCatalogue.revision,
+								fuel_consumed: 0,
+								interrupts_consumed: 12,
+								receipt_sha256: "f".repeat(64),
+							};
 						}
 						if (command === "rrd_change_preview") {
 							const request = args.request as unknown as {

@@ -642,6 +642,44 @@ try {
 			log.viewUrls = { ...(log.viewUrls ?? {}), [label]: page.url() };
 		}
 	});
+	await step("functions-states", async () => {
+		// By its address: the view is a tab of the Labs area, not a menu entry.
+		await page.goto(`${workbench.replace(/\/$/, "")}/workbench/functions`, {
+			waitUntil: "domcontentloaded",
+		});
+		await wait(6000);
+		await shot("functions-empty");
+		// Write a function, which the engine stores as its next catalogue revision.
+		const replace = async (testId, text) => {
+			await page.getByTestId(testId).locator(".cm-content").click();
+			await page.keyboard.press("ControlOrMeta+A");
+			await page.keyboard.insertText(text);
+			await wait(400);
+		};
+		await page.getByRole("button", { name: "New function" }).click();
+		await wait(600);
+		await page.getByRole("textbox", { name: "Name" }).fill("double");
+		await page.getByRole("button", { name: "Create", exact: true }).click();
+		await wait(800);
+		await replace("function-source", "(input) => ({ doubled: input.n * 2 })");
+		await shot("functions-draft");
+		await page.getByRole("button", { name: "Save function" }).click();
+		await wait(4000);
+		if ((await page.getByTestId("function-count").innerText()).trim() !== "1")
+			throw new Error("the engine did not store the function");
+		// Run it in the engine and read its answer.
+		await replace("function-input", '{"n": 21}');
+		await page.getByRole("button", { name: "Run", exact: true }).click();
+		await wait(4000);
+		const output = await page.getByTestId("function-output").innerText();
+		if (!output.includes("42")) throw new Error(`the function did not answer 42: ${output}`);
+		await page.getByTestId("function-output").scrollIntoViewIfNeeded();
+		await wait(600);
+		await shot("functions-run");
+		await page.mouse.wheel(0, -4000);
+		await wait(600);
+		await shot("functions-saved");
+	});
 	await step("api-reference-states", async () => {
 		// By its address: the view is a tab of the System area, not a menu entry.
 		await page.goto(`${workbench.replace(/\/$/, "")}/system/api`, {

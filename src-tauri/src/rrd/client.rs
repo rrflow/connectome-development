@@ -55,6 +55,7 @@ mod backup;
 pub mod configuration;
 pub(crate) mod documentation;
 mod engram;
+pub(crate) mod functions;
 mod history;
 mod index;
 mod knowledge;
