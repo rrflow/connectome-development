@@ -134,18 +134,87 @@ test("a role is added, and one that is held cannot be removed", async ({ page })
 	await page.getByRole("option", { name: "query execute", exact: true }).click();
 	await page.keyboard.press("Escape");
 
-	const bars = page.getByRole("button", { name: "Preview change" });
-	await bars.last().click();
+	const roles = page
+		.locator("div")
+		.filter({ hasText: /^Roles/ })
+		.last();
+	await roles.getByRole("button", { name: "Preview change" }).last().click();
 	await expect(
 		page.getByText("The role auditor would exist, allowing 1 actions; 3 roles in all."),
 	).toBeVisible();
-	await page.getByRole("button", { name: "Apply change" }).last().click();
+	await roles.getByRole("button", { name: "Apply change" }).last().click();
 	await expect(page.getByRole("row", { name: /^auditor nothing 1 0/ })).toBeVisible();
 
 	// Nobody holds the new role, so it can be removed again.
 	await page.getByRole("button", { name: "Remove role auditor" }).click();
-	await page.getByRole("button", { name: "Preview change" }).first().click();
+	await roles.getByRole("button", { name: "Preview change" }).first().click();
 	await expect(page.getByText("auditor would be gone, leaving 2 roles.")).toBeVisible();
-	await page.getByRole("button", { name: "Apply change" }).first().click();
+	await roles.getByRole("button", { name: "Apply change" }).first().click();
 	await expect(page.getByRole("row", { name: /^auditor / })).toHaveCount(0);
+});
+
+test("a principal is added and its key is shown once", async ({ page }) => {
+	await openAccess(page);
+	await page.getByRole("textbox", { name: "Principal name" }).fill("ada");
+	await expect(page.getByText("A principal already has that name.")).toBeVisible();
+	await page.getByRole("textbox", { name: "Principal name" }).fill("grace");
+	await expect(page.getByText(/or it could do nothing/)).toBeVisible();
+	await page.getByRole("textbox", { name: "Roles of the new principal" }).click();
+	await page.getByRole("option", { name: "team-reader", exact: true }).click();
+	await page.keyboard.press("Escape");
+
+	await page.getByText("Add a principal", { exact: true }).scrollIntoViewIfNeeded();
+	const section = page
+		.locator("div")
+		.filter({ hasText: /^Add a principal/ })
+		.last();
+	await section.getByRole("button", { name: "Preview change" }).click();
+	await expect(
+		page.getByText(/grace would be added as a user and could sign in at once; 3 principals/),
+	).toBeVisible();
+	await expect(page.getByTestId("issued-key")).toHaveCount(0);
+	await section.getByRole("button", { name: "Apply change" }).click();
+
+	// The key is on screen once, and the list holds the new principal.
+	await expect(page.getByText("The key for grace. It is shown once.")).toBeVisible();
+	await expect(page.getByTestId("issued-key")).toHaveText(/^[0-9a-f]{64}$/);
+	await expect(page.getByRole("row", { name: /^grace / })).toContainText("Can sign in");
+	await expect(page.getByText("3 of 3")).toBeVisible();
+	await page.getByRole("button", { name: "I have saved it" }).click();
+	await expect(page.getByTestId("issued-key")).toHaveCount(0);
+});
+
+test("a key is replaced and a principal removed, each after the engine's preview", async ({
+	page,
+}) => {
+	await openAccess(page);
+	await page.getByRole("row", { name: /^build-bot / }).click();
+	await page.getByRole("button", { name: "Replace its key" }).click();
+	const section = page
+		.locator("div")
+		.filter({ hasText: /^Key and removal/ })
+		.last();
+	await section.getByRole("button", { name: "Preview change" }).click();
+	await expect(
+		page.getByText(/build-bot would get a new key \(replacement number 1\)/),
+	).toBeVisible();
+	await section.getByRole("button", { name: "Apply change" }).click();
+	await expect(page.getByText("The key for build-bot. It is shown once.")).toBeVisible();
+	await expect(page.getByText("Key rotations so far: 1.")).toBeVisible();
+
+	// ada has an outside identity bound to it, so it cannot be removed here.
+	await page.getByRole("row", { name: /^ada / }).click();
+	await expect(page.getByRole("button", { name: "Remove ada" })).toBeDisabled();
+
+	await page.getByRole("row", { name: /^build-bot / }).click();
+	await page.getByRole("button", { name: "Remove build-bot" }).click();
+	const again = page
+		.locator("div")
+		.filter({ hasText: /^Key and removal/ })
+		.last();
+	await again.getByRole("button", { name: "Preview change" }).click();
+	await expect(page.getByText("build-bot would be gone, leaving 1 principals.")).toBeVisible();
+	await again.getByRole("button", { name: "Apply change" }).click();
+	await expect(page.getByRole("row", { name: /^build-bot / })).toHaveCount(0);
+	await expect(page.getByText("1 of 1")).toBeVisible();
 });

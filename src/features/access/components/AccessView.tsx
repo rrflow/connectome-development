@@ -28,7 +28,9 @@ import {
 } from "../services/snapshot";
 import type { AccessTarget } from "./AccessChangeBar";
 import { AccessGrants } from "./AccessGrants";
+import { AccessPrincipalAdd } from "./AccessPrincipalAdd";
 import { AccessPrincipalChange } from "./AccessPrincipalChange";
+import { AccessPrincipalKey } from "./AccessPrincipalKey";
 import { AccessRoles } from "./AccessRoles";
 
 export interface AccessWorkspace {
@@ -72,7 +74,7 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 					Who may sign in to this project's engine and what each may do. The engine
 					answers this from its own security record and never sends a key or a password.
 					Roles, the roles a principal holds and whether it may sign in can be changed
-					here; adding a principal cannot yet.
+					here, and a principal added, given a new key or removed.
 				</Text>
 			</Box>
 
@@ -232,8 +234,19 @@ function Enforced({ data, target, search, onSearch, opened, onOpen }: EnforcedPr
 						principal={selected}
 						roles={data.roles}
 					/>
+					<AccessPrincipalKey
+						target={target}
+						principal={selected}
+						access={data}
+						onRemoved={() => onOpen(null)}
+					/>
 				</>
 			)}
+
+			<AccessPrincipalAdd
+				target={target}
+				access={data}
+			/>
 
 			<AccessRoles
 				target={target}

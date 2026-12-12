@@ -171,6 +171,8 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			// issuer and one identity bound to a principal.
 			const instancePrefix = { segments: [{ kind: "instance", id: "default" }] };
 			const accessRequests: { command: string; request: any }[] = [];
+			// The principals the last change made a key for; a real engine's keys are random.
+			const issuedKeys: string[] = [];
 			const accessSnapshot: any = {
 				enforced: true,
 				revision: 3,
@@ -249,6 +251,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					);
 				}
 				const next = JSON.parse(JSON.stringify(accessSnapshot));
+				issuedKeys.length = 0;
 				for (const change of request.changes) {
 					const principal = next.principals.find(
 						(entry: any) => entry.id === change.principal_id,
@@ -260,6 +263,27 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						].sort((left: any, right: any) => left.id.localeCompare(right.id));
 					} else if (change.change === "remove_role") {
 						next.roles = next.roles.filter((role: any) => role.id !== change.role_id);
+					} else if (change.change === "add_principal") {
+						next.principals = [
+							...next.principals,
+							{
+								credential_revision: 1,
+								not_before_unix_ms: 5,
+								expires_at_unix_ms: 18446744073709552000,
+								disabled: false,
+								role_ids: [],
+								grants: [],
+								...change.principal,
+							},
+						].sort((left: any, right: any) => left.id.localeCompare(right.id));
+						issuedKeys.push(change.principal.id);
+					} else if (change.change === "remove_principal") {
+						next.principals = next.principals.filter(
+							(entry: any) => entry.id !== change.principal_id,
+						);
+					} else if (change.change === "rotate_credential") {
+						principal.credential_revision += 1;
+						issuedKeys.push(change.principal_id);
 					} else if (change.change === "set_principal_roles") {
 						principal.role_ids = change.role_ids;
 					} else if (change.principal_id === "ada" && change.disabled) {
@@ -685,7 +709,21 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							accessRequests.push({ command, request });
 							const next = changedAccess(request);
 							if (command === "rrd_access_apply") Object.assign(accessSnapshot, next);
-							return { applied: command === "rrd_access_apply", access: next };
+							return command === "rrd_access_apply"
+								? {
+										applied: true,
+										access: next,
+										issued: issuedKeys.map((principal_id) => ({
+											principal_id,
+											credential_revision: next.principals.find(
+												(entry: any) => entry.id === principal_id,
+											).credential_revision,
+											credential: `${principal_id.length}f`
+												.repeat(32)
+												.slice(0, 64),
+										})),
+									}
+								: { applied: false, access: next };
 						}
 						if (command === "rrd_functions") return functionsView();
 						if (command === "rrd_function_save") {

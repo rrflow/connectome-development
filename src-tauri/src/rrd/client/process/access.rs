@@ -134,3 +134,127 @@ fn a_role_is_previewed_stored_and_removed_on_a_live_engine() {
         assert_eq!(removed.access.principals, before.principals);
     });
 }
+
+#[test]
+#[ignore = "requires RRFLOW_BIN pointing at a built rrflow executable"]
+fn a_principal_is_added_signs_in_with_its_issued_key_and_is_removed_on_a_live_engine() {
+    use rrd_contract::{
+        AccessChange, AccessGrant, AccessPrincipalKind, ChangeAccess, CreateSession,
+        NewAccessPrincipal, SecurityAction, SessionLimits,
+    };
+
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let client = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("connection");
+        let before = client.access().await.expect("the engine answers access");
+        let resource = before
+            .principals
+            .iter()
+            .flat_map(|principal| &principal.grants)
+            .map(|grant| grant.resource_prefix.clone())
+            .find(|prefix| prefix.segments.len() == 1)
+            .expect("the installed profile grants something on the instance");
+        let grace = CanonicalId::new("grace").expect("principal id");
+        let on_instance = |action| AccessGrant {
+            action,
+            resource_prefix: resource.clone(),
+            data_policy: None,
+        };
+
+        // The engine makes the key and hands it over once.
+        let added = client
+            .apply_access_change(ChangeAccess {
+                expected_revision: before.revision,
+                changes: vec![AccessChange::AddPrincipal {
+                    principal: NewAccessPrincipal {
+                        id: grace.clone(),
+                        kind: AccessPrincipalKind::User,
+                        role_ids: Default::default(),
+                        grants: vec![
+                            on_instance(SecurityAction::SessionCreate),
+                            on_instance(SecurityAction::SecurityRead),
+                        ],
+                        expires_at_unix_ms: None,
+                    },
+                }],
+            })
+            .await
+            .expect("the engine adds the principal");
+        assert_eq!(added.issued.len(), 1);
+        let key = added.issued[0].credential.clone();
+        assert_eq!(key.len(), 64);
+        let read_back = client.access().await.expect("read back");
+        assert!(!serde_json::to_string(&read_back)
+            .expect("serialisable")
+            .contains(&key));
+
+        // A plain public client signs in as the new principal with that key.
+        let public = RrdClient::connect_local(
+            engram.address,
+            CanonicalId::new(&engram.instance).expect("instance"),
+            ClientConfig::default(),
+        )
+        .expect("public client");
+        let sign_in = |key: String, label: &'static str| {
+            let public = &public;
+            let grace = grace.clone();
+            async move {
+                public
+                    .create_session(
+                        grace,
+                        &key,
+                        CreateSession {
+                            limits: SessionLimits {
+                                idle_timeout_ms: 60_000,
+                                absolute_timeout_ms: 300_000,
+                                max_open_transactions: 1,
+                            },
+                        },
+                        RequestOptions::mutation(
+                            &format!("request-{label}"),
+                            &format!("operation-{label}"),
+                            &format!("key-{label}"),
+                        )
+                        .expect("options"),
+                    )
+                    .await
+            }
+        };
+        sign_in(key.clone(), "first")
+            .await
+            .expect("the issued key signs in");
+        assert!(sign_in("0".repeat(64), "guess").await.is_err());
+
+        // A replaced key ends the old one.
+        let rekeyed = client
+            .apply_access_change(ChangeAccess {
+                expected_revision: added.access.revision,
+                changes: vec![AccessChange::RotateCredential {
+                    principal_id: grace.clone(),
+                }],
+            })
+            .await
+            .expect("the engine replaces the key");
+        let new_key = rekeyed.issued[0].credential.clone();
+        assert_ne!(new_key, key);
+        assert!(sign_in(key, "old").await.is_err());
+        sign_in(new_key.clone(), "new")
+            .await
+            .expect("the new key signs in");
+
+        // Removing the principal ends its key.
+        let removed = client
+            .apply_access_change(ChangeAccess {
+                expected_revision: rekeyed.access.revision,
+                changes: vec![AccessChange::RemovePrincipal {
+                    principal_id: grace.clone(),
+                }],
+            })
+            .await
+            .expect("the engine removes the principal");
+        assert_eq!(removed.access.principals, before.principals);
+        assert!(sign_in(new_key, "removed").await.is_err());
+    });
+}

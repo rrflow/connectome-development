@@ -99,12 +99,15 @@ test("searching matches a name, a kind or a role", () => {
 });
 
 import {
+	addPrincipal,
 	draftOf,
 	instanceResource,
 	knownActions,
 	newRole,
 	principalChanges,
 	principalDraftProblem,
+	principalProblem,
+	principalRemovalProblem,
 	roleIdError,
 	roleProblem,
 	roleRemovalProblem,
@@ -189,4 +192,52 @@ test("a new role copies the instance and the actions from the engine's own grant
 		},
 	);
 	assert.equal(instanceResource({ ...access, principals: [], roles: [] }), null);
+});
+
+test("a new principal needs a free, well-formed name and something it may do", () => {
+	assert.match(principalProblem("", [], [], access), /Give the principal a name/);
+	assert.match(principalProblem("Ada", ["team-lead"], [], access), /lowercase/);
+	assert.match(principalProblem("ada", ["team-lead"], [], access), /already/);
+	assert.match(principalProblem("grace", [], [], access), /could do nothing/);
+	assert.equal(principalProblem("grace", ["team-lead"], [], access), null);
+	assert.equal(principalProblem("grace", [], ["session_create"], access), null);
+});
+
+test("adding a principal asks for its roles and its grants on the instance, sorted", () => {
+	assert.deepEqual(
+		addPrincipal("grace", "service", ["b", "a"], ["session_create", "query_execute"], instance),
+		{
+			change: "add_principal",
+			principal: {
+				id: "grace",
+				kind: "service",
+				role_ids: ["a", "b"],
+				grants: [
+					{ action: "query_execute", resource_prefix: instance },
+					{ action: "session_create", resource_prefix: instance },
+				],
+			},
+		},
+	);
+});
+
+test("a principal an outside identity is bound to cannot be removed, and says which", () => {
+	const bound = {
+		...access,
+		bindings: [
+			{
+				id: "b",
+				issuer: "i",
+				subject: "ada@example.test",
+				audience: "a",
+				principal_id: "ada",
+				disabled: false,
+			},
+		],
+	};
+	assert.equal(
+		principalRemovalProblem("ada", bound),
+		"Still signed in to from outside as ada@example.test.",
+	);
+	assert.equal(principalRemovalProblem("role-only", bound), null);
 });
