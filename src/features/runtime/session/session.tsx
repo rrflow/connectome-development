@@ -6,7 +6,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef } from "react";
 import { Icon } from "~/components/Icon";
 import type { RrdHandshake } from "~/rrflow/runtime";
-import type { RrdConnectionView, RrdSessionClient } from "~/rrflow/session";
+import type { RrdConnectionView, RrdConnectRequest, RrdSessionClient } from "~/rrflow/session";
 import { sessionQueryKey } from "~/rrflow/session";
 import { iconErrorCircle, iconKey, iconOpenFolder, iconPower } from "~/shared/assets/icons";
 import { formatMoment, formatSpan } from "~/shared/lib/format";
@@ -16,6 +16,7 @@ import { Term } from "~/shared/ui/glossary/Term";
 import { persistCurrentConfig } from "~/shared/util/config/config";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "../style.module.scss";
+import { PasswordSignIn, type RrdPasswordSignIn } from "./PasswordSignIn";
 
 /**
  * Connections whose session the operator closed in this app run. A saved
@@ -51,7 +52,8 @@ export function SessionPanel({
 	const credentialPath = connection.runtimeCredential ?? "";
 
 	const connect = useMutation({
-		mutationFn: async () => {
+		// With a typed name and password the credential file is not used.
+		mutationFn: async (typed: RrdPasswordSignIn | undefined) => {
 			if (!handshake) {
 				throw new Error("Complete the public RRD handshake first");
 			}
@@ -59,11 +61,14 @@ export function SessionPanel({
 			if (foreign) {
 				await client.disconnect();
 			}
-			return client.connect({
+			// The native connect also takes a typed name and password.
+			const request: RrdConnectRequest & { password_sign_in?: RrdPasswordSignIn } = {
 				endpoint,
 				instance: handshake.service.instance.id,
 				credential_path: credentialPath,
-			});
+				...(typed ? { password_sign_in: typed } : {}),
+			};
+			return client.connect(request);
 		},
 		onSuccess: async (view) => {
 			try {
@@ -107,7 +112,7 @@ export function SessionPanel({
 	useEffect(() => {
 		if (!canAutoOpen || attempted.current === endpoint) return;
 		attempted.current = endpoint;
-		openSession();
+		openSession(undefined);
 	}, [canAutoOpen, endpoint, openSession]);
 
 	const browse = async () => {
@@ -237,12 +242,21 @@ export function SessionPanel({
 					loading={connect.isPending}
 					onClick={() => {
 						closedByOperator.delete(connection.id);
-						connect.mutate();
+						connect.mutate(undefined);
 					}}
 				>
 					Open session
 				</Button>
 			</Group>
+
+			<PasswordSignIn
+				ready={Boolean(handshake)}
+				opening={connect.isPending}
+				onSignIn={(typed) => {
+					closedByOperator.delete(connection.id);
+					connect.mutate(typed);
+				}}
+			/>
 
 			{foreign && (
 				<Text

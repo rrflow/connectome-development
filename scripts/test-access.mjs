@@ -104,6 +104,7 @@ import {
 	instanceResource,
 	knownActions,
 	newRole,
+	passwordProblem,
 	principalChanges,
 	principalDraftProblem,
 	principalProblem,
@@ -240,4 +241,18 @@ test("a principal an outside identity is bound to cannot be removed, and says wh
 		"Still signed in to from outside as ada@example.test.",
 	);
 	assert.equal(principalRemovalProblem("role-only", bound), null);
+});
+
+test("a new password is long enough, not too long, and typed the same twice", () => {
+	assert.equal(passwordProblem("", ""), null);
+	assert.match(passwordProblem("short", "short"), /at least 12/);
+	assert.match(passwordProblem("a long enough passphrase", ""), /not the same/);
+	assert.match(
+		passwordProblem("a long enough passphrase", "a long enough passphrasf"),
+		/not the same/,
+	);
+	assert.equal(passwordProblem("a long enough passphrase", "a long enough passphrase"), null);
+	// Twelve bytes, not twelve characters: four of these are twelve bytes.
+	assert.equal(passwordProblem("\u20ac\u20ac\u20ac\u20ac", "\u20ac\u20ac\u20ac\u20ac"), null);
+	assert.match(passwordProblem("x".repeat(1025), "x".repeat(1025)), /at most 1024/);
 });

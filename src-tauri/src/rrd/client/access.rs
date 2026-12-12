@@ -8,9 +8,22 @@
 use super::*;
 use rrd_client::operations::{AccessApply, AccessPreview, AccessRead, SessionPermissionsRead};
 use rrd_contract::{
-    AccessChangeResult, AccessSnapshot, ChangeAccess, ReadAccess, ReadSessionPermissions,
-    SessionPermissions,
+    AccessChange, AccessChangeResult, AccessSnapshot, ChangeAccess, PasswordVerifier, ReadAccess,
+    ReadSessionPermissions, SessionPermissions, MIN_PASSWORD_ITERATIONS,
 };
+use serde::Deserialize;
+
+/// A password to give a principal. It is turned into a verifier here, in the
+/// native process, and only the verifier is sent to the engine.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetPasswordRequest {
+    pub expected_revision: u64,
+    pub principal_id: String,
+    pub password: String,
+    /// False asks the engine only what the change would leave.
+    pub apply: bool,
+}
 
 impl NativeRrdClient {
     /// Principals, roles, sign-in bindings and token issuers at the engine's
@@ -62,5 +75,32 @@ impl NativeRrdClient {
                 .await
         })
         .await
+    }
+
+    /// Sets a principal's password: derives its verifier with a fresh random
+    /// salt and asks the engine to preview or store it. The engine never
+    /// receives the password.
+    pub(crate) async fn set_password(
+        &self,
+        request: SetPasswordRequest,
+    ) -> Result<AccessChangeResult, RrdError> {
+        let principal_id = canonical(&request.principal_id, "principal")?;
+        let mut salt = [0_u8; 32];
+        salt[..16].copy_from_slice(uuid::Uuid::new_v4().as_bytes());
+        salt[16..].copy_from_slice(uuid::Uuid::new_v4().as_bytes());
+        let verifier = PasswordVerifier::derive(&request.password, &salt, MIN_PASSWORD_ITERATIONS)
+            .map_err(|error| RrdError::from(error.to_string()))?;
+        let change = ChangeAccess {
+            expected_revision: request.expected_revision,
+            changes: vec![AccessChange::SetPassword {
+                principal_id,
+                verifier,
+            }],
+        };
+        if request.apply {
+            self.apply_access_change(change).await
+        } else {
+            self.preview_access_change(change).await
+        }
     }
 }

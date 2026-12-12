@@ -298,6 +298,12 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					} else if (change.change === "rotate_credential") {
 						principal.credential_revision += 1;
 						issuedKeys.push(change.principal_id);
+					} else if (change.change === "set_password") {
+						principal.has_password = true;
+						principal.credential_revision += 1;
+					} else if (change.change === "clear_password") {
+						principal.has_password = false;
+						principal.credential_revision += 1;
 					} else if (change.change === "set_principal_roles") {
 						principal.role_ids = change.role_ids;
 					} else if (change.principal_id === "ada" && change.disabled) {
@@ -614,6 +620,12 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							return null;
 						}
 						if (command === "rrd_connect") {
+							const typed = args.request?.password_sign_in;
+							if (typed && typed.password !== "correct horse battery") {
+								throw new Error(
+									"RRD refused the request: principal credential was rejected",
+								);
+							}
 							const instance = args.request?.instance ?? "diagnostic-profile-a";
 							const endpoint =
 								instance === "diagnostic-profile-b"
@@ -624,6 +636,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 								endpoint,
 								instance,
 								service: service(instance),
+								...(typed ? { principal: typed.principal } : {}),
 							};
 							return profileSessions[profile];
 						}
@@ -731,6 +744,22 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						}
 						if (command === "rrd_access")
 							return JSON.parse(JSON.stringify(accessSnapshot));
+						if (command === "rrd_access_set_password") {
+							// The native layer makes the verifier; the engine sees only that.
+							const request = args.request as any;
+							accessRequests.push({ command, request });
+							if (new TextEncoder().encode(request.password).length < 12) {
+								throw new Error("a password is 12 to 1024 bytes long");
+							}
+							const next = changedAccess({
+								expected_revision: request.expected_revision,
+								changes: [
+									{ change: "set_password", principal_id: request.principal_id },
+								],
+							});
+							if (request.apply) Object.assign(accessSnapshot, next);
+							return { applied: request.apply, access: next };
+						}
 						if (command === "rrd_access_preview" || command === "rrd_access_apply") {
 							const request = args.request as any;
 							accessRequests.push({ command, request });

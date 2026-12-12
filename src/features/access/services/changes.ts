@@ -186,3 +186,17 @@ export function principalRemovalProblem(principalId: string, access: RrdAccess):
 		? `Still signed in to from outside as ${bound.map((binding) => binding.subject).join(", ")}.`
 		: null;
 }
+
+/** The engine's rule for a password a person chooses: 12 to 1024 bytes. */
+const MIN_PASSWORD_BYTES = 12;
+const MAX_PASSWORD_BYTES = 1024;
+
+/** Why a new password cannot be asked for, or null. Nothing typed is no problem yet. */
+export function passwordProblem(password: string, repeated: string): string | null {
+	if (password === "" && repeated === "") return null;
+	const bytes = new TextEncoder().encode(password).length;
+	if (bytes < MIN_PASSWORD_BYTES) return "Use at least 12 characters.";
+	if (bytes > MAX_PASSWORD_BYTES) return "Use at most 1024 bytes.";
+	if (password !== repeated) return "The two passwords are not the same.";
+	return null;
+}

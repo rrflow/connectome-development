@@ -239,6 +239,17 @@ pub async fn rrd_access_apply(
         .await
 }
 
+/// Sets a principal's password, or previews doing so. The password is turned
+/// into a verifier in this process; the engine is sent only the verifier.
+#[tauri::command]
+pub async fn rrd_access_set_password(
+    profile: String,
+    request: client::access::SetPasswordRequest,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::AccessChangeResult, RrdError> {
+    state.client(&profile).await?.set_password(request).await
+}
+
 /// The project's functions and the runtimes that can run one.
 #[tauri::command]
 pub async fn rrd_functions(
