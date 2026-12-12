@@ -170,7 +170,8 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			// The Access view's read: two principals, a role that inherits another, an
 			// issuer and one identity bound to a principal.
 			const instancePrefix = { segments: [{ kind: "instance", id: "default" }] };
-			const accessSnapshot = {
+			const accessRequests: { command: string; request: any }[] = [];
+			const accessSnapshot: any = {
 				enforced: true,
 				revision: 3,
 				principals: [
@@ -239,6 +240,38 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						disabled: false,
 					},
 				],
+			};
+			// What the engine answers a change with: the next revision, or its refusal.
+			const changedAccess = (request: any) => {
+				if (request.expected_revision !== accessSnapshot.revision) {
+					throw new Error(
+						`access is at revision ${accessSnapshot.revision}, not ${request.expected_revision}; read it again before changing it`,
+					);
+				}
+				const next = JSON.parse(JSON.stringify(accessSnapshot));
+				for (const change of request.changes) {
+					const principal = next.principals.find(
+						(entry: any) => entry.id === change.principal_id,
+					);
+					if (change.change === "put_role") {
+						next.roles = [
+							...next.roles.filter((role: any) => role.id !== change.role.id),
+							{ inherits: [], ...change.role },
+						].sort((left: any, right: any) => left.id.localeCompare(right.id));
+					} else if (change.change === "remove_role") {
+						next.roles = next.roles.filter((role: any) => role.id !== change.role_id);
+					} else if (change.change === "set_principal_roles") {
+						principal.role_ids = change.role_ids;
+					} else if (change.principal_id === "ada" && change.disabled) {
+						throw new Error(
+							"the change would leave its author unable to administer access",
+						);
+					} else {
+						principal.disabled = change.disabled;
+					}
+				}
+				next.revision += 1;
+				return next;
 			};
 			const atFunctionRevision = (expected: number) => {
 				if (expected !== functionCatalogue.revision) {
@@ -413,6 +446,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					changeRequests: () => changeRequests,
 					documentationRequests: () => documentationRequests,
 					functionRequests: () => functionRequests,
+					accessRequests: () => accessRequests,
 					commits: () => commits,
 					showFlight: () => {
 						showFlight = true;
@@ -644,7 +678,15 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							documentationRequests.push(args.request);
 							return documented;
 						}
-						if (command === "rrd_access") return accessSnapshot;
+						if (command === "rrd_access")
+							return JSON.parse(JSON.stringify(accessSnapshot));
+						if (command === "rrd_access_preview" || command === "rrd_access_apply") {
+							const request = args.request as any;
+							accessRequests.push({ command, request });
+							const next = changedAccess(request);
+							if (command === "rrd_access_apply") Object.assign(accessSnapshot, next);
+							return { applied: command === "rrd_access_apply", access: next };
+						}
 						if (command === "rrd_functions") return functionsView();
 						if (command === "rrd_function_save") {
 							const request = args.request as any;

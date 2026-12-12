@@ -202,6 +202,34 @@ pub async fn rrd_access(
     state.client(&profile).await?.access().await
 }
 
+/// What a set of access changes would leave; nothing is stored.
+#[tauri::command]
+pub async fn rrd_access_preview(
+    profile: String,
+    request: rrd_contract::ChangeAccess,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::AccessChangeResult, RrdError> {
+    state
+        .client(&profile)
+        .await?
+        .preview_access_change(request)
+        .await
+}
+
+/// Stores a set of access changes as the next revision.
+#[tauri::command]
+pub async fn rrd_access_apply(
+    profile: String,
+    request: rrd_contract::ChangeAccess,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::AccessChangeResult, RrdError> {
+    state
+        .client(&profile)
+        .await?
+        .apply_access_change(request)
+        .await
+}
+
 /// The project's functions and the runtimes that can run one.
 #[tauri::command]
 pub async fn rrd_functions(

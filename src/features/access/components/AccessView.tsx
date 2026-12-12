@@ -12,7 +12,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
@@ -26,7 +26,10 @@ import {
 	principalState,
 	type RrdAccess,
 } from "../services/snapshot";
+import type { AccessTarget } from "./AccessChangeBar";
 import { AccessGrants } from "./AccessGrants";
+import { AccessPrincipalChange } from "./AccessPrincipalChange";
+import { AccessRoles } from "./AccessRoles";
 
 export interface AccessWorkspace {
 	/** The native session the engine calls go through. */
@@ -50,8 +53,9 @@ const STATE: Record<PrincipalState, { label: string; color: string }> = {
  */
 export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 	const { profile, sessionKey, hasSession } = workspace;
+	const queryKey = useMemo(() => ["rrd-access", sessionKey], [sessionKey]);
 	const access = useQuery({
-		queryKey: ["rrd-access", sessionKey],
+		queryKey,
 		queryFn: () => readAccess(profile),
 		enabled: hasSession,
 		retry: false,
@@ -66,8 +70,9 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 				<PrimaryTitle>Access</PrimaryTitle>
 				<Text mt={4}>
 					Who may sign in to this project's engine and what each may do. The engine
-					answers this from its own security record. It never sends a key or a password,
-					and this screen cannot change anything yet.
+					answers this from its own security record and never sends a key or a password.
+					Roles, the roles a principal holds and whether it may sign in can be changed
+					here; adding a principal cannot yet.
 				</Text>
 			</Box>
 
@@ -99,6 +104,7 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 			{data?.enforced && (
 				<Enforced
 					data={data}
+					target={{ profile, queryKey, revision: data.revision }}
 					search={search}
 					onSearch={setSearch}
 					opened={opened}
@@ -111,13 +117,14 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 
 interface EnforcedProps {
 	data: RrdAccess;
+	target: AccessTarget;
 	search: string;
 	onSearch: (value: string) => void;
 	opened: string | null;
 	onOpen: (id: string | null) => void;
 }
 
-function Enforced({ data, search, onSearch, opened, onOpen }: EnforcedProps) {
+function Enforced({ data, target, search, onSearch, opened, onOpen }: EnforcedProps) {
 	const now = Date.now();
 	const shown = matchingPrincipals(data.principals, search);
 	const selected = data.principals.find((principal) => principal.id === opened);
@@ -215,62 +222,23 @@ function Enforced({ data, search, onSearch, opened, onOpen }: EnforcedProps) {
 			</Paper>
 
 			{selected && (
-				<AccessGrants
-					principal={selected}
-					roles={data.roles}
-				/>
+				<>
+					<AccessGrants
+						principal={selected}
+						roles={data.roles}
+					/>
+					<AccessPrincipalChange
+						target={target}
+						principal={selected}
+						roles={data.roles}
+					/>
+				</>
 			)}
 
-			<Paper p="md">
-				<Text fw={700}>Roles</Text>
-				<Text
-					fz="sm"
-					c="slate"
-					mt={4}
-				>
-					A role is a named set of grants. A role that inherits another also gives
-					everything the other gives.
-				</Text>
-				{data.roles.length === 0 ? (
-					<Text
-						c="slate"
-						mt="sm"
-					>
-						No roles are defined; every grant is a principal's own.
-					</Text>
-				) : (
-					<Table
-						fz="sm"
-						mt="sm"
-						striped
-					>
-						<Table.Thead>
-							<Table.Tr>
-								<Table.Th>Role</Table.Th>
-								<Table.Th>Inherits</Table.Th>
-								<Table.Th>Grants</Table.Th>
-								<Table.Th>Held by</Table.Th>
-							</Table.Tr>
-						</Table.Thead>
-						<Table.Tbody>
-							{data.roles.map((role) => (
-								<Table.Tr key={role.id}>
-									<Table.Td>{role.id}</Table.Td>
-									<Table.Td>{role.inherits.join(", ") || "nothing"}</Table.Td>
-									<Table.Td>{formatCount(role.grants.length)}</Table.Td>
-									<Table.Td>
-										{formatCount(
-											data.principals.filter((principal) =>
-												principal.role_ids.includes(role.id),
-											).length,
-										)}
-									</Table.Td>
-								</Table.Tr>
-							))}
-						</Table.Tbody>
-					</Table>
-				)}
-			</Paper>
+			<AccessRoles
+				target={target}
+				access={data}
+			/>
 
 			<Paper p="md">
 				<Text fw={700}>Sign-in methods</Text>
