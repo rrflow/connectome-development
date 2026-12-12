@@ -51,3 +51,86 @@ fn access_is_read_from_a_live_engine_without_a_credential() {
         assert_eq!(client.access().await.expect("read back"), access);
     });
 }
+
+#[test]
+#[ignore = "requires RRFLOW_BIN pointing at a built rrflow executable"]
+fn a_role_is_previewed_stored_and_removed_on_a_live_engine() {
+    use rrd_contract::{AccessChange, AccessGrant, AccessRole, ChangeAccess, SecurityAction};
+
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let client = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("connection");
+        let before = client.access().await.expect("the engine answers access");
+        // The instance every grant is made on, copied from the engine's own grants.
+        let resource = before
+            .principals
+            .iter()
+            .flat_map(|principal| &principal.grants)
+            .chain(before.roles.iter().flat_map(|role| &role.grants))
+            .map(|grant| grant.resource_prefix.clone())
+            .find(|prefix| prefix.segments.len() == 1)
+            .expect("the installed profile grants something on the instance");
+        let auditor = AccessRole {
+            id: rrd_contract::CanonicalId::new("auditor").expect("role id"),
+            inherits: Default::default(),
+            grants: vec![AccessGrant {
+                action: SecurityAction::SecurityRead,
+                resource_prefix: resource,
+                data_policy: None,
+            }],
+        };
+        let put = ChangeAccess {
+            expected_revision: before.revision,
+            changes: vec![AccessChange::PutRole {
+                role: auditor.clone(),
+            }],
+        };
+
+        // A preview shows the next revision and stores nothing.
+        let previewed = client
+            .preview_access_change(put.clone())
+            .await
+            .expect("the engine previews the change");
+        assert!(!previewed.applied);
+        assert_eq!(previewed.access.revision, before.revision + 1);
+        assert!(previewed.access.roles.contains(&auditor));
+        assert_eq!(client.access().await.expect("read"), before);
+
+        // Applying stores exactly what was previewed.
+        let applied = client
+            .apply_access_change(put.clone())
+            .await
+            .expect("the engine stores the change");
+        assert!(applied.applied);
+        assert_eq!(applied.access, previewed.access);
+        assert_eq!(client.access().await.expect("read back"), applied.access);
+
+        // The same change from the old revision is refused, in the engine's words.
+        let stale = client
+            .apply_access_change(put)
+            .await
+            .expect_err("a stale revision is refused");
+        assert!(
+            stale
+                .to_string()
+                .contains("read it again before changing it"),
+            "{stale}"
+        );
+
+        // Nobody holds the role, so it can be removed again.
+        let removed = client
+            .apply_access_change(ChangeAccess {
+                expected_revision: applied.access.revision,
+                changes: vec![AccessChange::RemoveRole {
+                    role_id: auditor.id.clone(),
+                }],
+            })
+            .await
+            .expect("an unheld role is removed");
+        assert_eq!(removed.access.revision, before.revision + 2);
+        assert!(!removed.access.roles.contains(&auditor));
+        assert_eq!(removed.access.principals, before.principals);
+    });
+}

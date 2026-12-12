@@ -1796,10 +1796,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Edit system user (password, roles, durations, comment)",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Click a user to open 'Editing user <name>': name is fixed; 'New password' may be left blank to keep the current one; change roles, token/session durations and comment; 'Save user'.",
-			"native": "rrd-security Principal.credential_revision and role_ids/grants exist; sessions are invalidated when credential_revision changes (security.rs:117). Only reachable through engine-only replace_security_authority.",
-			"gap": "Engine: public update of a principal (roles, grants, validity, disable) and a separate rotate-credential operation that bumps credential_revision. UI: edit form plus 'Rotate credential' and 'Disable' actions. Native must not ship credential digests to the webview, which is stricter than the inherited PASSHASH round trip.",
+			"native": "Choosing a principal in System > Access opens src/features/access/components/AccessPrincipalChange.tsx: its roles are chosen from the engine's roles, and the change is asked of the engine as a preview (src/features/access/components/AccessChangeBar.tsx, access-preview) whose answer is shown before 'Apply change' stores it (access-apply). src/features/access/components/AccessRoles.tsx adds a role from the actions the engine's own grants name and removes one nobody holds. The engine's refusals are shown in its words. Live proof: src-tauri/src/rrd/client/process/access.rs against engine fe22cb8e.",
+			"gap": "Engine: no operation rotates a principal's credential, changes its validity window or holds a description, so a key cannot be replaced and no lifetime or comment can be edited. UI: those fields, once the engine has them.",
 			"dependsOn": "Security admin operations.",
 			"inheritedPaths": ["src/features/authentication/LevelPanel/models/users.tsx"],
 			"skeptic": ""
@@ -1807,10 +1807,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Remove system user",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Three-dot menu > 'Remove system user' (red) asks for confirmation ('...reject any future sign-in attempts. Are you sure?', with a skippable 'don't ask again'), then removes and re-syncs.",
-			"native": "None public. SecurityState.validate refuses an empty principal map (model.rs:222), so the last principal cannot be removed; Principal.disabled exists as the softer form.",
-			"gap": "Engine: public remove/disable principal with a guard against removing the caller or the last SecurityAdmin holder. UI: confirmation naming the principal and stating that open sessions end; show the engine's refusal for the last administrator.",
+			"native": "src/features/access/components/AccessPrincipalChange.tsx stops a principal from signing in (the 'May sign in' switch, access-apply set_principal_disabled) after the engine's preview, and lets it sign in again. The engine refuses a change that would leave the person making it unable to manage access, and the screen shows that refusal.",
+			"gap": "Engine: no operation removes a principal's record; it can only be disabled. UI: a remove action, once the engine has one.",
 			"dependsOn": "Security admin operations.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/index.tsx",

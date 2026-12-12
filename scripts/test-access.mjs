@@ -97,3 +97,96 @@ test("searching matches a name, a kind or a role", () => {
 	assert.equal(matchingPrincipals(people, "  ").length, 2);
 	assert.equal(matchingPrincipals(people, "nobody").length, 0);
 });
+
+import {
+	draftOf,
+	instanceResource,
+	knownActions,
+	newRole,
+	principalChanges,
+	principalDraftProblem,
+	roleIdError,
+	roleProblem,
+	roleRemovalProblem,
+} from "../src/features/access/services/changes.ts";
+
+const access = {
+	enforced: true,
+	revision: 3,
+	principals: [
+		principal("ada", { role_ids: ["team-lead"] }),
+		principal("role-only", { grants: [], role_ids: ["team-reader"] }),
+	],
+	roles,
+	bindings: [],
+	issuers: [],
+};
+
+test("a principal's changes are only what differs from what is stored", () => {
+	const ada = access.principals[0];
+	assert.deepEqual(principalChanges(ada, draftOf(ada)), []);
+	assert.deepEqual(
+		principalChanges(ada, { roleIds: ["team-reader", "team-lead"], disabled: true }),
+		[
+			{
+				change: "set_principal_roles",
+				principal_id: "ada",
+				role_ids: ["team-lead", "team-reader"],
+			},
+			{ change: "set_principal_disabled", principal_id: "ada", disabled: true },
+		],
+	);
+	assert.deepEqual(principalChanges(ada, { roleIds: ["team-lead"], disabled: true }), [
+		{ change: "set_principal_disabled", principal_id: "ada", disabled: true },
+	]);
+});
+
+test("a principal with no grants of its own must keep a role", () => {
+	const roleOnly = access.principals[1];
+	assert.match(
+		principalDraftProblem(roleOnly, { roleIds: [], disabled: false }),
+		/at least one role/,
+	);
+	assert.equal(
+		principalDraftProblem(roleOnly, { roleIds: ["team-lead"], disabled: false }),
+		null,
+	);
+	assert.equal(
+		principalDraftProblem(access.principals[0], { roleIds: [], disabled: false }),
+		null,
+	);
+});
+
+test("a role name follows the engine's identifier rule and is not taken", () => {
+	assert.equal(roleIdError("auditor", roles), null);
+	assert.match(roleIdError("", roles), /Give the role a name/);
+	assert.match(roleIdError("Auditor", roles), /lowercase/);
+	assert.match(roleIdError("-auditor", roles), /lowercase/);
+	assert.match(roleIdError("team-lead", roles), /already/);
+	assert.match(roleProblem("auditor", [], [], roles), /at least one/);
+	assert.equal(roleProblem("auditor", ["team-reader"], [], roles), null);
+});
+
+test("a role that is held or inherited cannot be removed, and says by whom", () => {
+	assert.equal(roleRemovalProblem("team-lead", access), "Held by ada.");
+	const unheld = { ...access, principals: [access.principals[0]] };
+	assert.equal(roleRemovalProblem("team-reader", unheld), "Inherited by team-lead.");
+	assert.equal(roleRemovalProblem("nobody-holds", access), null);
+});
+
+test("a new role copies the instance and the actions from the engine's own grants", () => {
+	assert.deepEqual(instanceResource(access), instance);
+	assert.deepEqual(knownActions(access), ["query_execute", "query_index_list", "session_create"]);
+	assert.deepEqual(
+		newRole("auditor", ["team-reader"], ["session_create", "query_execute"], instance),
+		{
+			id: "auditor",
+			inherits: ["team-reader"],
+			grants: [
+				{ action: "query_execute", resource_prefix: instance },
+				{ action: "session_create", resource_prefix: instance },
+			],
+		},
+	);
+	assert.equal(instanceResource({ ...access, principals: [], roles: [] }), null);
+});

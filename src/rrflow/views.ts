@@ -25,7 +25,7 @@ export interface ViewNeeds {
 
 export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 	"system/access": {
-		operations: ["access-read"],
+		operations: ["access-read", "access-preview", "access-apply"],
 		capabilities: [],
 	},
 	overview: {
