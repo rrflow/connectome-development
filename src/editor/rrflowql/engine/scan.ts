@@ -62,6 +62,8 @@ const WHITESPACE = new Set([" ", "\t", "\n", "\f", "\r"]);
 const BREAKS = new Set([":", ",", "=", "!", "<", ">", "*", '"', "(", ")"]);
 const ESCAPES = new Set(['"', "\\", "n", "r", "t"]);
 const U64_MAX = 2n ** 64n - 1n;
+/** A minus followed only by digits. */
+const NEGATIVE = /^-[0-9]+$/;
 
 const isDigit = (character: string | undefined) =>
 	character !== undefined && character >= "0" && character <= "9";
@@ -149,6 +151,10 @@ export function scan(source: string): Scan {
 				// A lone `!`: the only break that starts no token.
 				refuse(from, "unsupported query character");
 				push("word", from, ++cursor, true);
+			} else if (NEGATIVE.test(source.slice(from, cursor))) {
+				// A leading minus makes a whole number negative: `-5`. The engine
+				// reads it as a value where a value is expected.
+				push("number", from, cursor);
 			} else {
 				push("word", from, cursor);
 			}

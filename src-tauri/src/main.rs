@@ -124,6 +124,7 @@ fn main() {
             rrd::rrd_schema,
             rrd::rrd_documentation,
             rrd::rrd_access,
+            rrd::rrd_session_permissions,
             rrd::rrd_access_preview,
             rrd::rrd_access_apply,
             rrd::rrd_functions,

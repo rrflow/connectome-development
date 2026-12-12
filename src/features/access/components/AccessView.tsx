@@ -38,6 +38,8 @@ export interface AccessWorkspace {
 	profile: string;
 	sessionKey: string;
 	hasSession: boolean;
+	/** Whether the signed-in principal may change access; the engine decides, this only hides what it would refuse. */
+	canChange: boolean;
 }
 
 const STATE: Record<PrincipalState, { label: string; color: string }> = {
@@ -54,7 +56,7 @@ const STATE: Record<PrincipalState, { label: string; color: string }> = {
  * access yet.
  */
 export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
-	const { profile, sessionKey, hasSession } = workspace;
+	const { profile, sessionKey, hasSession, canChange } = workspace;
 	const queryKey = useMemo(() => ["rrd-access", sessionKey], [sessionKey]);
 	const access = useQuery({
 		queryKey,
@@ -106,6 +108,7 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 			{data?.enforced && (
 				<Enforced
 					data={data}
+					canChange={canChange}
 					target={{ profile, queryKey, revision: data.revision }}
 					search={search}
 					onSearch={setSearch}
@@ -119,6 +122,7 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 
 interface EnforcedProps {
 	data: RrdAccess;
+	canChange: boolean;
 	target: AccessTarget;
 	search: string;
 	onSearch: (value: string) => void;
@@ -126,7 +130,7 @@ interface EnforcedProps {
 	onOpen: (id: string | null) => void;
 }
 
-function Enforced({ data, target, search, onSearch, opened, onOpen }: EnforcedProps) {
+function Enforced({ data, canChange, target, search, onSearch, opened, onOpen }: EnforcedProps) {
 	const now = Date.now();
 	const shown = matchingPrincipals(data.principals, search);
 	const selected = data.principals.find((principal) => principal.id === opened);
@@ -229,28 +233,35 @@ function Enforced({ data, target, search, onSearch, opened, onOpen }: EnforcedPr
 						principal={selected}
 						roles={data.roles}
 					/>
-					<AccessPrincipalChange
-						target={target}
-						principal={selected}
-						roles={data.roles}
-					/>
-					<AccessPrincipalKey
-						target={target}
-						principal={selected}
-						access={data}
-						onRemoved={() => onOpen(null)}
-					/>
+					{canChange && (
+						<>
+							<AccessPrincipalChange
+								target={target}
+								principal={selected}
+								roles={data.roles}
+							/>
+							<AccessPrincipalKey
+								target={target}
+								principal={selected}
+								access={data}
+								onRemoved={() => onOpen(null)}
+							/>
+						</>
+					)}
 				</>
 			)}
 
-			<AccessPrincipalAdd
-				target={target}
-				access={data}
-			/>
+			{canChange && (
+				<AccessPrincipalAdd
+					target={target}
+					access={data}
+				/>
+			)}
 
 			<AccessRoles
 				target={target}
 				access={data}
+				canChange={canChange}
 			/>
 
 			<Paper p="md">

@@ -1,5 +1,5 @@
 {
-	"engine": "a426dda260499de631687a5d86f3fd3e415e54b5",
+	"engine": "da6986223593037023ad3e2e0c88ff5dad12e72c",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",
@@ -42,6 +42,12 @@
 			"name": "scalar_literals",
 			"outcome": "unlocated",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status != null AND status != true AND status != 7 PROJECT id"
+		},
+		{
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: filter value for \"status\" does not match accepted types [Null, String]",
+			"name": "negative_literal",
+			"outcome": "unlocated",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status != -7 AND status != 0 PROJECT id"
 		},
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title MATCH \"open\" PROJECT id",

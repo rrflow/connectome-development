@@ -218,3 +218,37 @@ test("a key is replaced and a principal removed, each after the engine's preview
 	await expect(page.getByRole("row", { name: /^build-bot / })).toHaveCount(0);
 	await expect(page.getByText("1 of 1")).toBeVisible();
 });
+
+/** Signs the window in as a principal holding only `actions`, before the app loads. */
+const signInWith = (page: Page, actions: string[]) =>
+	page.addInitScript((held) => {
+		(globalThis as any).__diagnosticSessionActions = held;
+	}, actions);
+
+test("a sign-in that may read access but not change it sees no change controls", async ({
+	page,
+}) => {
+	await signInWith(page, ["session_create", "security_read"]);
+	await openAccess(page);
+	await expect(page.getByText("You may read this, not change it")).toBeVisible();
+	await expect(page.getByText(/needs the permission security admin/)).toBeVisible();
+	await expect(page.getByText("2 of 2")).toBeVisible();
+	await page.getByRole("row", { name: /^ada / }).click();
+	await expect(page.getByText("What ada may do")).toBeVisible();
+	await expect(page.getByText("Change ada")).toHaveCount(0);
+	await expect(page.getByText("Add a principal", { exact: true })).toHaveCount(0);
+	await expect(page.getByText("Add a role", { exact: true })).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Preview change" })).toHaveCount(0);
+	await expect(page.getByRole("button", { name: /^Remove role/ })).toHaveCount(0);
+});
+
+test("a sign-in that may not read access is told which permission it lacks", async ({ page }) => {
+	await signInWith(page, ["session_create"]);
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "System", exact: true }).click();
+	await page.getByRole("tab", { name: "Access", exact: true }).click();
+	await expect(page.getByText("Your sign-in may not open this view")).toBeVisible();
+	await expect(page.getByText(/needs the permission security read/)).toBeVisible();
+	await expect(page.getByText("Policy revision")).toHaveCount(0);
+});

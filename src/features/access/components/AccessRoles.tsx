@@ -15,10 +15,12 @@ import { AccessChangeBar, type AccessTarget } from "./AccessChangeBar";
 interface AccessRolesProps {
 	target: AccessTarget;
 	access: RrdAccess;
+	/** Whether the signed-in principal may change access. */
+	canChange: boolean;
 }
 
 /** The roles the engine holds, with adding one and removing one nobody uses. */
-export function AccessRoles({ target, access }: AccessRolesProps) {
+export function AccessRoles({ target, access, canChange }: AccessRolesProps) {
 	const [name, setName] = useState("");
 	const [inherits, setInherits] = useState<string[]>([]);
 	const [actions, setActions] = useState<string[]>([]);
@@ -88,17 +90,19 @@ export function AccessRoles({ target, access }: AccessRolesProps) {
 										)}
 									</Table.Td>
 									<Table.Td>
-										<Button
-											size="compact-xs"
-											variant="subtle"
-											color="red"
-											disabled={blocked !== null}
-											title={blocked ?? `Remove the role ${role.id}`}
-											aria-label={`Remove role ${role.id}`}
-											onClick={() => setRemoving(role.id)}
-										>
-											Remove
-										</Button>
+										{canChange && (
+											<Button
+												size="compact-xs"
+												variant="subtle"
+												color="red"
+												disabled={blocked !== null}
+												title={blocked ?? `Remove the role ${role.id}`}
+												aria-label={`Remove role ${role.id}`}
+												onClick={() => setRemoving(role.id)}
+											>
+												Remove
+											</Button>
+										)}
 									</Table.Td>
 								</Table.Tr>
 							);
@@ -133,64 +137,70 @@ export function AccessRoles({ target, access }: AccessRolesProps) {
 				</Stack>
 			)}
 
-			<Text
-				fw={700}
-				mt="lg"
-			>
-				Add a role
-			</Text>
-			{resource === null ? (
-				<Text
-					fz="sm"
-					c="slate"
-					mt={4}
-				>
-					The engine holds no grant on the whole instance to copy the resource from, so a
-					role cannot be written here.
-				</Text>
-			) : (
-				<Stack
-					gap="sm"
-					mt="xs"
-				>
-					<TextInput
-						label="Role name"
-						placeholder="auditor"
-						value={name}
-						onChange={(event) => setName(event.currentTarget.value)}
-					/>
-					<MultiSelect
-						label="Allows, on the whole instance"
-						aria-label="Actions the role allows"
-						placeholder="Choose actions"
-						searchable
-						data={knownActions(access).map((action) => ({
-							value: action,
-							label: actionText(action),
-						}))}
-						value={actions}
-						onChange={setActions}
-					/>
-					<MultiSelect
-						label="Also gives everything these roles give"
-						aria-label="Roles the role inherits"
-						placeholder={
-							access.roles.length === 0 ? "No roles to inherit" : "Choose roles"
-						}
-						data={access.roles.map((role) => role.id)}
-						value={inherits}
-						onChange={setInherits}
-					/>
-					<AccessChangeBar
-						target={target}
-						changes={add}
-						problem={problem}
-						describe={(after) =>
-							`The role ${name} would exist, allowing ${formatCount(actions.length)} actions; ${formatCount(after.roles.length)} roles in all.`
-						}
-						onApplied={clear}
-					/>
-				</Stack>
+			{canChange && (
+				<>
+					<Text
+						fw={700}
+						mt="lg"
+					>
+						Add a role
+					</Text>
+					{resource === null ? (
+						<Text
+							fz="sm"
+							c="slate"
+							mt={4}
+						>
+							The engine holds no grant on the whole instance to copy the resource
+							from, so a role cannot be written here.
+						</Text>
+					) : (
+						<Stack
+							gap="sm"
+							mt="xs"
+						>
+							<TextInput
+								label="Role name"
+								placeholder="auditor"
+								value={name}
+								onChange={(event) => setName(event.currentTarget.value)}
+							/>
+							<MultiSelect
+								label="Allows, on the whole instance"
+								aria-label="Actions the role allows"
+								placeholder="Choose actions"
+								searchable
+								data={knownActions(access).map((action) => ({
+									value: action,
+									label: actionText(action),
+								}))}
+								value={actions}
+								onChange={setActions}
+							/>
+							<MultiSelect
+								label="Also gives everything these roles give"
+								aria-label="Roles the role inherits"
+								placeholder={
+									access.roles.length === 0
+										? "No roles to inherit"
+										: "Choose roles"
+								}
+								data={access.roles.map((role) => role.id)}
+								value={inherits}
+								onChange={setInherits}
+							/>
+							<AccessChangeBar
+								target={target}
+								changes={add}
+								problem={problem}
+								describe={(after) =>
+									`The role ${name} would exist, allowing ${formatCount(actions.length)} actions; ${formatCount(after.roles.length)} roles in all.`
+								}
+								onApplied={clear}
+							/>
+						</Stack>
+					)}
+				</>
 			)}
 		</Paper>
 	);

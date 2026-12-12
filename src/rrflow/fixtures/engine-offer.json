@@ -101,7 +101,7 @@
 			"status": "experimental"
 		}
 	],
-	"engine": "a426dda260499de631687a5d86f3fd3e415e54b5",
+	"engine": "da6986223593037023ad3e2e0c88ff5dad12e72c",
 	"operations": [
 		"access-apply",
 		"access-preview",
@@ -165,6 +165,7 @@
 		"restore-create",
 		"session-close",
 		"session-create",
+		"session-permissions-read",
 		"session-renew",
 		"subscription-close",
 		"subscription-open",

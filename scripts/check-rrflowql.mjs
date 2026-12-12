@@ -174,6 +174,12 @@ check("conditions, ordering, paging and counting are read in place", () => {
 		"FROM record:a AT VALID 1 KNOWN HEAD PROJECT id, count ORDER BY id DESC NULLS LAST, n ASC LIMIT 5 OFFSET 10";
 	assert.deepEqual(words(ordered, "field"), ["id", "count", "id", "n"]);
 	assert.deepEqual(words(ordered, "number"), ["1", "5", "10"]);
+	// A leading minus makes a whole number negative; a minus alone, or one
+	// before a word, is still a word.
+	const signed =
+		"FROM record:a AT VALID 1 KNOWN HEAD WHERE n > -5 AND m = -0 AND k != - AND j = -x PROJECT id";
+	assert.deepEqual(words(signed, "number"), ["1", "-5", "-0"]);
+	assert.equal(scan(signed).refusal, null);
 	assert.deepEqual(words(ordered, "keyword"), [
 		...["FROM", "AT", "VALID", "KNOWN", "HEAD", "PROJECT"],
 		...["ORDER", "BY", "DESC", "NULLS", "LAST", "ASC", "LIMIT", "OFFSET"],
