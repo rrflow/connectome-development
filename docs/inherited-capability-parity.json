@@ -1782,10 +1782,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Create system user",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "'+' menu > 'New system user' (disabled when disconnected or level not selected) opens a modal with tabs General / Durations / Comment: user name (required), password (required), role checkboxes Owner/Editor/Viewer, token duration (default '1h'), session duration (default none), free-text comment. Submit creates the user and re-syncs. Failure shows a 'Failed to save user' notification; the modal closes either way.",
-			"native": "Engine-only: RrdEngine::replace_security_authority (authority/rrd-engine/src/engine/security.rs:44) replaces the whole SecurityState under SecurityAction::SecurityAdmin with expected_revision; no HTTP operation. The only principal ever created is the installer's operator (installation/apply.rs:397-415). There is no password concept: a principal authenticates with an API-key credential whose sha256 is stored.",
-			"gap": "Engine: (1) public preview/apply operations to add a principal (optimistic revision, receipt), generating the credential server-side and returning it once or writing a credential file; (2) human password/passphrase login does not exist at all (only API key and HS256 JWT) and must be designed (owner record: identity-managed login evolving to passphrase); (3) no comment/description field on Principal; (4) no built-in Owner/Editor/Viewer roles, so default roles need defining as Role records. UI: create-principal form (id, kind, roles, validity window, description) through a preview->approve flow, credential delivered natively (never to the webview), typed values so nothing is string-interpolated.",
+			"native": "src/features/access/components/AccessPrincipalAdd.tsx (System > Access, 'Add a principal') takes a name, a kind (user, service or node), roles and actions allowed on the whole instance, asks the engine for a preview, and on apply shows the key the engine generated once (src/features/access/components/AccessIssuedKey.tsx), with a copy button; the engine keeps only its digest. Live proof: src-tauri/src/rrd/client/process/access.rs against engine a426dda2: a plain client signs in with the issued key.",
+			"gap": "Engine: a principal signs in with the key the engine issues, not with a password a person chooses; no session lifetime, validity window or description can be set when adding. UI: those fields once the engine has them.",
 			"dependsOn": "Security admin operations; role catalogue; credential delivery design; human-login decision.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/models/users.tsx",
@@ -1798,8 +1798,8 @@
 			"name": "Edit system user (password, roles, durations, comment)",
 			"status": "partial",
 			"what": "Click a user to open 'Editing user <name>': name is fixed; 'New password' may be left blank to keep the current one; change roles, token/session durations and comment; 'Save user'.",
-			"native": "Choosing a principal in System > Access opens src/features/access/components/AccessPrincipalChange.tsx: its roles are chosen from the engine's roles, and the change is asked of the engine as a preview (src/features/access/components/AccessChangeBar.tsx, access-preview) whose answer is shown before 'Apply change' stores it (access-apply). src/features/access/components/AccessRoles.tsx adds a role from the actions the engine's own grants name and removes one nobody holds. The engine's refusals are shown in its words. Live proof: src-tauri/src/rrd/client/process/access.rs against engine fe22cb8e.",
-			"gap": "Engine: no operation rotates a principal's credential, changes its validity window or holds a description, so a key cannot be replaced and no lifetime or comment can be edited. UI: those fields, once the engine has them.",
+			"native": "Choosing a principal in System > Access opens src/features/access/components/AccessPrincipalChange.tsx (its roles, whether it may sign in) and src/features/access/components/AccessPrincipalKey.tsx ('Replace its key': the engine issues a new key shown once and the old key and its sessions stop working). src/features/access/components/AccessRoles.tsx adds a role and removes one nobody holds. Every change is previewed by the engine (src/features/access/components/AccessChangeBar.tsx) before it is applied, and its refusals are shown in its words. Live proof: src-tauri/src/rrd/client/process/access.rs against engine a426dda2.",
+			"gap": "Engine: no operation changes a principal's validity window or holds a description or a session lifetime, and a key is issued by the engine, not chosen as a password. UI: those fields, once the engine has them.",
 			"dependsOn": "Security admin operations.",
 			"inheritedPaths": ["src/features/authentication/LevelPanel/models/users.tsx"],
 			"skeptic": ""
@@ -1807,10 +1807,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Remove system user",
-			"status": "partial",
+			"status": "native",
 			"what": "Three-dot menu > 'Remove system user' (red) asks for confirmation ('...reject any future sign-in attempts. Are you sure?', with a skippable 'don't ask again'), then removes and re-syncs.",
-			"native": "src/features/access/components/AccessPrincipalChange.tsx stops a principal from signing in (the 'May sign in' switch, access-apply set_principal_disabled) after the engine's preview, and lets it sign in again. The engine refuses a change that would leave the person making it unable to manage access, and the screen shows that refusal.",
-			"gap": "Engine: no operation removes a principal's record; it can only be disabled. UI: a remove action, once the engine has one.",
+			"native": "src/features/access/components/AccessPrincipalKey.tsx removes the chosen principal after the engine's preview, which states how many principals would be left; the screen says its sessions and key end for good. A principal an outside identity is bound to cannot be removed and says which identity; the engine refuses the person making changes removing themself, and the refusal is shown. src/features/access/components/AccessPrincipalChange.tsx stops a principal from signing in without removing it. Live proof: src-tauri/src/rrd/client/process/access.rs.",
+			"gap": "None.",
 			"dependsOn": "Security admin operations.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/index.tsx",

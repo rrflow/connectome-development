@@ -2,7 +2,7 @@ import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
-import { applyAccess, previewAccess } from "../services/access";
+import { type AccessChangeResult, applyAccess, previewAccess } from "../services/access";
 import type { AccessChange } from "../services/changes";
 import type { RrdAccess } from "../services/snapshot";
 
@@ -22,7 +22,8 @@ interface AccessChangeBarProps {
 	problem: string | null;
 	/** What the engine's preview means, in a sentence. */
 	describe: (after: RrdAccess) => string;
-	onApplied: () => void;
+	/** Called with the engine's answer; any key it issued is in `issued`. */
+	onApplied: (result: AccessChangeResult) => void;
 }
 
 /**
@@ -44,7 +45,7 @@ export function AccessChangeBar({
 		mutationFn: () => applyAccess(target.profile, target.revision, changes),
 		onSuccess: (result) => {
 			queries.setQueryData(target.queryKey, result.access);
-			onApplied();
+			onApplied(result);
 		},
 	});
 	const asked = JSON.stringify(changes);

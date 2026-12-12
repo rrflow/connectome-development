@@ -1,5 +1,5 @@
 {
-	"engine": "fe22cb8eea798f645e2f4744704f32be480c56d9",
+	"engine": "a426dda260499de631687a5d86f3fd3e415e54b5",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",

@@ -129,3 +129,60 @@ export function roleProblem(
 			: null)
 	);
 }
+
+export type PrincipalKind = AccessPrincipal["kind"];
+export const PRINCIPAL_KINDS: { value: PrincipalKind; label: string }[] = [
+	{ value: "user", label: "User: a person" },
+	{ value: "service", label: "Service: a program" },
+	{ value: "node", label: "Node: another engine" },
+];
+
+/** Why a new principal cannot be asked for, or null. */
+export function principalProblem(
+	id: string,
+	roleIds: readonly string[],
+	actions: readonly string[],
+	access: RrdAccess,
+): string | null {
+	if (!id) return "Give the principal a name.";
+	if (id.length > 128 || !ROLE_ID.test(id)) {
+		return "Use lowercase letters, digits, dots, dashes and underscores, starting with a letter or digit.";
+	}
+	if (access.principals.some((principal) => principal.id === id)) {
+		return "A principal already has that name.";
+	}
+	if (roleIds.length === 0 && actions.length === 0) {
+		return "Choose at least one role or one action, or it could do nothing.";
+	}
+	return null;
+}
+
+/** The change that adds a principal allowed each action on the whole instance. */
+export function addPrincipal(
+	id: string,
+	kind: PrincipalKind,
+	roleIds: readonly string[],
+	actions: readonly string[],
+	resource: AccessGrant["resource_prefix"],
+): AccessChange {
+	return {
+		change: "add_principal",
+		principal: {
+			id,
+			kind,
+			role_ids: [...roleIds].sort(),
+			grants: [...actions].sort().map((action) => ({
+				action: action as AccessGrant["action"],
+				resource_prefix: resource,
+			})),
+		},
+	};
+}
+
+/** Why a principal cannot be removed here, or null. The engine checks again. */
+export function principalRemovalProblem(principalId: string, access: RrdAccess): string | null {
+	const bound = access.bindings.filter((binding) => binding.principal_id === principalId);
+	return bound.length > 0
+		? `Still signed in to from outside as ${bound.map((binding) => binding.subject).join(", ")}.`
+		: null;
+}
