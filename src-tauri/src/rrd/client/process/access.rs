@@ -301,3 +301,115 @@ fn the_session_reads_what_it_may_do_on_a_live_engine() {
         }
     });
 }
+
+#[test]
+#[ignore = "requires RRFLOW_BIN pointing at a built rrflow executable"]
+fn a_password_set_natively_signs_a_person_in_by_name_on_a_live_engine() {
+    use crate::rrd::client::access::SetPasswordRequest;
+    use crate::rrd::client::RrdPasswordSignIn;
+    use rrd_contract::{
+        AccessChange, AccessGrant, AccessPrincipalKind, ChangeAccess, NewAccessPrincipal,
+        SecurityAction,
+    };
+
+    const PASSWORD: &str = "a long enough passphrase";
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let operator = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("the operator connects with its credential file");
+        let before = operator.access().await.expect("access");
+        let resource = before
+            .principals
+            .iter()
+            .flat_map(|principal| &principal.grants)
+            .map(|grant| grant.resource_prefix.clone())
+            .find(|prefix| prefix.segments.len() == 1)
+            .expect("the installed profile grants something on the instance");
+        let on_instance = |action| AccessGrant {
+            action,
+            resource_prefix: resource.clone(),
+            data_policy: None,
+        };
+        let added = operator
+            .apply_access_change(ChangeAccess {
+                expected_revision: before.revision,
+                changes: vec![AccessChange::AddPrincipal {
+                    principal: NewAccessPrincipal {
+                        id: CanonicalId::new("grace").expect("principal id"),
+                        kind: AccessPrincipalKind::User,
+                        role_ids: Default::default(),
+                        grants: vec![
+                            on_instance(SecurityAction::SessionCreate),
+                            on_instance(SecurityAction::SecurityRead),
+                        ],
+                        expires_at_unix_ms: None,
+                    },
+                }],
+            })
+            .await
+            .expect("the engine adds the principal");
+        let password = |apply| SetPasswordRequest {
+            expected_revision: added.access.revision,
+            principal_id: "grace".into(),
+            password: PASSWORD.into(),
+            apply,
+        };
+
+        // A preview stores nothing; the apply stores a verifier, never the password.
+        let previewed = operator
+            .set_password(password(false))
+            .await
+            .expect("the engine previews the password");
+        assert!(!previewed.applied);
+        assert_eq!(
+            operator.access().await.expect("read").revision,
+            added.access.revision
+        );
+        let set = operator
+            .set_password(password(true))
+            .await
+            .expect("the engine stores the verifier");
+        let grace = |access: &rrd_contract::AccessSnapshot| {
+            access
+                .principals
+                .iter()
+                .find(|principal| principal.id.as_str() == "grace")
+                .expect("grace is listed")
+                .has_password
+        };
+        assert!(grace(&set.access));
+        let stored = operator.access().await.expect("read back");
+        assert!(grace(&stored));
+        assert!(!serde_json::to_string(&stored)
+            .expect("serialisable")
+            .contains(PASSWORD));
+
+        // The same native connect a person's sign-in form uses, by name and password.
+        let sign_in = |password: &str| RrdConnectRequest {
+            password_sign_in: Some(RrdPasswordSignIn {
+                principal: "grace".into(),
+                password: password.into(),
+            }),
+            ..engram.connect_request()
+        };
+        assert!(NativeRrdClient::connect(sign_in("not the passphrase!"))
+            .await
+            .is_err());
+        let person = NativeRrdClient::connect(sign_in(PASSWORD))
+            .await
+            .expect("the name and password open a session");
+        let own = person
+            .session_permissions()
+            .await
+            .expect("the session reads what it may do");
+        assert_eq!(
+            own.principal_id.as_ref().map(|id| id.as_str()),
+            Some("grace")
+        );
+        assert_eq!(own.grants.len(), 2);
+        assert!(grace(
+            &person.access().await.expect("grace may read access")
+        ));
+    });
+}

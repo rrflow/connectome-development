@@ -24,6 +24,16 @@ interface AccessChangeBarProps {
 	describe: (after: RrdAccess) => string;
 	/** Called with the engine's answer; any key it issued is in `issued`. */
 	onApplied: (result: AccessChangeResult) => void;
+	/**
+	 * A request the native layer builds itself, used in place of `changes`:
+	 * a password is turned into its verifier there and never sent from here
+	 * as a change. `key` says when the request is a different one.
+	 */
+	run?: {
+		key: string;
+		preview: () => Promise<AccessChangeResult>;
+		apply: () => Promise<AccessChangeResult>;
+	};
 }
 
 /**
@@ -36,19 +46,22 @@ export function AccessChangeBar({
 	problem,
 	describe,
 	onApplied,
+	run,
 }: AccessChangeBarProps) {
 	const queries = useQueryClient();
 	const preview = useMutation({
-		mutationFn: () => previewAccess(target.profile, target.revision, changes),
+		mutationFn: () =>
+			run ? run.preview() : previewAccess(target.profile, target.revision, changes),
 	});
 	const apply = useMutation({
-		mutationFn: () => applyAccess(target.profile, target.revision, changes),
+		mutationFn: () =>
+			run ? run.apply() : applyAccess(target.profile, target.revision, changes),
 		onSuccess: (result) => {
 			queries.setQueryData(target.queryKey, result.access);
 			onApplied(result);
 		},
 	});
-	const asked = JSON.stringify(changes);
+	const asked = run ? run.key : JSON.stringify(changes);
 	// A preview answers one exact request; a different request needs its own.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reset when the request changes
 	useEffect(() => {
@@ -86,7 +99,7 @@ export function AccessChangeBar({
 			<Group gap="xs">
 				<Button
 					variant="light"
-					disabled={changes.length === 0 || problem !== null}
+					disabled={(!run && changes.length === 0) || problem !== null}
 					loading={preview.isPending}
 					onClick={() => preview.mutate()}
 				>

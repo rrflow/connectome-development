@@ -1784,8 +1784,8 @@
 			"name": "Create system user",
 			"status": "partial",
 			"what": "'+' menu > 'New system user' (disabled when disconnected or level not selected) opens a modal with tabs General / Durations / Comment: user name (required), password (required), role checkboxes Owner/Editor/Viewer, token duration (default '1h'), session duration (default none), free-text comment. Submit creates the user and re-syncs. Failure shows a 'Failed to save user' notification; the modal closes either way.",
-			"native": "src/features/access/components/AccessPrincipalAdd.tsx (System > Access, 'Add a principal') takes a name, a kind (user, service or node), roles and actions allowed on the whole instance, asks the engine for a preview, and on apply shows the key the engine generated once (src/features/access/components/AccessIssuedKey.tsx), with a copy button; the engine keeps only its digest. Live proof: src-tauri/src/rrd/client/process/access.rs against engine a426dda2: a plain client signs in with the issued key.",
-			"gap": "Engine: a principal signs in with the key the engine issues, not with a password a person chooses; no session lifetime, validity window or description can be set when adding. UI: those fields once the engine has them.",
+			"native": "src/features/access/components/AccessPrincipalAdd.tsx adds a principal (name, kind, roles, actions) and shows the key the engine generated once (src/features/access/components/AccessIssuedKey.tsx). src/features/access/components/AccessPrincipalPassword.tsx then gives it a password, typed twice and previewed by the engine; the native layer turns the password into a verifier and the engine never receives the password. Live proof: src-tauri/src/rrd/client/process/access.rs against engine e8466dcb.",
+			"gap": "A password is set after the principal is added, not in the same form. Engine: no session lifetime, validity window or description can be set when adding. UI: those fields once the engine has them.",
 			"dependsOn": "Security admin operations; role catalogue; credential delivery design; human-login decision.",
 			"inheritedPaths": [
 				"src/features/authentication/LevelPanel/models/users.tsx",
@@ -1798,8 +1798,8 @@
 			"name": "Edit system user (password, roles, durations, comment)",
 			"status": "partial",
 			"what": "Click a user to open 'Editing user <name>': name is fixed; 'New password' may be left blank to keep the current one; change roles, token/session durations and comment; 'Save user'.",
-			"native": "Choosing a principal in System > Access opens src/features/access/components/AccessPrincipalChange.tsx (its roles, whether it may sign in) and src/features/access/components/AccessPrincipalKey.tsx ('Replace its key': the engine issues a new key shown once and the old key and its sessions stop working). src/features/access/components/AccessRoles.tsx adds a role and removes one nobody holds. Every change is previewed by the engine (src/features/access/components/AccessChangeBar.tsx) before it is applied, and its refusals are shown in its words. Live proof: src-tauri/src/rrd/client/process/access.rs against engine a426dda2.",
-			"gap": "Engine: no operation changes a principal's validity window or holds a description or a session lifetime, and a key is issued by the engine, not chosen as a password. UI: those fields, once the engine has them.",
+			"native": "Choosing a principal in System > Access opens src/features/access/components/AccessPrincipalChange.tsx (its roles, whether it may sign in), src/features/access/components/AccessPrincipalPassword.tsx (set a new password, typed twice, or take it away; its sessions end) and src/features/access/components/AccessPrincipalKey.tsx (replace its key, remove it). Every change is previewed by the engine (src/features/access/components/AccessChangeBar.tsx) before it is applied, and its refusals are shown in its words. Live proof: src-tauri/src/rrd/client/process/access.rs against engine e8466dcb.",
+			"gap": "Engine: no operation changes a principal's validity window or holds a description or a session lifetime. UI: those fields, once the engine has them.",
 			"dependsOn": "Security admin operations.",
 			"inheritedPaths": ["src/features/authentication/LevelPanel/models/users.tsx"],
 			"skeptic": ""
@@ -1962,10 +1962,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Username/password sign-in (root, namespace, database modes)",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "In the connection editor and connection templates, pick auth mode Root / Namespace / Database and enter username + password (masked), plus namespace and/or database for the narrower modes. The connection signs in with them on connect.",
-			"native": "Native sign-in is an operator credential FILE (src/features/runtime/session/session.tsx:208-239; src-tauri/src/rrd/client.rs read_credential: <=16 KiB JSON {principal_id, credential}), sent as ApiKey to session-create. The engine has no username/password authentication (session.rs: API key, JWT, verified identity only).",
-			"gap": "Engine: no human login (password or passphrase); owner direction on record is identity-managed login evolving to passphrase. UI: none for typed credentials; the native connection form (features/create-connection) has no authentication fields at all for a runtime. What native does better: the secret never enters the webview or the config file. To be equal for a human without a credential file, a login operation plus a native-side secret prompt/keychain is needed.",
+			"native": "The session panel offers 'Or sign in with a name and a password' (src/features/runtime/session/PasswordSignIn.tsx, wired in src/features/runtime/session/session.tsx): the name and password go to the native process, which signs in with the engine's Password scheme and keeps the password only while the window lives; a wrong password shows the engine's refusal. The password never reaches the configuration file. Live proof: src-tauri/src/rrd/client/process/access.rs against engine e8466dcb. The three modes (root, namespace, database) are not carried: RRFlow has one authority for the instance.",
+			"gap": "None.",
 			"dependsOn": "Engine human-login design; native secret storage.",
 			"inheritedPaths": [
 				"src/components/ConnectionDetails/authentication.tsx",
@@ -3249,10 +3249,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Sign-in composition for the connection (root, namespace, database, record access, token, anonymous) and sign-up",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "The saved authentication mode is turned into credentials on connect and on every reconnect; sign-in failure 'No record was returned' opens the access sign-up modal; register() signs up a record-access user; authenticate() accepts a token, credentials, or clears the session.",
-			"native": "Native: session.tsx credential-file field + Browse + Open session -> rrd_connect {endpoint, instance, credential_path}; the key and bearer never reach the webview (client.rs). Engine: session-create (API key) only; no signin/signup/password/token-refresh operation; security administration (replace_security_authority, issue_principal_jwt) is engine-only; 'security-capability-controls' is Planned.",
-			"gap": "Engine: no human username/password or passphrase login, no sign-up, no JWT sign-in operation, no public user/role administration. UI: credential-file sign-in is authored; nothing else can be until the engine has the operations. Owned in detail by the authentication area.",
+			"native": "A connection signs in with the installed credential file or with a name and a password typed in the session panel (src/features/runtime/session/session.tsx, src/features/runtime/session/PasswordSignIn.tsx; native src-tauri/src/rrd/client.rs, SignIn). The native process reopens the session with whichever was used while the window lives.",
+			"gap": "Engine: no sign-up and no record users. UI: no sign-in with a pasted token (the engine accepts a signed token; no screen offers it); a password is not kept across an app restart, so it is typed again.",
 			"dependsOn": "Authentication area; engine identity operations",
 			"inheritedPaths": [
 				"src/connection/helpers.tsx",
@@ -3985,10 +3985,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Token / password sign-in with expiry warning",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Paste a JWT: invalid-JWT alert, 'expires in …' warning inside 3 hours, 'has expired' notice; or type a username and password.",
-			"native": "Engine: no signin/username-password/token operation in the catalogue; JWT issuance is engine-only (RrdEngine::issue_principal_jwt, authority/rrd-engine/src/engine/security.rs per the surface reference); capability security-capability-controls is Planned (authority/rrd-engine/src/capabilities.rs:263). Native shows session lifetimes instead: session.tsx:157-161.",
-			"gap": "Engine: a public human identity login (username/passphrase or JWT bearer) operation. UI: a sign-in form and expiry display once it exists. The owner has asked for identity-managed login; today only machine API keys in a file work.",
+			"native": "Typing a name and a password signs in (src/features/runtime/session/PasswordSignIn.tsx); the engine's refusal of a wrong one is shown.",
+			"gap": "UI: no pasted-token sign-in and so no expiry warning for one. Engine: none for the password.",
 			"dependsOn": "Engine security administration surface.",
 			"inheritedPaths": ["src/components/ConnectionDetails/authentication.tsx:153-202"],
 			"skeptic": ""

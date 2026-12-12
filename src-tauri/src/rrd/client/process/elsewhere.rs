@@ -198,6 +198,7 @@ fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
                     endpoint: opened.endpoint.clone(),
                     instance: opened.instance.clone(),
                     credential_path: opened.credential_path.clone(),
+                    password_sign_in: None,
                 },
             )
             .await

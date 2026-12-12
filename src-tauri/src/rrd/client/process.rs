@@ -377,6 +377,7 @@ impl Engram {
             endpoint: self.served.view.endpoint.clone(),
             instance: self.instance.clone(),
             credential_path: self.served.view.credential_path.clone(),
+            password_sign_in: None,
         }
     }
 }
@@ -473,7 +474,7 @@ async fn load_fixture_at(request: RrdConnectRequest, address: SocketAddr) {
     )
     .expect("SDK client");
     let ids = RequestIds::new();
-    let lease = Lease::open(&client, &principal, &api_key, &ids)
+    let lease = Lease::open(&client, &principal, &SignIn::Key(api_key), &ids)
         .await
         .expect("operator session");
     let session = &lease.session;
@@ -1091,6 +1092,7 @@ fn project_registry_keeps_parallel_engrams_and_sessions_isolated() {
         endpoint: engram.endpoint.clone(),
         instance: engram.instance.clone(),
         credential_path: engram.credential_path.clone(),
+        password_sign_in: None,
     };
     tauri::async_runtime::block_on(async {
         load_fixture_at(
@@ -1238,6 +1240,7 @@ fn seed_served_engram_for_visual_capture() {
             endpoint,
             instance,
             credential_path,
+            password_sign_in: None,
         },
         address,
     ));

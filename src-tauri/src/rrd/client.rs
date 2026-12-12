@@ -66,6 +66,9 @@ mod projection;
 mod quantization;
 mod query;
 mod schema;
+mod sign_in;
+pub use sign_in::RrdPasswordSignIn;
+use sign_in::SignIn;
 pub mod tasks;
 mod transaction;
 
@@ -122,7 +125,11 @@ pub struct RrdConnectRequest {
     /// Instance identity confirmed by the public capability handshake.
     pub instance: String,
     /// Installed operator credential file (`.rrflow/credentials/<principal>.json`).
+    /// Ignored when `password_sign_in` is given.
     pub credential_path: String,
+    /// A name and the password a person typed, in place of a credential file.
+    #[serde(default)]
+    pub password_sign_in: Option<RrdPasswordSignIn>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -282,7 +289,7 @@ impl Lease {
     async fn open(
         client: &RrdClient,
         principal: &CanonicalId,
-        api_key: &Secret,
+        sign_in: &SignIn,
         ids: &RequestIds,
     ) -> Result<Self, RrdError> {
         let request = CreateSession {
@@ -293,8 +300,8 @@ impl Lease {
             },
         };
         let requested_at = Instant::now();
-        let session = client
-            .create_session(principal.clone(), &api_key.0, request, ids.next(true)?)
+        let session = sign_in
+            .open(client, principal, request, ids.next(true)?)
             .await
             .map_err(RrdError::sdk)?;
         let deadlines = Deadlines::granted(requested_at, session.limits())?;
@@ -308,7 +315,7 @@ pub struct NativeRrdClient {
     endpoint: String,
     instance: CanonicalId,
     principal: CanonicalId,
-    api_key: Secret,
+    sign_in: SignIn,
     connected_at_unix_ms: u64,
     service: ServiceView,
     /// The session policy the engine granted when the connection opened.
@@ -476,7 +483,7 @@ impl NativeRrdClient {
         let (endpoint, candidates) = loopback_candidates(&request.endpoint)?;
         let address = reachable_loopback(&candidates).await?;
         let instance = canonical(&request.instance, "instance")?;
-        let (principal, api_key) = read_credential(&request.credential_path)?;
+        let (principal, sign_in) = SignIn::of(request.password_sign_in, &request.credential_path)?;
         let config = ClientConfig {
             request_timeout: REQUEST_TIMEOUT,
             max_attempts: 1,
@@ -487,7 +494,7 @@ impl NativeRrdClient {
         // The SDK validates the capability contract and the exact instance identity.
         let capabilities = client.capabilities().await.map_err(RrdError::sdk)?;
         let ids = RequestIds::new();
-        let lease = Lease::open(&client, &principal, &api_key, &ids).await?;
+        let lease = Lease::open(&client, &principal, &sign_in, &ids).await?;
         Ok(Self {
             limits: lease.session.limits().clone(),
             lease: RwLock::new(Some(lease)),
@@ -496,7 +503,7 @@ impl NativeRrdClient {
             endpoint,
             instance,
             principal,
-            api_key,
+            sign_in,
             connected_at_unix_ms: now_unix_ms()?,
             service: view::service(&capabilities),
             ids,
@@ -595,7 +602,7 @@ impl NativeRrdClient {
         let lease = current.as_ref().ok_or(SESSION_CLOSED)?;
         let refreshed = if replace {
             let replacement =
-                Lease::open(&self.client, &self.principal, &self.api_key, &self.ids).await?;
+                Lease::open(&self.client, &self.principal, &self.sign_in, &self.ids).await?;
             let _ = self
                 .client
                 .close_session(&lease.session, CloseSession {}, self.ids.next(true)?)
@@ -631,7 +638,7 @@ impl NativeRrdClient {
             }
         }
         let replacement =
-            Lease::open(&self.client, &self.principal, &self.api_key, &self.ids).await?;
+            Lease::open(&self.client, &self.principal, &self.sign_in, &self.ids).await?;
         // Best effort: the old session may already have lapsed on the engine.
         let _ = self
             .client

@@ -29,3 +29,20 @@ export const applyAccess = (profile: string, expected_revision: number, changes:
 		profile,
 		request: { expected_revision, changes },
 	});
+
+/**
+ * Sets a principal's password, or with `apply` false asks what that would
+ * leave. The native layer turns the password into a verifier; the engine is
+ * never sent the password.
+ */
+export const setPassword = (
+	profile: string,
+	expected_revision: number,
+	principal_id: string,
+	password: string,
+	apply: boolean,
+) =>
+	call<AccessChangeResult>("rrd_access_set_password", {
+		profile,
+		request: { expected_revision, principal_id, password, apply },
+	});

@@ -54,6 +54,7 @@ fn development_binding_drives_install_serve_and_authenticated_read() {
             endpoint: served.endpoint.clone(),
             instance: served.instance.clone(),
             credential_path: served.credential_path.clone(),
+            password_sign_in: None,
         })
         .await
         .unwrap();

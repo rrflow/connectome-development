@@ -31,6 +31,7 @@ import { AccessGrants } from "./AccessGrants";
 import { AccessPrincipalAdd } from "./AccessPrincipalAdd";
 import { AccessPrincipalChange } from "./AccessPrincipalChange";
 import { AccessPrincipalKey } from "./AccessPrincipalKey";
+import { AccessPrincipalPassword } from "./AccessPrincipalPassword";
 import { AccessRoles } from "./AccessRoles";
 
 export interface AccessWorkspace {
@@ -209,6 +210,7 @@ function Enforced({ data, canChange, target, search, onSearch, opened, onOpen }:
 								<Table.Th>State</Table.Th>
 								<Table.Th>Roles</Table.Th>
 								<Table.Th>Own grants</Table.Th>
+								<Table.Th>Signs in with</Table.Th>
 								<Table.Th>Valid until</Table.Th>
 							</Table.Tr>
 						</Table.Thead>
@@ -239,6 +241,10 @@ function Enforced({ data, canChange, target, search, onSearch, opened, onOpen }:
 								target={target}
 								principal={selected}
 								roles={data.roles}
+							/>
+							<AccessPrincipalPassword
+								target={target}
+								principal={selected}
 							/>
 							<AccessPrincipalKey
 								target={target}
@@ -374,6 +380,7 @@ function PrincipalRow({ principal, now, selected, onOpen }: PrincipalRowProps) {
 			</Table.Td>
 			<Table.Td>{principal.role_ids.join(", ") || "none"}</Table.Td>
 			<Table.Td>{formatCount(principal.grants.length)}</Table.Td>
+			<Table.Td>{principal.has_password ? "key or password" : "key"}</Table.Td>
 			<Table.Td>{until(principal.expires_at_unix_ms)}</Table.Td>
 		</Table.Tr>
 	);

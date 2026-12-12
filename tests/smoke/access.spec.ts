@@ -252,3 +252,84 @@ test("a sign-in that may not read access is told which permission it lacks", asy
 	await expect(page.getByText(/needs the permission security read/)).toBeVisible();
 	await expect(page.getByText("Policy revision")).toHaveCount(0);
 });
+
+test("a principal is given a password, typed twice, and it is taken away again", async ({
+	page,
+}) => {
+	await openAccess(page);
+	await page.getByRole("row", { name: /^build-bot / }).click();
+	await expect(
+		page.getByText("build-bot has no password; it signs in with its key."),
+	).toBeVisible();
+	await expect(page.getByRole("row", { name: /^build-bot / })).toContainText("key");
+
+	const first = page.getByLabel("Password for build-bot", { exact: true });
+	const again = page.getByLabel("Password for build-bot, again", { exact: true });
+	await first.fill("short");
+	await expect(page.getByText("Use at least 12 characters.")).toBeVisible();
+	await first.fill("a long enough passphrase");
+	await again.fill("a different passphrase!!");
+	await expect(page.getByText("The two passwords are not the same.")).toBeVisible();
+	const section = page
+		.locator(".mantine-Paper-root")
+		.filter({ hasText: "The engine keeps only a verifier of a password" });
+	await expect(section.getByRole("button", { name: "Preview change" })).toBeDisabled();
+	await again.fill("a long enough passphrase");
+	await section.getByRole("button", { name: "Preview change" }).click();
+	await expect(
+		page.getByText(
+			"build-bot would sign in with this password from now on. Its open sessions would end.",
+		),
+	).toBeVisible();
+	await section.getByRole("button", { name: "Apply change" }).click();
+
+	// Stored: the list says so, and nothing typed is left on screen.
+	await expect(page.getByRole("row", { name: /^build-bot / })).toContainText("key or password");
+	await expect(
+		page.getByText("build-bot can sign in with its name and a password."),
+	).toBeVisible();
+	await expect(page.getByLabel("Password for build-bot", { exact: true })).toHaveValue("");
+	const sent = (await capture(page, (test) => test.accessRequests())).filter(
+		(entry) => entry.command === "rrd_access_set_password",
+	);
+	expect(sent.map((entry) => entry.request.apply)).toEqual([false, true]);
+	expect(sent[1].request).toMatchObject({ principal_id: "build-bot", expected_revision: 3 });
+
+	await page.getByRole("button", { name: "Take the password away" }).click();
+	const taking = page
+		.locator(".mantine-Paper-root")
+		.filter({ hasText: "The engine keeps only a verifier of a password" });
+	await taking.getByRole("button", { name: "Preview change" }).click();
+	await expect(
+		page.getByText(/could no longer sign in with a password, only with its key/),
+	).toBeVisible();
+	await taking.getByRole("button", { name: "Apply change" }).click();
+	await expect(
+		page.getByText("build-bot has no password; it signs in with its key."),
+	).toBeVisible();
+});
+
+test("a person signs in with a name and a password, and a wrong one is refused", async ({
+	page,
+}) => {
+	await openAccess(page);
+	await page.getByRole("tab", { name: "Instance", exact: true }).click();
+	await page.getByRole("button", { name: "Disconnect", exact: true }).click();
+	await expect(
+		page.getByText("Or sign in with a name and a password", { exact: false }),
+	).toBeVisible();
+	const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+	await expect(signIn).toBeDisabled();
+
+	await page.getByLabel("Name", { exact: true }).fill("ada");
+	await page.getByLabel("Password", { exact: true }).fill("not the password");
+	await signIn.click();
+	await expect(
+		page.getByText("principal credential was rejected", { exact: false }),
+	).toBeVisible();
+
+	await page.getByLabel("Password", { exact: true }).fill("correct horse battery");
+	await signIn.click();
+	await expect(page.getByText("Session open", { exact: false })).toBeVisible();
+	await expect(page.getByText("Signed in as")).toContainText("ada");
+});

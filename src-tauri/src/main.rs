@@ -127,6 +127,7 @@ fn main() {
             rrd::rrd_session_permissions,
             rrd::rrd_access_preview,
             rrd::rrd_access_apply,
+            rrd::rrd_access_set_password,
             rrd::rrd_functions,
             rrd::rrd_function_save,
             rrd::rrd_function_remove,
