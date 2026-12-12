@@ -10,5 +10,6 @@
 	"activity/audit": "ready",
 	"workbench/flights": "ready",
 	"reasoning/tasks": "ready",
-	"system/access": "ready"
+	"system/access": "ready",
+	"workbench/functions": "ready"
 }

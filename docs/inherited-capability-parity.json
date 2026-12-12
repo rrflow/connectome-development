@@ -2042,10 +2042,10 @@
 		{
 			"area": "auth-admin",
 			"name": "Authority level gating of UI (what the signed-in identity may do)",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "The app derives the signed-in level (root/namespace/database) from the auth mode or token claims and uses it to: restrict the namespace list to the token/credential's namespace, restrict the database list likewise, enable 'Create namespace'/'Create database' only for root/namespace levels, and offer a 'Create namespace/database' button when none exist.",
-			"native": "Native UI gates views on engine capabilities and instance lifecycle (reference: src/rrflow/views.ts VIEW_NEEDS), not on the principal's grants. The engine knows the answer (rrd-security authorize_principal -> Authorization{action, resource, data_policy}) but exposes no 'what may I do' read; a denied call surfaces only as an error and an audit row with decision 'denied' (activity-view.tsx:27-29).",
-			"gap": "Engine: a public 'effective permissions for this session' read (allowed SecurityActions and resource prefixes, policy revision). UI: disable or explain actions the principal cannot perform instead of failing on click. This would be server-truth rather than the inherited client-side guess.",
+			"native": "src/features/runtime/project/session-access.ts reads the engine's session-permissions-read (native command rrd_session_permissions, src-tauri/src/rrd/client/access.rs) and the permission each operation needs from the engine's catalogue; src/rrflow/views.ts puts them together. src/features/runtime/project/view-gate.tsx, which wraps every project view, says 'Your sign-in may not open this view' with the permission it lacks when the session may not call an operation the view needs, and 'You may read this, not change it' when it may not call the view's change operations. System > Access also hides its change controls then. This is the engine's own answer, not a guess from the sign-in mode. Live proof: src-tauri/src/rrd/client/process/access.rs against engine da698622.",
+			"gap": "UI: only views listed in VIEW_NEEDS (src/rrflow/views.ts) are judged, 13 of them; a view with no entry is not held back, and only Access and Functions list their change operations, so other views' change controls are neither announced nor hidden. A grant on part of the data counts as holding the permission. Engine: none.",
 			"dependsOn": "Engine session-permissions operation.",
 			"inheritedPaths": [
 				"src/shared/util/connection/connection.tsx (getAuthLevel, getAuthNS, getAuthDB)",

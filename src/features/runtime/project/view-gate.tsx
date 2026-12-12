@@ -4,10 +4,18 @@ import type { ReactNode } from "react";
 import { Icon } from "~/components/Icon";
 import { connectionProject } from "~/rrflow/instances";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
-import { type InstanceOffer, lifecycleState, VIEW_NEEDS, viewState } from "~/rrflow/views";
+import {
+	type InstanceOffer,
+	lifecycleState,
+	missingPermissions,
+	refusedChanges,
+	VIEW_NEEDS,
+	viewState,
+} from "~/rrflow/views";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { useDatabaseStore } from "~/stores/database";
 import { useProject } from "./context";
+import { useSessionAccess } from "./session-access";
 
 /**
  * Shows a view only when its project's engine runs and serves what the view calls. While the
@@ -19,6 +27,7 @@ export function ViewGate({ path, children }: { path: string; children: ReactNode
 	const project = connectionProject(connection);
 	const instance = useDatabaseStore((state) => (project ? state.instances[project] : undefined));
 	const lifecycle = lifecycleState(instance);
+	const access = useSessionAccess(path);
 	const needed = path in VIEW_NEEDS;
 	const catalogue = useQuery({
 		queryKey: [
@@ -100,7 +109,8 @@ export function ViewGate({ path, children }: { path: string; children: ReactNode
 			limitation: capability.limitation ?? undefined,
 		})),
 	};
-	const state = viewState(path, offer);
+	const state = viewState(path, offer, access);
+	const refused = refusedChanges(path, access);
 	if (state.kind === "unserved") {
 		return (
 			<Alert
@@ -109,6 +119,21 @@ export function ViewGate({ path, children }: { path: string; children: ReactNode
 				icon={<Icon path={iconErrorCircle} />}
 			>
 				<Text size="sm">Missing operations: {state.operations.join(", ")}.</Text>
+			</Alert>
+		);
+	}
+	if (state.kind === "not_permitted") {
+		return (
+			<Alert
+				color="yellow"
+				title="Your sign-in may not open this view"
+				icon={<Icon path={iconErrorCircle} />}
+			>
+				<Text size="sm">
+					The engine needs the permission {missingPermissions(state.refused)} for it, and
+					the principal this window signed in as does not hold it. Someone who manages
+					access can give it a role that does.
+				</Text>
 			</Alert>
 		);
 	}
@@ -143,6 +168,18 @@ export function ViewGate({ path, children }: { path: string; children: ReactNode
 					<Text size="sm">{capability.limitation ?? "The engine states no limit."}</Text>
 				</Alert>
 			))}
+			{refused.length > 0 && (
+				<Alert
+					color="yellow"
+					title="You may read this, not change it"
+				>
+					<Text size="sm">
+						Changing anything here needs the permission {missingPermissions(refused)},
+						which the principal this window signed in as does not hold. The engine would
+						refuse the change.
+					</Text>
+				</Alert>
+			)}
 			{children}
 		</Stack>
 	);

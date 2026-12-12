@@ -81,7 +81,7 @@ for (const [path, needs] of Object.entries(VIEW_NEEDS)) {
 		assert.ok(routeFile(path), `src/routes/runtime/$id/${path} exists`);
 	});
 	check(`${path} names only operations the pinned SDK and engine have`, () => {
-		for (const operation of needs.operations) {
+		for (const operation of [...needs.operations, ...(needs.changes ?? [])]) {
 			assert.ok(sdkOperations.has(operation), `${operation} is in the pinned SDK`);
 			assert.ok(
 				offer.operations.has(operation),

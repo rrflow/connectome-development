@@ -258,3 +258,46 @@ fn a_principal_is_added_signs_in_with_its_issued_key_and_is_removed_on_a_live_en
         assert!(sign_in(new_key, "removed").await.is_err());
     });
 }
+
+#[test]
+#[ignore = "requires RRFLOW_BIN pointing at a built rrflow executable"]
+fn the_session_reads_what_it_may_do_on_a_live_engine() {
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let client = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("connection");
+        let permissions = client
+            .session_permissions()
+            .await
+            .expect("the engine answers what this session may do");
+        let access = client.access().await.expect("access");
+        assert!(permissions.enforced);
+        assert_eq!(permissions.revision, access.revision);
+        // It is this session's own principal, with exactly what access lists for it.
+        let principal_id = permissions
+            .principal_id
+            .clone()
+            .expect("a signed-in principal");
+        let listed = access
+            .principals
+            .iter()
+            .find(|principal| principal.id == principal_id)
+            .expect("the session's principal is in the access the engine lists");
+        assert!(
+            listed.role_ids.is_empty(),
+            "the installed operator holds no roles"
+        );
+        assert_eq!(permissions.grants, listed.grants);
+        // The permissions the Access view needs to read and to change are among them.
+        for action in [
+            rrd_contract::SecurityAction::SecurityRead,
+            rrd_contract::SecurityAction::SecurityAdmin,
+        ] {
+            assert!(permissions
+                .grants
+                .iter()
+                .any(|grant| grant.action == action));
+        }
+    });
+}

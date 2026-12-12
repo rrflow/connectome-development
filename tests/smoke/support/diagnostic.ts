@@ -14,8 +14,19 @@ export const CAPABILITIES = OFFER.capabilities.map((capability) => ({
 	contract_version: 1,
 	...capability,
 }));
+/** The permission the engine's catalogue names for the operations the smoke tests restrict. */
+const ACTIONS: Record<string, string> = {
+	"access-read": "security_read",
+	"access-preview": "security_admin",
+	"access-apply": "security_admin",
+	"audit-read": "audit_read",
+};
 export const CATALOGUE = {
-	endpoints: OFFER.operations.map((operation) => ({ operation })),
+	endpoints: OFFER.operations.map((operation) =>
+		ACTIONS[operation]
+			? { operation, action: { source: "fixed", action: ACTIONS[operation] } }
+			: { operation },
+	),
 	websocket_endpoints: OFFER.websocket_operations.map((operation) => ({ operation })),
 	families: [],
 };
@@ -171,6 +182,9 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			// issuer and one identity bound to a principal.
 			const instancePrefix = { segments: [{ kind: "instance", id: "default" }] };
 			const accessRequests: { command: string; request: any }[] = [];
+			// What this window's sign-in may do; null is an engine that enforces nothing.
+			const sessionActions: string[] | null =
+				(globalThis as any).__diagnosticSessionActions ?? null;
 			// The principals the last change made a key for; a real engine's keys are random.
 			const issuedKeys: string[] = [];
 			const accessSnapshot: any = {
@@ -701,6 +715,19 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						if (command === "rrd_documentation") {
 							documentationRequests.push(args.request);
 							return documented;
+						}
+						if (command === "rrd_session_permissions") {
+							return sessionActions === null
+								? { enforced: false, revision: 0, grants: [] }
+								: {
+										enforced: true,
+										revision: accessSnapshot.revision,
+										principal_id: "ada",
+										grants: sessionActions.map((action) => ({
+											action,
+											resource_prefix: instancePrefix,
+										})),
+									};
 						}
 						if (command === "rrd_access")
 							return JSON.parse(JSON.stringify(accessSnapshot));

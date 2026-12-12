@@ -1,4 +1,4 @@
-import type { OperationId } from "@rrflow/rrd-client";
+import type { OperationId, SuccessPayload } from "@rrflow/rrd-client";
 
 /**
  * What each project view needs from the engine that serves it (sprint 009,
@@ -17,15 +17,26 @@ import type { OperationId } from "@rrflow/rrd-client";
  * shows unavailable.
  */
 export interface ViewNeeds {
-	/** Every operation the view calls. */
+	/** Every operation the view calls to show itself. */
 	operations: readonly OperationId[];
+	/**
+	 * The operations the view calls only to change something. A session that
+	 * may not call them still opens the view, which then reads without changing.
+	 */
+	changes?: readonly OperationId[];
 	/** The engine capabilities whose state the view depends on. */
 	capabilities: readonly string[];
 }
 
 export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 	"system/access": {
-		operations: ["access-read", "access-preview", "access-apply"],
+		operations: ["access-read"],
+		changes: ["access-preview", "access-apply"],
+		capabilities: [],
+	},
+	"workbench/functions": {
+		operations: ["function-catalogue-read", "function-runtime-read"],
+		changes: ["function-catalogue-replace", "function-execute"],
 		capabilities: [],
 	},
 	overview: {
@@ -83,14 +94,92 @@ export type ViewState =
 	/** The instance does not serve some of the view's operations. */
 	| { kind: "unserved"; operations: OperationId[] }
 	/** A capability the view needs is unavailable or not declared. */
-	| { kind: "unavailable"; capabilities: CapabilityState[] };
+	| { kind: "unavailable"; capabilities: CapabilityState[] }
+	/** The signed-in principal lacks a permission the view needs to show itself. */
+	| { kind: "not_permitted"; refused: Refused[] };
 
-/** A view's state against what its instance offers: the catalogue first, then the capabilities. */
-export function viewState(path: string, offer: InstanceOffer): ViewState {
+/*
+ * What this window's session may do, against what a view calls. The engine's
+ * catalogue says which permission every operation needs, and its
+ * `session-permissions-read` operation says which the signed-in principal
+ * holds. Together they let a view say "your sign-in may not do this" before a
+ * click. The engine still decides: nothing here allows anything.
+ */
+
+export type SessionPermissions = SuccessPayload<"session-permissions-read">;
+
+/** The permission each operation needs, from the engine's own catalogue. */
+export type OperationActions = ReadonlyMap<string, string>;
+
+interface CatalogueEndpoint {
+	operation: string;
+	action?: { action?: string } | null;
+}
+
+export function operationActions(endpoints: readonly CatalogueEndpoint[]): OperationActions {
+	const actions = new Map<string, string>();
+	for (const endpoint of endpoints) {
+		const action = endpoint.action?.action;
+		if (typeof action === "string") actions.set(endpoint.operation, action);
+	}
+	return actions;
+}
+
+/**
+ * Whether the session holds a permission. Unknown permissions (not read yet)
+ * and an engine that does not enforce access admit everything; a grant on any
+ * part of the data counts, because the engine narrows what it returns.
+ */
+export function holds(permissions: SessionPermissions | undefined, action: string): boolean {
+	if (!permissions?.enforced) return true;
+	return permissions.grants.some((grant) => grant.action === action);
+}
+
+export interface Refused {
+	operation: string;
+	/** The permission the operation needs and the session lacks. */
+	action: string;
+}
+
+/** The operations among `operations` this session may not call. */
+export function refusedOperations(
+	operations: readonly string[],
+	actions: OperationActions,
+	permissions: SessionPermissions | undefined,
+): Refused[] {
+	return operations.flatMap((operation) => {
+		const action = actions.get(operation);
+		return action && !holds(permissions, action) ? [{ operation, action }] : [];
+	});
+}
+
+/** A permission as a person reads it: `security admin`. */
+export const permissionText = (action: string) => action.replaceAll("_", " ");
+
+/** The distinct permissions a list of refusals names, in words. */
+export function missingPermissions(refused: readonly Refused[]): string {
+	return [...new Set(refused.map((entry) => permissionText(entry.action)))].join(", ");
+}
+
+/** What the engine says about who may call what: its catalogue and this session's grants. */
+export interface SessionAccess {
+	actions: OperationActions;
+	permissions: SessionPermissions | undefined;
+}
+
+/**
+ * A view's state against what its instance offers and what this session may
+ * do: the catalogue first, then the session's permissions, then the capabilities.
+ */
+export function viewState(path: string, offer: InstanceOffer, access?: SessionAccess): ViewState {
 	const needs = VIEW_NEEDS[path];
 	if (!needs) return { kind: "ready", experimental: [] };
 	const unserved = needs.operations.filter((operation) => !offer.operations.has(operation));
 	if (unserved.length > 0) return { kind: "unserved", operations: unserved };
+	if (access) {
+		const refused = refusedOperations(needs.operations, access.actions, access.permissions);
+		if (refused.length > 0) return { kind: "not_permitted", refused };
+	}
 	const declared = needs.capabilities.map(
 		(name): CapabilityState =>
 			offer.capabilities.find((capability) => capability.name === name) ?? {
@@ -105,6 +194,11 @@ export function viewState(path: string, offer: InstanceOffer): ViewState {
 		kind: "ready",
 		experimental: declared.filter((capability) => capability.status === "experimental"),
 	};
+}
+
+/** The changes a view offers that this session may not make. Empty when it may make them all. */
+export function refusedChanges(path: string, access: SessionAccess): Refused[] {
+	return refusedOperations(VIEW_NEEDS[path]?.changes ?? [], access.actions, access.permissions);
 }
 
 /** What the native registry says about a project's instance. A subset of `ProjectInstance`. */

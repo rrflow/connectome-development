@@ -38,6 +38,7 @@ fn corpus() -> Vec<(&'static str, String)> {
         ("unicode_string", within(r#"WHERE title = "Open — ünïcødé 𝄞" PROJECT title"#)),
         ("orderings", within(r#"WHERE title < "z" AND title <= "z" AND title > "" AND title >= "" PROJECT id"#)),
         ("scalar_literals", within("WHERE status != null AND status != true AND status != 7 PROJECT id")),
+        ("negative_literal", within("WHERE status != -7 AND status != 0 PROJECT id")),
         ("text_match", within(r#"WHERE title MATCH "open" PROJECT id"#)),
         ("traversal", format!("{TRAVERSE} DEPTH 2 AT VALID 100 KNOWN HEAD PROJECT *")),
         (

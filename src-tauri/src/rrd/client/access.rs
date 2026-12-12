@@ -6,8 +6,11 @@
 //! here can reach the webview that would let anyone sign in.
 
 use super::*;
-use rrd_client::operations::{AccessApply, AccessPreview, AccessRead};
-use rrd_contract::{AccessChangeResult, AccessSnapshot, ChangeAccess, ReadAccess};
+use rrd_client::operations::{AccessApply, AccessPreview, AccessRead, SessionPermissionsRead};
+use rrd_contract::{
+    AccessChangeResult, AccessSnapshot, ChangeAccess, ReadAccess, ReadSessionPermissions,
+    SessionPermissions,
+};
 
 impl NativeRrdClient {
     /// Principals, roles, sign-in bindings and token issuers at the engine's
@@ -16,6 +19,20 @@ impl NativeRrdClient {
         self.send(false, |session, options| async move {
             self.client
                 .call_operation::<AccessRead>(&session, ReadAccess {}, options)
+                .await
+        })
+        .await
+    }
+
+    /// What this session's principal may do: its own grants and its roles'.
+    pub(crate) async fn session_permissions(&self) -> Result<SessionPermissions, RrdError> {
+        self.send(false, |session, options| async move {
+            self.client
+                .call_operation::<SessionPermissionsRead>(
+                    &session,
+                    ReadSessionPermissions {},
+                    options,
+                )
                 .await
         })
         .await

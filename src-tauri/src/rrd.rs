@@ -202,6 +202,15 @@ pub async fn rrd_access(
     state.client(&profile).await?.access().await
 }
 
+/// What this window's session may do on this project's engine.
+#[tauri::command]
+pub async fn rrd_session_permissions(
+    profile: String,
+    state: State<'_, RrdClientState>,
+) -> Result<rrd_contract::SessionPermissions, RrdError> {
+    state.client(&profile).await?.session_permissions().await
+}
+
 /// What a set of access changes would leave; nothing is stored.
 #[tauri::command]
 pub async fn rrd_access_preview(
