@@ -3,7 +3,7 @@ import { linter } from "@codemirror/lint";
 import { Alert, Badge, Box, Button, Drawer, Group, Stack, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeEditor } from "~/components/CodeEditor";
 import { DrawerResizer } from "~/components/DrawerResizer";
@@ -102,9 +102,12 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 	const declaration = tables.find((entry) => entry.name === table);
 	const family = declaration ? writeFamily(declaration.model) : null;
 
-	// Fill the form each time the editor opens on something new.
+	// Fill the form each time the editor opens on something new. This runs
+	// before the browser paints: as a passive effect it ran after the form was
+	// already on screen, so anything typed in that gap (an id, on a slow
+	// machine) was wiped by the reset and the record got a generated id.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: refills only when the editor opens on a new target
-	useEffect(() => {
+	useLayoutEffect(() => {
 		change.discard();
 		if (!editor) return;
 		if (editor.mode === "create") {
