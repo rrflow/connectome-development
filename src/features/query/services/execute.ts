@@ -2,7 +2,7 @@
  * Running a tab: its script, or the selected part of it, one query at a time.
  */
 import type { EditorView } from "@codemirror/view";
-import { readScript, type ScriptQuery, showRefusal } from "~/editor/rrflowql";
+import { type ScriptQuery, showRefusal } from "~/editor/rrflowql";
 import {
 	parameterNames,
 	parseParameters,
@@ -10,36 +10,13 @@ import {
 } from "~/rrflow/client/query-parameters";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdLiveEventView, type RrdSessionClient } from "~/rrflow/session";
-import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
 import { newId, showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import type { QueryWorkspace } from "../hooks/useQueryWorkspace";
 import { type QueryRun, useQueryResults } from "../state/results";
 import { programBindings } from "./program";
-
-/**
- * The queries to run: the selection when running selections is on and one is
- * made, else the whole script. Several selections run in order; an empty one
- * stands for the query its cursor is in.
- */
-export function queriesToRun(editor: EditorView, allowSelection: boolean): ScriptQuery[] {
-	const { doc, selection } = editor.state;
-	const whole = readScript(doc.toString());
-	const ranges = allowSelection ? selection.ranges : [];
-	if (ranges.length === 0 || (ranges.length === 1 && ranges[0].empty)) return whole.queries;
-	return ranges.flatMap((range) => {
-		if (range.empty) {
-			const query = whole.queries.find((q) => q.from <= range.head && range.head <= q.to);
-			return query ? [query] : [];
-		}
-		return readScript(doc.sliceString(range.from, range.to)).queries.map((query) => ({
-			...query,
-			from: query.from + range.from,
-			to: query.to + range.from,
-		}));
-	});
-}
+import { historyText, queriesToRun } from "./script";
 
 /** Only the parameters a query names: each query of a script is its own request. */
 function parametersFor(query: string, all: QueryParameters): QueryParameters {
@@ -235,7 +212,10 @@ export async function executeTab(
 		});
 		return;
 	}
-	const queries = queriesToRun(editor, allowSelection);
+	const queries = queriesToRun(
+		editor.state.doc.toString(),
+		allowSelection ? editor.state.selection.ranges : [],
+	);
 	if (queries.length === 0) return;
 
 	const { setRuns, setRunning } = useQueryResults.getState();
@@ -261,8 +241,8 @@ export async function executeTab(
 				: null,
 		);
 
-		const text = queries.map((query) => query.text).join(";\n");
-		if (text.length <= MAX_HISTORY_QUERY_LENGTH) {
+		const text = historyText(queries);
+		if (text !== null) {
 			useConfigStore.getState().addHistoryEntry(connection, {
 				id: newId(),
 				query: text,

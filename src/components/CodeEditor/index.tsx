@@ -18,6 +18,7 @@ import classes from "./style.module.scss";
 
 export type StateSnapshot = {
 	doc: string;
+	selection?: { ranges: { anchor: number; head: number }[] };
 	[key: string]: any;
 };
 

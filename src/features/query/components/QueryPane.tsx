@@ -1,7 +1,7 @@
 import { historyField } from "@codemirror/commands";
 import { EditorState, Prec, type SelectionRange } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
-import { Button, Group, HoverCard, Paper, rem, Text, ThemeIcon, Transition } from "@mantine/core";
+import { Button, Group, Paper, rem, Text, Transition } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { trim } from "radash";
 import { useMemo, useRef, useState } from "react";
@@ -44,7 +44,6 @@ import {
 	iconText,
 	iconWarning,
 } from "~/shared/assets/icons";
-import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
 import { getSetting } from "~/shared/util/config/config";
 import { dispatchIntent } from "~/shared/util/platform/intents";
@@ -54,6 +53,7 @@ import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWork
 import { useStoredParameterNames } from "../hooks/useStoredParameterNames";
 import { formatScript } from "../services/format";
 import { readQuery, writeQuery } from "../services/strategy";
+import { QueryHistoryWarning } from "./QueryHistoryWarning";
 
 /** The Editors preferences, read each time a completion is asked for. */
 const suggestKinds = () => getSetting("behavior", "tableSuggest");
@@ -267,24 +267,10 @@ export function QueryPane({
 						gap="sm"
 						style={{ flexShrink: 0 }}
 					>
-						{Array.isArray(queryState.doc as any) &&
-							(queryState.doc as any).length > MAX_HISTORY_QUERY_LENGTH && (
-								<HoverCard position="bottom">
-									<HoverCard.Target>
-										<ThemeIcon
-											radius="xs"
-											variant="light"
-											color="orange"
-										>
-											<Icon path={iconWarning} />
-										</ThemeIcon>
-									</HoverCard.Target>
-									<HoverCard.Dropdown maw={225}>
-										This query exceeds the maximum length to be saved in the
-										query history.
-									</HoverCard.Dropdown>
-								</HoverCard>
-							)}
+						<QueryHistoryWarning
+							snapshot={queryState}
+							allowSelection={allowSelectionExecution}
+						/>
 
 						<ActionButton
 							variant="light"

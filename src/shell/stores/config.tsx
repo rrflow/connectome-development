@@ -54,6 +54,7 @@ export type ConfigStore = ConnectomeConfig & {
 	setSavedQueries: (queries: SavedQuery[]) => void;
 	setLastPromptedVersion: (lastPromptedVersion: string) => void;
 	addHistoryEntry: (connectionId: string, entry: HistoryQuery) => void;
+	removeHistoryEntry: (connectionId: string, id: string) => void;
 	toggleTablePin: (connectionId: string, table: string) => void;
 	updateBehaviorSettings: (settings: Partial<ConnectomeBehaviorSettings>) => void;
 	updateAppearanceSettings: (settings: Partial<ConnectomeAppearanceSettings>) => void;
@@ -207,19 +208,16 @@ export const useConfigStore = create<ConfigStore>()(
 
 		addHistoryEntry: (connectionId, entry) =>
 			set((state) =>
-				modifyConnection(state, connectionId, (current) => {
-					const queryHistory = [...current.queryHistory];
+				modifyConnection(state, connectionId, (current) => ({
+					queryHistory: [...current.queryHistory, entry].slice(-MAX_HISTORY_SIZE),
+				})),
+			),
 
-					queryHistory.push(entry);
-
-					if (queryHistory.length > MAX_HISTORY_SIZE) {
-						queryHistory.shift();
-					}
-
-					return {
-						queryHistory,
-					};
-				}),
+		removeHistoryEntry: (connectionId, id) =>
+			set((state) =>
+				modifyConnection(state, connectionId, (current) => ({
+					queryHistory: current.queryHistory.filter((entry) => entry.id !== id),
+				})),
 			),
 
 		toggleTablePin: (connectionId, table) =>

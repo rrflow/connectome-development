@@ -280,7 +280,7 @@
 			"name": "Query history",
 			"status": "native",
 			"what": "Every executed query up to 7,500 characters is recorded per connection with timestamp and originating tab name, newest first, capped at 50; drawer with search, relative time, 500-character preview, 'Open in new tab', 'Open in current tab', 'Remove from history', 'Clear history'; a warning icon in the editor header when the query is too long to be recorded.",
-			"native": "Every run's queries are recorded per project (src/features/query/services/execute.ts) and listed by src/features/query/components/HistoryDrawer.tsx. Smoke: '... every run is in the history'.",
+			"native": "The editor and recorder use the same selected rrflowQL statements and 7,500-character limit (src/features/query/services/script.ts). Executing through RRD records qualifying runs in this connection's history. The drawer removes entries by ID from the current list. On the Windows desktop an oversized program committed with a history warning. Selecting a short program in the same editor removed the warning and only the short program appeared in history. Parameters read back the committed value after reload.",
 			"gap": "None. The engine's audit log could back a fuller history later.",
 			"dependsOn": "Query tabs; constants catalogue",
 			"inheritedPaths": [
