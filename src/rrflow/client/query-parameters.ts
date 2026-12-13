@@ -247,3 +247,24 @@ export function sourceProperties(tables: DeclaredTable[]): Record<string, string
 	}
 	return fields;
 }
+
+/*
+ * The names of the parameters the engine keeps with the schema, for the
+ * editors that offer a name after `$`. The Parameters view
+ * (`src/features/schema`) reads and writes the parameters themselves.
+ */
+export const STORED_PARAMETER_NAMES_QUERY =
+	"FROM schema:parameter AT VALID 0 KNOWN HEAD PROJECT parameter ORDER BY parameter";
+
+/** The cache key of the names read for one session. */
+export const storedParameterNamesKey = (sessionKey: string) => ["rrd-parameter-names", sessionKey];
+
+/** The names in the rows of `STORED_PARAMETER_NAMES_QUERY`, from their typed values. */
+export function storedParameterNames(
+	rows: { typed: Record<string, { type: string; value?: unknown } | undefined> }[],
+): string[] {
+	return rows.flatMap((row) => {
+		const name = row.typed.parameter;
+		return name?.type === "string" && typeof name.value === "string" ? [name.value] : [];
+	});
+}

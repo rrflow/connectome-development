@@ -425,19 +425,15 @@ fn a_query_parameter_is_bound_refused_unbound_and_typed_by_the_contract() {
             unbound.to_string().contains("missing query parameter $at"),
             "{unbound}"
         );
-        // A value the contract does not take as a parameter never leaves the client.
+        // A parameter holds any value, so a list reaches the engine, which
+        // refuses it only where a list does not fit: a valid time is a number.
         let listed = client
             .query(RrdQueryRequest {
                 query: by_name.into(),
                 parameters: BTreeMap::from([("at".to_owned(), QueryValue::List(Vec::new()))]),
             })
             .await
-            .expect_err("a list is not a parameter value");
-        assert!(
-            listed
-                .to_string()
-                .contains("support only null, boolean, integer, unsigned, and string"),
-            "{listed}"
-        );
+            .expect_err("a list is not a valid time");
+        assert!(listed.to_string().contains("valid time"), "{listed}");
     });
 }

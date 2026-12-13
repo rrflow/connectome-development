@@ -33,6 +33,7 @@ mod language;
 mod live;
 mod many;
 mod offer;
+mod parameters;
 mod quantization;
 mod record_rules;
 mod reply_dropper;

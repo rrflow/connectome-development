@@ -86,7 +86,7 @@
 			"status": "partial",
 			"what": "Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.",
 			"native": "src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).",
-			"gap": "Engine: only null, boolean, integer, unsigned and string are accepted as parameters, so the lists, maps and decimals the inherited pane allowed are refused.",
+			"gap": "UI: the pane lists only the values it sends; the names the engine holds are offered in the editor after $, not shown in the pane. Engine: none.",
 			"dependsOn": "Native RRD client replacing the inherited engines",
 			"inheritedPaths": [
 				"src/features/query/components/VariablesPane.tsx",
@@ -2357,10 +2357,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: list, search, count, refresh",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Left pane lists database parameters with a count badge, a substring search ('No parameters matched'), an empty state ('No parameters found') and re-sync on view focus.",
-			"native": "No stored, named, database-level value object exists in the engine: rrflowQL parameters are per-request only (ExecuteQuery.parameters, crates/transport/rrd-contract/src/query.rs:100-107); no DEFINE/REMOVE/INFO (reference sections 9, 12). No native UI.",
-			"gap": "Engine: there is no object to list. Two honest replacements: (a) a Connectome-side saved-parameter-set store (per project, in Connectome config) fed into every query; (b) a new engine catalogue of named constants. Either is new work; (a) needs only the query-parameter client path. UI: list/search pane over that store.",
+			"native": "Labs > Parameters (src/features/schema/components/ParametersView.tsx, route src/routes/runtime/$id/workbench/parameters.tsx) lists the parameters the engine keeps with the schema, read with FROM schema:parameter; a search over names and descriptions, a count and Refresh. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "None.",
 			"dependsOn": "Query parameters reaching the native client (see 'Parameters: use in queries'); owner decision between (a) and (b)",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersPanel/index.tsx",
@@ -2371,10 +2371,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: create, duplicate, name rules",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "'New parameter'/'Create parameter' opens a modal with a $ prefix; name sanitised (whitespace to '_', non [\\w:] removed); Continue disabled when empty; requires a selected database; 'Duplicate parameter' pre-fills name and copies value, permissions and comment; 'Creating' badge until saved.",
-			"native": "None; see list. Engine parameter names are ASCII alphanumerics, '_' and '.' (reference section 8), a different rule from the inherited sanitiser.",
-			"gap": "UI: create/duplicate dialog validating against the engine's parameter-name rule. Engine or Connectome store as decided above.",
+			"native": "New parameter and Duplicate ask for a name and check it as the engine does: letters, digits and _, at most 64, not taken (src/features/schema/services/parameters.ts, parameterNameError, copyName). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "None.",
 			"dependsOn": "Parameters: list",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",
@@ -2386,10 +2386,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: value editor",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Edit the parameter's value as any the inherited query language expression (objects, arrays, record ids, even subqueries) in a full code editor with highlighting, lint, table-name completion and line numbers.",
-			"native": "Engine query parameters accept only null, bool, integer, unsigned, string (reference section 8; max 128 entries / 64 KiB, protocol.rs MAX_QUERY_PARAMETERS / MAX_QUERY_PARAMETER_BYTES). src/rrflow/model.ts has parseValue(type, text) and value.* constructors for those scalars; lists/maps cannot be parsed from text.",
-			"gap": "UI: typed scalar editor (type picker + text, using model.ts parseValue). Engine: list/map/decimal parameters and computed values are not accepted in query text - a real capability reduction versus the inherited client params unless the engine's parameter types are widened.",
+			"native": "The value is typed as the engine's PARAM statement writes it, with examples beside it: a string, a number, a decimal, true, false, null, a list, a map (src/features/schema/components/ParametersView.tsx). Check sends the statement in a program that cancels, so the engine reads it and writes nothing; its refusal is shown in its words. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "UI: one text field in the engine's own syntax, not a typed editor with a type picker; no highlighting of the value. Engine: a value cannot be computed from an expression, and a digest cannot be written.",
 			"dependsOn": "Parameters: use in queries",
 			"inheritedPaths": ["src/features/parameters/ParameterEditorPanel/index.tsx"],
 			"skeptic": ""
@@ -2397,10 +2397,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: permission and comment",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Per-parameter permission (FULL / NONE / WHERE expression, with one-click buttons) and a free-text comment.",
-			"native": "No engine object; row/field policy lives in the security authority's DataPolicy (reference section 15), not public.",
-			"gap": "Comment: trivial in a Connectome-side store. Permission: meaningless for a client-side parameter set; only an engine-side constants catalogue could carry one.",
+			"native": "A description is kept with the parameter (DESCRIPTION in the PARAM statement) and edited in the view (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "Engine: a parameter has no permission of its own; whoever may run a transaction program may change it, and whoever may query may read it.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
 				"src/features/parameters/ParameterPropertiesPanel/index.tsx",
@@ -2411,10 +2411,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: save, revert, errors",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Save enabled only when changed; Revert; inline red alert with the database error; 'Failed to apply schema' notification on a thrown error; 'Parameter not found' notification when a selected entry vanished; schema re-sync on success.",
-			"native": "useSaveable/SaveBox reusable; nothing native to save to.",
-			"gap": "UI: same save box over the chosen store, with type-validation errors from model.ts ValueError shown inline.",
+			"native": "Save commits the statement; Revert brings back what the engine holds; a refusal is shown as the engine's sentence; what would break the statement apart (a ; outside a string, an unclosed string) is stopped before anything is sent (src/features/schema/services/parameters.ts, valueTextProblem). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "None.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",
@@ -2426,10 +2426,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: remove",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Delete button and context-menu 'Remove parameter' behind a skippable confirmation; selection clears.",
-			"native": "None.",
-			"gap": "UI: remove with confirmation over the chosen store.",
+			"native": "Remove asks first and says what a query will then meet, then sends DROP PARAM (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
+			"gap": "None.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",
@@ -2441,10 +2441,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: copy name",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Header shows $<name> with a copy-to-clipboard button.",
-			"native": "No native parameter view.",
-			"gap": "UI only, once the view exists.",
+			"native": "Copy $name puts the name as a query writes it on the clipboard (src/features/schema/components/ParametersView.tsx).",
+			"gap": "None.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": ["src/features/parameters/ParameterPropertiesPanel/index.tsx"],
 			"skeptic": ""
@@ -2452,10 +2452,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: use in queries",
-			"status": "partial",
+			"status": "native",
 			"what": "A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.",
-			"native": "Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts). In the Query view, the Variables pane holds each tab's parameters as one typed object (VariablesPane.tsx), and the editor completes $name from it (rrflowqlParameterCompletion in src/editor/rrflowql/codemirror/complete.ts, wired in QueryPane.tsx).",
-			"gap": "Engine: no stored parameter (no DEFINE PARAM equivalent), so a parameter has to be supplied with each query; the Variables pane does that per tab. Engine: only null, boolean, integer, unsigned and string parameter values are accepted.",
+			"native": "Any query reads a stored parameter as $name when no value of that name is sent; a value the Variables pane sends wins. The Query view offers the stored names after $ beside the pane's own (src/features/query/hooks/useStoredParameterNames.ts over src/rrflow/client/query-parameters.ts), and reads them again when the Parameters view changes one. A variable may be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068; smoke: tests/smoke/parameters.spec.ts.",
+			"gap": "None.",
 			"dependsOn": "Query-studio area (variables pane) shares this exact client change",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",
@@ -2878,10 +2878,10 @@
 		{
 			"area": "migration-docs",
 			"name": "Docs: Schema > Params article",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Shows defining/removing a database parameter (DEFINE PARAM / REMOVE PARAM) and setting, using and unsetting a connection variable in each SDK (db.let / db.unset / db.set) with follow-up queries that use $name.",
-			"native": "Engine: ExecuteQuery.parameters exists (up to 128, scalar types only) but there are no stored/database parameters and no connection-level variables. Native client: RrdQueryRequest is {query} only with parameters hard-coded empty (reference section 4), and the native example for query-execute shows only '// payload is a ExecuteQuery'.",
-			"gap": "Engine: no persistent named parameters (DEFINE PARAM equivalent) and no object-valued parameters. Native client: rrd_query does not pass parameters at all. UI: no worked example of a parameterised query. To document it honestly the client must expose parameters first.",
+			"native": "The engine's query reference documents stored parameters (its section Stored parameters, in the engine's repository), and the Parameters view states the rule and shows the value forms beside the editor.",
+			"gap": "UI: no article in the Documentation view's guide; the guide's articles come from the engine's documented calls, which have none for a parameter.",
 			"dependsOn": "Parameters area audit; rrd_query parameters support.",
 			"inheritedPaths": ["src/features/documentation/content/topics/schema/params.tsx"],
 			"skeptic": ""

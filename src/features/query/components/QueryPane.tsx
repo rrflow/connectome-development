@@ -51,6 +51,7 @@ import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
+import { useStoredParameterNames } from "../hooks/useStoredParameterNames";
 import { formatScript } from "../services/format";
 import { readQuery, writeQuery } from "../services/strategy";
 
@@ -164,9 +165,11 @@ export function QueryPane({
 		if (variables !== null) updateQueryTab(connection, { id: activeTab.id, variables });
 	});
 
+	const stored = useStoredParameterNames(workspace.client, workspace.sessionKey);
 	const variableNames = useStable(() => {
 		const parsed = parseParameters(activeTab.variables);
-		return parsed.ok ? Object.keys(parsed.parameters) : [];
+		const typed = parsed.ok ? Object.keys(parsed.parameters) : [];
+		return [...new Set([...typed, ...stored])];
 	});
 
 	const kinds = useStable(() => sourceKinds(schema?.tables ?? []));
