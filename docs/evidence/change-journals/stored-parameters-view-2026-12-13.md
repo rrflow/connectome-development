@@ -1,7 +1,7 @@
 # A Parameters view over the engine's stored parameters
 
 **Status:** active landing evidence
-**Owner:** the native RRFlow client work; the Connectome half of the engine's rrflowQL package Q4 (engine branch `ql/stored-parameters-20261213`)
+**Owner:** the native RRFlow client work; the Connectome half of the engine's rrflowQL package Q4 (engine pull request 616)
 
 ## Change brief
 
@@ -35,7 +35,7 @@
 
 ## Verified for the record
 
-*Live proof:* `RRFLOW_BIN=<engine 644fcc84> cargo test -- --ignored`: 44 of 46 passed, the two others needing CI's stamped binary and staged sidecar. The new test, on a freshly installed and served engram: a `CANCEL` program is read back in canonical form and writes nothing; a bare word as a value is refused in the engine's words; three `COMMIT` programs write a number, a list and a valid time; the list query returns the three with their types and text; a query takes its valid time, a list after `IN` and a count from them; a list sent with the query wins; after `DROP PARAM` the name is missing and a second drop is refused.
+*Live proof:* `RRFLOW_BIN=<engine 0201e068> cargo test -- --ignored`: 44 of 46 passed, the two others needing CI's stamped binary and staged sidecar. The new test, on a freshly installed and served engram: a `CANCEL` program is read back in canonical form and writes nothing; a bare word as a value is refused in the engine's words; three `COMMIT` programs write a number, a list and a valid time; the list query returns the three with their types and text; a query takes its valid time, a list after `IN` and a count from them; a list sent with the query wins; after `DROP PARAM` the name is missing and a second drop is refused.
 
 *A weak assertion, said plainly:* the live test checks that the query using the stored list returns no more rows than the query without the filter. It does not know which groups the fixture holds, so it does not prove the right rows; the engine's own tests do that with values worked out by hand.
 

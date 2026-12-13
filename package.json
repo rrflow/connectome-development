@@ -82,7 +82,7 @@
 		"@mantine/notifications": "8.3.14",
 		"@mdi/js": "^7.4.47",
 		"@replit/codemirror-indentation-markers": "^6.5.0",
-		"@rrflow/rrd-client": "github:rrflow/rrflow-development#644fcc84472f0c4923c51b1e7243407db2b4a3a8&path:sdks/typescript",
+		"@rrflow/rrd-client": "github:rrflow/rrflow-development#0201e068f6524dcf271fedf29d29cc59d6450ece&path:sdks/typescript",
 		"@sigma/edge-curve": "^3.1.0",
 		"@sigma/node-border": "^3.0.0",
 		"@tanstack/react-query": "^5.37.1",

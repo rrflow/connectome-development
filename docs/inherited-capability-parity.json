@@ -2359,7 +2359,7 @@
 			"name": "Parameters: list, search, count, refresh",
 			"status": "native",
 			"what": "Left pane lists database parameters with a count badge, a substring search ('No parameters matched'), an empty state ('No parameters found') and re-sync on view focus.",
-			"native": "Labs > Parameters (src/features/schema/components/ParametersView.tsx, route src/routes/runtime/$id/workbench/parameters.tsx) lists the parameters the engine keeps with the schema, read with FROM schema:parameter; a search over names and descriptions, a count and Refresh. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "Labs > Parameters (src/features/schema/components/ParametersView.tsx, route src/routes/runtime/$id/workbench/parameters.tsx) lists the parameters the engine keeps with the schema, read with FROM schema:parameter; a search over names and descriptions, a count and Refresh. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "None.",
 			"dependsOn": "Query parameters reaching the native client (see 'Parameters: use in queries'); owner decision between (a) and (b)",
 			"inheritedPaths": [
@@ -2373,7 +2373,7 @@
 			"name": "Parameters: create, duplicate, name rules",
 			"status": "native",
 			"what": "'New parameter'/'Create parameter' opens a modal with a $ prefix; name sanitised (whitespace to '_', non [\\w:] removed); Continue disabled when empty; requires a selected database; 'Duplicate parameter' pre-fills name and copies value, permissions and comment; 'Creating' badge until saved.",
-			"native": "New parameter and Duplicate ask for a name and check it as the engine does: letters, digits and _, at most 64, not taken (src/features/schema/services/parameters.ts, parameterNameError, copyName). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "New parameter and Duplicate ask for a name and check it as the engine does: letters, digits and _, at most 64, not taken (src/features/schema/services/parameters.ts, parameterNameError, copyName). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "None.",
 			"dependsOn": "Parameters: list",
 			"inheritedPaths": [
@@ -2388,7 +2388,7 @@
 			"name": "Parameters: value editor",
 			"status": "partial",
 			"what": "Edit the parameter's value as any the inherited query language expression (objects, arrays, record ids, even subqueries) in a full code editor with highlighting, lint, table-name completion and line numbers.",
-			"native": "The value is typed as the engine's PARAM statement writes it, with examples beside it: a string, a number, a decimal, true, false, null, a list, a map (src/features/schema/components/ParametersView.tsx). Check sends the statement in a program that cancels, so the engine reads it and writes nothing; its refusal is shown in its words. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "The value is typed as the engine's PARAM statement writes it, with examples beside it: a string, a number, a decimal, true, false, null, a list, a map (src/features/schema/components/ParametersView.tsx). Check sends the statement in a program that cancels, so the engine reads it and writes nothing; its refusal is shown in its words. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "UI: one text field in the engine's own syntax, not a typed editor with a type picker; no highlighting of the value. Engine: a value cannot be computed from an expression, and a digest cannot be written.",
 			"dependsOn": "Parameters: use in queries",
 			"inheritedPaths": ["src/features/parameters/ParameterEditorPanel/index.tsx"],
@@ -2399,7 +2399,7 @@
 			"name": "Parameters: permission and comment",
 			"status": "partial",
 			"what": "Per-parameter permission (FULL / NONE / WHERE expression, with one-click buttons) and a free-text comment.",
-			"native": "A description is kept with the parameter (DESCRIPTION in the PARAM statement) and edited in the view (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "A description is kept with the parameter (DESCRIPTION in the PARAM statement) and edited in the view (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "Engine: a parameter has no permission of its own; whoever may run a transaction program may change it, and whoever may query may read it.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
@@ -2413,7 +2413,7 @@
 			"name": "Parameters: save, revert, errors",
 			"status": "native",
 			"what": "Save enabled only when changed; Revert; inline red alert with the database error; 'Failed to apply schema' notification on a thrown error; 'Parameter not found' notification when a selected entry vanished; schema re-sync on success.",
-			"native": "Save commits the statement; Revert brings back what the engine holds; a refusal is shown as the engine's sentence; what would break the statement apart (a ; outside a string, an unclosed string) is stopped before anything is sent (src/features/schema/services/parameters.ts, valueTextProblem). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "Save commits the statement; Revert brings back what the engine holds; a refusal is shown as the engine's sentence; what would break the statement apart (a ; outside a string, an unclosed string) is stopped before anything is sent (src/features/schema/services/parameters.ts, valueTextProblem). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "None.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
@@ -2428,7 +2428,7 @@
 			"name": "Parameters: remove",
 			"status": "native",
 			"what": "Delete button and context-menu 'Remove parameter' behind a skippable confirmation; selection clears.",
-			"native": "Remove asks first and says what a query will then meet, then sends DROP PARAM (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
+			"native": "Remove asks first and says what a query will then meet, then sends DROP PARAM (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068.",
 			"gap": "None.",
 			"dependsOn": "Parameters: list decision",
 			"inheritedPaths": [
@@ -2454,7 +2454,7 @@
 			"name": "Parameters: use in queries",
 			"status": "native",
 			"what": "A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.",
-			"native": "Any query reads a stored parameter as $name when no value of that name is sent; a value the Variables pane sends wins. The Query view offers the stored names after $ beside the pane's own (src/features/query/hooks/useStoredParameterNames.ts over src/rrflow/client/query-parameters.ts), and reads them again when the Parameters view changes one. A variable may be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84; smoke: tests/smoke/parameters.spec.ts.",
+			"native": "Any query reads a stored parameter as $name when no value of that name is sent; a value the Variables pane sends wins. The Query view offers the stored names after $ beside the pane's own (src/features/query/hooks/useStoredParameterNames.ts over src/rrflow/client/query-parameters.ts), and reads them again when the Parameters view changes one. A variable may be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 0201e068; smoke: tests/smoke/parameters.spec.ts.",
 			"gap": "None.",
 			"dependsOn": "Query-studio area (variables pane) shares this exact client change",
 			"inheritedPaths": [
