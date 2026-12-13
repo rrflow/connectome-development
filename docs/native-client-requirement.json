@@ -4,12 +4,12 @@
 	"parity": {
 		"capabilities": 351,
 		"statuses": {
-			"engine cannot do it": 64,
+			"engine cannot do it": 62,
 			"engine has it, no native UI": 6,
-			"missing": 6,
+			"missing": 5,
 			"native": 188,
 			"not applicable": 23,
-			"partial": 64
+			"partial": 67
 		},
 		"unreadFiles": 85,
 		"missedCapabilities": 26

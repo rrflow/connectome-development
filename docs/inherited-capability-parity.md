@@ -17,21 +17,21 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Status | Count | Meaning |
 |---|---|---|
 | native | 188 | the native client already does it, equal or better |
-| partial | 64 | part is native; the stated part is not |
+| partial | 67 | part is native; the stated part is not |
 | engine has it, no native UI | 6 | an engine operation exists; no native screen uses it |
-| engine cannot do it | 64 | the engine has no operation or language support for it |
-| missing | 6 | neither side has it |
+| engine cannot do it | 62 | the engine has no operation or language support for it |
+| missing | 5 | neither side has it |
 | not applicable | 23 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
 ## By area
 
 | Area | native | partial | engine has it, no native UI | engine cannot do it | missing | not applicable |
 |---|---|---|---|---|---|---|
-| Query studio | 30 | 3 | 0 | 2 | 1 | 1 |
+| Query studio | 30 | 5 | 0 | 1 | 0 | 1 |
 | Explorer and records | 35 | 6 | 0 | 0 | 0 | 2 |
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 9 | 4 | 2 | 7 | 1 | 1 |
-| Parameters, functions and GraphQL | 9 | 3 | 0 | 19 | 4 | 1 |
+| Parameters, functions and GraphQL | 9 | 4 | 0 | 18 | 4 | 1 |
 | Migration and documentation | 11 | 8 | 0 | 3 | 0 | 9 |
 | Connection layer | 17 | 2 | 1 | 5 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 5 | 3 | 10 | 0 | 1 |
@@ -136,11 +136,15 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: A new project's console opens with three read-only scripts written from its schema: rrflowQL basics, Graph queries and Search queries (src/features/query/services/starters.ts, src/features/query/hooks/useStarterTabs.ts; scripts/test-query-view.mjs checks the engine's tokenizer accepts every query). They replace the other database's welcome scripts.
   - Gap: None.
 
-### Partial (3)
+### Partial (5)
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
   - Gap: Engine: only null, boolean, integer, unsigned and string are accepted as parameters, so the lists, maps and decimals the inherited pane allowed are refused.
+- **Custom function autocompletion (fn::).** Typing fn:: offers the database's custom functions as call snippets.
+  - Native: The language's twelve functions are offered where a value is typed, with their opening parenthesis (src/editor/rrflowql/codemirror/complete.ts, FUNCTIONS in src/editor/rrflowql/engine/keywords.ts).
+  - Gap: UI: the names of stored functions are not offered after fn:; the Query view does not read the function catalogue.
+  - Second reader: (2026-11-18) Not 'not-applicable'. The engine has a function contract: crates/transport/rrd-contract/src/function/catalogue.rs defines ListFunctionCatalogue, ReplaceFunctionCatalogue, ExecuteFunction {function_id, input: QueryValue} and FunctionArtifact, and rrd-engine imports ExecuteFunction (engine/mod.rs:29). The user need (discover the database's functions and call them from the query surface) is not met another way: src/rrflow/session.ts and src-tauri/src/rrd have no function call, and rrflowQL's grammar has no function-call expression. I did not confirm that the function operations are exposed in the public operation catalogue or server routes.
 - **Result summary: row count and duration.** Each statement shows 'N results in <duration>' (server-reported), and the combined header shows the duration.
   - Native: src/features/query/components/results/RunSummary.tsx: rows, truncation, the round trip measured in the window, the engine's own time when the query asked for EXPLAIN ANALYZE, and the canonical query; Combined headers carry rows and round trip.
   - Gap: Engine: no elapsed time unless EXPLAIN ANALYZE is requested.
@@ -148,22 +152,15 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Writing data and schema from the query editor.** The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.
   - Native: A script may hold BEGIN; …; COMMIT; (or CANCEL;) programs between its queries. Each is sent whole as one transaction program (src/editor/rrflowql/engine/script.ts joins it; src/features/query/services/execute.ts runs it): TABLE and DROP TABLE change the schema, and MUTATE $name applies the typed mutation that Variables holds under that name (services/program.ts). The result shows committed or aborted, the mutation count, the change-log cursors and the canonical program; a commit refreshes the schema the editor completes from. A live run defined a table and wrote two rows in one program, read them back in the next query, cancelled a third, and showed the engine's refusal of a statement a program cannot hold at its place (rrd-proof/query-programs).
   - Gap: UI: a binding's mutation is typed as JSON in Variables; there is no form that builds one from a row. Engine: writes are typed bindings, not statements, so INSERT, UPDATE and DELETE text stays out; a refusal arrives wrapped as Query("…") text.
-
-### Engine cannot do it (2)
-
 - **Query language expressiveness available to the user.** In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.
-  - Native: Run live on 2026-12-08 against engine a724c89 (rrd-proof/expressiveness, 15 queries on 12 rows): WHERE with OR, NOT and IN on strings (3 of 3 rows right); SELECT ... GROUP BY team with SUM, COUNT(*), AVG, MIN, MAX and AS aliases (3 groups, totals 78, 66, 54, ordered by the alias); aggregates without GROUP BY; ORDER BY with OFFSET and LIMIT; JOIN ... ON; a graph walk with traverse. The Query view sends these as written.
-  - Gap: Engine, refused live: WHERE rank = 1 on an integer field ('filter value for "rank" does not match accepted types [Null, Integer]': a bare number is read as unsigned, so a user must bind an integer $parameter; recorded as POAM-102 in the measurement-build PR); HAVING; a subquery; a computed projection (points * 2); a function call (string::uppercase); a '--' comment inside one query (the Query view's script strips notes before sending); LEFT JOIN. Not tried: NEAREST, multiple joins.
+  - Native: Built in the engine on 2026-12-12 and usable in the Query view: a whole number against an integer field; HAVING; a subquery after IN or as a value; computed columns with arithmetic (qty * price AS gross) and twelve functions (upper, coalesce and others); a comparison of computed values; a true-or-false function alone as a condition; LEFT JOIN; comments; a stored function as fn:name(argument). src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3b79a030 and src/rrflow/fixtures/engine-queries.json holds what it answered: computed_columns, computed_comparison, computed_after_star, total_over_expression, having, left_join, subquery_in, subquery_value, comments and value_alone_as_a_condition are accepted and run. The editor reads the new words in place (src/editor/rrflowql/engine/classify.ts, checked by scripts/check-rrflowql.mjs against that fixture) and lays a query out with HAVING and LEFT JOIN on their own lines (src/editor/rrflowql/engine/format.ts). The earlier live run of 2026-12-08 (WHERE with OR, NOT and IN, GROUP BY with totals, ORDER BY, paging, joins) still stands.
+  - Gap: Engine (its POAM-104): arithmetic on decimals and a decimal literal; a subquery that reads the outer row; a query as a source; more than one join, RIGHT and FULL joins; date, time, math and list functions; an index used by a query that computes a value. Not tried: NEAREST, multiple joins.
+
+### Engine cannot do it (1)
+
 - **Mini query view (embed variant of the studio).** A compact studio for embeds: Query/Variables segmented switch instead of side-by-side panes, optional branding header, corner radius and line numbers from the embed adapter, selection execution always on, icon-only mode switcher, format menu hidden.
   - Native: None. The embed's view and its page were removed with the inherited client (commit f2eb8e18); the Query view (src/features/query/components/QueryView.tsx) is the one query studio.
   - Gap: Engine: RRFlow has no browser deployment for an embedded page to reach. UI: a compact embed of the Query view once one exists.
-
-### Missing (1)
-
-- **Custom function autocompletion (fn::).** Typing fn:: offers the database's custom functions as call snippets.
-  - Native: Removed with the inherited completions; rrflowQL calls no functions from query text.
-  - Gap: Running stored logic belongs to the Functions view's conversion, once the engine has function operations.
-  - Second reader: (2026-11-18) Not 'not-applicable'. The engine has a function contract: crates/transport/rrd-contract/src/function/catalogue.rs defines ListFunctionCatalogue, ReplaceFunctionCatalogue, ExecuteFunction {function_id, input: QueryValue} and FunctionArtifact, and rrd-engine imports ExecuteFunction (engine/mod.rs:29). The user need (discover the database's functions and call them from the query surface) is not met another way: src/rrflow/session.ts and src-tauri/src/rrd have no function call, and rrflowQL's grammar has no function-call expression. I did not confirm that the function operations are exposed in the public operation catalogue or server routes.
 
 ### Not applicable (1)
 
@@ -601,7 +598,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Copy name puts the function's name on the clipboard.
   - Gap: 
 
-### Partial (3)
+### Partial (4)
 
 - **Functions: arguments editor.** Add/remove/rename ordered arguments, each with a type chosen from an autocomplete of base kinds plus record<table> for every table; the new row is auto-focused.
   - Native: RRFlow gives a function one typed input shape instead of named arguments. It is edited as the contract's JSON, checked as it is typed, and the engine validates it.
@@ -609,12 +606,15 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Functions: return type.** Choose the declared return type from the same kind autocomplete; disabled when the server is older than 2.0.0.
   - Native: The output shape is edited as the contract's JSON beside the input shape.
   - Gap: Edited as JSON; no picker of kinds.
+- **Functions: call from queries.** A defined function can be invoked from any query (RETURN fn::greet("x")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.
+  - Native: The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/editor/rrflowql/engine/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3b79a030 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence.
+  - Gap: UI: no live run from Connectome of a query that calls a function which exists (the engine's own test does that: rrd-engine function::query_call); stored function names are not offered while typing. Engine: only a function with no capability is callable, and the caller needs the function-execute permission.
 - **Parameters: use in queries.** A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.
   - Native: Engine: query-execute POST /v1/query takes ExecuteQuery.parameters BTreeMap<String, QueryValue> (query.rs:100-107) and rrflowQL accepts $parameter in filters and AT VALID/KNOWN. The native client sends them with one-off reads, exports and live queries (RrdQueryRequest {query, parameters} in src-tauri/src/rrd/client/query.rs; RrdLiveStream::Query in client/live.rs; session.ts query(query, parameters)). The native language already classifies a 'parameter' role (editor/rrflowql/codemirror/language.ts). In the Query view, the Variables pane holds each tab's parameters as one typed object (VariablesPane.tsx), and the editor completes $name from it (rrflowqlParameterCompletion in src/editor/rrflowql/codemirror/complete.ts, wired in QueryPane.tsx).
   - Gap: Engine: no stored parameter (no DEFINE PARAM equivalent), so a parameter has to be supplied with each query; the Variables pane does that per tab. Engine: only null, boolean, integer, unsigned and string parameter values are accepted.
   - Second reader: Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/editor/rrflowql/engine/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing.
 
-### Engine cannot do it (19)
+### Engine cannot do it (18)
 
 - **Functions: permission.** Set who may call the function: FULL, NONE (one-click buttons) or a WHERE expression typed in a small code input.
   - Native: Engine authorises by role grant, not per function: SecurityAction::FunctionExecute / FunctionCatalogueRead / FunctionCatalogueWrite checked in execution.rs:43 and catalogue.rs:27,89. Security administration (replace_security_authority) is engine-only with no catalogue row (reference section 15).
@@ -622,9 +622,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Functions: comment.** Free-text description stored with the function.
   - Native: FunctionDefinition (definition.rs) has no description/comment field and is deny_unknown_fields.
   - Gap: Engine: add an optional description field to FunctionDefinition (contract change, affects definition sha256). UI: text area. Without it the description cannot be stored.
-- **Functions: call from queries.** A defined function can be invoked from any query (RETURN fn::greet("x")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.
-  - Native: The Functions view runs a stored function on a typed input and shows the output and the engine's receipt (function-execute).
-  - Gap: A query cannot call a function: rrflowQL has no call expression.
 - **Parameters: list, search, count, refresh.** Left pane lists database parameters with a count badge, a substring search ('No parameters matched'), an empty state ('No parameters found') and re-sync on view focus.
   - Native: No stored, named, database-level value object exists in the engine: rrflowQL parameters are per-request only (ExecuteQuery.parameters, crates/transport/rrd-contract/src/query.rs:100-107); no DEFINE/REMOVE/INFO (reference sections 9, 12). No native UI.
   - Gap: Engine: there is no object to list. Two honest replacements: (a) a Connectome-side saved-parameter-set store (per project, in Connectome config) fed into every query; (b) a new engine catalogue of named constants. Either is new work; (a) needs only the query-parameter client path. UI: list/search pane over that store.

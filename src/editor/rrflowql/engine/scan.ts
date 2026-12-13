@@ -45,6 +45,9 @@ export interface LexicalRefusal {
 export interface Scan {
 	tokens: Token[];
 	refusal: LexicalRefusal | null;
+	// Each comment the engine skips: a line comment from two dashes to the
+	// end of its line, and a block comment between slash-star marks.
+	comments: { from: number; to: number }[];
 }
 
 /** Every refusal the engine's tokenizer can make. */
@@ -54,6 +57,7 @@ export const LEXICAL_REASONS = [
 	"unsupported string escape",
 	"integer is outside u64 range",
 	"unsupported query character",
+	"unterminated comment",
 ] as const;
 
 // Rust's `u8::is_ascii_whitespace`: no vertical tab.
@@ -70,6 +74,7 @@ const isDigit = (character: string | undefined) =>
 
 export function scan(source: string): Scan {
 	const tokens: Token[] = [];
+	const comments: { from: number; to: number }[] = [];
 	let refusal: LexicalRefusal | null = null;
 	const refuse = (offset: number, reason: (typeof LEXICAL_REASONS)[number]) => {
 		refusal ??= { offset, reason };
@@ -86,6 +91,23 @@ export function scan(source: string): Scan {
 		}
 		const from = cursor;
 		const next = source[cursor + 1];
+		// A comment begins where a token would; inside a word `--` is part of it.
+		if (character === "-" && next === "-") {
+			while (cursor < source.length && source[cursor] !== "\n") cursor++;
+			comments.push({ from, to: cursor });
+			continue;
+		}
+		if (character === "/" && next === "*") {
+			const end = source.indexOf("*/", cursor + 2);
+			if (end < 0) {
+				refuse(from, "unterminated comment");
+				cursor = source.length;
+			} else {
+				cursor = end + 2;
+			}
+			comments.push({ from, to: cursor });
+			continue;
+		}
 		if (character === ":") {
 			push("colon", from, ++cursor);
 		} else if (character === ",") {
@@ -160,5 +182,5 @@ export function scan(source: string): Scan {
 			}
 		}
 	}
-	return { tokens, refusal };
+	return { tokens, refusal, comments };
 }

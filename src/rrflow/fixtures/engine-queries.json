@@ -1,5 +1,5 @@
 {
-	"engine": "e8466dcb6051586f04ff38ff726836d8b41f2bd6",
+	"engine": "3b79a0308ad65612cf902995365af146f60c15d8",
 	"queries": [
 		{
 			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE status = \"open\" AND title != \"x\" PROJECT id, status, title LIMIT 5 EXPLAIN CONTRACT",
@@ -202,18 +202,16 @@
 			"reason": "parameter must begin with '$'"
 		},
 		{
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: field \"ti\" is not present in the selected source",
 			"name": "invalid_field",
-			"offset": 51,
-			"outcome": "refused",
-			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE ti-tle = \"a\" PROJECT *",
-			"reason": "invalid field or parameter name \"ti-tle\""
+			"outcome": "unlocated",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE ti-tle = \"a\" PROJECT *"
 		},
 		{
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: field \"open\" is not present in the selected source",
 			"name": "bare_word_value",
-			"offset": 59,
-			"outcome": "refused",
-			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title = open PROJECT *",
-			"reason": "expected string, unsigned integer, boolean, null, or $parameter"
+			"outcome": "unlocated",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title = open PROJECT *"
 		},
 		{
 			"name": "unknown_comparison",
@@ -262,7 +260,7 @@
 			"offset": 46,
 			"outcome": "refused",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT",
-			"reason": "expected projection field, found end of query"
+			"reason": "expected a value, a field or a function call, found end of query"
 		},
 		{
 			"name": "trailing_word",
@@ -351,6 +349,120 @@
 			"outcome": "refused",
 			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE (title MATCH \"a\" OR status = \"b\") PROJECT *",
 			"reason": "MATCH must stand alone in the AND of WHERE, not inside OR, NOT or parentheses"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id, upper(title) AS loud, length(title) + 1 AS size, concat(status, \"/\", id) AS label",
+			"name": "computed_columns",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id, upper(title) AS loud, length(title) + 1 AS size, concat(status, \"/\", id) AS label"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE length(title) > 3 AND (lower(status) = \"open\" OR starts_with(title, \"Doc\")) PROJECT id",
+			"name": "computed_comparison",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE length(title) > 3 AND (lower(status) = \"open\" OR starts_with(title, \"Doc\")) PROJECT id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE starts_with(title, \"Doc\") AND NOT contains(title, \"b\") PROJECT id",
+			"name": "value_alone_as_a_condition",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE starts_with(title, \"Doc\") AND NOT contains(title, \"b\") PROJECT id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT *, length(title) * 2 AS twice",
+			"name": "computed_after_star",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT *, length(title) * 2 AS twice"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT status, SUM(length(title)) AS letters GROUP BY status",
+			"name": "total_over_expression",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT status, SUM(length(title)) AS letters GROUP BY status"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT status, COUNT(*) AS seen GROUP BY status HAVING seen > 0 ORDER BY seen DESC",
+			"name": "having",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT status, COUNT(*) AS seen GROUP BY status HAVING seen > 0 ORDER BY seen DESC"
+		},
+		{
+			"canonical": "FROM record:document LEFT JOIN relation:depends_on ON id = from_id AT VALID 100 KNOWN HEAD PROJECT left.id, right.to_id",
+			"name": "left_join",
+			"outcome": "accepted",
+			"query": "FROM record:document LEFT JOIN relation:depends_on ON id = from_id AT VALID 100 KNOWN HEAD PROJECT left.id, right.to_id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE id IN (FROM relation:depends_on AT VALID 100 KNOWN HEAD PROJECT from_id) PROJECT id",
+			"name": "subquery_in",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE id IN (FROM relation:depends_on AT VALID 100 KNOWN HEAD PROJECT from_id) PROJECT id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title > (FROM record:document AT VALID 100 KNOWN HEAD PROJECT MIN(title) AS least) PROJECT id",
+			"name": "subquery_value",
+			"outcome": "accepted",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title > (FROM record:document AT VALID 100 KNOWN HEAD PROJECT MIN(title) AS least) PROJECT id"
+		},
+		{
+			"canonical": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id",
+			"name": "comments",
+			"outcome": "accepted",
+			"query": "-- the open documents\nFROM record:document /* every one */ AT VALID 100 KNOWN HEAD PROJECT id -- by id"
+		},
+		{
+			"name": "unterminated_comment",
+			"offset": 56,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id /* never closed",
+			"reason": "unterminated comment"
+		},
+		{
+			"name": "unterminated_comment_after_unicode",
+			"offset": 65,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE title = \"é𝄞\" /* open",
+			"reason": "unterminated comment"
+		},
+		{
+			"name": "computed_column_without_a_name",
+			"offset": 53,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT length(title) + 1",
+			"reason": "a computed column needs a name: write AS name after it"
+		},
+		{
+			"name": "total_inside_an_expression",
+			"offset": 57,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT 1 + COUNT(*) AS more",
+			"reason": "COUNT is a total and stands alone in PROJECT; name it with AS and use the name"
+		},
+		{
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: unknown function \"sqrt\"; rrflowQL has lower, upper, trim, length, concat, substring, replace, starts_with, ends_with, contains, abs, coalesce, and a stored function is called as fn:name(...)",
+			"name": "unknown_function",
+			"outcome": "unlocated",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT sqrt(title) AS root"
+		},
+		{
+			"message": "RRD API 400 Bad Request: InvalidArgument: query: RRD query engine binding error: fn:missing is not in the function catalogue",
+			"name": "stored_function_not_in_the_catalogue",
+			"outcome": "unlocated",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT fn:missing(title) AS x"
+		},
+		{
+			"name": "having_without_groups",
+			"offset": 0,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD PROJECT id HAVING id = \"a\"",
+			"reason": "HAVING keeps groups; it needs GROUP BY or a total in PROJECT"
+		},
+		{
+			"name": "subquery_of_two_columns",
+			"offset": 0,
+			"outcome": "refused",
+			"query": "FROM record:document AT VALID 100 KNOWN HEAD WHERE id IN (FROM record:document AT VALID 100 KNOWN HEAD PROJECT id, title) PROJECT id",
+			"reason": "a subquery returns one column: PROJECT one field, one total, or one GROUP BY key"
 		}
 	],
 	"vectors": [
