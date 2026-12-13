@@ -1,7 +1,7 @@
 # The query editor reads computed values, HAVING, LEFT JOIN, subqueries and comments
 
 **Status:** active landing evidence
-**Owner:** the native RRFlow client work; the Connectome half of the engine's rrflowQL packages Q2 and Q3 (engine branch `ql/expressions-clauses-20261212`)
+**Owner:** the native RRFlow client work; the Connectome half of the engine's rrflowQL packages Q2 and Q3 (engine pull request 615)
 
 ## Change brief
 
@@ -25,19 +25,19 @@
 | The live corpus (`src-tauri/src/rrd/client/process/language.rs`) | 52 queries | 19 more, each run on a real engine |
 | The Query view, results, the highlight tool, the designer's code inputs | use the pieces above | nothing of their own to change |
 
-**Target:** as the third column, with the engine pinned at `3b79a030`.
+**Target:** as the third column, with the engine pinned at `3311b9a0`.
 
 **Stop condition:** the editor's reading of a query the engine accepts differs from its reading of the engine's canonical text for it. Checked by `scripts/check-rrflowql.mjs` for every accepted query in the corpus.
 
 ## Verified for the record
 
-*Live proof:* `RRFLOW_BIN=<engine 3b79a030> cargo test -- --ignored` passed 43 of 45, the two others being the tests that need CI's stamped binary and staged sidecar. `the_rrflowql_golden_matches_the_engine` runs the 71 queries of the corpus through the console's own query command on a freshly installed, served engram and writes what the engine answered.
+*Live proof:* `RRFLOW_BIN=<engine 3311b9a0> cargo test -- --ignored` passed 43 of 45, the two others being the tests that need CI's stamped binary and staged sidecar. `the_rrflowql_golden_matches_the_engine` runs the 71 queries of the corpus through the console's own query command on a freshly installed, served engram and writes what the engine answered.
 
 *What the live corpus found in the engine:* `WHERE starts_with(title, "Doc")`, a yes-or-no function alone, was refused with "expected comparison operator". The engine now takes a value alone as a condition, and writes it back alone in its canonical text so that it keeps its three-valued meaning. Both were fixed on the engine branch before this was pinned.
 
 *Two corpus entries changed meaning:* `invalid_field` (`ti-tle = "a"`) and `bare_word_value` (`title = open`) were parse refusals. They are now read as `ti - tle` and as a field compared with a field, and refused at binding because no such field exists; the fixture records the engine's new answer.
 
-*The language check:* `node --experimental-strip-types scripts/check-rrflowql.mjs`: 71 engine queries and 3 RRFlow vectors at `3b79a030`, 226 checks. Two blocks are new: computed values, calls, `HAVING`, `LEFT JOIN` and subqueries are read in place, with the laid-out text of a grouped query compared line by line; and comments are skipped as the engine skips them.
+*The language check:* `node --experimental-strip-types scripts/check-rrflowql.mjs`: 71 engine queries and 3 RRFlow vectors at `3311b9a0`, 226 checks. Two blocks are new: computed values, calls, `HAVING`, `LEFT JOIN` and subqueries are read in place, with the laid-out text of a grouped query compared line by line; and comments are skipped as the engine skips them.
 
 *Ledger:* "Query language expressiveness" moves from "engine cannot do it" to partial; "Functions: call from queries" from "engine cannot do it" to partial; "Custom function autocompletion" from missing to partial.
 
