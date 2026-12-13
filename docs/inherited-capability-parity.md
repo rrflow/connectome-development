@@ -16,8 +16,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 193 | the native client already does it, equal or better |
-| partial | 70 | part is native; the stated part is not |
+| native | 194 | the native client already does it, equal or better |
+| partial | 69 | part is native; the stated part is not |
 | engine has it, no native UI | 6 | an engine operation exists; no native screen uses it |
 | engine cannot do it | 54 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
@@ -31,7 +31,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Explorer and records | 35 | 6 | 0 | 0 | 0 | 2 |
 | Designer and schema | 17 | 14 | 0 | 9 | 0 | 2 |
 | Authentication and access | 9 | 4 | 2 | 7 | 1 | 1 |
-| Parameters, functions and GraphQL | 14 | 6 | 0 | 11 | 4 | 1 |
+| Parameters, functions and GraphQL | 15 | 5 | 0 | 11 | 4 | 1 |
 | Migration and documentation | 11 | 9 | 0 | 2 | 0 | 9 |
 | Connection layer | 17 | 2 | 1 | 5 | 0 | 4 |
 | Sandbox, embed, import and export | 8 | 5 | 3 | 10 | 0 | 1 |
@@ -140,7 +140,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 - **Query variables panel.** Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.
   - Native: src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).
-  - Gap: UI: the pane does not show which names the engine already holds as stored parameters. Engine: none; a variable may be any value since engine 644fcc84.
+  - Gap: UI: the pane lists only the values it sends; the names the engine holds are offered in the editor after $, not shown in the pane. Engine: none.
 - **Custom function autocompletion (fn::).** Typing fn:: offers the database's custom functions as call snippets.
   - Native: The language's twelve functions are offered where a value is typed, with their opening parenthesis (src/editor/rrflowql/codemirror/complete.ts, FUNCTIONS in src/editor/rrflowql/engine/keywords.ts).
   - Gap: UI: the names of stored functions are not offered after fn:; the Query view does not read the function catalogue.
@@ -568,7 +568,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Parameters, functions and GraphQL
 
-### Native (14)
+### Native (15)
 
 - **Functions: list, count and auto-refresh.** Left pane lists every database function and ML model together, sorted by name, with a count badge, function/model icons and an empty state ('No functions defined'). The list re-reads the schema every time the view gains focus.
   - Native: Labs › Functions lists the engine's function catalogue with a count and its revision, re-reads after every change, and has Refresh. src/features/functions (FunctionsView, FunctionEditor, FunctionRun), over rrd_functions, rrd_function_save, rrd_function_remove and rrd_function_run.
@@ -612,8 +612,12 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Parameters: copy name.** Header shows $<name> with a copy-to-clipboard button.
   - Native: Copy $name puts the name as a query writes it on the clipboard (src/features/schema/components/ParametersView.tsx).
   - Gap: None.
+- **Parameters: use in queries.** A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.
+  - Native: Any query reads a stored parameter as $name when no value of that name is sent; a value the Variables pane sends wins. The Query view offers the stored names after $ beside the pane's own (src/features/query/hooks/useStoredParameterNames.ts over src/rrflow/client/query-parameters.ts), and reads them again when the Parameters view changes one. A variable may be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84; smoke: tests/smoke/parameters.spec.ts.
+  - Gap: None.
+  - Second reader: Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/editor/rrflowql/engine/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing.
 
-### Partial (6)
+### Partial (5)
 
 - **Functions: arguments editor.** Add/remove/rename ordered arguments, each with a type chosen from an autocomplete of base kinds plus record<table> for every table; the new row is auto-focused.
   - Native: RRFlow gives a function one typed input shape instead of named arguments. It is edited as the contract's JSON, checked as it is typed, and the engine validates it.
@@ -630,10 +634,6 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Parameters: permission and comment.** Per-parameter permission (FULL / NONE / WHERE expression, with one-click buttons) and a free-text comment.
   - Native: A description is kept with the parameter (DESCRIPTION in the PARAM statement) and edited in the view (src/features/schema/components/ParametersView.tsx). Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.
   - Gap: Engine: a parameter has no permission of its own; whoever may run a transaction program may change it, and whoever may query may read it.
-- **Parameters: use in queries.** A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.
-  - Native: Any query reads a stored parameter as $name when no value of that name is sent; the Query view's Variables pane still sends its own values, and one sent wins. A variable may now be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.
-  - Gap: UI: the Query view does not offer stored parameter names after $, and the Variables pane does not show which names the engine already holds.
-  - Second reader: Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/editor/rrflowql/engine/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing.
 
 ### Engine cannot do it (11)
 

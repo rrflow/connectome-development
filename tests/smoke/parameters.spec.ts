@@ -112,3 +112,18 @@ test("a parameter is made, duplicated and removed", async ({ page }) => {
 	await expect(page.getByText("Choose a parameter, or make a new one.")).toBeVisible();
 	expect((await programs(page)).at(-1)).toBe("BEGIN; DROP PARAM regions_copy; COMMIT;");
 });
+
+test("the Query lab offers a stored parameter's name after $", async ({ page }) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Labs", exact: true }).click();
+	await page.getByRole("tab", { name: "Query lab", exact: true }).click();
+	await page.getByRole("button", { name: "New query", exact: true }).click();
+	const editor = page.locator(".cm-content").first();
+	await editor.click();
+	await page.keyboard.press("ControlOrMeta+a");
+	await page.keyboard.insertText("FROM record:document AT VALID ");
+	// The pane holds no variable; the name comes from the engine's schema.
+	await page.keyboard.type("$ta");
+	await expect(page.locator(".cm-tooltip-autocomplete")).toContainText("$tax_rate");
+});

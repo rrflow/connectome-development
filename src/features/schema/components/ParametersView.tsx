@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { storedParameterNamesKey } from "~/rrflow/client/query-parameters";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount } from "~/shared/lib/format";
 import { Section } from "~/shared/ui/Section";
@@ -26,6 +27,7 @@ import {
 	matchingParameters,
 	PARAMETERS_QUERY,
 	type ParameterDraft,
+	type ParameterRow,
 	parameterNameError,
 	parameterStatement,
 	parametersOf,
@@ -39,7 +41,7 @@ export interface ParametersWorkspace {
 	sessionKey: string;
 	hasSession: boolean;
 	/** Runs one rrflowQL query on this project's engine. */
-	query: (text: string) => Promise<{ rows: { values: Record<string, unknown> }[] }>;
+	query: (text: string) => Promise<{ rows: ParameterRow[] }>;
 	/** Runs one transaction program; it commits or cancels in the one call. */
 	program: (text: string) => Promise<{ canonical_program: string; state: string }>;
 }
@@ -85,6 +87,7 @@ export function ParametersView({ workspace }: { workspace: ParametersWorkspace }
 			workspace.program(program(parameterStatement(next), true)),
 		onSuccess: async (_result, sent) => {
 			await queries.invalidateQueries({ queryKey: key });
+			await queries.invalidateQueries({ queryKey: storedParameterNamesKey(sessionKey) });
 			setOpenedFrom(sent.name);
 			check.reset();
 		},
@@ -93,6 +96,7 @@ export function ParametersView({ workspace }: { workspace: ParametersWorkspace }
 		mutationFn: (name: string) => workspace.program(program(dropStatement(name), true)),
 		onSuccess: async () => {
 			await queries.invalidateQueries({ queryKey: key });
+			await queries.invalidateQueries({ queryKey: storedParameterNamesKey(sessionKey) });
 			setRemoving(false);
 			setDraft(null);
 			setOpenedFrom(null);

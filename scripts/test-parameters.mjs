@@ -25,30 +25,22 @@ const stored = [
 	{ name: "tax_rate", valueType: "decimal", valueText: "0.2", description: "VAT, as a fraction" },
 ];
 
-test("rows from the engine become parameters, typed or plain", () => {
+test("rows from the engine become parameters, read from their typed values", () => {
 	assert.deepEqual(
 		parametersOf([
 			{
-				values: {
+				// The display text beside the typed values is not what is read:
+				// it is cut short and spells an absent description "null".
+				values: { parameter: "tax_rate", value_text: "0.…", description: "null" },
+				typed: {
 					parameter: { type: "string", value: "tax_rate" },
 					value_type: { type: "string", value: "decimal" },
 					value_text: { type: "string", value: "0.2" },
 					description: { type: "null" },
 				},
 			},
-			{
-				values: {
-					parameter: "n",
-					value_type: "unsigned",
-					value_text: "1",
-					description: null,
-				},
-			},
 		]),
-		[
-			{ name: "tax_rate", valueType: "decimal", valueText: "0.2", description: "" },
-			{ name: "n", valueType: "unsigned", valueText: "1", description: "" },
-		],
+		[{ name: "tax_rate", valueType: "decimal", valueText: "0.2", description: "" }],
 	);
 });
 

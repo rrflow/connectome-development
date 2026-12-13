@@ -32,22 +32,25 @@ export interface ParameterDraft {
 export const PARAMETERS_QUERY =
 	"FROM schema:parameter AT VALID 0 KNOWN HEAD PROJECT parameter, value_type, value_text, description ORDER BY parameter";
 
-/** A value the engine sent: typed (`{ type, value }`) or already plain. */
-const text = (value: unknown): string => {
-	if (value && typeof value === "object" && "type" in value) {
-		const typed = value as { type: string; value?: unknown };
-		return typed.type === "null" ? "" : String(typed.value ?? "");
-	}
-	return value === null || value === undefined ? "" : String(value);
-};
+/** One row of a query answer: each value as the engine typed it, whole. */
+export interface ParameterRow {
+	typed: Record<string, { type: string; value?: unknown } | undefined>;
+}
 
-/** The parameters in the rows of `PARAMETERS_QUERY`. */
-export function parametersOf(rows: { values: Record<string, unknown> }[]): StoredParameter[] {
+/** A typed string value's text; nothing for null or a value of another type. */
+const text = (value: { type: string; value?: unknown } | undefined): string =>
+	value?.type === "string" && typeof value.value === "string" ? value.value : "";
+
+/**
+ * The parameters in the rows of `PARAMETERS_QUERY`. The typed values are read,
+ * not the display text beside them, which is cut short and spells null out.
+ */
+export function parametersOf(rows: ParameterRow[]): StoredParameter[] {
 	return rows.map((row) => ({
-		name: text(row.values.parameter),
-		valueType: text(row.values.value_type),
-		valueText: text(row.values.value_text),
-		description: text(row.values.description),
+		name: text(row.typed.parameter),
+		valueType: text(row.typed.value_type),
+		valueText: text(row.typed.value_text),
+		description: text(row.typed.description),
 	}));
 }
 

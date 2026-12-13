@@ -971,7 +971,15 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							return {
 								rows: storedParameters.map((entry) => ({
 									identity: `schema:parameter:${entry.parameter}`,
+									// As the native layer answers: display text, where an
+									// absent value reads "null", beside each typed value.
 									values: Object.fromEntries(
+										Object.entries(entry).map(([field, value]) => [
+											field,
+											value || "null",
+										]),
+									),
+									typed: Object.fromEntries(
 										Object.entries(entry).map(([field, value]) => [
 											field,
 											typed(value),

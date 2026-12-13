@@ -86,7 +86,7 @@
 			"status": "partial",
 			"what": "Toggle a Variables pane beside the editor; edit a value object of $name bindings; 50 ms debounced save per tab; 'Invalid syntax' badge when it is not an object; Clear (resets to {}) and Close buttons; Mod-Enter inside it runs the main query; visibility persisted per tab; variables are sent with every run.",
 			"native": "src/features/query/components/VariablesPane.tsx: one JSON object per tab, kept with its visibility in the tab; typed by parseParameters (src/rrflow/client/query-parameters.ts); the count sent, the reason it cannot be read, Clear and Close; nothing runs while it cannot be read. Each query is sent the parameters it names, live queries too (Connectome PR 125).",
-			"gap": "UI: the pane does not show which names the engine already holds as stored parameters. Engine: none; a variable may be any value since engine 644fcc84.",
+			"gap": "UI: the pane lists only the values it sends; the names the engine holds are offered in the editor after $, not shown in the pane. Engine: none.",
 			"dependsOn": "Native RRD client replacing the inherited engines",
 			"inheritedPaths": [
 				"src/features/query/components/VariablesPane.tsx",
@@ -2452,10 +2452,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Parameters: use in queries",
-			"status": "partial",
+			"status": "native",
 			"what": "A defined parameter is available as $name in every query on that database without re-supplying it (RETURN $hello); editors complete $variables.",
-			"native": "Any query reads a stored parameter as $name when no value of that name is sent; the Query view's Variables pane still sends its own values, and one sent wins. A variable may now be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84.",
-			"gap": "UI: the Query view does not offer stored parameter names after $, and the Variables pane does not show which names the engine already holds.",
+			"native": "Any query reads a stored parameter as $name when no value of that name is sent; a value the Variables pane sends wins. The Query view offers the stored names after $ beside the pane's own (src/features/query/hooks/useStoredParameterNames.ts over src/rrflow/client/query-parameters.ts), and reads them again when the Parameters view changes one. A variable may be a list, a map or a decimal. Live proof: src-tauri/src/rrd/client/process/parameters.rs against engine 644fcc84; smoke: tests/smoke/parameters.spec.ts.",
+			"gap": "None.",
 			"dependsOn": "Query-studio area (variables pane) shares this exact client change",
 			"inheritedPaths": [
 				"src/features/parameters/ParametersView/index.tsx",

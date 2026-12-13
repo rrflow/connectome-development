@@ -24,7 +24,7 @@
 | Save, revert, see a refusal | `COMMIT`; the engine's sentence | yes |
 | Remove one | `DROP PARAM name` | yes, after asking |
 | Copy `$name` | none | yes |
-| Use one in a query | the engine reads it when no value is sent | yes, with no change to the Query view; offering the names there is not built |
+| Use one in a query | the engine reads it when no value is sent | yes; the Query view offers the stored names after `$` |
 | Give one a permission | none exists | no: recorded as an engine gap |
 
 **No new native command.** The view uses the two the Query view already uses, `rrd_query` and `rrd_query_program`, so what it sends is exactly what a person could type.
@@ -41,17 +41,21 @@
 
 *An existing live test changed:* `a_query_parameter_is_bound_refused_unbound_and_typed_by_the_contract` asserted that a list never leaves the client. A list is a parameter value now; the test asserts that the engine refuses it where a list does not fit, as a valid time.
 
-*Other checks:* `scripts/test-parameters.mjs` 6 tests; `tests/smoke/parameters.spec.ts` 2 tests (list, search, check, refusal, save, revert; make, duplicate, remove).
+*Other checks:* `scripts/test-parameters.mjs` 6 tests; `tests/smoke/parameters.spec.ts` 3 tests (list, search, check, refusal, save, revert; make, duplicate, remove; the Query lab offers a stored name).
 
-*Ledger:* five rows become native, four partial, of the nine that said the engine cannot do it; the variables-pane row loses its engine gap.
+*A bug found before it shipped:* the view first read each row's display text. The native layer returns two things for a value: display text, cut at 2,048 bytes and spelling an absent value "null", and the typed value whole. A parameter with no description would have shown the word null, and a long value would have been cut and then saved back cut. The smoke harness hid it by answering with typed values where display text goes. The view now reads the typed values (`parametersOf`), the harness answers both as the native layer does, and the pure test holds a row whose display text is wrong on purpose.
+
+*Offering the names:* the Query view reads the stored names once for a session through `src/rrflow/client/query-parameters.ts` (a feature may not import another feature, so the shared read lives in the client layer) and offers them after `$`. The Parameters view refreshes that read when it saves or removes one. Smoke: typing `$ta` in a new query offers `$tax_rate` with no variable in the pane.
+
+*Ledger:* six rows become native, three partial, of the nine that said the engine cannot do it; the variables-pane row loses its engine gap.
 
 *Carried from pull request 172:* one smoke test failed once in a whole run after that pull request was re-pinned and passed in the two runs after it; its name was not kept. It is the third such single failure in two days and is not explained.
 
 ## Regression evidence
 
-The whole suites were run before the push. `pnpm check` failed twice first, each time for a rule this change broke and each time fixed in the change: the view was 411 lines against a 400-line limit, so its two dialogs moved into `ParameterDialogs.tsx`; and a ledger row cited a path that is in the engine's repository, not this one.
+The whole suites were run before the push. `pnpm check` failed twice first, each time for a rule this change broke and each time fixed in the change: the view was 411 lines against a 400-line limit, so its two dialogs moved into `ParameterDialogs.tsx`; and a ledger row cited a path that is in the engine's repository, not this one. When the stored names were added to the Query view it failed a third time: the client folder may hold 12 files and a new one made 13, so the shared read went into `query-parameters.ts`, where the other parameter helpers are, and the Query pane's part went into a hook to keep the pane under 400 lines.
 
-After that: `pnpm check` exit 0; `pnpm build` passed; `pnpm exec playwright test` 65 passed in one whole run; `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` clean; `cargo test --locked` 104 passed.
+After that: `pnpm check` exit 0; `pnpm build` passed; `pnpm exec playwright test` 66 passed in one whole run; `cargo clippy --locked --all-targets -- -D warnings` and `cargo fmt --check` clean; `cargo test --locked` 104 passed.
 
 ## Checks not run
 
@@ -59,4 +63,4 @@ The two live tests that need CI's binary and sidecar. No desktop capture.
 
 ## Not built
 
-A typed value editor. Stored names offered after `$` in the Query view, and shown in its Variables pane. A guide article. A permission for one parameter.
+A typed value editor. Stored names shown in the Query view's Variables pane. A guide article. A permission for one parameter.
