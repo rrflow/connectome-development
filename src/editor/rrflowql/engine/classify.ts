@@ -9,9 +9,11 @@
 
 import {
 	AGGREGATES,
+	ARITHMETIC,
 	BARE_FAMILIES,
 	CLAUSES,
 	CONDITION_WORDS,
+	EXPRESSION_CLAUSES,
 	FAMILIES,
 	KEYWORDS,
 	METRICS,
@@ -27,6 +29,7 @@ export type Role =
 	| "family"
 	| "kind"
 	| "reference"
+	| "function"
 	| "field"
 	| "parameter"
 	| "string"
@@ -66,8 +69,9 @@ export function classify(
 ): {
 	tokens: ClassifiedToken[];
 	refusal: LexicalRefusal | null;
+	comments: { from: number; to: number }[];
 } {
-	const { tokens, refusal } = scan(source);
+	const { tokens, refusal, comments } = scan(source);
 	const classified: ClassifiedToken[] = [];
 	let statement: Statement = "";
 	let clause = "";
@@ -78,6 +82,9 @@ export function classify(
 	let dropping = false;
 	let depth = 0;
 	let separator = 0;
+	// The clause and list each open `(` stands in: a subquery has clauses of
+	// its own, and the outer query's clause resumes after its `)`.
+	const outer: { clause: string; inList: boolean }[] = [];
 	for (const [index, token] of tokens.entries()) {
 		const previous = classified.at(-1);
 		const before = classified.at(-2);
@@ -102,7 +109,10 @@ export function classify(
 			schemaNext = "";
 			dropping = false;
 			depth = 0;
+			outer.length = 0;
 		}
+		const valued = EXPRESSION_CLAUSES.has(clause);
+		const conditional = clause === "WHERE" || clause === "HAVING";
 		let role: Role;
 		switch (token.kind) {
 			case "string":
@@ -133,8 +143,32 @@ export function classify(
 					role = schemaWord(upper);
 				} else if (statement === "program") {
 					role = "word";
-				} else if (clause === "WHERE" && CONDITION_WORDS.has(upper)) {
+				} else if (
+					previous?.kind === "left_parenthesis" &&
+					(upper === "FROM" || upper === "SELECT")
+				) {
+					// A subquery begins: its own clauses follow.
 					role = "keyword";
+				} else if (conditional && CONDITION_WORDS.has(upper)) {
+					role = "keyword";
+				} else if (valued && ARITHMETIC.has(text)) {
+					role = "operator";
+				} else if (valued && upper === "FN" && next?.kind === "colon") {
+					// A stored function: `fn:name(argument)`.
+					role = "keyword";
+				} else if (
+					previous?.kind === "colon" &&
+					before?.role === "keyword" &&
+					word(before) === "FN"
+				) {
+					role = "function";
+				} else if (
+					valued &&
+					next?.kind === "left_parenthesis" &&
+					!AGGREGATES.has(upper) &&
+					!CONDITION_WORDS.has(upper)
+				) {
+					role = "function";
 				} else if (
 					(clause === "PROJECT" || clause === "SELECT") &&
 					AGGREGATES.has(upper) &&
@@ -147,7 +181,13 @@ export function classify(
 					AGGREGATES.has(word(before))
 				) {
 					role = "field";
-				} else if (upper === "AS" && previous?.kind === "right_parenthesis") {
+				} else if (
+					upper === "AS" &&
+					(previous?.kind === "right_parenthesis" ||
+						((clause === "PROJECT" || clause === "SELECT") &&
+							previous?.kind !== "comma" &&
+							!after("keyword", clause)))
+				) {
 					role = "keyword";
 				} else if (after("keyword", "AS")) {
 					role = "field";
@@ -182,7 +222,8 @@ export function classify(
 					after("keyword", "AND") ||
 					after("keyword", "OR") ||
 					after("keyword", "NOT") ||
-					(clause === "WHERE" && previous?.kind === "left_parenthesis" && !inList) ||
+					after("keyword", "HAVING") ||
+					(valued && previous?.kind === "left_parenthesis" && !inList) ||
 					after("keyword", "BY") ||
 					((clause === "ORDER" || clause === "GROUP") && previous?.kind === "comma") ||
 					after("keyword", "ON") ||
@@ -193,14 +234,12 @@ export function classify(
 					after("keyword", "FUSE")
 				) {
 					role = "field";
-				} else if (
-					clause === "WHERE" &&
-					previous?.role === "operator" &&
-					VALUE_WORDS.includes(upper)
-				) {
+				} else if (valued && previous?.role === "operator" && VALUE_WORDS.includes(upper)) {
 					role = upper === "NULL" ? "null" : "bool";
+				} else if (upper === "LEFT" && clause === "FROM") {
+					role = nextUpper === "JOIN" ? "keyword" : "word";
 				} else if (
-					(clause === "WHERE" || clause === "NEAREST") &&
+					(conditional || clause === "NEAREST") &&
 					previous?.role === "field" &&
 					upper === "MATCH"
 				) {
@@ -217,8 +256,19 @@ export function classify(
 					role = nextUpper === "WHERE" ? "keyword" : "word";
 				} else if (METRICS.has(upper)) {
 					role = after("keyword", "METRIC") ? "keyword" : "word";
+				} else if (KEYWORDS.has(upper)) {
+					role = "keyword";
 				} else {
-					role = KEYWORDS.has(upper) ? "keyword" : "word";
+					// The other side of a comparison or of arithmetic: a field.
+					const operand =
+						valued &&
+						(previous?.role === "operator" || previous?.kind === "star") &&
+						!(
+							word(previous) === "MATCH" ||
+							word(previous) === "ALL" ||
+							word(previous) === "ANY"
+						);
+					role = operand ? "field" : "word";
 				}
 				break;
 			default:
@@ -237,14 +287,18 @@ export function classify(
 		} else if (role === "keyword" && CLAUSES.has(upper)) {
 			clause = upper;
 		}
-		if (token.kind === "left_parenthesis" && after("keyword", "IN")) {
-			inList = true;
-		} else if (token.kind === "right_parenthesis") {
-			inList = false;
+		if (statement !== "schema" && token.kind === "left_parenthesis") {
+			outer.push({ clause, inList });
+			// `IN (` opens a list of values unless a subquery begins in it.
+			inList = after("keyword", "IN") && nextUpper !== "FROM" && nextUpper !== "SELECT";
+		} else if (statement !== "schema" && token.kind === "right_parenthesis") {
+			const resumed = outer.pop();
+			clause = resumed?.clause ?? clause;
+			inList = resumed?.inList ?? false;
 		}
 		classified.push({ ...token, role });
 	}
-	return { tokens: classified, refusal };
+	return { tokens: classified, refusal, comments };
 
 	// A word of a TABLE or DROP TABLE statement, read in the order schema.rs reads it.
 	function schemaWord(upper: string): Role {

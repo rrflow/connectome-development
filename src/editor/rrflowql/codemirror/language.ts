@@ -30,6 +30,7 @@ const ROLE_NODES: Record<Role, string> = {
 	family: "Family",
 	kind: "Kind",
 	reference: "Reference",
+	function: "Function",
 	field: "Field",
 	parameter: "Parameter",
 	string: "String",
@@ -71,6 +72,7 @@ const nodes = new NodeSet([
 		Keyword: tags.keyword,
 		Family: tags.typeName,
 		"Kind Reference": tags.className,
+		Function: tags.function(tags.variableName),
 		Field: tags.propertyName,
 		Parameter: tags.variableName,
 		String: tags.string,
@@ -93,14 +95,20 @@ const nodes = new NodeSet([
  */
 export function buildTree(text: string, offset = 0, script = false): Tree {
 	const read = script ? readScript(text) : null;
-	const { tokens } = classify(read ? read.masked : text, read?.separators);
+	const { tokens, comments } = classify(read ? read.masked : text, read?.separators);
 	const addresses = new Map(recordIds(tokens).map((span) => [span.token, span]));
-	const extras = read
-		? [
-				...read.notes.map((note) => [NOTE, note.from, note.to] as const),
-				...read.separators.map((at) => [SEPARATOR, at, at + 1] as const),
-			].sort((a, b) => a[1] - b[1])
-		: [];
+	// The engine's own comments are drawn as a script's notes are. A script's
+	// dash notes are already blanked, so only block comments and, outside a
+	// script, dash comments are found here.
+	const extras = [
+		...comments.map((comment) => [NOTE, comment.from, comment.to] as const),
+		...(read
+			? [
+					...read.notes.map((note) => [NOTE, note.from, note.to] as const),
+					...read.separators.map((at) => [SEPARATOR, at, at + 1] as const),
+				]
+			: []),
+	].sort((a, b) => a[1] - b[1]);
 	const buffer: number[] = [];
 	let extra = 0;
 	const flush = (before: number) => {

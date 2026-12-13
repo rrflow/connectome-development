@@ -137,10 +137,10 @@
 		{
 			"area": "query-studio",
 			"name": "Custom function autocompletion (fn::)",
-			"status": "missing",
+			"status": "partial",
 			"what": "Typing fn:: offers the database's custom functions as call snippets.",
-			"native": "Removed with the inherited completions; rrflowQL calls no functions from query text.",
-			"gap": "Running stored logic belongs to the Functions view's conversion, once the engine has function operations.",
+			"native": "The language's twelve functions are offered where a value is typed, with their opening parenthesis (src/editor/rrflowql/codemirror/complete.ts, FUNCTIONS in src/editor/rrflowql/engine/keywords.ts).",
+			"gap": "UI: the names of stored functions are not offered after fn:; the Query view does not read the function catalogue.",
 			"dependsOn": "Functions area / engine function catalogue operations",
 			"inheritedPaths": ["src/editor/languages/functions.tsx"],
 			"skeptic": "(2026-11-18) Not 'not-applicable'. The engine has a function contract: crates/transport/rrd-contract/src/function/catalogue.rs defines ListFunctionCatalogue, ReplaceFunctionCatalogue, ExecuteFunction {function_id, input: QueryValue} and FunctionArtifact, and rrd-engine imports ExecuteFunction (engine/mod.rs:29). The user need (discover the database's functions and call them from the query surface) is not met another way: src/rrflow/session.ts and src-tauri/src/rrd have no function call, and rrflowQL's grammar has no function-call expression. I did not confirm that the function operations are exposed in the public operation catalogue or server routes."
@@ -524,10 +524,10 @@
 		{
 			"area": "query-studio",
 			"name": "Query language expressiveness available to the user",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.",
-			"native": "Run live on 2026-12-08 against engine a724c89 (rrd-proof/expressiveness, 15 queries on 12 rows): WHERE with OR, NOT and IN on strings (3 of 3 rows right); SELECT ... GROUP BY team with SUM, COUNT(*), AVG, MIN, MAX and AS aliases (3 groups, totals 78, 66, 54, ordered by the alias); aggregates without GROUP BY; ORDER BY with OFFSET and LIMIT; JOIN ... ON; a graph walk with traverse. The Query view sends these as written.",
-			"gap": "Engine, refused live: WHERE rank = 1 on an integer field ('filter value for \"rank\" does not match accepted types [Null, Integer]': a bare number is read as unsigned, so a user must bind an integer $parameter; recorded as POAM-102 in the measurement-build PR); HAVING; a subquery; a computed projection (points * 2); a function call (string::uppercase); a '--' comment inside one query (the Query view's script strips notes before sending); LEFT JOIN. Not tried: NEAREST, multiple joins.",
+			"native": "Built in the engine on 2026-12-12 and usable in the Query view: a whole number against an integer field; HAVING; a subquery after IN or as a value; computed columns with arithmetic (qty * price AS gross) and twelve functions (upper, coalesce and others); a comparison of computed values; a true-or-false function alone as a condition; LEFT JOIN; comments; a stored function as fn:name(argument). src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: computed_columns, computed_comparison, computed_after_star, total_over_expression, having, left_join, subquery_in, subquery_value, comments and value_alone_as_a_condition are accepted and run. The editor reads the new words in place (src/editor/rrflowql/engine/classify.ts, checked by scripts/check-rrflowql.mjs against that fixture) and lays a query out with HAVING and LEFT JOIN on their own lines (src/editor/rrflowql/engine/format.ts). The earlier live run of 2026-12-08 (WHERE with OR, NOT and IN, GROUP BY with totals, ORDER BY, paging, joins) still stands.",
+			"gap": "Engine (its POAM-104): arithmetic on decimals and a decimal literal; a subquery that reads the outer row; a query as a source; more than one join, RIGHT and FULL joins; date, time, math and list functions; an index used by a query that computes a value. Not tried: NEAREST, multiple joins.",
 			"dependsOn": "Engine query language roadmap",
 			"inheritedPaths": ["src/connection/connection.tsx"],
 			"skeptic": ""
@@ -2292,10 +2292,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: call from queries",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "A defined function can be invoked from any query (RETURN fn::greet(\"x\")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.",
-			"native": "The Functions view runs a stored function on a typed input and shows the output and the engine's receipt (function-execute).",
-			"gap": "A query cannot call a function: rrflowQL has no call expression.",
+			"native": "The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/editor/rrflowql/engine/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence.",
+			"gap": "UI: no live run from Connectome of a query that calls a function which exists (the engine's own test does that: rrd-engine function::query_call); stored function names are not offered while typing. Engine: only a function with no capability is callable, and the caller needs the function-execute permission.",
 			"dependsOn": "function-execute operation; typed QueryValue reaching the webview (today cells are display text)",
 			"inheritedPaths": [
 				"src/editor/languages/functions.tsx",

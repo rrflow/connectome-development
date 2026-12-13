@@ -14,6 +14,7 @@ import {
 	sourceCompletions,
 } from "../src/editor/rrflowql/codemirror/complete.ts";
 import { rrflowql } from "../src/editor/rrflowql/codemirror/language.ts";
+import { FUNCTIONS } from "../src/editor/rrflowql/engine/keywords.ts";
 import { queryAt, readScript } from "../src/editor/rrflowql/engine/script.ts";
 
 const A = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT *";
@@ -90,7 +91,10 @@ test("the script language marks notes and separators and still reads rrflowQL", 
 	const plain = EditorState.create({ doc: source, extensions: [rrflowql()] });
 	const plainNames = [];
 	syntaxTree(plain).iterate({ enter: (node) => plainNames.push(node.name) });
-	assert.ok(!plainNames.includes("Note"));
+	// Outside a script the line is the engine's own comment, drawn the same
+	// way; a `;` is not a separator there.
+	assert.ok(plainNames.includes("Note"));
+	assert.ok(!plainNames.includes("Separator"));
 });
 
 test("a BEGIN … COMMIT program is one query, its separators kept", () => {
@@ -133,7 +137,19 @@ test("field names complete where a query names a field, from the sources it read
 	assert.deepEqual(fieldsAt("FROM record:prompt WHERE ti", fields), {
 		typed: 2,
 		names: ["id", "title", "score"],
+		functions: [...FUNCTIONS],
 	});
+	// A value goes after HAVING, a comparison and an operator too; ON and BY
+	// take a field, so no function is offered there.
+	assert.equal(fieldsAt("FROM record:prompt PROJECT id HAVING sc", fields)?.typed, 2);
+	assert.equal(fieldsAt("FROM record:prompt WHERE score > ti", fields)?.typed, 2);
+	assert.equal(fieldsAt("FROM record:prompt PROJECT score * sc", fields)?.typed, 2);
+	assert.equal(fieldsAt("FROM record:prompt PROJECT upper(ti", fields)?.typed, 2);
+	assert.deepEqual(fieldsAt("FROM record:prompt ORDER BY ", fields)?.functions, []);
+	assert.deepEqual(
+		fieldsAt("FROM record:prompt JOIN relation:answers ON ", fields)?.functions,
+		[],
+	);
 	assert.deepEqual(fieldsAt("FROM record:prompt WHERE title = $t AND ", fields)?.typed, 0);
 	assert.deepEqual(fieldsAt("FROM record:prompt PROJECT id, sc", fields)?.typed, 2);
 	assert.deepEqual(fieldsAt("from record:prompt order by ", fields)?.names, [

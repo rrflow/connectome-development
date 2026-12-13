@@ -1,11 +1,13 @@
 /*
  * A query script: several rrflowQL queries in one editor, with notes.
  *
- * The engine reads one query per request and has no comment syntax. A script is
- * the console's own format, as a SQL client's script is: `;` outside a string
- * ends a query, and `--` at the start of a word starts a note that runs to the
- * end of its line. Each query is sent on its own, with its notes blanked, so
- * the engine only ever reads rrflowQL. Strings follow the engine's tokenizer: a
+ * The engine reads one query per request. A script is the console's own
+ * format, as a SQL client's script is: `;` outside a string ends a query, and
+ * `--` at the start of a word starts a note that runs to the end of its line.
+ * Each query is sent on its own, with its `--` notes blanked: the engine would
+ * skip them too, but a note may hold a `;` or a `"`, which must not split or
+ * open anything. A block comment between slash-star marks is left for the
+ * engine to skip. Strings follow the engine's tokenizer: a
  * `"` opens one and the next unescaped `"` closes it, across lines.
  *
  * A transaction program is one request, not one per statement: from a query

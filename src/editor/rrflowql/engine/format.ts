@@ -15,12 +15,14 @@ import { readScript } from "./script.ts";
  */
 const LINE_BREAKS = new Set([
 	"FROM",
+	"LEFT",
 	"JOIN",
 	"AT",
 	"WHERE",
 	"NEAREST",
 	"PROJECT",
 	"GROUP",
+	"HAVING",
 	"ORDER",
 	"LIMIT",
 	"OFFSET",
@@ -36,13 +38,28 @@ export function layout(source: string, pretty = true): string {
 	if (!pretty) return source.trim();
 	let output = "";
 	let previousEnd = 0;
-	for (const token of classify(source).tokens) {
+	// A subquery stays on its line: only the outer query's clauses break.
+	let depth = 0;
+	let previous = "";
+	const { tokens, comments } = classify(source);
+	// Laying a query out would move its comments, so one that has any is kept.
+	if (comments.length > 0) return source.trim();
+	for (const token of tokens) {
 		const text = source.slice(token.from, token.to);
 		const gap = source.slice(previousEnd, token.from);
-		const breaks = token.role === "keyword" && LINE_BREAKS.has(text.toUpperCase());
+		const upper = text.toUpperCase();
+		if (token.kind === "left_parenthesis") depth++;
+		if (token.kind === "right_parenthesis") depth = Math.max(0, depth - 1);
+		const breaks =
+			depth === 0 &&
+			token.role === "keyword" &&
+			LINE_BREAKS.has(upper) &&
+			// `LEFT JOIN` breaks once, before LEFT.
+			!(upper === "JOIN" && previous === "LEFT");
 		output += output && breaks && gap.length > 0 ? "\n" : gap;
 		output += text;
 		previousEnd = token.to;
+		previous = token.role === "keyword" ? upper : "";
 	}
 	return (output + source.slice(previousEnd)).trim();
 }

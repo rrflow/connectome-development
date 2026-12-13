@@ -14,6 +14,7 @@
 export const KEYWORDS = new Set([
 	"SELECT",
 	"FROM",
+	"LEFT",
 	"JOIN",
 	"ON",
 	"AT",
@@ -42,6 +43,7 @@ export const KEYWORDS = new Set([
 	"MAX",
 	"AVG",
 	"GROUP",
+	"HAVING",
 	"ORDER",
 	"BY",
 	"ASC",
@@ -123,6 +125,7 @@ export const CLAUSES = new Set([
 	"NEAREST",
 	"PROJECT",
 	"GROUP",
+	"HAVING",
 	"ORDER",
 	"LIMIT",
 	"OFFSET",
@@ -132,6 +135,28 @@ export const CLAUSES = new Set([
 	"DIRECTION",
 	"DEPTH",
 ]);
-// Words that join or negate conditions inside WHERE.
+/**
+ * The functions the language defines (`ScalarFunction` in
+ * `rrflow/ql/src/plan/expression.rs`), read as a call when a `(` follows.
+ */
+export const FUNCTIONS = [
+	"lower",
+	"upper",
+	"trim",
+	"length",
+	"concat",
+	"substring",
+	"replace",
+	"starts_with",
+	"ends_with",
+	"contains",
+	"abs",
+	"coalesce",
+] as const;
+/** The clauses whose words are values: fields, calls and operators. */
+export const EXPRESSION_CLAUSES = new Set(["WHERE", "HAVING", "PROJECT", "SELECT"]);
+/** `+`, `-`, `/` and `%` standing alone; `*` is its own token. */
+export const ARITHMETIC = new Set(["+", "-", "/", "%"]);
+// Words that join or negate conditions inside WHERE and HAVING.
 export const CONDITION_WORDS = new Set(["AND", "OR", "NOT", "IN"]);
 export const VALUE_WORDS = ["TRUE", "FALSE", "NULL"];

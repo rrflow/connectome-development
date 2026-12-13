@@ -103,6 +103,50 @@ fn corpus() -> Vec<(&'static str, String)> {
         ("unclosed_parenthesis", within(r#"WHERE (status = "one" PROJECT *"#)),
         ("empty_in", within("WHERE status IN () PROJECT *")),
         ("match_inside_or", within(r#"WHERE (title MATCH "a" OR status = "b") PROJECT *"#)),
+        // Computed values, HAVING, LEFT JOIN, subqueries and comments, written
+        // in canonical form apart from the comments.
+        (
+            "computed_columns",
+            within(r#"PROJECT id, upper(title) AS loud, length(title) + 1 AS size, concat(status, "/", id) AS label"#),
+        ),
+        (
+            "computed_comparison",
+            within(r#"WHERE length(title) > 3 AND (lower(status) = "open" OR starts_with(title, "Doc")) PROJECT id"#),
+        ),
+        (
+            "value_alone_as_a_condition",
+            within(r#"WHERE starts_with(title, "Doc") AND NOT contains(title, "b") PROJECT id"#),
+        ),
+        ("computed_after_star", within("PROJECT *, length(title) * 2 AS twice")),
+        ("total_over_expression", within("PROJECT status, SUM(length(title)) AS letters GROUP BY status")),
+        (
+            "having",
+            within("PROJECT status, COUNT(*) AS seen GROUP BY status HAVING seen > 0 ORDER BY seen DESC"),
+        ),
+        (
+            "left_join",
+            "FROM record:document LEFT JOIN relation:depends_on ON id = from_id AT VALID 100 KNOWN HEAD PROJECT left.id, right.to_id".into(),
+        ),
+        (
+            "subquery_in",
+            within(r#"WHERE id IN (FROM relation:depends_on AT VALID 100 KNOWN HEAD PROJECT from_id) PROJECT id"#),
+        ),
+        (
+            "subquery_value",
+            within("WHERE title > (FROM record:document AT VALID 100 KNOWN HEAD PROJECT MIN(title) AS least) PROJECT id"),
+        ),
+        (
+            "comments",
+            "-- the open documents\nFROM record:document /* every one */ AT VALID 100 KNOWN HEAD PROJECT id -- by id".into(),
+        ),
+        ("unterminated_comment", within("PROJECT id /* never closed")),
+        ("unterminated_comment_after_unicode", within(r#"WHERE title = "é𝄞" /* open"#)),
+        ("computed_column_without_a_name", within("PROJECT length(title) + 1")),
+        ("total_inside_an_expression", within("PROJECT 1 + COUNT(*) AS more")),
+        ("unknown_function", within("PROJECT sqrt(title) AS root")),
+        ("stored_function_not_in_the_catalogue", within("PROJECT fn:missing(title) AS x")),
+        ("having_without_groups", within(r#"PROJECT id HAVING id = "a""#)),
+        ("subquery_of_two_columns", within("WHERE id IN (FROM record:document AT VALID 100 KNOWN HEAD PROJECT id, title) PROJECT id")),
     ]
 }
 

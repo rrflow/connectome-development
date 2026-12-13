@@ -1,6 +1,6 @@
 import type { CompletionSource } from "@codemirror/autocomplete";
 import type { Extension } from "@codemirror/state";
-import { FAMILIES } from "../engine/index.ts";
+import { FAMILIES, FUNCTIONS } from "../engine/index.ts";
 import { rrflowqlLanguage } from "./language.ts";
 
 /** After `FROM` or `JOIN`: the family being typed. */
@@ -90,8 +90,14 @@ export const rrflowqlParameterCompletion = (
 	enabled?: () => boolean,
 ): Extension => rrflowqlLanguage.data.of({ autocomplete: parameterCompletions(names, enabled) });
 
-/** Where a field name can be typed: after WHERE, AND, OR, NOT, PROJECT, BY or ON, a comma, or `(`. */
-const FIELD = /(?:(?<![\w:.-])(?:where|and|or|not|project|by|on)\s+|,\s*|\(\s*)([\w.]*)$/i;
+/**
+ * Where a field name can be typed: after WHERE, HAVING, AND, OR, NOT, PROJECT,
+ * SELECT, BY or ON, a comma, `(`, a comparison, or an arithmetic operator.
+ */
+const FIELD =
+	/(?:(?<![\w:.-])(?:where|having|and|or|not|project|select|by|on)\s+|,\s*|\(\s*|[=<>]\s*|\s[-+*/%]\s+)([\w.]*)$/i;
+/** Where a function can be called: not after ON or BY, which take a field. */
+const CALLABLE = /(?:(?<![\w:.-])(?:by|on)\s+)[\w.]*$/i;
 /** Each source a query names. */
 const SOURCE = /\b(?:from|join)\s+(\w+):([\w.-]+)/gi;
 /** How far back a query's sources are looked for. */
@@ -105,7 +111,7 @@ const QUERY_LOOK_BEHIND = 4096;
 export function fieldsAt(
 	before: string,
 	fields: Record<string, string[]>,
-): { typed: number; names: string[] } | null {
+): { typed: number; names: string[]; functions: string[] } | null {
 	const query = before.slice(before.lastIndexOf(";") + 1);
 	const at = FIELD.exec(query);
 	if (!at) return null;
@@ -113,13 +119,18 @@ export function fieldsAt(
 	for (const source of query.matchAll(SOURCE)) {
 		for (const name of fields[`${source[1].toLowerCase()}:${source[2]}`] ?? []) names.add(name);
 	}
-	return names.size > 0 ? { typed: at[1].length, names: [...names] } : null;
+	if (names.size === 0) return null;
+	return {
+		typed: at[1].length,
+		names: [...names],
+		functions: CALLABLE.test(query) ? [] : [...FUNCTIONS],
+	};
 }
 
 /**
- * Completes field names inside a query: after WHERE, AND, OR, NOT, PROJECT,
- * ORDER BY or ON, after a comma, and inside `(`, from the sources the query
- * reads.
+ * Completes field names inside a query: after WHERE, HAVING, AND, OR, NOT,
+ * PROJECT, ORDER BY or ON, after a comma, an operator, and inside `(`, from
+ * the sources the query reads; and the language's functions where a value goes.
  *
  * @param fields The fields per `family:kind`, read when a completion is asked for.
  */
@@ -131,7 +142,14 @@ export const rrflowqlFieldCompletion = (fields: () => Record<string, string[]>):
 		return {
 			from: context.pos - found.typed,
 			validFor: /^[\w.]*$/,
-			options: found.names.map((label) => ({ label, type: "property" })),
+			options: [
+				...found.names.map((label) => ({ label, type: "property" })),
+				...found.functions.map((label) => ({
+					label,
+					type: "function",
+					apply: `${label}(`,
+				})),
+			],
 		};
 	};
 	return rrflowqlLanguage.data.of({ autocomplete });
