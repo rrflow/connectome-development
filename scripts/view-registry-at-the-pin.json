@@ -11,5 +11,6 @@
 	"workbench/flights": "ready",
 	"reasoning/tasks": "ready",
 	"system/access": "ready",
-	"workbench/functions": "ready"
+	"workbench/functions": "ready",
+	"workbench/parameters": "ready"
 }

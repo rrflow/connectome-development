@@ -55,6 +55,7 @@ import { Route as RuntimeIdSystemPoliciesRouteImport } from './../../routes/runt
 import { Route as RuntimeIdSystemStorageRouteImport } from './../../routes/runtime/$id/system/storage'
 import { Route as RuntimeIdWorkbenchFlightsRouteImport } from './../../routes/runtime/$id/workbench/flights'
 import { Route as RuntimeIdWorkbenchFunctionsRouteImport } from './../../routes/runtime/$id/workbench/functions'
+import { Route as RuntimeIdWorkbenchParametersRouteImport } from './../../routes/runtime/$id/workbench/parameters'
 import { Route as RuntimeIdWorkbenchQueryRouteImport } from './../../routes/runtime/$id/workbench/query'
 import { Route as RuntimeIdWorkbenchVisualsRouteImport } from './../../routes/runtime/$id/workbench/visuals'
 
@@ -300,6 +301,12 @@ const RuntimeIdWorkbenchFunctionsRoute =
     path: '/functions',
     getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
   } as any)
+const RuntimeIdWorkbenchParametersRoute =
+  RuntimeIdWorkbenchParametersRouteImport.update({
+    id: '/parameters',
+    path: '/parameters',
+    getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
+  } as any)
 const RuntimeIdWorkbenchQueryRoute = RuntimeIdWorkbenchQueryRouteImport.update({
   id: '/query',
   path: '/query',
@@ -358,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
   '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
   '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
+  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
   '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
   '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview/': typeof RuntimeIdOverviewIndexRoute
@@ -406,6 +414,7 @@ export interface FileRoutesByTo {
   '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
   '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
   '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
+  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
   '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
   '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview': typeof RuntimeIdOverviewIndexRoute
@@ -457,6 +466,7 @@ export interface FileRoutesById {
   '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
   '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
   '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
+  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
   '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
   '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview/': typeof RuntimeIdOverviewIndexRoute
@@ -509,6 +519,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/storage'
     | '/runtime/$id/workbench/flights'
     | '/runtime/$id/workbench/functions'
+    | '/runtime/$id/workbench/parameters'
     | '/runtime/$id/workbench/query'
     | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview/'
@@ -557,6 +568,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/storage'
     | '/runtime/$id/workbench/flights'
     | '/runtime/$id/workbench/functions'
+    | '/runtime/$id/workbench/parameters'
     | '/runtime/$id/workbench/query'
     | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview'
@@ -607,6 +619,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/storage'
     | '/runtime/$id/workbench/flights'
     | '/runtime/$id/workbench/functions'
+    | '/runtime/$id/workbench/parameters'
     | '/runtime/$id/workbench/query'
     | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview/'
@@ -945,6 +958,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdWorkbenchFunctionsRouteImport
       parentRoute: typeof RuntimeIdWorkbenchRouteRoute
     }
+    '/runtime/$id/workbench/parameters': {
+      id: '/runtime/$id/workbench/parameters'
+      path: '/parameters'
+      fullPath: '/runtime/$id/workbench/parameters'
+      preLoaderRoute: typeof RuntimeIdWorkbenchParametersRouteImport
+      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
+    }
     '/runtime/$id/workbench/query': {
       id: '/runtime/$id/workbench/query'
       path: '/query'
@@ -1091,6 +1111,7 @@ const RuntimeIdSystemRouteRouteWithChildren =
 interface RuntimeIdWorkbenchRouteRouteChildren {
   RuntimeIdWorkbenchFlightsRoute: typeof RuntimeIdWorkbenchFlightsRoute
   RuntimeIdWorkbenchFunctionsRoute: typeof RuntimeIdWorkbenchFunctionsRoute
+  RuntimeIdWorkbenchParametersRoute: typeof RuntimeIdWorkbenchParametersRoute
   RuntimeIdWorkbenchQueryRoute: typeof RuntimeIdWorkbenchQueryRoute
   RuntimeIdWorkbenchVisualsRoute: typeof RuntimeIdWorkbenchVisualsRoute
 }
@@ -1099,6 +1120,7 @@ const RuntimeIdWorkbenchRouteRouteChildren: RuntimeIdWorkbenchRouteRouteChildren
   {
     RuntimeIdWorkbenchFlightsRoute: RuntimeIdWorkbenchFlightsRoute,
     RuntimeIdWorkbenchFunctionsRoute: RuntimeIdWorkbenchFunctionsRoute,
+    RuntimeIdWorkbenchParametersRoute: RuntimeIdWorkbenchParametersRoute,
     RuntimeIdWorkbenchQueryRoute: RuntimeIdWorkbenchQueryRoute,
     RuntimeIdWorkbenchVisualsRoute: RuntimeIdWorkbenchVisualsRoute,
   }

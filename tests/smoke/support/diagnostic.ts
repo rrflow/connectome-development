@@ -140,6 +140,72 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			// The Functions view's catalogue, kept the way the engine keeps it: one
 			// revision per change, and a change from another revision is refused.
 			const functionRequests: { command: string; request: any }[] = [];
+			// The Parameters view's stored parameters, kept as the engine's
+			// schema keeps them: written by PARAM, removed by DROP PARAM.
+			const programRequests: string[] = [];
+			const storedParameters = [
+				{
+					parameter: "tax_rate",
+					value_type: "decimal",
+					value_text: "0.2",
+					description: "VAT, as a fraction",
+				},
+			];
+			const runParameterProgram = (text: string) => {
+				programRequests.push(text);
+				const commit = /;\s*COMMIT;\s*$/.test(text);
+				const dropped = /^BEGIN; DROP PARAM (\w+); /.exec(text);
+				const written =
+					/^BEGIN; PARAM (\w+) VALUE (.*?)(?: DESCRIPTION "((?:[^"\\]|\\.)*)")?; (?:COMMIT|CANCEL);$/s.exec(
+						text,
+					);
+				if (dropped) {
+					const at = storedParameters.findIndex(
+						(entry) => entry.parameter === dropped[1],
+					);
+					if (at < 0) {
+						throw new Error(
+							`RRD refused the request: DROP PARAM ${dropped[1]}: no such parameter`,
+						);
+					}
+					if (commit) storedParameters.splice(at, 1);
+				} else if (written) {
+					const [, parameter, value_text, description = ""] = written;
+					if (/^[a-z]+$/i.test(value_text) && !/^(true|false|null)$/.test(value_text)) {
+						throw new Error(
+							`RRD refused the request: query parse error at byte 24: expected a value, found "${value_text}"`,
+						);
+					}
+					const value_type = value_text.startsWith('"')
+						? "string"
+						: value_text.startsWith("(")
+							? "list"
+							: value_text.startsWith("MAP")
+								? "map"
+								: value_text.includes(".")
+									? "decimal"
+									: "unsigned";
+					if (commit) {
+						const entry = {
+							parameter,
+							value_type,
+							value_text,
+							description: description.replace(/\\(.)/g, "$1"),
+						};
+						const at = storedParameters.findIndex(
+							(stored) => stored.parameter === parameter,
+						);
+						if (at < 0) storedParameters.push(entry);
+						else storedParameters[at] = entry;
+						storedParameters.sort((a, b) => a.parameter.localeCompare(b.parameter));
+					}
+				} else {
+					throw new Error(
+						"RRD refused the request: the harness reads only PARAM programs",
+					);
+				}
+				return { canonical_program: text, state: commit ? "committed" : "aborted" };
+			};
 			const functionLimits = {
 				max_input_bytes: 4096,
 				max_output_bytes: 4096,
@@ -490,6 +556,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					changeRequests: () => changeRequests,
 					documentationRequests: () => documentationRequests,
 					functionRequests: () => functionRequests,
+					programRequests: () => programRequests,
 					accessRequests: () => accessRequests,
 					commits: () => commits,
 					showFlight: () => {
@@ -892,6 +959,27 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							};
 						}
 						if (command === "rrd_change_discard") return null;
+						if (command === "rrd_query_program") {
+							return runParameterProgram(args.request?.program ?? "");
+						}
+						if (
+							command === "rrd_query" &&
+							(args.request?.query ?? "").startsWith("FROM schema:parameter ")
+						) {
+							const typed = (value: string) =>
+								value === "" ? { type: "null" } : { type: "string", value };
+							return {
+								rows: storedParameters.map((entry) => ({
+									identity: `schema:parameter:${entry.parameter}`,
+									values: Object.fromEntries(
+										Object.entries(entry).map(([field, value]) => [
+											field,
+											typed(value),
+										]),
+									),
+								})),
+							};
+						}
 						if (command === "rrd_query" && isExplorerRead(args.request?.query ?? "")) {
 							const query = args.request?.query ?? "";
 							queryRequests.push(args.request);

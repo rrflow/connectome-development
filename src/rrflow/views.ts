@@ -39,6 +39,11 @@ export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 		changes: ["function-catalogue-replace", "function-execute"],
 		capabilities: [],
 	},
+	"workbench/parameters": {
+		operations: ["query-execute"],
+		changes: ["query-transaction-execute"],
+		capabilities: [],
+	},
 	overview: {
 		operations: ["capabilities-read", "diagnostics-read", "vector-collection-list"],
 		capabilities: [],
