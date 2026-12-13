@@ -144,5 +144,27 @@ test("a query can be saved, and every run is in the history", async ({ page }) =
 	await page.keyboard.press("Escape");
 
 	await page.getByText("Query history", { exact: true }).click();
-	await expect(page.getByText(query).first()).toBeVisible();
+	const drawer = page.getByRole("dialog");
+	await expect(drawer).toContainText(query);
+	await page.keyboard.press("Escape");
+
+	// The edit buffer is long. The recorder and its warning must use the
+	// rrflowQL actually selected for this run.
+	const selected = "FROM record:document AT VALID 1 KNOWN HEAD PROJECT id LIMIT 1";
+	await page.locator(".cm-content").first().click();
+	await page.keyboard.press("ControlOrMeta+a");
+	await page.keyboard.insertText(
+		`FROM record:document AT VALID 0 KNOWN HEAD PROJECT id${" ".repeat(7500)}LIMIT 2;\n${selected}`,
+	);
+	const warning = page.getByRole("img", { name: "Run exceeds query history limit" });
+	await expect(warning).toBeVisible();
+	await page.keyboard.press("Shift+Home");
+	await expect(warning).toHaveCount(0);
+	await page.getByRole("button", { name: "Run selection", exact: true }).first().click();
+	await page.getByText("Query history", { exact: true }).click();
+	await expect(drawer).toContainText(selected);
+	await drawer.getByRole("button", { name: "History entry actions" }).first().click();
+	await page.getByRole("menuitem", { name: "Remove from history" }).click();
+	await expect(drawer).not.toContainText(selected);
+	await expect(drawer).toContainText(query);
 });

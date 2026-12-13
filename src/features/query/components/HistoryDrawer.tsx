@@ -38,12 +38,11 @@ const MAX_PREVIEW_LENGTH = 500;
 interface HistoryRowProps {
 	entry: HistoryQuery;
 	editor: EditorView;
-	history: HistoryQuery[];
 	onClose: () => void;
 }
 
-function HistoryRow({ entry, editor, history, onClose }: HistoryRowProps) {
-	const { updateConnection, addQueryTab } = useConfigStore.getState();
+function HistoryRow({ entry, editor, onClose }: HistoryRowProps) {
+	const { removeHistoryEntry, addQueryTab } = useConfigStore.getState();
 	const { connection } = useQueryWorkspace();
 
 	const handleUseQuery = useStable(() => {
@@ -64,10 +63,7 @@ function HistoryRow({ entry, editor, history, onClose }: HistoryRowProps) {
 	const handleDeleteQuery = useStable(() => {
 		if (!connection) return;
 
-		updateConnection({
-			id: connection,
-			queryHistory: history.filter((item) => item !== entry),
-		});
+		removeHistoryEntry(connection, entry.id);
 	});
 
 	const shortQuery = useMemo(() => {
@@ -106,7 +102,7 @@ function HistoryRow({ entry, editor, history, onClose }: HistoryRowProps) {
 				<Spacer />
 				<Menu position="right-start">
 					<Menu.Target>
-						<ActionIcon>
+						<ActionIcon aria-label="History entry actions">
 							<Icon path={iconDotsVertical} />
 						</ActionIcon>
 					</Menu.Target>
@@ -232,11 +228,10 @@ export function HistoryDrawer({ opened, editor, onClose }: HistoryDrawerProps) {
 					</Text>
 				)}
 
-				{filtered.map((entry, i) => (
+				{filtered.map((entry) => (
 					<HistoryRowLazy
-						key={i}
+						key={entry.id}
 						entry={entry}
-						history={history}
 						editor={editor}
 						onClose={onClose}
 					/>

@@ -1,0 +1,18 @@
+# Project history for a selected rrflowQL run
+
+**Status:** active change evidence
+**Owner:** Query studio, Query history in the [capability inventory](../../inherited-capability-parity.md#query-studio), under the [native client requirement](../../native-client-requirement.md#whose-intent-this-is).
+
+## Source and boundary
+
+Base Connectome `d66a9446073bba59e58a6a9277aecef87b0edfad`, engine `621046f67112b129fae7cccabf4416c4c47a4041`. The owner identified source carried into Connectome. In `git blame -w -M -L 270,271 d66a9446 -- src/features/query/components/QueryPane.tsx`, both lines come from the upstream Query pane at commit `0d6c01c7a`. The command prints its original path. They measured an array in an editor snapshot. The RRFlow editor supplies text. The running client could therefore commit an oversized program and omit it from project history without displaying its warning.
+
+Read the existing Query pane, CodeEditor snapshot, history drawer, script reader and execution path, and the configuration store's project-history mutations. The replacement uses the same screen and store. `src/features/query/services/script.ts` selects the rrflowQL statements for both the native run and its history preview. It keeps a transaction program together and handles multiple ranges and empty cursors. The length limit applies to the submitted text with its statement separators. RRD still decides whether the program commits. A drawer action removes the entry by its stable ID from the current project list. Deleting an entry no longer sends a possibly stale whole list back to the store.
+
+## What a user saw
+
+Playwright attached to the Windows Tauri preview and drove Query Lab against the staged RRD, using a fresh project and local operator session. At the baseline a long program committed and its history drawer stayed empty. Its inherited header offered no length warning. On the candidate, the same program showed the history warning and committed. Selecting only the short second program hid the warning. Only that program appeared in the drawer. Opening it in the current tab and running it again produced two entries. Removing one left the other intact. Reloading Parameters showed both stored names and returned 42 for the selected program. The preview's project entry was removed through Project engines. Each run retained screenshots of the header, drawer and engine readback in its own local scratch directory.
+
+The owning smoke case was extended in place. `pnpm exec playwright test tests/smoke/query-view.spec.ts --grep "a query can be saved" --project chromium` exercised saving, selecting and deleting a history entry while keeping the other entry. It passed in 8.7 s including startup. This smoke uses a simulated native bridge. The separate preview used the live local engine. The initial smoke attempt clicked an ambiguous New query button when reusing a tab. Editing the open tab resolved that locator failure.
+
+The preview was built with `VITE_CONNECTOME_PREVIEW=true` and `pnpm exec tauri build --debug --no-bundle`. The installed engine digest was `af5f0a78ee642b847389598deec00a3f70445c1853aa74fdb2ae0edf6211af65`. The identity check initially refused the original upstream pathname in this journal. The blame command and upstream revision retain its provenance. The file-size gate caught the pane growing past 400 lines. Its history warning now lives in its own component under the same query feature. The tracked-path check required staging the newly referenced subject before verifying the ledger. The final `pnpm check`, preview build and real desktop run passed. No new CI lane or Rust tests. No other inherited rows or visual items were promoted. This UI-only change has no engine gitlink update.
