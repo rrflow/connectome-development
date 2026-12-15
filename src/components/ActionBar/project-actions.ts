@@ -28,8 +28,8 @@ export async function disconnectProject(project: string, queryClient: QueryClien
 
 /**
  * Removes a project from Connectome, the one way it is removed anywhere in
- * the app. Its sessions are closed, the engine Connectome started for it is
- * stopped (an instance started elsewhere keeps running), and its saved
+ * the app. Its sessions are closed, it is stopped if
+ * Connectome started it (other projects in its engine keep running; an instance started elsewhere keeps running), and its saved
  * connections leave the list and the saved configuration. Nothing in the
  * project's folder is deleted.
  *
@@ -37,7 +37,7 @@ export async function disconnectProject(project: string, queryClient: QueryClien
  * with the reason its row shows. If the native side refuses after that, the
  * project stays listed and its sessions reconnect when it is next opened. If
  * the removal cannot be saved, its connections are put back so it stays
- * listed with that error; its engine has already been stopped by then, and
+ * listed with that error; it has already been stopped by then, and
  * the error says so.
  */
 export async function removeProject(project: string, queryClient: QueryClient) {
@@ -56,7 +56,7 @@ export async function removeProject(project: string, queryClient: QueryClient) {
 	} catch (cause) {
 		setConnections(connections);
 		throw new Error(
-			`${stopped ? "Its engine was stopped, but the" : "The"} removal could not be saved, so the project is still listed: ${describeRrdError(cause)}`,
+			`${stopped ? "The project was stopped, but the" : "The"} removal could not be saved, so the project is still listed: ${describeRrdError(cause)}`,
 		);
 	} finally {
 		await queryClient.invalidateQueries({ queryKey: INSTANCES_QUERY_KEY });

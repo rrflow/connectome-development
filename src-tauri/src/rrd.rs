@@ -103,9 +103,13 @@ impl RrdClientState {
 #[tauri::command]
 pub async fn rrd_connect(
     profile: String,
-    request: RrdConnectRequest,
+    mut request: RrdConnectRequest,
     state: State<'_, RrdClientState>,
+    engrams: State<'_, engram::EngramState>,
 ) -> Result<ConnectionView, RrdError> {
+    if request.served_as.is_none() {
+        request.served_as = engrams.served_as(&request.endpoint, &request.instance);
+    }
     state.connect(profile, request).await
 }
 
@@ -648,27 +652,40 @@ pub async fn rrd_public_request(
     endpoint: String,
     path: String,
     ssh_host: Option<String>,
+    instance: Option<String>,
     forward_state: State<'_, ssh_forward::SshForwardState>,
+    engrams: State<'_, engram::EngramState>,
 ) -> Result<Value, String> {
     // Check the public route before any SSH effect. Only an explicitly
     // configured host may create a forwarding process.
     let url = public_rrd_url(&endpoint, &path)?;
+    // An engine that holds several projects answers only for the one named.
+    let served_as = instance
+        .and_then(|instance| engrams.served_as(&endpoint, &instance))
+        .map(|name| rrd_contract::ServedProjectName::parse(&name))
+        .transpose()
+        .map_err(|error| error.to_string())?;
     forward_state
         .prepare(&endpoint, ssh_host.as_deref())
         .await?;
-    public_http_get(url).await
+    public_http_get(url, served_as.as_ref()).await
 }
 
-async fn public_http_get(url: url::Url) -> Result<Value, String> {
+async fn public_http_get(
+    url: url::Url,
+    served_as: Option<&rrd_contract::ServedProjectName>,
+) -> Result<Value, String> {
     let client = Client::builder()
         .connect_timeout(Duration::from_secs(4))
         .timeout(Duration::from_secs(15))
         .redirect(Policy::none())
         .build()
         .map_err(|error| format!("cannot build RRD HTTP client: {error}"))?;
-    let mut response = client
-        .get(url)
-        .header("Accept", "application/json")
+    let mut request = client.get(url).header("Accept", "application/json");
+    if let Some(name) = served_as {
+        request = request.header(rrd_contract::RRD_PROJECT_HEADER, name.to_string());
+    }
+    let mut response = request
         .send()
         .await
         .map_err(|error| format!("RRD HTTP request failed: {error}"))?;
@@ -737,7 +754,7 @@ mod tests {
 
         let url = public_rrd_url(&format!("http://{address}"), "/v1/health/live")
             .expect("health route is public");
-        let response = tauri::async_runtime::block_on(public_http_get(url))
+        let response = tauri::async_runtime::block_on(public_http_get(url, None))
             .expect("native RRD request succeeds");
         assert_eq!(response["protocol"], "rrd");
         assert_eq!(response["outcome"]["payload"]["observed_at_unix_ms"], 1);

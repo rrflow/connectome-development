@@ -1,16 +1,28 @@
-import { Alert, Button, Collapse, Group, Stack, Text, TextInput } from "@mantine/core";
+import {
+	Alert,
+	Autocomplete,
+	Button,
+	Collapse,
+	Group,
+	Stack,
+	Text,
+	TextInput,
+} from "@mantine/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useId, useState } from "react";
+import { DEFAULT_NAMESPACE, nameProblem } from "~/rrflow/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { useConfigStore } from "~/shell/stores/config";
 
 export interface AddProjectProps {
 	canServe: boolean;
+	/** The namespaces that hold a project now. */
+	namespaces: string[];
 	/**
 	 * Adds the folder as a project. Resolves once the project has its row;
 	 * rejects when the folder could not be added at all.
 	 */
-	onAdd: (folder: string, endpointCredentialMapping?: string) => Promise<void>;
+	onAdd: (folder: string, namespace: string, endpointCredentialMapping?: string) => Promise<void>;
 }
 
 /**
@@ -19,7 +31,9 @@ export interface AddProjectProps {
  * asks for a mode. This form waits only for its own add; what happens to the
  * project afterwards is shown on that project's row.
  */
-export function AddProject({ canServe, onAdd }: AddProjectProps) {
+export function AddProject({ canServe, namespaces, onAdd }: AddProjectProps) {
+	const [namespace, setNamespace] = useState(DEFAULT_NAMESPACE);
+	const problem = nameProblem(namespace, "project", new Set());
 	const [folder, setFolder] = useState(() => useConfigStore.getState().settings.serving.project);
 	const [mapping, setMapping] = useState("");
 	const [advanced, setAdvanced] = useState(false);
@@ -44,7 +58,7 @@ export function AddProject({ canServe, onAdd }: AddProjectProps) {
 		setAdding(true);
 		setError(null);
 		try {
-			await onAdd(folder, mapping.trim() || undefined);
+			await onAdd(folder, namespace, mapping.trim() || undefined);
 			setFolder("");
 			setMapping("");
 		} catch (cause) {
@@ -61,10 +75,10 @@ export function AddProject({ canServe, onAdd }: AddProjectProps) {
 				Pick the project's folder. An empty or new folder gets a fresh RRFlow installation;
 				in any other folder RRFlow is added beside the files already there and leaves them
 				as they are. You review the exact installation before anything is written, then
-				Connectome installs it, starts its engine and opens it. A folder that already has
-				RRFlow is started and opened. If you start another project or close this window
-				before it has started, it stays in the list as running, with its own Open project
-				button.
+				Connectome installs it, adds it to the running engine and opens it. A folder that
+				already has RRFlow is started and opened. If you start another project or close this
+				window before it has started, it stays in the list as running, with its own Open
+				project button.
 			</Text>
 			<Group align="end">
 				<TextInput
@@ -86,10 +100,19 @@ export function AddProject({ canServe, onAdd }: AddProjectProps) {
 					Choose folder
 				</Button>
 			</Group>
+			<Autocomplete
+				label="Namespace"
+				description="Groups projects. Pick one, or type a new name to create it."
+				data={namespaces}
+				value={namespace}
+				error={problem}
+				disabled={adding}
+				onChange={setNamespace}
+			/>
 			<Group>
 				<Button
 					loading={adding}
-					disabled={!canServe}
+					disabled={!canServe || Boolean(problem)}
 					onClick={add}
 				>
 					Add project

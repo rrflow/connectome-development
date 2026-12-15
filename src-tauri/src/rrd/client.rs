@@ -130,6 +130,10 @@ pub struct RrdConnectRequest {
     /// A name and the password a person typed, in place of a credential file.
     #[serde(default)]
     pub password_sign_in: Option<RrdPasswordSignIn>,
+    /// The `namespace::project` the engine serves this project under; needed
+    /// when that engine holds several.
+    #[serde(default)]
+    pub served_as: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -403,7 +407,11 @@ async fn reachable_loopback(candidates: &[SocketAddr]) -> Result<SocketAddr, Str
 /// The SDK checks the instance identity its public capabilities carry, so
 /// another process that took over the port does not pass. This can only take
 /// readiness away: answering is not RRFlow's authenticated proof.
-pub async fn answers_as(endpoint: &str, instance: &str) -> Result<(), RrdError> {
+pub async fn answers_as(
+    endpoint: &str,
+    instance: &str,
+    served_as: Option<&str>,
+) -> Result<(), RrdError> {
     let (_, candidates) = loopback_candidates(endpoint)?;
     let address = reachable_loopback(&candidates).await?;
     let config = ClientConfig {
@@ -411,10 +419,23 @@ pub async fn answers_as(endpoint: &str, instance: &str) -> Result<(), RrdError> 
         max_attempts: 1,
         ..ClientConfig::default()
     };
-    let client = RrdClient::connect_local(address, canonical(instance, "instance")?, config)
-        .map_err(RrdError::sdk)?;
+    let client = named(
+        RrdClient::connect_local(address, canonical(instance, "instance")?, config)
+            .map_err(RrdError::sdk)?,
+        served_as,
+    )?;
     client.capabilities().await.map_err(RrdError::sdk)?;
     Ok(())
+}
+
+/// The client for the project its engine serves under `served_as`.
+fn named(client: RrdClient, served_as: Option<&str>) -> Result<RrdClient, RrdError> {
+    let Some(name) = served_as else {
+        return Ok(client);
+    };
+    let name = rrd_contract::ServedProjectName::parse(name)
+        .map_err(|error| RrdError::from(error.to_string()))?;
+    Ok(client.for_project(name))
 }
 
 fn read_credential(path: &str) -> Result<(CanonicalId, Secret), String> {
@@ -489,8 +510,10 @@ impl NativeRrdClient {
             max_attempts: 1,
             ..ClientConfig::default()
         };
-        let client =
-            RrdClient::connect_local(address, instance.clone(), config).map_err(RrdError::sdk)?;
+        let client = named(
+            RrdClient::connect_local(address, instance.clone(), config).map_err(RrdError::sdk)?,
+            request.served_as.as_deref(),
+        )?;
         // The SDK validates the capability contract and the exact instance identity.
         let capabilities = client.capabilities().await.map_err(RrdError::sdk)?;
         let ids = RequestIds::new();

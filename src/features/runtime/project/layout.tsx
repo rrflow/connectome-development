@@ -11,6 +11,7 @@ import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { InspectorHost } from "~/providers/Inspector";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import { connectionProject } from "~/rrflow/instances";
+import { connectionsByNamespace } from "~/rrflow/project-manager";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { iconBook, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
@@ -202,9 +203,7 @@ export function ProjectLayout({ id }: { id: string }) {
 								size="xs"
 								w={200}
 								value={id}
-								data={connections
-									.filter((c) => c.target === "runtime")
-									.map((c) => ({ value: c.id, label: c.name }))}
+								data={connectionsByNamespace(connections)}
 								onChange={(next) => {
 									if (next) navigate(`/runtime/${next}/${path}`);
 								}}
@@ -277,7 +276,7 @@ export function ProjectLayout({ id }: { id: string }) {
 								size="xs"
 								onClick={() => dispatchIntent("toggle-serving")}
 							>
-								Manage project engines
+								Manage projects
 							</Button>
 							<Button
 								variant="light"

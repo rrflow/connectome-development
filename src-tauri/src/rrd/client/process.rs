@@ -134,6 +134,8 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         let served = serve_engram(
             accepted(EngramServeRequest {
+                served_as: None,
+                own_engine: false,
                 project: project.to_string_lossy().into_owned(),
                 mode: Some(InstallMode::Fresh),
                 executable: rrflow().to_string_lossy().into_owned(),
@@ -291,6 +293,8 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         let served = serve_engram(
             EngramServeRequest {
+                served_as: None,
+                own_engine: false,
                 project: project_arg,
                 mode: Some(InstallMode::Existing),
                 executable: executable.to_string_lossy().into_owned(),
@@ -338,6 +342,8 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         self.served = serve_engram(
             EngramServeRequest {
+                served_as: None,
+                own_engine: false,
                 project,
                 mode: Some(InstallMode::Existing),
                 executable: rrflow().to_string_lossy().into_owned(),
@@ -375,6 +381,7 @@ impl Engram {
 
     fn connect_request(&self) -> RrdConnectRequest {
         RrdConnectRequest {
+            served_as: None,
             endpoint: self.served.view.endpoint.clone(),
             instance: self.instance.clone(),
             credential_path: self.served.view.credential_path.clone(),
@@ -998,6 +1005,8 @@ fn the_bundled_engine_serves_as_the_verified_sidecar() {
     let observer = Arc::new(RecordingObserver::default());
     let served = serve_engram(
         accepted(EngramServeRequest {
+            served_as: None,
+            own_engine: false,
             project: project.to_string_lossy().into_owned(),
             mode: Some(InstallMode::Fresh),
             executable: String::new(),
@@ -1008,7 +1017,7 @@ fn the_bundled_engine_serves_as_the_verified_sidecar() {
         observer.clone(),
     );
     let _ = std::fs::remove_file(&beside_exe);
-    let mut served = served.unwrap_or_else(|error| {
+    let served = served.unwrap_or_else(|error| {
         panic!(
             "the sidecar serve path failed: {error:?}\n{}",
             observer.lines.lock().expect("observer").join("\n")
@@ -1056,6 +1065,8 @@ fn project_registry_keeps_parallel_engrams_and_sessions_isolated() {
     let requests: Vec<_> = (0..2)
         .map(|_| {
             accepted(EngramServeRequest {
+                served_as: None,
+                own_engine: false,
                 project: std::env::temp_dir()
                     .join(format!("connectome-project-{}", Uuid::new_v4().simple()))
                     .to_string_lossy()
@@ -1090,6 +1101,7 @@ fn project_registry_keeps_parallel_engrams_and_sessions_isolated() {
         "opening a running project reuses its owned process"
     );
     let request = |engram: &crate::rrd::engram::ServedEngramView| RrdConnectRequest {
+        served_as: None,
         endpoint: engram.endpoint.clone(),
         instance: engram.instance.clone(),
         credential_path: engram.credential_path.clone(),
@@ -1238,6 +1250,7 @@ fn seed_served_engram_for_visual_capture() {
         .expect("the capture names a loopback HTTP endpoint");
     tauri::async_runtime::block_on(load_fixture_at(
         RrdConnectRequest {
+            served_as: None,
             endpoint,
             instance,
             credential_path,

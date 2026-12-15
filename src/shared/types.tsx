@@ -250,6 +250,10 @@ export interface Connection {
 	runtimeCredential?: string;
 	/** The canonical project directory whose instance this connection opens. */
 	runtimeProject?: string;
+	/** The `namespace::project` the project is kept under and served as. */
+	runtimeName?: string;
+	/** Run the project in an engine process of its own, not the shared one. */
+	runtimeOwnEngine?: boolean;
 	/** An SSH config host that carries a loopback-only engine on another machine. */
 	runtimeSshHost?: string;
 	icon: number;
@@ -364,6 +368,10 @@ export interface EngramSelection {
 	installationIdentity?: string;
 	/** Explicit per-project mapping path; never contains credential values. */
 	endpointCredentialMapping?: string;
+	/** The `namespace::project` to serve the project as. */
+	servedAs?: string;
+	/** Serve it in an engine process of its own. */
+	ownEngine?: boolean;
 }
 
 export interface EngramPreview {
@@ -384,6 +392,10 @@ export interface ServedEngram {
 	installed: boolean;
 	/** Who started the instance: this desktop, or a process elsewhere. */
 	origin: InstanceOrigin;
+	/** The `namespace::project` its engine serves it under, when it has one. */
+	served_as?: string;
+	/** Whether this desktop started it in an engine process of its own. */
+	own_engine?: boolean;
 	/** The engine this desktop ran; absent for an instance started elsewhere. */
 	engine?: EngineBinding;
 	/** The mapping path this desktop started the engine with; never its contents. */

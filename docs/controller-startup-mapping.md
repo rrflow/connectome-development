@@ -7,7 +7,7 @@ gap; complete worker execution and public release remain open.
 
 ## Behavior
 
-In **Manage project engines**, select a project and optionally choose its engine
+In **Manage projects**, select a project and optionally choose its engine
 endpoint credential mapping file. The file must be an absolute regular-file
 path. Supply its referenced environment variables before launching Connectome.
 Only the engine reads the mapping and resolves credentials; the renderer receives

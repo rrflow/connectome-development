@@ -32,6 +32,8 @@ fn development_binding_drives_install_serve_and_authenticated_read() {
     }
     let project = std::env::temp_dir().join(format!("connectome-dev-binding-{}", Uuid::new_v4()));
     let request = accepted(EngramServeRequest {
+        served_as: None,
+        own_engine: false,
         project: project.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: String::new(),
@@ -51,6 +53,7 @@ fn development_binding_drives_install_serve_and_authenticated_read() {
     assert!(served.installed);
     tauri::async_runtime::block_on(async {
         let client = NativeRrdClient::connect(RrdConnectRequest {
+            served_as: None,
             endpoint: served.endpoint.clone(),
             instance: served.instance.clone(),
             credential_path: served.credential_path.clone(),
@@ -78,6 +81,8 @@ fn endpoint_mapping_is_engine_validated_and_requires_explicit_restart() {
     let empty_mapping = br#"{"format_version":1,"entries":[]}"#;
     std::fs::write(&mapping, empty_mapping).unwrap();
     let request = accepted(EngramServeRequest {
+        served_as: None,
+        own_engine: false,
         project: root.join("project").to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: rrflow().to_string_lossy().into_owned(),
@@ -195,6 +200,8 @@ fn native_preview_requires_exact_acceptance_and_reopens() {
         std::env::temp_dir().join(format!("connectome-preview-{}", Uuid::new_v4().simple()));
     let observer = Arc::new(RecordingObserver::default());
     let mut request = EngramServeRequest {
+        served_as: None,
+        own_engine: false,
         project: project.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: rrflow().to_string_lossy().into_owned(),
@@ -208,15 +215,14 @@ fn native_preview_requires_exact_acceptance_and_reopens() {
     assert!(serve_engram(request.clone(), observer.clone()).is_err());
     assert!(!project.join(".rrflow/config.toml").exists());
     request = accepted(request);
-    let mut served =
-        serve_engram(request.clone(), observer.clone()).expect("approved installation");
+    let served = serve_engram(request.clone(), observer.clone()).expect("approved installation");
     let instance = served.view.instance.clone();
     served.server.kill().unwrap();
     served.server.wait().unwrap();
     let reopened_preview = preview_engram(&request).unwrap();
     assert!(reopened_preview.installation.is_none());
     request.accepted_plan_sha256 = None;
-    let mut reopened = serve_engram(request, observer).expect("open installed engram");
+    let reopened = serve_engram(request, observer).expect("open installed engram");
     assert!(!reopened.view.installed);
     assert_eq!(reopened.view.instance, instance);
     reopened.server.kill().unwrap();

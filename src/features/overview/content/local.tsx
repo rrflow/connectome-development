@@ -55,7 +55,7 @@ export function LocalStart() {
 						loading={pending}
 						onClick={open}
 					>
-						{isServing ? "Manage project engines" : "Start local RRFlow"}
+						{isServing ? "Manage projects" : "Start local RRFlow"}
 					</Button>
 					<Button
 						variant="light"

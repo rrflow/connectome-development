@@ -17,7 +17,7 @@
 //! `lifecycle` keeps each project's instance, whichever way it was started:
 //! by this sequence, or elsewhere and then proved and attached.
 
-use rrd_contract::ServiceCapabilities;
+use rrd_contract::{ServedProjectName, ServiceCapabilities};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::io::{BufRead, BufReader};
@@ -33,10 +33,12 @@ use super::transport::{is_loopback_origin, rrd_origin};
 use crate::paths::get_data_directory;
 
 mod announcement;
+mod host;
 pub mod lifecycle;
 mod mode;
 
 use announcement::{announced_identity, diagnostic};
+use host::{EngineHandle, EngineHost, Placed, Placement};
 
 pub use lifecycle::{stop_on_exit, EngramState, InstanceView, Origin};
 pub use mode::InstallMode;
@@ -58,7 +60,7 @@ const OUTPUT_EVENT: &str = "engram:output";
 /// A served engram: the engine child this process started and its public
 /// coordinates. Killing the child is the only way it is ever stopped.
 pub struct ServedEngram {
-    pub server: OwnedProcess,
+    pub server: EngineHandle,
     pub view: ServedEngramView,
 }
 
@@ -134,6 +136,25 @@ pub struct EngramServeRequest {
     /// Optional engine-owned mapping file; only the engine reads its contents.
     #[serde(default)]
     pub endpoint_credentials: Option<String>,
+    /// The `namespace::project` the project is served under. A named project
+    /// joins the engine that already runs; one without a name is served alone.
+    #[serde(default)]
+    pub served_as: Option<String>,
+    /// Serve this project in an engine process of its own.
+    #[serde(default)]
+    pub own_engine: bool,
+}
+
+fn served_name(served_as: Option<&str>) -> Result<Option<ServedProjectName>, RrdError> {
+    served_as
+        .map(|name| {
+            ServedProjectName::parse(name).map_err(|_| {
+                RrdError::from(
+                    "a project is served as namespace::project, each 1 to 64 lowercase letters, digits, '-' and '_', starting with a letter or digit",
+                )
+            })
+        })
+        .transpose()
 }
 
 /// Non-secret engine-owned installation preview, before any installed state exists.
@@ -296,6 +317,12 @@ pub struct ServedEngramView {
     pub installed: bool,
     /// Who started the instance: this desktop, or a process elsewhere.
     pub origin: Origin,
+    /// The `namespace::project` its engine serves it under; every request to
+    /// an engine that holds several projects names it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub served_as: Option<String>,
+    /// Whether this desktop started it in an engine process of its own.
+    pub own_engine: bool,
     /// The engine this desktop ran: where it is, how it was chosen, its
     /// digest. Absent for an instance started elsewhere, whose executable
     /// Connectome did not choose.
@@ -339,7 +366,7 @@ pub fn serve_engram(
     observer: Arc<dyn ServeObserver>,
 ) -> Result<ServedEngram, RrdError> {
     let engine = engine_stage(observer.as_ref(), &request.executable)?;
-    serve_with(request, engine, observer)
+    serve_with(request, engine, &EngineHost::default(), observer)
 }
 
 /// The engine: the configured override, else the bundled sidecar verified
@@ -363,9 +390,11 @@ fn engine_stage(app: &dyn ServeObserver, executable: &str) -> Result<EngineBindi
 fn serve_with(
     request: EngramServeRequest,
     engine: EngineBinding,
+    host: &EngineHost,
     observer: Arc<dyn ServeObserver>,
 ) -> Result<ServedEngram, RrdError> {
     let app = observer.as_ref();
+    let served_as = served_name(request.served_as.as_deref())?;
     let endpoint_credentials = endpoint_credentials_path(request.endpoint_credentials.as_deref())?;
     let project = project_directory(&request)?;
     let executable = engine.path.clone();
@@ -391,58 +420,25 @@ fn serve_with(
         true
     };
 
-    // `serve --json` announces its address on one stdout line once bound; the
-    // rest of its output goes to the serving console.
-    stage(
-        app,
-        "serve",
-        "running",
-        "Starting the engine on a loopback port the kernel chooses.",
-    );
-    let mut command = engine_command(&executable);
-    command
-        .args(["--json", "serve", "--bind", "127.0.0.1:0", "--project"])
-        .arg(&project);
-    if let Some(path) = &endpoint_credentials {
-        command.arg("--endpoint-credentials").arg(path);
-    }
-    let mut server = OwnedProcess(
-        command
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|error| format!("cannot start {}: {error}", executable.display()))?,
-    );
-    let stderr = server.stderr.take().expect("piped stderr");
-    let console = Arc::clone(&observer);
-    // An engine that stops before it announces says why on its last line.
-    let last_line = Arc::new(Mutex::new(None::<String>));
-    let console_thread = std::thread::spawn({
-        let last_line = Arc::clone(&last_line);
-        move || {
-            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-                *last_line.lock().expect("engine output") = Some(line.clone());
-                console.output(line);
-            }
-        }
-    });
-    let announced = announcement(&mut server).map_err(|error| {
-        let _ = console_thread.join();
-        match last_line.lock().expect("engine output").take() {
-            Some(reason) => RrdError::from(format!(
-                "rrflow serve stopped before announcing its address: {reason}"
-            )),
-            None => error,
-        }
-    })?;
-    let (endpoint, instance) = announced_identity(&announced)?;
-    stage(
-        app,
-        "serve",
-        "done",
-        format!("Listening at {endpoint} as {instance}."),
-    );
+    let Placed {
+        server,
+        endpoint,
+        instance,
+    } = host.place(
+        &Placement {
+            engine: &engine,
+            project: &project,
+            served_as: served_as.as_ref(),
+            own_engine: request.own_engine,
+            endpoint_credentials: endpoint_credentials.as_deref(),
+        },
+        &observer,
+    )?;
+    let unready = |error: RrdError| {
+        // Nothing half started stays behind, and nobody else's project ends.
+        let _ = host.release(&server, &project);
+        error
+    };
 
     // Authenticated readiness, as an operator's tooling checks it.
     stage(
@@ -460,11 +456,13 @@ fn serve_with(
             .stdin(Stdio::null())
             .stderr(Stdio::null())
             .output()
-            .map_err(|error| format!("cannot run rrflow ready: {error}"))?;
+            .map_err(|error| unready(format!("cannot run rrflow ready: {error}").into()))?;
         if ready.status.success() {
-            proven(&ready.stdout, &instance).inspect_err(|error| {
-                stage(app, "ready", "failed", error.message.clone());
-            })?;
+            proven(&ready.stdout, &instance)
+                .inspect_err(|error| {
+                    stage(app, "ready", "failed", error.message.clone());
+                })
+                .map_err(unready)?;
             break;
         }
         if let Some(status) = server.try_wait().map_err(|error| error.to_string())? {
@@ -477,15 +475,15 @@ fn serve_with(
             return Err(format!("rrflow serve exited with {status} before it was ready").into());
         }
         if Instant::now() >= deadline {
-            let _ = server.kill();
-            let _ = server.wait();
             stage(
                 app,
                 "ready",
                 "failed",
                 "The engram did not become ready in time.",
             );
-            return Err(format!("the engram was not ready after {READY_TIMEOUT:?}").into());
+            return Err(unready(
+                format!("the engram was not ready after {READY_TIMEOUT:?}").into(),
+            ));
         }
         std::thread::sleep(READY_POLL);
     }
@@ -508,6 +506,8 @@ fn serve_with(
                 .into_owned(),
             installed,
             origin: Origin::Connectome,
+            served_as: served_as.as_ref().map(ToString::to_string),
+            own_engine: request.own_engine || endpoint_credentials.is_some(),
             engine: Some(engine),
             endpoint_credentials: endpoint_credentials
                 .map(|path| path.to_string_lossy().into_owned()),
@@ -608,9 +608,21 @@ fn prove_elsewhere(
             .into_owned(),
         installed: false,
         origin: Origin::Elsewhere,
+        served_as: recorded_name(project),
+        own_engine: false,
         engine: None,
         endpoint_credentials: None,
     }))
+}
+
+/// The name the project's serving record says it is served under. The record
+/// was proved by `rrflow ready` a moment before.
+fn recorded_name(project: &Path) -> Option<String> {
+    let record: Value =
+        serde_json::from_slice(&std::fs::read(project.join(SERVING_RECORD)).ok()?).ok()?;
+    let name = record["served_as"].as_str()?;
+    ServedProjectName::parse(name).ok()?;
+    Some(name.to_owned())
 }
 
 fn describe_engine(engine: &EngineBinding) -> String {

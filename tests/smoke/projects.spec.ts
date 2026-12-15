@@ -32,7 +32,13 @@ interface Bridge {
 	/** Makes saving the configuration fail with `message`; null lets it save again. */
 	failSave(message: string | null): void;
 	savedConfig(): {
-		connections: { id: string; name: string; runtimeProject?: string }[];
+		connections: {
+			id: string;
+			name: string;
+			runtimeProject?: string;
+			runtimeName?: string;
+			runtimeOwnEngine?: boolean;
+		}[];
 	} | null;
 }
 
@@ -86,9 +92,12 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 				return view;
 			};
 			const name = (project: string) => project.split(/[\\/]/).filter(Boolean).at(-1);
-			const engram = (project: string) => ({
+			// One engine serves every project, but for one that asks for its own.
+			const engram = (project: string, request: any) => ({
 				project,
-				endpoint: `http://127.0.0.1:${port++}`,
+				endpoint: `http://127.0.0.1:${request.own_engine ? ++port : 4100}`,
+				served_as: request.served_as,
+				own_engine: request.own_engine,
 				instance: `instance-${name(project)}`,
 				credential_path: `${project}\\.rrflow\\credentials\\local-operator.json`,
 				installed: false,
@@ -159,7 +168,7 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 					await pause(project, "before");
 					transition(project, "starting", { stage: "serve" });
 					await pause(project, "serve");
-					const view = engram(project);
+					const view = engram(project, request);
 					transition(project, "ready", { engram: view });
 					await pause(project, "ready");
 					return view;
@@ -217,7 +226,7 @@ const calls = (page: Page, command: string) =>
 		command,
 	);
 
-const dialog = (page: Page) => page.getByRole("dialog", { name: "Project engines" });
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Projects", exact: true });
 const row = (page: Page, name: string) =>
 	dialog(page).locator(`[data-testid="project-row"][data-project="${name}"]`);
 const button = (page: Page, project: string, name: string) =>
@@ -225,7 +234,7 @@ const button = (page: Page, project: string, name: string) =>
 
 async function openManager(page: Page) {
 	if (await dialog(page).isVisible()) return;
-	await page.getByRole("button", { name: "Manage project engines" }).first().click();
+	await page.getByRole("button", { name: "Manage projects" }).first().click();
 	await expect(dialog(page)).toBeVisible();
 }
 
@@ -328,7 +337,7 @@ test("one project's action never disables another project, the add form or closi
 
 	// Alpha, the add form and the dialog itself are untouched by beta's start.
 	await expect(button(page, "alpha", "Open project")).toBeEnabled();
-	await expect(button(page, "alpha", "Stop this engine")).toBeEnabled();
+	await expect(button(page, "alpha", "Stop this project")).toBeEnabled();
 	await expect(button(page, "alpha", "Remove project")).toBeEnabled();
 	await expect(dialog(page).getByLabel("Project directory")).toBeEnabled();
 	await expect(
@@ -344,11 +353,11 @@ test("one project's action never disables another project, the add form or closi
 			(globalThis as BridgeWindow).__projects.failStop(alpha, "cannot stop owned engine"),
 		alpha,
 	);
-	await button(page, "alpha", "Stop this engine").click();
+	await button(page, "alpha", "Stop this project").click();
 	await expect(row(page, "alpha").getByText("cannot stop owned engine")).toBeVisible();
 	await expect(dialog(page).getByText("cannot stop owned engine")).toHaveCount(1);
 	await expect(row(page, "beta").getByRole("alert")).toHaveCount(0);
-	await expect(button(page, "alpha", "Stop this engine")).toBeEnabled();
+	await expect(button(page, "alpha", "Stop this project")).toBeEnabled();
 
 	// Two starts in flight move the person once at most. A start that is no
 	// longer the one being waited for is saved and listed, and opens nothing.
@@ -394,7 +403,7 @@ test("starting a project from its row keeps that row busy until the project is o
 	await addProject(page, beta);
 	await expect(dialog(page)).toBeHidden();
 	await openManager(page);
-	await button(page, "alpha", "Stop this engine").click();
+	await button(page, "alpha", "Stop this project").click();
 	await expect(row(page, "alpha").getByText("Stopped", { exact: true })).toBeVisible();
 	await expect(button(page, "alpha", "Start")).toBeEnabled();
 
@@ -409,11 +418,11 @@ test("starting a project from its row keeps that row busy until the project is o
 	// The engine is ready, but the start has not finished saving and opening
 	// the project, so the row still offers nothing.
 	await expect(button(page, "alpha", "Open project")).toBeDisabled();
-	await expect(button(page, "alpha", "Stop this engine")).toBeDisabled();
+	await expect(button(page, "alpha", "Stop this project")).toBeDisabled();
 	await expect(button(page, "alpha", "Remove project")).toBeDisabled();
 	await expect(row(page, "alpha").getByRole("alert")).toHaveCount(0);
 	// Beta and the add form are not part of it.
-	await expect(button(page, "beta", "Stop this engine")).toBeEnabled();
+	await expect(button(page, "beta", "Stop this project")).toBeEnabled();
 	await expect(
 		dialog(page).getByRole("button", { name: "Add project", exact: true }),
 	).toBeEnabled();
@@ -435,7 +444,7 @@ test("a row that was asked to start is busy before the engine reports anything",
 	await addProject(page, alpha);
 	await expect(dialog(page)).toBeHidden();
 	await openManager(page);
-	await button(page, "alpha", "Stop this engine").click();
+	await button(page, "alpha", "Stop this project").click();
 	await expect(button(page, "alpha", "Start")).toBeEnabled();
 
 	await hold(page, alpha, "before");
@@ -475,7 +484,9 @@ test("removing a project says what happens, stops its engine, forgets it and del
 	const confirmation = page.getByRole("dialog", { name: "Remove this project from Connectome?" });
 	await button(page, "alpha", "Remove project").click();
 	await expect(
-		confirmation.getByText("Its engine, which Connectome started, is stopped."),
+		confirmation.getByText(
+			"The project, which Connectome started, is stopped. Other projects in the same engine keep running.",
+		),
 	).toBeVisible();
 	await expect(
 		confirmation.getByText(
@@ -503,7 +514,7 @@ test("removing a project says what happens, stops its engine, forgets it and del
 	await confirmation.getByRole("button", { name: "Remove project", exact: true }).click();
 	await expect(
 		row(page, "alpha").getByText(
-			/Its engine was stopped, but the removal could not be saved, so the project is still listed: .*the disk is full/,
+			/The project was stopped, but the removal could not be saved, so the project is still listed: .*the disk is full/,
 		),
 	).toBeVisible();
 	await expect(row(page, "beta").getByRole("alert")).toHaveCount(0);
@@ -536,7 +547,7 @@ test("removing a project says what happens, stops its engine, forgets it and del
 
 	// The home screen's connection menu removes a project the same way, and
 	// by the same rule: not while the project is starting.
-	await button(page, "gamma", "Stop this engine").click();
+	await button(page, "gamma", "Stop this project").click();
 	await expect(button(page, "gamma", "Start")).toBeEnabled();
 	await hold(page, gamma);
 	await button(page, "gamma", "Start").click();
@@ -559,7 +570,9 @@ test("removing a project says what happens, stops its engine, forgets it and del
 	// By its exact name: the blocked item is named with its reason as well.
 	await page.getByRole("menuitem", { name: "Remove project", exact: true }).click();
 	await expect(
-		confirmation.getByText("Its engine, which Connectome started, is stopped."),
+		confirmation.getByText(
+			"The project, which Connectome started, is stopped. Other projects in the same engine keep running.",
+		),
 	).toBeVisible();
 	await confirmation.getByRole("button", { name: "Remove project", exact: true }).click();
 	await expect.poll(() => calls(page, "rrd_engram_forget")).toEqual([{ project: beta }]);
@@ -568,4 +581,86 @@ test("removing a project says what happens, stops its engine, forgets it and del
 			(await savedConnections(page)).map((connection) => connection.runtimeProject),
 		)
 		.toEqual([gamma]);
+});
+
+test("projects are grouped by namespace in one engine, and one can be moved or run apart", async ({
+	page,
+}) => {
+	const [alpha, beta] = ["D:\\work\\alpha", "D:\\home\\beta"];
+	await installDesktop(page);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	const namespace = (name: string) =>
+		dialog(page).getByRole("region", { name: `Namespace ${name}`, exact: true });
+	await addProject(page, alpha);
+	await expect(dialog(page)).toBeHidden();
+
+	// A namespace is made by naming it; a name the engine refuses is not sent.
+	await openManager(page);
+	const field = dialog(page).getByLabel("Namespace", { exact: true });
+	const add = dialog(page).getByRole("button", { name: "Add project", exact: true });
+	await field.fill("My Work");
+	await dialog(page).getByLabel("Project directory").fill(beta);
+	await expect(add).toBeDisabled();
+	await expect(dialog(page).getByText(/A namespace is 1 to 64 lowercase/)).toBeVisible();
+	await field.fill("work");
+	await page.keyboard.press("Tab");
+	await add.click();
+	await expect(dialog(page)).toBeHidden();
+
+	await openManager(page);
+	await expect(namespace("default").getByTestId("served-as")).toHaveText("default::alpha");
+	await expect(namespace("work").getByTestId("served-as")).toHaveText("work::beta");
+	await expect(dialog(page).getByTestId("engine-summary")).toHaveText(
+		"2 of 2 projects running in 1 engine: http://127.0.0.1:4100 (2)",
+	);
+	// A running project is not moved under the sessions that use it.
+	await expect(button(page, "beta", "Namespace and engine")).toHaveCount(0);
+
+	await button(page, "beta", "Stop this project").click();
+	await expect(dialog(page).getByTestId("engine-summary")).toContainText("1 of 2 projects");
+	await button(page, "beta", "Namespace and engine").click();
+	await row(page, "beta").getByLabel("Namespace", { exact: true }).fill("default");
+	await row(page, "beta").getByLabel("Name in the namespace").fill("alpha");
+	await expect(row(page, "beta").getByRole("alert")).toHaveText(
+		"Another project is already default::alpha.",
+	);
+	await expect(button(page, "beta", "Save placement")).toBeDisabled();
+	await row(page, "beta").getByLabel("Name in the namespace").fill("site");
+	await row(page, "beta").getByRole("switch", { name: "Run in an engine of its own" }).click();
+	await button(page, "beta", "Save placement").click();
+	await expect(namespace("work")).toHaveCount(0);
+	await expect(namespace("default").getByTestId("served-as")).toHaveText([
+		"default::alpha",
+		"default::site · engine of its own",
+	]);
+
+	await button(page, "beta", "Start").click();
+	await expect(dialog(page)).toBeHidden();
+	const served = await calls(page, "rrd_engram_serve");
+	expect(served.map(({ request }) => [request.served_as, request.own_engine])).toEqual([
+		["default::alpha", false],
+		["work::beta", false],
+		["default::site", true],
+	]);
+	await openManager(page);
+	await expect(dialog(page).getByTestId("engine-summary")).toContainText(
+		"2 of 2 projects running in 2 engines",
+	);
+	// The switcher inside a project lists them under the namespace as well.
+	await page.keyboard.press("Escape");
+	await page.getByRole("textbox", { name: "Selected project", exact: true }).click();
+	await expect(
+		page.getByRole("group", { name: "default", exact: true }).getByRole("option"),
+	).toHaveText(["alpha", "beta"]);
+	await page.keyboard.press("Escape");
+	// What was chosen is what is saved.
+	expect(
+		(await savedConnections(page)).map(({ runtimeName, runtimeOwnEngine }) => [
+			runtimeName,
+			runtimeOwnEngine,
+		]),
+	).toEqual([
+		["default::alpha", undefined],
+		["default::site", true],
+	]);
 });

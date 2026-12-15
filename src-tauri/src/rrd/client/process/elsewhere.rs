@@ -57,7 +57,7 @@ impl Drop for Outside {
 fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
     // An installed project folder, served once and killed, so it holds a
     // stale served endpoint record as a crashed server leaves one.
-    let mut engram = Engram::install_and_serve();
+    let engram = Engram::install_and_serve();
     engram.served.server.kill().expect("kill the first server");
     engram.served.server.wait().expect("reap the first server");
     let project = engram.served.view.project.clone();
@@ -81,6 +81,8 @@ fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
         .unwrap_or_else(|error| panic!("status read failed: {error:?}\n{}", lines()))
     };
     let open = || EngramServeRequest {
+        served_as: None,
+        own_engine: false,
         project: project.clone(),
         mode: Some(InstallMode::Existing),
         executable: rrflow().to_string_lossy().into_owned(),
@@ -195,6 +197,7 @@ fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
             .connect(
                 "outside".into(),
                 RrdConnectRequest {
+                    served_as: None,
                     endpoint: opened.endpoint.clone(),
                     instance: opened.instance.clone(),
                     credential_path: opened.credential_path.clone(),
@@ -247,8 +250,9 @@ fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
         "{}",
         lines()
     );
-    let answers =
-        |endpoint: &str| tauri::async_runtime::block_on(answers_as(endpoint, &instance)).is_ok();
+    let answers = |endpoint: &str| {
+        tauri::async_runtime::block_on(answers_as(endpoint, &instance, None)).is_ok()
+    };
     assert!(answers(&served.endpoint));
     drop(serving);
     assert!(

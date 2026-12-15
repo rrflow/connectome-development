@@ -1,4 +1,4 @@
-import { Alert, Modal, Stack, Text } from "@mantine/core";
+import { Alert, Group, Modal, Stack, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { adapter } from "~/adapter";
@@ -11,7 +11,10 @@ import {
 	type ActivityMap,
 	type AwaitedStart,
 	beginAction,
+	byNamespace,
 	endAction,
+	engines,
+	freeName,
 	type ListedProject,
 	opensWhenStarted,
 	projectName,
@@ -26,8 +29,15 @@ import { persistCurrentConfig } from "~/shared/util/config/config";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { AddProject } from "./add-project";
-import { disconnectProject, INSTANCES_QUERY_KEY, removeProject } from "./project-actions";
+import {
+	disconnectProject,
+	INSTANCES_QUERY_KEY,
+	projectConnections,
+	removeProject,
+} from "./project-actions";
+import type { Placement } from "./project-placement";
 import { ProjectRow, RemovalStatement, type Review } from "./project-row";
+import { ProjectsSummary } from "./projects-summary";
 import { resolveServedConnection } from "./served-connection";
 
 const without = <T,>(map: Record<string, T>, project: string) => {
@@ -58,7 +68,16 @@ export function DatabaseServing() {
 		() =>
 			connections.flatMap((connection) => {
 				const project = connectionProject(connection);
-				return project ? [{ project, name: connection.name }] : [];
+				return project
+					? [
+							{
+								project,
+								name: connection.name,
+								servedAs: connection.runtimeName,
+								ownEngine: connection.runtimeOwnEngine,
+							},
+						]
+					: [];
 			}),
 		[connections],
 	);
@@ -96,8 +115,8 @@ export function DatabaseServing() {
 	};
 
 	/** Saves the served project's connection so it reopens; returns the connection. */
-	const saveServed = async (engram: ServedEngram) => {
-		const connection = resolveServedConnection(engram);
+	const saveServed = async (engram: ServedEngram, placement?: Placement) => {
+		const connection = resolveServedConnection(engram, placement);
 		try {
 			await persistCurrentConfig();
 		} catch (cause) {
@@ -132,7 +151,9 @@ export function DatabaseServing() {
 	const start = async (project: string, selection: EngramSelection, digest?: string) => {
 		const engram = await adapter.serveEngram(digest, selection);
 		useDatabaseStore.getState().confirmServing(engram);
-		const connection = await saveServed(engram);
+		const connection = await saveServed(engram, selection);
+		// Its address may be the one it had, so what was read there is read again.
+		await queryClient.resetQueries({ queryKey: ["rrd-runtime-handshake", connection] });
 		// Its saved connection lists it from here on.
 		setAdded((current) => current.filter((entry) => entry.project !== project));
 		if (opensWhenStarted(awaited.current, project, location.current)) open(connection);
@@ -156,23 +177,34 @@ export function DatabaseServing() {
 		};
 	};
 
-	const add = async (folder: string, endpointCredentialMapping?: string) => {
+	const add = async (folder: string, namespace: string, endpointCredentialMapping?: string) => {
 		const { executable } = useConfigStore.getState().settings.serving;
 		const review = await plan({ project: folder, executable, endpointCredentialMapping });
 		const project = review.value.project;
+		const known = rows.find((row) => row.project === project);
+		const placement: Placement = known
+			? { servedAs: known.servedAs, ownEngine: known.ownEngine }
+			: {
+					servedAs: freeName(
+						namespace,
+						projectName(project),
+						new Set(rows.map((row) => row.servedAs)),
+					),
+				};
+		const selection = { ...review.selection, ...placement };
 		// The project is listed from this moment, with its real state.
 		setAdded((current) =>
 			current.some((entry) => entry.project === project) ||
 			saved.some((entry) => entry.project === project)
 				? current
-				: [...current, { project, name: projectName(project) }],
+				: [...current, { project, name: projectName(project), ...placement }],
 		);
 		awaitStart(project);
 		// An installed project starts straight away; any other waits for review.
 		if (review.value.installation) {
-			setReviews((current) => ({ ...current, [project]: review }));
+			setReviews((current) => ({ ...current, [project]: { ...review, selection } }));
 		} else {
-			void act(project, "starting", () => start(project, review.selection));
+			void act(project, "starting", () => start(project, selection));
 		}
 	};
 
@@ -181,7 +213,13 @@ export function DatabaseServing() {
 		const { executable } = useConfigStore.getState().settings.serving;
 		awaitStart(project);
 		void act(project, "starting", async () => {
-			const review = await plan({ project, executable });
+			const row = rows.find((candidate) => candidate.project === project);
+			const review = await plan({
+				project,
+				executable,
+				servedAs: row?.servedAs,
+				ownEngine: row?.ownEngine,
+			});
 			if (review.value.installation) {
 				setReviews((current) => ({ ...current, [project]: review }));
 			} else {
@@ -198,6 +236,30 @@ export function DatabaseServing() {
 			start(project, review.selection, review.value.installation?.installation.plan_sha256),
 		);
 	};
+
+	/** Keeps a stopped project under another name, or in an engine of its own. */
+	const place = (project: string, placement: Placement) =>
+		act(project, "placing", async () => {
+			const { connections, updateConnection, setConnections } = useConfigStore.getState();
+			for (const connection of projectConnections(project)) {
+				updateConnection({
+					id: connection.id,
+					runtimeName: placement.servedAs,
+					runtimeOwnEngine: placement.ownEngine || undefined,
+				});
+			}
+			setAdded((current) =>
+				current.map((entry) =>
+					entry.project === project ? { ...entry, ...placement } : entry,
+				),
+			);
+			try {
+				await persistCurrentConfig();
+			} catch (cause) {
+				setConnections(connections);
+				throw cause;
+			}
+		});
 
 	const cancelReview = (project: string) => {
 		if (awaited.current?.project === project) awaited.current = undefined;
@@ -230,8 +292,8 @@ export function DatabaseServing() {
 	return (
 		<>
 			<ActionButton
-				label="Manage project engines"
-				aria-label="Manage project engines"
+				label="Manage projects"
+				aria-label="Manage projects"
 				variant="subtle"
 				onClick={() => setOpened(true)}
 			>
@@ -240,24 +302,14 @@ export function DatabaseServing() {
 			<Modal
 				opened={opened}
 				onClose={close}
-				title="Project engines"
+				title="Projects"
 				size="xl"
 			>
 				<Stack>
-					<Text>
-						Each project runs its own RRFlow engine. Projects that are open or running
-						together do not share their context, and each one is started, stopped and
-						removed by itself. Connectome puts no limit on how many run; each engine
-						uses the resources its own configuration allows.
-					</Text>
-					<Text
-						size="sm"
-						c="dimmed"
-					>
-						Connectome lists the projects added here. It cannot yet find an instance
-						that was never added, stop an instance it did not start, or idle an
-						instance.
-					</Text>
+					<ProjectsSummary
+						engines={engines(rows)}
+						projects={rows.length}
+					/>
 					{status.error && (
 						<Alert
 							color="red"
@@ -266,40 +318,62 @@ export function DatabaseServing() {
 							{describeRrdError(status.error)}
 						</Alert>
 					)}
-					{rows.map((row) => (
-						<ProjectRow
-							key={row.project}
-							row={row}
-							activity={activity[row.project]}
-							review={reviews[row.project]}
-							canServe={adapter.isServeSupported}
-							onOpen={() => {
-								const engram = row.instance.engram;
-								if (engram)
-									void act(row.project, "opening", async () =>
-										open(await saveServed(engram)),
-									);
-							}}
-							onStart={() => startRow(row.project)}
-							onStop={() =>
-								void act(row.project, "stopping", async () => {
-									await disconnectProject(row.project, queryClient);
-									await adapter.stopEngram(row.project);
-								})
-							}
-							onDismiss={() =>
-								void act(row.project, "stopping", async () => {
-									await adapter.stopEngram(row.project);
-								})
-							}
-							onRemove={() => confirmRemove(row)}
-							onInstall={() => install(row.project, reviews[row.project])}
-							onCancelReview={() => cancelReview(row.project)}
-						/>
+					{byNamespace(rows).map((group) => (
+						<Stack
+							key={group.namespace}
+							gap="xs"
+							role="region"
+							aria-label={`Namespace ${group.namespace}`}
+							data-testid="namespace"
+						>
+							<Group justify="space-between">
+								<Text fw={700}>{group.namespace}</Text>
+								<Text
+									size="sm"
+									c="dimmed"
+								>
+									{group.running} of {group.rows.length} running
+								</Text>
+							</Group>
+							{group.rows.map((row) => (
+								<ProjectRow
+									key={row.project}
+									row={row}
+									activity={activity[row.project]}
+									review={reviews[row.project]}
+									canServe={adapter.isServeSupported}
+									onOpen={() => {
+										const engram = row.instance.engram;
+										if (engram)
+											void act(row.project, "opening", async () =>
+												open(await saveServed(engram)),
+											);
+									}}
+									onStart={() => startRow(row.project)}
+									onStop={() =>
+										void act(row.project, "stopping", async () => {
+											await disconnectProject(row.project, queryClient);
+											await adapter.stopEngram(row.project);
+										})
+									}
+									onDismiss={() =>
+										void act(row.project, "stopping", async () => {
+											await adapter.stopEngram(row.project);
+										})
+									}
+									taken={rows}
+									onPlace={(placement) => void place(row.project, placement)}
+									onRemove={() => confirmRemove(row)}
+									onInstall={() => install(row.project, reviews[row.project])}
+									onCancelReview={() => cancelReview(row.project)}
+								/>
+							))}
+						</Stack>
 					))}
 					{rows.length === 0 && <Text c="dimmed">No projects yet. Add one below.</Text>}
 					<AddProject
 						canServe={adapter.isServeSupported}
+						namespaces={byNamespace(rows).map((group) => group.namespace)}
 						onAdd={add}
 					/>
 					{!adapter.isServeSupported && (

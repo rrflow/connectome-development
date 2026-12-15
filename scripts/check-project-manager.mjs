@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import {
 	beginAction,
+	byNamespace,
+	connectionsByNamespace,
 	endAction,
+	engines,
+	freeName,
+	namePart,
+	nameProblem,
 	opensWhenStarted,
 	projectRows,
 	removalStatement,
@@ -123,7 +129,10 @@ assert.match(elsewhere.limitation, /cannot stop it yet/);
 // Removing says exactly what happens to the engine, the list and the files.
 const statement = (row) => removalStatement(row, "D:\\work\\notes").join("\n");
 const owned = statement({ project: "/p", name: "notes", instance: instance("/p", "ready") });
-assert.match(owned, /Its engine, which Connectome started, is stopped\./);
+assert.match(
+	owned,
+	/The project, which Connectome started, is stopped\. Other projects in the same engine keep running\./,
+);
 assert.match(owned, /"notes" is removed from Connectome's project list/);
 assert.match(owned, /saved connection is deleted/);
 assert.match(owned, /Nothing in D:\\work\\notes is deleted/);
@@ -138,6 +147,71 @@ assert.doesNotMatch(outside, /is stopped\./);
 const idle = statement({ project: "/p", name: "notes", instance: instance("/p", "stopped") });
 assert.match(idle, /No engine is running for this project, so nothing is stopped\./);
 assert.match(idle, /Nothing in D:\\work\\notes is deleted/);
+
+// Every project has one name the engine takes, whoever chose it, and the rows
+// are grouped by its namespace.
+assert.equal(namePart("My Notes (2026)"), "my-notes-2026");
+assert.equal(namePart("_Über"), "ber");
+assert.equal(namePart("日本"), "project");
+assert.equal(namePart("a".repeat(80)).length, 64);
+assert.equal(freeName("work", "Site", new Set(["work::site", "work::site-2"])), "work::site-3");
+const placed = projectRows(
+	[
+		{ project: "/a/site", name: "Site" },
+		{ project: "/b/site", name: "Site", servedAs: "default::site" },
+		{ project: "/c/api", name: "API", servedAs: "work::api", ownEngine: true },
+	],
+	[],
+	{
+		"/b/site": instance("/b/site", "ready"),
+		"/c/api": instance("/c/api", "ready", {
+			engram: { ...engram("/c/api"), endpoint: "http://127.0.0.1:4200" },
+		}),
+		"/d/lab": instance("/d/lab", "ready", {
+			origin: "elsewhere",
+			engram: { ...engram("/d/lab"), served_as: "lab::trial" },
+		}),
+	},
+);
+assert.deepEqual(
+	placed.map((row) => row.servedAs),
+	["default::site-2", "default::site", "work::api", "lab::trial"],
+	"a chosen name is never taken by a made-up one, and a served name is the one shown",
+);
+assert.deepEqual(
+	byNamespace(placed).map((group) => [group.namespace, group.rows.length, group.running]),
+	[
+		["default", 2, 1],
+		["lab", 1, 1],
+		["work", 1, 1],
+	],
+);
+assert.deepEqual(engines(placed), [
+	{ endpoint: "http://127.0.0.1:4100", projects: 2 },
+	{ endpoint: "http://127.0.0.1:4200", projects: 1 },
+]);
+assert.deepEqual(
+	connectionsByNamespace([
+		{ id: "1", name: "Site", target: "runtime", runtimeName: "work::site" },
+		{ id: "2", name: "Typed", target: "runtime" },
+		{ id: "3", name: "Other", target: "diagnostics" },
+		{ id: "4", name: "API", target: "runtime", runtimeName: "work::api" },
+	]),
+	[
+		{ group: "No namespace", items: [{ value: "2", label: "Typed" }] },
+		{
+			group: "work",
+			items: [
+				{ value: "1", label: "Site" },
+				{ value: "4", label: "API" },
+			],
+		},
+	],
+);
+assert.equal(nameProblem("work", "site", new Set()), undefined);
+assert.match(nameProblem("Work", "site", new Set()), /A namespace is 1 to 64 lowercase/);
+assert.match(nameProblem("work", "", new Set()), /A name is 1 to 64 lowercase/);
+assert.match(nameProblem("work", "api", new Set(["work::api"])), /already work::api/);
 
 console.log(
 	"Project manager holds: every project listed, rows independent, one start opens, removal stated exactly.",

@@ -515,7 +515,7 @@ try {
 		await queryTab("rrflowQL basics");
 		await page.getByRole("button", { name: "Save query", exact: true }).click();
 		await wait(800);
-		await page.getByLabel("Name").fill("Every document");
+		await page.getByRole("textbox", { name: "Name", exact: true }).fill("Every document");
 		await page.getByRole("button", { name: "Save", exact: true }).click();
 		await wait(800);
 		await page.getByText("Saved queries", { exact: true }).click();
@@ -1076,7 +1076,7 @@ try {
 	for (const panel of [
 		"What do these words mean?",
 		"Explore project knowledge",
-		"Manage project engines",
+		"Manage projects",
 	]) {
 		await step(`panel ${panel}`, async () => {
 			await back();
@@ -1115,13 +1115,13 @@ try {
 	// shows the stopped project, then the instance it started again. A build
 	// without per-project rows has no Start, and that step is logged as failed.
 	const openEngines = async () => {
-		await page.getByRole("button", { name: "Manage project engines" }).first().click();
+		await page.getByRole("button", { name: "Manage projects" }).first().click();
 		await wait(2000);
 	};
 	await step("project-engines-stopped", async () => {
 		await back();
 		await openEngines();
-		await page.getByRole("button", { name: "Stop this engine" }).first().click();
+		await page.getByRole("button", { name: "Stop this project" }).first().click();
 		// The record the engine leaves behind is proved first; the row settles once that fails.
 		await page
 			.getByRole("dialog")
