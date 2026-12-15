@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Group, Loader, Paper, Stack, Text } from "@mantine/core";
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
 	type ProjectRow as Row,
 	type RowActivity,
@@ -14,6 +14,7 @@ import type {
 } from "~/shared/types";
 import { displayPath } from "./installation-facts";
 import { InstallationSummary } from "./installation-summary";
+import { type Placement, ProjectPlacement } from "./project-placement";
 
 /** An installation the engine planned for one project, waiting for its review. */
 export interface Review {
@@ -82,6 +83,9 @@ export interface ProjectRowProps {
 	onStart: () => void;
 	onStop: () => void;
 	onDismiss: () => void;
+	/** Every listed project, for the names that are taken. */
+	taken: Row[];
+	onPlace: (placement: Placement) => void;
 	onRemove: () => void;
 	onInstall: () => void;
 	onCancelReview: () => void;
@@ -101,6 +105,8 @@ export function ProjectRow(props: ProjectRowProps) {
 	// The row is one named group, so each button is heard with its project.
 	const nameId = useId();
 	const noteId = useId();
+	const [placing, setPlacing] = useState(false);
+	const placeable = !review && (instance.state === "stopped" || instance.state === "failed");
 	const note = [controls.limitation, controls.removeBlocked].filter(Boolean).join(" ");
 	const removeOff = controls.remove === "disabled" && act !== "removing";
 	return (
@@ -147,6 +153,15 @@ export function ProjectRow(props: ProjectRowProps) {
 				style={{ overflowWrap: "anywhere" }}
 			>
 				{displayPath(project)}
+			</Text>
+			<Text
+				size="sm"
+				ff="monospace"
+				data-testid="served-as"
+				style={{ overflowWrap: "anywhere" }}
+			>
+				{row.servedAs}
+				{row.ownEngine ? " · engine of its own" : ""}
 			</Text>
 			<Text
 				size="sm"
@@ -230,7 +245,7 @@ export function ProjectRow(props: ProjectRowProps) {
 						disabled={controls.stop === "disabled" && act !== "stopping"}
 						onClick={props.onStop}
 					>
-						Stop this engine
+						Stop this project
 					</Button>
 				)}
 				{controls.start !== "hidden" && (
@@ -267,6 +282,16 @@ export function ProjectRow(props: ProjectRowProps) {
 						Dismiss
 					</Button>
 				)}
+				{placeable && (
+					<Button
+						variant="subtle"
+						aria-expanded={placing}
+						disabled={act !== undefined}
+						onClick={() => setPlacing(!placing)}
+					>
+						Namespace and engine
+					</Button>
+				)}
 				{!review && (
 					// Unavailable, not `disabled`: it stays reachable by keyboard so
 					// the reason it cannot be used yet is read out with it.
@@ -283,6 +308,15 @@ export function ProjectRow(props: ProjectRowProps) {
 					</Button>
 				)}
 			</Group>
+			{placeable && placing && (
+				<ProjectPlacement
+					key={`${row.servedAs}:${row.ownEngine}`}
+					row={row}
+					listed={props.taken}
+					busy={act !== undefined}
+					onPlace={props.onPlace}
+				/>
+			)}
 			{note && (
 				<Text
 					id={noteId}

@@ -11,10 +11,128 @@ import type { ProjectInstance } from "~/shared/types";
 export interface ListedProject {
 	project: string;
 	name: string;
+	/** The `namespace::project` it is kept under; absent until it has one. */
+	servedAs?: string;
+	/** Whether it runs in an engine process of its own. */
+	ownEngine?: boolean;
+}
+
+/** The namespace a project is in until a person puts it elsewhere. */
+export const DEFAULT_NAMESPACE = "default";
+
+/** The engine's rule for each part of a name (`StoreAddress`). */
+const NAME_PART = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+/** The nearest part of a name the engine takes to what a folder is called. */
+export function namePart(text: string): string {
+	const part = text
+		.toLowerCase()
+		.replace(/[^a-z0-9_-]+/g, "-")
+		.replace(/^[^a-z0-9]+|-+$/g, "")
+		.slice(0, 64);
+	return part || "project";
+}
+
+export const splitName = (servedAs: string) => {
+	const [namespace = DEFAULT_NAMESPACE, name = ""] = servedAs.split("::");
+	return { namespace, name };
+};
+
+/** `namespace::project`, numbered when that name is taken. */
+export function freeName(namespace: string, project: string, taken: ReadonlySet<string>): string {
+	const base = namePart(project).slice(0, 60);
+	for (let count = 1; ; count++) {
+		const name = `${namespace}::${count === 1 ? base : `${base}-${count}`}`;
+		if (!taken.has(name)) return name;
+	}
+}
+
+/**
+ * Every listed project with a name: the one it has, else a free one in the
+ * default namespace made from its folder. Names people chose are kept first,
+ * so a made-up one never takes one of theirs.
+ */
+export function nameProjects(listed: ListedProject[]): (ListedProject & { servedAs: string })[] {
+	const taken = new Set(listed.flatMap((entry) => entry.servedAs ?? []));
+	return listed.map((entry) => {
+		const servedAs =
+			entry.servedAs ?? freeName(DEFAULT_NAMESPACE, projectName(entry.project), taken);
+		taken.add(servedAs);
+		return { ...entry, servedAs };
+	});
+}
+
+/** Why a project cannot be kept under this name, or nothing. */
+export function nameProblem(
+	namespace: string,
+	name: string,
+	others: ReadonlySet<string>,
+): string | undefined {
+	for (const [label, part] of [
+		["namespace", namespace],
+		["name", name],
+	]) {
+		if (!NAME_PART.test(part)) {
+			return `A ${label} is 1 to 64 lowercase letters, digits, - and _, and starts with a letter or digit.`;
+		}
+	}
+	if (others.has(`${namespace}::${name}`)) {
+		return `Another project is already ${namespace}::${name}.`;
+	}
+	return undefined;
 }
 
 export interface ProjectRow extends ListedProject {
+	servedAs: string;
 	instance: ProjectInstance;
+}
+
+export interface NamespaceGroup {
+	namespace: string;
+	rows: ProjectRow[];
+	running: number;
+}
+
+/** The rows by namespace, each namespace once and in name order. */
+export function byNamespace(rows: ProjectRow[]): NamespaceGroup[] {
+	const groups = new Map<string, NamespaceGroup>();
+	for (const row of rows) {
+		const { namespace } = splitName(row.servedAs);
+		const group = groups.get(namespace) ?? { namespace, rows: [], running: 0 };
+		group.rows.push(row);
+		group.running += row.instance.state === "ready" ? 1 : 0;
+		groups.set(namespace, group);
+	}
+	return [...groups.values()].sort((a, b) => a.namespace.localeCompare(b.namespace));
+}
+
+/**
+ * The saved project connections as a switcher lists them: under their
+ * namespaces, and those that have none yet, such as a connection typed by
+ * hand, under a heading that says so.
+ */
+export function connectionsByNamespace(
+	connections: { id: string; name: string; target?: string; runtimeName?: string }[],
+): { group: string; items: { value: string; label: string }[] }[] {
+	const groups = new Map<string, { value: string; label: string }[]>();
+	for (const { id, name, target, runtimeName } of connections) {
+		if (target !== "runtime") continue;
+		const group = runtimeName ? splitName(runtimeName).namespace : "No namespace";
+		groups.set(group, [...(groups.get(group) ?? []), { value: id, label: name }]);
+	}
+	return [...groups]
+		.map(([group, items]) => ({ group, items }))
+		.sort((a, b) => a.group.localeCompare(b.group));
+}
+
+/** Each running engine once, with how many of the projects it serves. */
+export function engines(rows: ProjectRow[]): { endpoint: string; projects: number }[] {
+	const served = new Map<string, number>();
+	for (const { instance } of rows) {
+		const endpoint = instance.state === "ready" && instance.engram?.endpoint;
+		if (endpoint) served.set(endpoint, (served.get(endpoint) ?? 0) + 1);
+	}
+	return [...served].map(([endpoint, projects]) => ({ endpoint, projects }));
 }
 
 export const projectName = (project: string) =>
@@ -39,24 +157,28 @@ export function projectRows(
 	added: ListedProject[],
 	instances: Record<string, ProjectInstance>,
 ): ProjectRow[] {
-	const rows = new Map<string, ProjectRow>();
-	for (const { project, name } of [...saved, ...added]) {
-		if (rows.has(project)) continue;
-		rows.set(project, { project, name, instance: instances[project] ?? notRunning(project) });
+	const listed = new Map<string, ListedProject>();
+	for (const entry of [...saved, ...added]) {
+		if (!listed.has(entry.project)) listed.set(entry.project, entry);
 	}
-	for (const instance of Object.values(instances)) {
-		if (rows.has(instance.project) || instance.state === "stopped") continue;
-		rows.set(instance.project, {
-			project: instance.project,
-			name: projectName(instance.project),
-			instance,
-		});
+	for (const { project, state } of Object.values(instances)) {
+		if (listed.has(project) || state === "stopped") continue;
+		listed.set(project, { project, name: projectName(project) });
 	}
-	return [...rows.values()];
+	return nameProjects(
+		[...listed.values()].map((entry) => ({
+			...entry,
+			// What its engine serves it as now is its name, whoever chose it.
+			servedAs: instances[entry.project]?.engram?.served_as ?? entry.servedAs,
+		})),
+	).map((entry) => ({
+		...entry,
+		instance: instances[entry.project] ?? notRunning(entry.project),
+	}));
 }
 
 /** What one row is doing because of a click on that row. */
-export type RowAction = "starting" | "stopping" | "removing" | "opening";
+export type RowAction = "placing" | "starting" | "stopping" | "removing" | "opening";
 
 export interface RowActivity {
 	action?: RowAction;
@@ -154,7 +276,7 @@ export function removalStatement(row: ProjectRow, path: string): string[] {
 	const engine = !running
 		? "No engine is running for this project, so nothing is stopped."
 		: instance.origin === "connectome"
-			? "Its engine, which Connectome started, is stopped."
+			? "The project, which Connectome started, is stopped. Other projects in the same engine keep running."
 			: "Its instance was started outside Connectome and keeps running; Connectome cannot stop it yet.";
 	return [
 		engine,

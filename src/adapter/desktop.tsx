@@ -192,6 +192,8 @@ export class DesktopAdapter implements ConnectomeAdapter {
 				accepted_plan_sha256: acceptedPlanSha256,
 				installation_identity: selection?.installationIdentity,
 				endpoint_credentials: selection?.endpointCredentialMapping,
+				served_as: selection?.servedAs,
+				own_engine: selection?.ownEngine ?? false,
 			},
 		});
 	}

@@ -93,13 +93,16 @@ export function SessionPanel({
 		onSettled: () => queryClient.setQueryData(sessionQueryKey(connection.id), null),
 	});
 
-	// Reopen the session from the saved credential once per address, unless
+	// Reopen the session from the saved credential once per handshake, unless
 	// the operator closed it or another instance's session is open. A session
 	// held for this same instance at an old address is the engine having
-	// restarted elsewhere, which a restart does; that one is reopened too.
+	// restarted elsewhere, which a restart does; that one is reopened too. A
+	// project started again in the shared engine keeps its address, so the
+	// address alone does not say that this was tried.
 	const attempted = useRef<string | null>(null);
 	const { mutate: openSession } = connect;
 	const instance = handshake?.service.instance.id;
+	const greeted = handshake?.connected_at_unix_ms;
 	const moved = foreign !== null && foreign.instance === instance;
 	const canAutoOpen =
 		isTauri() &&
@@ -110,10 +113,11 @@ export function SessionPanel({
 		Boolean(credentialPath) &&
 		!closedByOperator.has(connection.id);
 	useEffect(() => {
-		if (!canAutoOpen || attempted.current === endpoint) return;
-		attempted.current = endpoint;
+		const reached = `${connection.id} ${endpoint} ${greeted}`;
+		if (!canAutoOpen || attempted.current === reached) return;
+		attempted.current = reached;
 		openSession(undefined);
-	}, [canAutoOpen, endpoint, openSession]);
+	}, [canAutoOpen, connection.id, endpoint, greeted, openSession]);
 
 	const browse = async () => {
 		const selected = await open({

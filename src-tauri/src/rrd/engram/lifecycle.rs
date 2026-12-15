@@ -23,13 +23,15 @@ use tokio::task::JoinSet;
 
 use super::{
     endpoint_credentials_path, engine_stage, project_directory, prove_elsewhere, serve_with, stage,
-    EngramServeRequest, EngramStage, ServeObserver, ServedEngram, ServedEngramView, DEFAULT_ENGRAM,
-    LOCATOR, OUTPUT_EVENT, SERVING_RECORD, STAGE_EVENT,
+    EngineHost, EngramServeRequest, EngramStage, ServeObserver, ServedEngram, ServedEngramView,
+    DEFAULT_ENGRAM, LOCATOR, OUTPUT_EVENT, SERVING_RECORD, STAGE_EVENT,
 };
 use crate::paths::get_data_directory;
 use crate::rrd::client::answers_as;
 use crate::rrd::engine::resolve_engine;
 use crate::rrd::error::RrdError;
+
+mod served_name;
 
 pub(super) const LIFECYCLE_EVENT: &str = "engram:lifecycle";
 /// A running instance keeps the startup configuration it was started with;
@@ -266,7 +268,7 @@ impl EngramRegistry {
 /// Every project instance this desktop knows, keyed by canonical project
 /// directory.
 #[derive(Default, Clone)]
-pub struct EngramState(Arc<Mutex<EngramRegistry>>);
+pub struct EngramState(Arc<Mutex<EngramRegistry>>, Arc<EngineHost>);
 
 /// A reservation survives the blocking launch and releases on panic.
 struct Reservation(EngramState, PathBuf);
@@ -435,7 +437,7 @@ impl EngramState {
             inner: Arc::clone(&observer),
             reached: Mutex::new(None),
         });
-        let launched = launch(request, &project, Arc::clone(&tracking));
+        let launched = launch(request, &project, &self.1, Arc::clone(&tracking));
         let (result, view) = {
             let mut registry = self.lock();
             if registry.closing {
@@ -509,18 +511,23 @@ impl EngramState {
         let (checks, proofs) = {
             let mut registry = self.lock();
             let mut exited = Vec::new();
+            let mut released = Vec::new();
             let mut checks = Vec::new();
             for (project, tracked) in &mut registry.projects {
                 match &mut tracked.entry {
                     Entry::Owned(served) => {
                         if let Ok(Some(status)) = served.server.try_wait() {
                             exited.push((project.clone(), status));
+                        } else if !project.join(SERVING_RECORD).is_file() {
+                            served.server.forget(project);
+                            released.push(project.clone());
                         }
                     }
                     Entry::Attached(view) => checks.push((
                         project.clone(),
                         view.endpoint.clone(),
                         view.instance.clone(),
+                        view.served_as.clone(),
                     )),
                     _ => {}
                 }
@@ -533,6 +540,12 @@ impl EngramState {
                         stage: "serve",
                         detail: format!("The engine exited with {status}."),
                     },
+                ));
+            }
+            for project in released {
+                events.push(registry.remove(
+                    &project,
+                    "Stopped outside Connectome; its engine no longer serves it.".into(),
                 ));
             }
             let mut proofs = Vec::new();
@@ -564,9 +577,9 @@ impl EngramState {
         }
 
         let mut probes = JoinSet::new();
-        for (project, endpoint, instance) in checks {
+        for (project, endpoint, instance, served_as) in checks {
             probes.spawn(async move {
-                let answered = answers_as(&endpoint, &instance).await;
+                let answered = answers_as(&endpoint, &instance, served_as.as_deref()).await;
                 (project, endpoint, instance, answered)
             });
         }
@@ -656,7 +669,7 @@ impl EngramState {
     /// Returns whether an engine was stopped.
     pub fn stop(&self, project: &str, observer: &dyn ServeObserver) -> Result<bool, RrdError> {
         let key = PathBuf::from(project);
-        let (mut served, stopping) = {
+        let (served, stopping) = {
             let mut registry = self.lock();
             match registry.projects.get(&key).map(|tracked| &tracked.entry) {
                 None => return Ok(false),
@@ -701,24 +714,7 @@ impl EngramState {
             (served, Entry::Stopping.view(&key, revision))
         };
         observer.lifecycle(stopping);
-        let stopped = (|| -> Result<(), RrdError> {
-            if served
-                .server
-                .try_wait()
-                .map_err(|e| format!("cannot inspect owned process: {e}"))?
-                .is_none()
-            {
-                served
-                    .server
-                    .kill()
-                    .map_err(|e| format!("cannot stop owned engine: {e}"))?;
-            }
-            served
-                .server
-                .wait()
-                .map_err(|e| format!("cannot reap owned engine: {e}"))?;
-            Ok(())
-        })();
+        let stopped = self.1.release(&served.server, &key);
         let view = {
             let mut registry = self.lock();
             match &stopped {
@@ -775,6 +771,7 @@ impl EngramState {
 fn launch(
     request: EngramServeRequest,
     project: &Path,
+    host: &EngineHost,
     observer: Arc<Tracking>,
 ) -> Result<Launched, RrdError> {
     let engine = engine_stage(observer.as_ref(), &request.executable)?;
@@ -794,7 +791,7 @@ fn launch(
             return Ok(Launched::Attached(view));
         }
     }
-    serve_with(request, engine, observer).map(Launched::Owned)
+    serve_with(request, engine, host, observer).map(Launched::Owned)
 }
 
 /// Attaches to an instance another process serves for this installed

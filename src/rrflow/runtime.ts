@@ -74,7 +74,11 @@ export function describeRrdError(error: unknown): string {
  * and returns the decoded envelope; the SDK then validates it as it would any
  * response. Only reads exist on this path.
  */
-function nativePublicFetch(endpoint: string, sshHost?: string): typeof globalThis.fetch {
+function nativePublicFetch(
+	endpoint: string,
+	instance?: string,
+	sshHost?: string,
+): typeof globalThis.fetch {
 	return async (input, init) => {
 		const url =
 			input instanceof URL
@@ -88,6 +92,7 @@ function nativePublicFetch(endpoint: string, sshHost?: string): typeof globalThi
 			value = await invoke<unknown>("rrd_public_request", {
 				endpoint,
 				path: `${url.pathname}${url.search}`,
+				instance,
 				sshHost,
 			});
 		} catch (error) {
@@ -124,7 +129,7 @@ export class RrdRuntimeClient {
 			instance: expectedInstance || DISCOVERY_INSTANCE,
 			maxAttempts: 1,
 			fetch: isTauri()
-				? nativePublicFetch(endpoint, sshHost)
+				? nativePublicFetch(endpoint, expectedInstance, sshHost)
 				: sshHost
 					? refuseSsh
 					: browserFetch,

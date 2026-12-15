@@ -90,6 +90,8 @@ impl Engram {
         let _ = self.served.server.kill();
         let _ = self.served.server.wait();
         let mut reopen = EngramServeRequest {
+            served_as: None,
+            own_engine: false,
             project: self.served.view.project.clone(),
             mode: Some(InstallMode::Fresh),
             executable: rrflow().to_string_lossy().into_owned(),

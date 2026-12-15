@@ -35,6 +35,8 @@ fn scratch(label: &str) -> PathBuf {
 
 fn request(directory: &Path) -> EngramServeRequest {
     EngramServeRequest {
+        served_as: None,
+        own_engine: false,
         project: directory.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: directory
@@ -57,6 +59,8 @@ fn starting(origin: Origin) -> Entry {
 
 fn attached(project: &Path, endpoint: &str) -> ServedEngramView {
     ServedEngramView {
+        served_as: None,
+        own_engine: false,
         project: project.to_string_lossy().into_owned(),
         endpoint: endpoint.into(),
         instance: "instance-elsewhere".into(),

@@ -8,7 +8,7 @@ The UI never opens the database files itself.
 
 Keep `connectome.exe` and `rrflow.exe` together on Windows. Open Connectome,
 choose **Start local RRFlow**, pick a project folder under **Add project** in
-**Project engines**, inspect the exact installation preview on the project's row, and
+**Projects**, inspect the exact installation preview on the project's row, and
 choose **Install and open RRFlow**. Cancel leaves the engram uninstalled; an
 empty project folder may have been created for planning. A changed project,
 configuration or executable requires a fresh preview. An existing engram opens
@@ -32,7 +32,7 @@ to come back. Output that arrives faster is left out of the console. Connectome 
 an empty or new folder is installed fresh, and in any other folder RRFlow is added
 beside the files already there. Startup binds a free
 loopback port and creates or updates its local connection profile. Close the
-app to stop all owned engines, or use **Stop this engine** for one project; data remains.
+app to stop all owned engines, or use **Stop this project** for one project; data remains.
 Restart and **Start local RRFlow** to reopen it.
 
 The binary digest is part of the installed engram identity. Retain the engine
@@ -41,8 +41,22 @@ No account is required and this path does not enable synchronization.
 
 ## Project workspaces and parallel engines
 
-**Manage project engines** lists every project added to Connectome, with the real
-state of its instance, and any other instance the desktop is tracking.
+**Manage projects** lists every project added to Connectome, grouped by namespace,
+with the real state of its instance, and any other instance the desktop is tracking.
+
+- One RRFlow engine serves the projects. The first one started starts it, each next
+  one joins it while it runs, and stopping one stops that one alone. The engine ends
+  with its last project, or when the app closes. The line at the top of the dialog
+  says how many projects run, in which engines and at which address.
+- Each project is served as `namespace::project` from its own storage directory, with
+  its own credential and sessions. Choose the namespace when adding a project; typing
+  a new name creates it. **Namespace and engine** on a stopped project moves it to
+  another namespace or name. Its folder and data are not touched.
+- **Run in an engine of its own** gives one project a separate process and port. A
+  project with an endpoint credential mapping always runs that way, because the
+  mapping belongs to the process.
+- A namespace is the first part of a project's name. The engine has no namespace
+  object yet, so an empty namespace cannot exist, and nothing can be granted to one.
 
 - **Add project** takes a folder. Connectome previews the installation the engine
   plans for it, and after **Install and open RRFlow** installs exactly that plan,

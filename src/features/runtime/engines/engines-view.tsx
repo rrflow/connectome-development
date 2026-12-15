@@ -49,7 +49,7 @@ export function EnginesView() {
 	const instanceCheckSeconds = useConfigStore(
 		(state) => state.settings.serving.instanceCheckSeconds,
 	);
-	// The same read, under the same key, as the "Project engines" dialog.
+	// The same read, under the same key, as the "Projects" dialog.
 	const status = useQuery({
 		queryKey: ["project-instances", known.map((entry) => entry.project)],
 		queryFn: () => adapter.projectInstances(known.map((entry) => entry.project)),
@@ -58,11 +58,15 @@ export function EnginesView() {
 	});
 	const ownProject = connectionProject(connection);
 	const servesThisProject = (instance: ProjectInstance) => {
+		// One engine serves several projects at one address, so a project is
+		// known by its folder, and by address and instance only without one.
+		if (ownProject !== undefined) return instance.project === ownProject;
 		const engram = instance.engram;
-		if (engram && engram.endpoint === endpoint) {
-			return !handshake || engram.instance === handshake.service.instance.id;
-		}
-		return ownProject !== undefined && instance.project === ownProject;
+		return (
+			engram?.endpoint === endpoint &&
+			handshake !== undefined &&
+			engram.instance === handshake.service.instance.id
+		);
 	};
 	const instances = status.data?.instances ?? [];
 	const running = instances.filter((instance) => instance.state === "ready").length;
@@ -72,10 +76,9 @@ export function EnginesView() {
 			<Box>
 				<PrimaryTitle>Engines</PrimaryTitle>
 				<Text mt={4}>
-					Each project is served by its own engine: a program running on this computer
-					that keeps the project's data and answers questions about it. These are the
-					engines this desktop app is tracking, checked every {instanceCheckSeconds}{" "}
-					seconds.
+					Each project is served by an engine: a program running on this computer that
+					keeps the project's data and answers questions about it. These are the engines
+					this desktop app is tracking, checked every {instanceCheckSeconds} seconds.
 				</Text>
 			</Box>
 

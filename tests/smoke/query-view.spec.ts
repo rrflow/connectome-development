@@ -136,7 +136,7 @@ test("a query can be saved, and every run is in the history", async ({ page }) =
 	await expect(page.locator(".cm-content").nth(1)).toContainText("-------- Query 1");
 
 	await page.getByRole("button", { name: "Save query", exact: true }).click();
-	const name = page.getByLabel("Name");
+	const name = page.getByRole("textbox", { name: "Name", exact: true });
 	await name.fill("Three documents");
 	await page.getByRole("button", { name: "Save", exact: true }).click();
 	await page.getByText("Saved queries", { exact: true }).click();
