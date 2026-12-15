@@ -1,6 +1,6 @@
 # One engine serves the projects, grouped by namespace
 
-**Status:** built and tested; needs the engine change that stops one project alone
+**Status:** built and tested against engine `6cd85101`, which stops one project alone
 **Date:** 2026-12-15
 
 ## Why
