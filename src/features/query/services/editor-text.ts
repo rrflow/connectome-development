@@ -1,13 +1,6 @@
-import { EditorView } from "@codemirror/view";
+import type { EditorView } from "@codemirror/view";
 
-/**
- * Set the contents of the editor
- *
- * @param editor The editor to set the text of
- * @param text The text to set the editor to
- */
+/** Replaces the whole script, as one change that undo takes back. */
 export function setEditorText(editor: EditorView, text: string) {
-	editor.dispatch({
-		changes: { from: 0, to: editor.state.doc.length, insert: text },
-	});
+	editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: text } });
 }

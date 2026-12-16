@@ -156,7 +156,7 @@
 			"inheritedPaths": [
 				"src/editor/rrflowql/codemirror/lint.ts",
 				"src/features/query/components/QueryPane.tsx",
-				"src/stores/query.tsx"
+				"src/stores/query.ts"
 			],
 			"skeptic": ""
 		},
@@ -214,12 +214,12 @@
 			"name": "Per-tab editor state with undo history, autosave",
 			"status": "native",
 			"what": "Each tab keeps its own document, selection and undo history when you switch tabs; edits are written to the tab (or file) 500 ms after typing stops.",
-			"native": "Kept: the editor snapshot with undo history per tab (src/stores/query.tsx) and the 500 ms save of the text to the tab or its file (src/features/query/services/strategy.ts), on the project's connection.",
+			"native": "Kept: the editor snapshot with undo history per tab (src/stores/query.ts) and the 500 ms save of the text to the tab or its file (src/features/query/services/strategy.ts), on the project's connection.",
 			"gap": "None.",
 			"dependsOn": "Query tabs",
 			"inheritedPaths": [
 				"src/features/query/components/QueryPane.tsx",
-				"src/stores/query.tsx",
+				"src/stores/query.ts",
 				"src/features/query/services/strategy.ts"
 			],
 			"skeptic": ""

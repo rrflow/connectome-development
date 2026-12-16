@@ -1,99 +1,53 @@
-import { type ElementProps, Text, TextInput, type TextProps } from "@mantine/core";
-import { useInputState, useUncontrolled } from "@mantine/hooks";
-import clsx from "clsx";
-import { type MouseEvent, useLayoutEffect } from "react";
-import { useStable } from "~/hooks/state/stable";
-import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
+import { Text, TextInput } from "@mantine/core";
+import type { KeyboardEvent } from "react";
+import { ON_FOCUS_SELECT, ON_STOP_PROPAGATION } from "~/shared/util/text/helpers";
 import classes from "./EditableText.module.scss";
 
-export interface EditableTextProps extends TextProps, ElementProps<"div", "onChange" | "color"> {
+export interface EditableTextProps {
 	value: string;
-	editable?: boolean;
-	activationMode?: "none" | "click" | "double-click";
-	withDecoration?: boolean;
+	editing: boolean;
+	onEditing: (editing: boolean) => void;
 	onChange: (value: string) => void;
-	onEditableChange?: (editable: boolean) => void;
 }
 
-export const EditableText = ({
-	value,
-	editable,
-	activationMode,
-	withDecoration,
-	onChange,
-	onEditableChange,
-	onClick,
-	onDoubleClick,
-	...other
-}: EditableTextProps) => {
-	const [buffer, setBuffer] = useInputState(value);
-	const [editing, setEditing] = useUncontrolled({
-		defaultValue: false,
-		value: editable,
-		onChange: onEditableChange,
-	});
-
-	const handleActivation = useStable((e: MouseEvent<HTMLDivElement>) => {
-		e.stopPropagation();
-		setEditing(true);
-
-		if (activationMode === "click") {
-			onClick?.(e);
-		} else {
-			onDoubleClick?.(e);
-		}
-	});
-
-	const handleKeyDown = useStable((e: React.KeyboardEvent<HTMLInputElement>) => {
-		e.stopPropagation();
-
-		if (e.key === "Enter") {
-			e.preventDefault();
-			(e.target as HTMLElement).blur();
-		}
-	});
-
-	const handleBlur = useStable(() => {
-		if (buffer !== value) {
-			onChange(buffer);
-		}
-
-		setEditing(false);
-	});
-
-	useLayoutEffect(() => {
-		if (editing) {
-			setBuffer(value);
-		}
-	}, [editing, value]);
-
+/** A name that a double click turns into a field: Enter keeps it, Escape does not. */
+export function EditableText({ value, editing, onEditing, onChange }: EditableTextProps) {
+	if (!editing) {
+		return (
+			<Text
+				w="100%"
+				ta="start"
+				truncate
+				onDoubleClick={(event) => {
+					event.stopPropagation();
+					onEditing(true);
+				}}
+			>
+				{value}
+			</Text>
+		);
+	}
+	// Before the row it is in, which would take a space for a click or a drag.
+	const onKeyDownCapture = (event: KeyboardEvent<HTMLInputElement>) => {
+		event.stopPropagation();
+		if (event.key === "Escape") event.currentTarget.value = value;
+		if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
+	};
 	return (
-		<Text
+		<TextInput
+			autoFocus
 			w="100%"
-			ta="start"
-			role={editing ? undefined : "button"}
-			component="div"
-			onClick={activationMode === "click" ? handleActivation : undefined}
-			onDoubleClick={activationMode === "double-click" ? handleActivation : undefined}
-			{...other}
-		>
-			{editing ? (
-				<TextInput
-					autoFocus
-					w="100%"
-					variant="unstyled"
-					value={buffer}
-					onChange={setBuffer}
-					onKeyDownCapture={handleKeyDown}
-					onBlur={handleBlur}
-					onFocus={ON_FOCUS_SELECT}
-					classNames={{
-						input: clsx(classes.input, withDecoration && classes.decoration),
-					}}
-				/>
-			) : (
-				value
-			)}
-		</Text>
+			variant="unstyled"
+			aria-label="Name"
+			defaultValue={value}
+			classNames={{ input: classes.input }}
+			onKeyDownCapture={onKeyDownCapture}
+			onPointerDown={ON_STOP_PROPAGATION}
+			onFocus={ON_FOCUS_SELECT}
+			onBlur={(event) => {
+				if (event.currentTarget.value !== value) onChange(event.currentTarget.value);
+				onEditing(false);
+			}}
+		/>
 	);
-};
+}

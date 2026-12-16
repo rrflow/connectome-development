@@ -1,104 +1,54 @@
-import { EditorView } from "@codemirror/view";
-import {
-	ActionIcon,
-	Box,
-	Divider,
-	Drawer,
-	Group,
-	Menu,
-	Stack,
-	Text,
-	TextInput,
-} from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
-import dayjs from "dayjs";
-import { capitalize } from "radash";
-import { memo, useMemo } from "react";
+import { ActionIcon, Box, Divider, Group, Menu, Text } from "@mantine/core";
+import { memo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { setEditorText } from "~/features/query/services/editor-text";
 import { useStable } from "~/hooks/state/stable";
-import {
-	iconClose,
-	iconDelete,
-	iconDotsVertical,
-	iconQuery,
-	iconSearch,
-	iconText,
-} from "~/shared/assets/icons";
+import { iconDelete, iconDotsVertical, iconQuery, iconText } from "~/shared/assets/icons";
 import type { HistoryQuery } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
+import { RelativeTime } from "./controls/RelativeTime";
+import { holds, SearchDrawer } from "./controls/SearchDrawer";
 
-const MAX_PREVIEW_LENGTH = 500;
+/** How much of a long query its row shows, in characters. */
+const PREVIEW = 500;
+
+const preview = (query: string) =>
+	query.length > PREVIEW ? `${query.slice(0, PREVIEW)}...` : query;
 
 interface HistoryRowProps {
 	entry: HistoryQuery;
-	editor: EditorView;
-	onClose: () => void;
+	onOpen: (query: string) => void;
+	onReplace: (query: string) => void;
+	onRemove: (id: string) => void;
 }
 
-function HistoryRow({ entry, editor, onClose }: HistoryRowProps) {
-	const { removeHistoryEntry, addQueryTab } = useConfigStore.getState();
-	const { connection } = useQueryWorkspace();
-
-	const handleUseQuery = useStable(() => {
-		if (!connection) return;
-
-		onClose();
-		addQueryTab(connection, {
-			type: "config",
-			query: entry.query,
-		});
-	});
-
-	const handleReplaceQuery = useStable(() => {
-		onClose();
-		setEditorText(editor, entry.query);
-	});
-
-	const handleDeleteQuery = useStable(() => {
-		if (!connection) return;
-
-		removeHistoryEntry(connection, entry.id);
-	});
-
-	const shortQuery = useMemo(() => {
-		return entry.query.length > MAX_PREVIEW_LENGTH
-			? `${entry.query.slice(0, MAX_PREVIEW_LENGTH)}...`
-			: entry.query;
-	}, [entry.query]);
-
+/** Kept while the list is searched: colouring many queries again is slow. */
+const HistoryRow = memo(function HistoryRow(props: HistoryRowProps) {
+	const { entry, onOpen, onReplace, onRemove } = props;
 	return (
 		<Box>
 			<Group
 				h={28}
+				gap="xs"
 				wrap="nowrap"
 			>
-				<Group
-					gap="xs"
-					wrap="nowrap"
-					miw={0}
+				<Text
+					c="bright"
+					style={{ flexShrink: 0 }}
 				>
+					<RelativeTime value={entry.timestamp} />
+				</Text>
+				{entry.origin && (
 					<Text
-						c="bright"
-						style={{ flexShrink: 0 }}
+						c="obsidian"
+						truncate
 					>
-						{capitalize(dayjs(entry.timestamp).fromNow())}
+						from {entry.origin}
 					</Text>
-					{entry.origin && (
-						<Text
-							c="obsidian"
-							truncate
-							miw={0}
-						>
-							from {entry.origin}
-						</Text>
-					)}
-				</Group>
+				)}
 				<Spacer />
 				<Menu position="right-start">
 					<Menu.Target>
@@ -109,134 +59,93 @@ function HistoryRow({ entry, editor, onClose }: HistoryRowProps) {
 					<Menu.Dropdown>
 						<Menu.Label>Open</Menu.Label>
 						<Menu.Item
-							onClick={handleUseQuery}
 							leftSection={<Icon path={iconQuery} />}
+							onClick={() => onOpen(entry.query)}
 						>
 							Open in new tab
 						</Menu.Item>
 						<Menu.Item
-							onClick={handleReplaceQuery}
 							leftSection={<Icon path={iconText} />}
+							onClick={() => onReplace(entry.query)}
 						>
 							Open in current tab
 						</Menu.Item>
-						<Menu.Label mt="sm">Dangerous</Menu.Label>
+						<Menu.Divider />
 						<Menu.Item
 							c="red"
-							onClick={handleDeleteQuery}
 							leftSection={
 								<Icon
 									path={iconDelete}
 									c="red"
 								/>
 							}
+							onClick={() => onRemove(entry.id)}
 						>
 							Remove from history
 						</Menu.Item>
 					</Menu.Dropdown>
 				</Menu>
 			</Group>
-
 			<CodeBlock
 				mt="xs"
-				value={shortQuery}
+				value={preview(entry.query)}
 				lang="rrflowql"
 			/>
-
 			<Divider mt="md" />
 		</Box>
 	);
-}
-
-const HistoryRowLazy = memo(HistoryRow);
+});
 
 export interface HistoryDrawerProps {
 	opened: boolean;
-	editor: EditorView;
 	onClose: () => void;
+	/** Puts an earlier query in place of the open script. */
+	onReplace: (query: string) => void;
 }
 
-export function HistoryDrawer({ opened, editor, onClose }: HistoryDrawerProps) {
-	const { updateConnection } = useConfigStore.getState();
+/** What was run on this project, newest first. */
+export function HistoryDrawer({ opened, onClose, onReplace }: HistoryDrawerProps) {
+	const { addQueryTab, removeHistoryEntry, updateConnection } = useConfigStore.getState();
 	const { connection } = useQueryWorkspace();
-	const [filterText, setFilterText] = useInputState("");
-	const history = useWorkspaceConnection((c) => c?.queryHistory ?? []);
+	const history = useWorkspaceConnection((entry) => entry?.queryHistory ?? []);
+	const [search, setSearch] = useState("");
+	const found = history.filter(({ query }) => holds(search, query)).toReversed();
 
-	const clearHistory = useStable(() => {
-		if (!connection) return;
-
-		updateConnection({
-			id: connection,
-			queryHistory: [],
-		});
+	const open = useStable((query: string) => {
+		onClose();
+		addQueryTab(connection, { type: "config", query });
 	});
-
-	const filtered = useMemo(() => {
-		const needle = filterText.toLowerCase();
-
-		return history.filter((entry) => entry.query.toLowerCase().includes(needle)).reverse();
-	}, [history, filterText]);
+	const replace = useStable(onReplace);
+	const remove = useStable((id: string) => removeHistoryEntry(connection, id));
 
 	return (
-		<Drawer
-			withCloseButton={false}
+		<SearchDrawer
 			opened={opened}
+			title="Query history"
+			placeholder="Search history..."
+			search={search}
+			empty={found.length === 0}
+			onSearch={setSearch}
 			onClose={onClose}
-			position="right"
-			trapFocus={false}
-		>
-			<Group
-				mb="md"
-				gap="sm"
-			>
-				<PrimaryTitle>Query history</PrimaryTitle>
-
-				<Spacer />
-
+			actions={
 				<ActionButton
-					onClick={clearHistory}
 					label="Clear history"
 					color="red"
+					onClick={() => updateConnection({ id: connection, queryHistory: [] })}
 				>
 					<Icon path={iconDelete} />
 				</ActionButton>
-
-				<ActionButton
-					label="Close drawer"
-					onClick={onClose}
-				>
-					<Icon path={iconClose} />
-				</ActionButton>
-			</Group>
-			<Stack>
-				<TextInput
-					autoFocus
-					placeholder="Search history..."
-					leftSection={<Icon path={iconSearch} />}
-					value={filterText}
-					spellCheck={false}
-					onChange={setFilterText}
+			}
+		>
+			{found.map((entry) => (
+				<HistoryRow
+					key={entry.id}
+					entry={entry}
+					onOpen={open}
+					onReplace={replace}
+					onRemove={remove}
 				/>
-
-				{filtered.length === 0 && (
-					<Text
-						ta="center"
-						mt="sm"
-						c="obsidian"
-					>
-						No queries to display
-					</Text>
-				)}
-
-				{filtered.map((entry) => (
-					<HistoryRowLazy
-						key={entry.id}
-						entry={entry}
-						editor={editor}
-						onClose={onClose}
-					/>
-				))}
-			</Stack>
-		</Drawer>
+			))}
+		</SearchDrawer>
 	);
 }

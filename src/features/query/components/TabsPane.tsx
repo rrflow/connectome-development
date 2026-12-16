@@ -5,9 +5,7 @@ import { ActionButton } from "~/components/ActionButton";
 import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
-import { Sortable } from "~/features/query/components/controls/Sortable";
 import { useIntent } from "~/hooks/app/routing";
-import { useStable } from "~/hooks/state/stable";
 import {
 	iconChevronLeft,
 	iconChevronRight,
@@ -16,112 +14,76 @@ import {
 	iconPlus,
 	iconStar,
 } from "~/shared/assets/icons";
-import type { QueryTab } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { stopFollowing } from "../services/execute";
 import { useLiveTabs, useQueryResults } from "../state/results";
+import { SortableList } from "./controls/SortableList";
 import { TabEntry } from "./TabEntry";
 import classes from "./TabsPane.module.scss";
 
-export interface TabsPaneProps {
-	openHistory: () => void;
-	openSaved: () => void;
-}
-
-export function TabsPane(props: TabsPaneProps) {
-	const { removeQueryState } = useQueryStore.getState();
+/** Opens, closes and orders the tabs of the workspace's connection. */
+function useTabs() {
 	const { updateConnection, addQueryTab, removeQueryTab, setActiveQueryTab } =
 		useConfigStore.getState();
-
 	const { connection, client } = useQueryWorkspace();
-	const [activeQuery, queries] = useWorkspaceConnection((c) => [
-		c?.activeQuery ?? "",
-		c?.queries ?? [],
+	const [active, tabs] = useWorkspaceConnection((entry) => [
+		entry?.activeQuery ?? "",
+		entry?.queries ?? [],
 	]);
-	const liveTabs = useLiveTabs();
 
-	const newTab = useStable(() => {
-		if (!connection) return;
+	const add = () => addQueryTab(connection, { type: "config" });
 
-		addQueryTab(connection, { type: "config" });
-	});
-
-	const removeTab = useStable((id: string) => {
-		if (!connection) return;
-
-		removeQueryTab(connection, id);
-		stopFollowing(client, id);
-		useQueryResults.getState().clear(id);
-		removeQueryState(id);
-
-		if (adapter instanceof DesktopAdapter) {
-			adapter.pruneQueryFiles();
+	/** Closes tabs with all that is kept of them; the last one leaves an empty one. */
+	const close = (ids: string[]) => {
+		for (const id of ids) {
+			removeQueryTab(connection, id);
+			stopFollowing(client, id);
+			useQueryResults.getState().clear(id);
+			useQueryStore.getState().removeQueryState(id);
 		}
+		if (adapter instanceof DesktopAdapter) adapter.pruneQueryFiles();
+		if (tabs.every(({ id }) => ids.includes(id))) add();
+	};
 
-		if (queries.length === 1) {
-			newTab();
-		}
-	});
+	return {
+		active,
+		tabs,
+		add,
+		close,
+		open: (id: string) => setActiveQueryTab(connection, id),
+		order: (queries: typeof tabs) => updateConnection({ id: connection, queries }),
+		hide: () => updateConnection({ id: connection, queryTabList: false }),
+	};
+}
 
-	const saveQueryOrder = useStable((queries: QueryTab[]) => {
-		if (!connection) return;
+/** The open queries, and the way to those saved and those run before. */
+export function TabsPane(props: { onHistory: () => void; onSaved: () => void }) {
+	const { active, tabs, add, close, open, order, hide } = useTabs();
+	const live = useLiveTabs();
 
-		updateConnection({
-			id: connection,
-			queries,
-		});
-	});
-
-	const closeQueryList = useStable(() => {
-		if (!connection) return;
-
-		updateConnection({
-			id: connection,
-			queryTabList: false,
-		});
-	});
-
-	const handleActivate = useStable((id: string) => {
-		if (!connection) return;
-
-		setActiveQueryTab(connection, id);
-	});
-
-	useIntent("new-query", newTab);
-
+	useIntent("new-query", add);
 	useIntent("close-query", () => {
-		if (activeQuery) {
-			removeTab(activeQuery);
-		}
+		if (active) close([active]);
 	});
 
 	return (
 		<ContentPane
 			icon={iconList}
 			title="Queries"
-			style={{ flexShrink: 0 }}
-			infoSection={
-				<Badge
-					bg="var(--mantine-color-body)"
-					radius="sm"
-					c="inherit"
-				>
-					{queries.length}
-				</Badge>
-			}
+			infoSection={<Badge color="slate">{tabs.length}</Badge>}
 			rightSection={
 				<>
 					<ActionButton
 						label="Hide queries"
-						onClick={closeQueryList}
+						onClick={hide}
 					>
 						<Icon path={iconChevronLeft} />
 					</ActionButton>
 					<ActionButton
 						label="New query"
-						onClick={newTab}
+						onClick={add}
 					>
 						<Icon path={iconPlus} />
 					</ActionButton>
@@ -130,64 +92,49 @@ export function TabsPane(props: TabsPaneProps) {
 		>
 			<Stack
 				pos="absolute"
-				top={0}
-				left={12}
-				right={12}
-				bottom={12}
+				inset="0 12px 12px"
 				gap={0}
 			>
 				<ScrollArea
 					flex={1}
-					classNames={{
-						viewport: classes.scroller,
-					}}
+					classNames={{ viewport: classes.viewport }}
 				>
 					<Stack
 						gap="xs"
 						pb="md"
 					>
-						<Sortable
-							items={queries}
-							direction="vertical"
-							constraint={{ distance: 10 }}
-							onSorted={saveQueryOrder}
+						<SortableList
+							items={tabs}
+							onSorted={order}
 						>
-							{({ item: query, handleProps, isDragging }) => {
-								const isActive = query.id === activeQuery;
-								const isLive = liveTabs.has(query.id);
-
-								return (
-									<TabEntry
-										key={query.id}
-										query={query}
-										queries={queries}
-										isActive={isActive}
-										isLive={isLive}
-										isDragging={isDragging}
-										onActivate={handleActivate}
-										onRemoveQuery={removeTab}
-										{...handleProps}
-									/>
-								);
-							}}
-						</Sortable>
+							{(tab, drag) => (
+								<TabEntry
+									tab={tab}
+									tabs={tabs}
+									isActive={tab.id === active}
+									isLive={live.has(tab.id)}
+									drag={drag}
+									onOpen={() => open(tab.id)}
+									onClose={close}
+								/>
+							)}
+						</SortableList>
 					</Stack>
 				</ScrollArea>
 				<Divider my="xs" />
-				<Entry
-					leftSection={<Icon path={iconStar} />}
-					rightSection={<Icon path={iconChevronRight} />}
-					onClick={props.openSaved}
-				>
-					Saved queries
-				</Entry>
-				<Entry
-					leftSection={<Icon path={iconHistory} />}
-					rightSection={<Icon path={iconChevronRight} />}
-					onClick={props.openHistory}
-				>
-					Query history
-				</Entry>
+				{[
+					{ name: "Saved queries", icon: iconStar, run: props.onSaved },
+					{ name: "Query history", icon: iconHistory, run: props.onHistory },
+				].map(({ name, icon, run }) => (
+					<Entry
+						key={name}
+						leftSection={<Icon path={icon} />}
+						rightSection={<Icon path={iconChevronRight} />}
+						onClick={run}
+					>
+						{name}
+					</Entry>
+				))}
 			</Stack>
 		</ContentPane>
 	);

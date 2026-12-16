@@ -168,3 +168,47 @@ test("a query can be saved, and every run is in the history", async ({ page }) =
 	await expect(drawer).not.toContainText(selected);
 	await expect(drawer).toContainText(query);
 });
+
+test("a query is saved as it reads now, renamed, and duplicated with its script", async ({
+	page,
+}) => {
+	await openQueryView(page);
+	const tabs = page.locator("#tabs");
+	const query = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT title LIMIT 7";
+	await writeScript(page, query);
+	// At once, before the tab's own copy of the script is written.
+	await page.getByRole("button", { name: "Save query", exact: true }).click();
+	await page.getByRole("textbox", { name: "Name", exact: true }).fill("Seven titles");
+	await page.getByRole("button", { name: "Save", exact: true }).click();
+	await page.getByText("Saved queries", { exact: true }).click();
+	const drawer = page.getByRole("dialog");
+	await drawer.getByText("Seven titles", { exact: true }).click();
+	await expect(drawer).toContainText("PROJECT title LIMIT 7");
+	await drawer.getByText("Seven titles", { exact: true }).click({ button: "right" });
+	await page.getByRole("button", { name: "Open in new tab" }).last().click();
+	await expect(tabs.getByText("Seven titles", { exact: true })).toBeVisible();
+
+	// A double click renames; Escape leaves the name as it was.
+	await tabs.getByText("Seven titles", { exact: true }).dblclick();
+	const name = tabs.getByRole("textbox", { name: "Name" });
+	await name.fill("Dropped name");
+	await page.keyboard.press("Escape");
+	await expect(tabs.getByText("Seven titles", { exact: true })).toBeVisible();
+	await tabs.getByText("Seven titles", { exact: true }).dblclick();
+	await name.fill("Titles of seven");
+	await page.keyboard.press("Enter");
+	await expect(tabs.getByText("Titles of seven", { exact: true })).toBeVisible();
+
+	await tabs.getByText("Titles of seven", { exact: true }).click({ button: "right" });
+	await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+	await expect(tabs.getByText(/^Titles of seven/)).toHaveCount(2);
+	await expect(page.locator(".cm-content").first()).toContainText("PROJECT title LIMIT 7");
+	// Closing the others leaves one.
+	await tabs
+		.getByText(/^Titles of seven/)
+		.last()
+		.click({ button: "right" });
+	await page.getByRole("button", { name: "Close others", exact: true }).click();
+	await expect(tabs.getByText("rrflowQL basics", { exact: true })).toHaveCount(0);
+	await expect(tabs.getByText(/^Titles of seven/)).toHaveCount(1);
+});

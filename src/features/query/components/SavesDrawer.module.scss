@@ -1,29 +1,17 @@
-.query-text {
-	-webkit-user-select: all;
-	user-select: all;
-	white-space: pre-wrap;
-	word-break: break-word;
+.content {
+	padding-inline: 0;
 }
 
-.query-action {
-	display: none;
+.label {
+	padding-block: 0;
 }
 
-.query:hover .query-action {
-	display: flex;
+// The one action most wanted, shown on the row under the pointer.
+.open {
+	visibility: hidden;
 }
 
-.tag {
-	transition: all .1s;
-}
-
-.tag-active {
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	box-shadow: 0 7px 11px -6px rgba(0, 0, 0, 0.5);
-
-	@include light {
-		box-shadow: unset;
-		background-color: var(--mantine-color-obsidian-2);
-		color: var(--mantine-color-bright);
-	}
+.query:hover .open,
+.query:focus-within .open {
+	visibility: visible;
 }

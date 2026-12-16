@@ -1,15 +1,16 @@
+// The field takes the look of the text it replaces, so the row does not move.
 .input {
-	background: unset !important;
-	font-weight: inherit;
-	font-size: inherit;
-	color: inherit;
-	border: none;
-	line-height: unset;
 	height: unset;
 	min-height: unset;
+	border: none;
 	border-radius: unset;
-}
+	background: unset !important;
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	line-height: unset;
 
-.decoration:focus {
-	font-style: italic !important;
+	&:focus {
+		font-style: italic;
+	}
 }
