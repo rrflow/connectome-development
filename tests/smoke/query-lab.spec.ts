@@ -29,13 +29,13 @@ test("the query lab sends typed variables and runs only what is selected", async
 	const variables = page.locator(".cm-content").nth(1);
 	await expect(variables).toContainText('"at": null');
 	await expect(variables).toContainText('"cursor": null');
-	await expect(page.getByText("2 sent with each run", { exact: true })).toBeVisible();
+	await expect(page.getByText("2 sent", { exact: true })).toBeVisible();
 
 	// Text that is not an object is never sent, and nothing runs.
 	await variables.click();
 	await page.keyboard.press("ControlOrMeta+a");
 	await page.keyboard.insertText("[1]");
-	await expect(page.getByText("Not sent: cannot be read", { exact: true })).toBeVisible();
+	await expect(page.getByText("Not sent", { exact: true })).toBeVisible();
 	await expect(page.getByText(/The variables cannot be read, so nothing will run/)).toBeVisible();
 	const run = page.getByRole("button", { name: "Run query", exact: true }).first();
 	await run.click();
@@ -48,7 +48,7 @@ test("the query lab sends typed variables and runs only what is selected", async
 	await page.keyboard.insertText(
 		'{"at": 5, "cursor": {"type": "unsigned", "value": 7}, "shift": -2}',
 	);
-	await expect(page.getByText("3 sent with each run", { exact: true })).toBeVisible();
+	await expect(page.getByText("3 sent", { exact: true })).toBeVisible();
 	await editor.click();
 	await page.keyboard.press("ControlOrMeta+Enter");
 	await expect.poll(async () => (await requests()).length).toBe(sent + 1);

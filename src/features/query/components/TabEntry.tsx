@@ -1,17 +1,11 @@
-import { type BoxProps, type ElementProps } from "@mantine/core";
-import clsx from "clsx";
 import { useContextMenu } from "mantine-contextmenu";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { adapter } from "~/adapter";
 import { DesktopAdapter } from "~/adapter/desktop";
 import { ActionButton } from "~/components/ActionButton";
 import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
-import { EditableText } from "~/features/query/components/controls/EditableText";
-import { LiveIndicator } from "~/features/query/components/controls/LiveIndicator";
 import { useSetting } from "~/hooks/app/config";
-import { useStable } from "~/hooks/state/stable";
-import { useIsLight } from "~/hooks/ui/theme";
 import {
 	iconArrowUpRight,
 	iconClose,
@@ -21,178 +15,121 @@ import {
 	iconSearch,
 	iconText,
 } from "~/shared/assets/icons";
-import type { QueryTab, QueryType } from "~/shared/types";
+import type { QueryTab } from "~/shared/types";
 import { uniqueName } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
+import { readQuery } from "../services/strategy";
+import { EditableText } from "./controls/EditableText";
+import { LiveIndicator } from "./controls/LiveIndicator";
+import type { Drag } from "./controls/SortableList";
 import classes from "./TabsPane.module.scss";
 
-/** One tab in the list: its name, type, live state and actions. */
-const TYPE_ICONS: Record<QueryType, string> = {
-	config: iconQuery,
-	file: iconFile,
-};
-
-export interface TabEntryProps extends BoxProps, ElementProps<"button"> {
-	query: QueryTab;
-	queries: QueryTab[];
+export interface TabEntryProps {
+	tab: QueryTab;
+	/** Every tab, in order. */
+	tabs: QueryTab[];
 	isActive: boolean;
 	isLive: boolean;
-	isDragging: boolean;
-	onActivate: (id: string) => void;
-	onRemoveQuery: (id: string) => void;
+	drag: Drag;
+	onOpen: () => void;
+	onClose: (ids: string[]) => void;
 }
 
-export function TabEntry({
-	query,
-	queries,
-	isActive,
-	isLive,
-	isDragging,
-	onActivate,
-	onRemoveQuery,
-	...other
-}: TabEntryProps) {
+/** One open query: its name, whether it is followed, and what can be done with it. */
+export function TabEntry({ tab, tabs, isActive, isLive, drag, onOpen, onClose }: TabEntryProps) {
 	const { addQueryTab, updateQueryTab } = useConfigStore.getState();
-	const { showContextMenu } = useContextMenu();
-	const [isRenaming, setIsRenaming] = useState(false);
-	const [queryQuickClose] = useSetting("behavior", "queryQuickClose");
 	const { connection } = useQueryWorkspace();
-	const isLight = useIsLight();
+	const { showContextMenu } = useContextMenu();
+	const [renaming, setRenaming] = useState(false);
+	const [closesQuickly] = useSetting("behavior", "queryQuickClose");
+	const at = tabs.findIndex(({ id }) => id === tab.id);
 
-	const explorerName = adapter.platform === "darwin" ? "Finder" : "Explorer";
+	const rename = (name: string) => {
+		const taken = tabs.filter(({ id }) => id !== tab.id).map((other) => other.name ?? "");
+		updateQueryTab(connection, { id: tab.id, name: uniqueName(name || "New query", taken) });
+	};
 
-	const handleActivate = useStable(() => {
-		onActivate(query.id);
-	});
-
-	const removeOthers = useStable((id: string, dir: number) => {
-		const index = queries.findIndex((q) => q.id === id);
-
-		for (const [i, query] of queries.entries()) {
-			if (
-				query.id !== id &&
-				(dir === 0 || (dir === -1 && i < index) || (dir === 1 && i > index))
-			) {
-				onRemoveQuery(query.id);
-			}
-		}
-	});
-
-	const renameQuery = useStable((id: string, newName: string) => {
-		if (!connection) return;
-
-		const existing = queries.filter((q) => q.id !== id).map((q) => q.name ?? "");
-		const name = uniqueName(newName || "New query", existing);
-
-		updateQueryTab(connection, {
-			id,
-			name,
+	// Its script and not its path, which is what a file tab keeps.
+	const duplicate = async () =>
+		addQueryTab(connection, {
+			type: "config",
+			name: tab.name?.replace(/ \d+$/, ""),
+			query: await readQuery(tab),
+			variables: tab.variables,
 		});
+
+	const closing = (key: string, title: string, closed: QueryTab[]) => ({
+		key,
+		title,
+		disabled: closed.length === 0 || tabs.length === 1,
+		onClick: () => onClose(closed.map(({ id }) => id)),
 	});
 
-	const handleQuickRemove = useStable((e: React.MouseEvent) => {
-		e.stopPropagation();
-		onRemoveQuery(query.id);
-	});
-
-	const buildContextMenu = showContextMenu([
+	const menu = showContextMenu([
 		{
 			key: "open",
 			title: "Open",
 			icon: <Icon path={iconArrowUpRight} />,
-			onClick: handleActivate,
+			onClick: onOpen,
 		},
 		{
 			key: "duplicate",
 			title: "Duplicate",
 			icon: <Icon path={iconCopy} />,
-			onClick: () => {
-				if (!connection) return;
-
-				addQueryTab(connection, {
-					type: "config",
-					name: query.name?.replace(/ \d+$/, ""),
-					query: query.query,
-					variables: query.variables,
-				});
-			},
+			onClick: () => void duplicate(),
 		},
 		{
 			key: "rename",
 			title: "Rename",
 			icon: <Icon path={iconText} />,
-			onClick: () => setIsRenaming(true),
+			onClick: () => setRenaming(true),
 		},
 		{
-			hidden: query.type !== "file",
-			key: "open-in-explorer",
-			title: `Reveal in ${explorerName}`,
+			key: "reveal",
+			hidden: tab.type !== "file",
+			title: `Reveal in ${adapter.platform === "darwin" ? "Finder" : "Explorer"}`,
 			icon: <Icon path={iconSearch} />,
 			onClick: () => {
-				if (adapter instanceof DesktopAdapter) {
-					adapter.openInExplorer(query);
-				}
+				if (adapter instanceof DesktopAdapter) adapter.openInExplorer(tab);
 			},
 		},
-		{
-			key: "close-div",
-		},
-		{
-			key: "close",
-			title: "Close",
-			disabled: queries.length === 1,
-			onClick: () => onRemoveQuery(query.id),
-		},
-		{
-			key: "close-others",
-			title: "Close Others",
-			disabled: queries.length === 1,
-			onClick: () => removeOthers(query.id, 0),
-		},
-		{
-			key: "close-before",
-			title: "Close queries Before",
-			disabled: queries.length === 1 || queries.findIndex((q) => q.id === query.id) === 0,
-			onClick: () => removeOthers(query.id, -1),
-		},
-		{
-			key: "close-after",
-			title: "Close queries After",
-			disabled:
-				queries.length === 1 ||
-				queries.findIndex((q) => q.id === query.id) >= queries.length - 1,
-			onClick: () => removeOthers(query.id, 1),
-		},
+		{ key: "closing" },
+		closing("close", "Close", [tab]),
+		closing("close-others", "Close others", tabs.toSpliced(at, 1)),
+		closing("close-before", "Close those before", tabs.slice(0, at)),
+		closing("close-after", "Close those after", tabs.slice(at + 1)),
 	]);
 
 	return (
 		<Entry
-			key={query.id}
+			{...drag.handle}
+			className={classes.tab}
+			data-dragging={drag.dragging || undefined}
 			isActive={isActive}
-			onClick={handleActivate}
-			className={clsx(classes.query, isDragging && classes.queryDragging)}
-			onContextMenu={buildContextMenu}
-			leftSection={<Icon path={TYPE_ICONS[query.type]} />}
+			onClick={onOpen}
+			onContextMenu={menu}
+			leftSection={<Icon path={tab.type === "file" ? iconFile : iconQuery} />}
 			rightSection={
 				<>
 					{isLive && (
 						<LiveIndicator
-							className={classes.queryLive}
+							className={classes.live}
 							color={isActive ? "white" : "red"}
-							mr={-4}
 						/>
 					)}
-
-					{queryQuickClose && (
+					{closesQuickly && (
 						<ActionButton
+							component="div"
 							size="sm"
 							variant="transparent"
-							component="div"
-							className={classes.queryClose}
-							onClick={handleQuickRemove}
-							color={isActive && isLight ? "white" : undefined}
+							className={classes.close}
+							c={isActive ? "white" : undefined}
 							label="Close query"
+							onClick={(event: MouseEvent) => {
+								event.stopPropagation();
+								onClose([tab.id]);
+							}}
 						>
 							<Icon
 								path={iconClose}
@@ -202,20 +139,12 @@ export function TabEntry({
 					)}
 				</>
 			}
-			{...other}
 		>
 			<EditableText
-				value={query.name || ""}
-				onChange={(value) => renameQuery(query.id, value)}
-				activationMode="double-click"
-				editable={isRenaming}
-				onEditableChange={setIsRenaming}
-				withDecoration
-				style={{
-					outline: "none",
-					textOverflow: "ellipsis",
-					overflow: "hidden",
-				}}
+				value={tab.name ?? ""}
+				editing={renaming}
+				onEditing={setRenaming}
+				onChange={rename}
 			/>
 		</Entry>
 	);

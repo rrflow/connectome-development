@@ -1,289 +1,193 @@
-import { EditorView } from "@codemirror/view";
-import {
-	Accordion,
-	Badge,
-	Button,
-	Drawer,
-	Group,
-	ScrollArea,
-	Text,
-	TextInput,
-} from "@mantine/core";
-import { useInputState } from "@mantine/hooks";
-import clsx from "clsx";
+import { Accordion, Badge, Button, Group, ScrollArea, Text } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
-import { setEditorText } from "~/features/query/services/editor-text";
 import { useSavedQueryTags } from "~/hooks/connection/connection";
-import { useStable } from "~/hooks/state/stable";
-import {
-	iconClose,
-	iconDelete,
-	iconEdit,
-	iconPlus,
-	iconQuery,
-	iconSearch,
-	iconText,
-} from "~/shared/assets/icons";
+import { iconDelete, iconEdit, iconPlus, iconQuery, iconText } from "~/shared/assets/icons";
 import type { SavedQuery } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
+import { holds, SearchDrawer } from "./controls/SearchDrawer";
 import classes from "./SavesDrawer.module.scss";
 
 export interface SavesDrawerProps {
 	opened: boolean;
-	editor: EditorView;
 	onClose: () => void;
+	/** Puts a saved query in place of the open script. */
+	onReplace: (query: string) => void;
 	onSaveQuery: () => void;
 	onEditQuery: (query: SavedQuery) => void;
 }
 
-export function SavesDrawer({
-	opened,
-	editor,
-	onClose,
-	onSaveQuery,
-	onEditQuery,
-}: SavesDrawerProps) {
+/** Narrows the list to one label. */
+const Labels = (props: {
+	labels: string[];
+	chosen: string | undefined;
+	onChoose: (label: string | undefined) => void;
+}) => (
+	<ScrollArea
+		scrollbars="x"
+		type="scroll"
+	>
+		<Group
+			gap={6}
+			pb="sm"
+			wrap="nowrap"
+		>
+			{[undefined, ...props.labels].map((label) => (
+				<Button
+					key={label ?? ""}
+					size="xs"
+					aria-pressed={label === props.chosen}
+					variant={label === props.chosen ? "filled" : "subtle"}
+					onClick={() => props.onChoose(label)}
+				>
+					{label ?? "All queries"}
+				</Button>
+			))}
+		</Group>
+	</ScrollArea>
+);
+
+/** The queries a person kept, to open, change or delete. */
+export function SavesDrawer(props: SavesDrawerProps) {
+	const { opened, onClose, onReplace, onSaveQuery, onEditQuery } = props;
 	const { addQueryTab, removeSavedQuery } = useConfigStore.getState();
-	const { showContextMenu } = useContextMenu();
 	const { connection } = useQueryWorkspace();
+	const { showContextMenu } = useContextMenu();
+	const saved = useConfigStore((state) => state.savedQueries);
+	const labels = useSavedQueryTags();
+	const [search, setSearch] = useState("");
+	const [wanted, setWanted] = useState<string>();
+	// A label goes with the last query that had it.
+	const label = wanted !== undefined && labels.includes(wanted) ? wanted : undefined;
+	const found = saved.filter(
+		({ name, query, tags }) =>
+			holds(search, name, query) && (label === undefined || tags.includes(label)),
+	);
 
-	const queries = useConfigStore((s) => s.savedQueries);
-	const tags = useSavedQueryTags();
-
-	const [filterTag, setFilterTag] = useState<string | null>(null);
-	const [filterText, setFilterText] = useInputState("");
-
-	const showTags = tags.length > 0;
-	const showAll = filterTag === null;
-
-	const filtered = useMemo(() => {
-		const needle = filterText.toLowerCase();
-
-		return queries.filter(
-			(entry) =>
-				(entry.query.toLowerCase().includes(needle) ||
-					entry.name.toLowerCase().includes(needle)) &&
-				(!filterTag || entry.tags.includes(filterTag)),
-		);
-	}, [queries, filterText, filterTag]);
-
-	const handleUseQuery = useStable((entry: SavedQuery, e?: React.MouseEvent) => {
-		e?.stopPropagation();
-
-		if (!connection) return;
-
+	const open = ({ name, query }: SavedQuery) => {
 		onClose();
-		addQueryTab(connection, {
-			type: "config",
-			query: entry.query,
-			name: entry.name,
-		});
-	});
+		addQueryTab(connection, { type: "config", name, query });
+	};
 
-	const handleReplaceQuery = useStable((entry: SavedQuery) => {
-		onClose();
-		setEditorText(editor, entry.query);
-	});
-
-	const handleDeleteQuery = useStable((entry: SavedQuery) => {
-		removeSavedQuery(entry.id);
-	});
-
-	useLayoutEffect(() => {
-		if (filterTag && !tags.includes(filterTag)) {
-			setFilterTag(null);
-		}
-	}, [tags, filterTag]);
+	const menu = (entry: SavedQuery) =>
+		showContextMenu([
+			{
+				key: "open",
+				title: "Open in new tab",
+				icon: <Icon path={iconQuery} />,
+				onClick: () => open(entry),
+			},
+			{
+				key: "replace",
+				title: "Open in current tab",
+				icon: <Icon path={iconText} />,
+				onClick: () => onReplace(entry.query),
+			},
+			{
+				key: "edit",
+				title: "Edit query",
+				icon: <Icon path={iconEdit} />,
+				onClick: () => onEditQuery(entry),
+			},
+			{
+				key: "delete",
+				title: "Delete query",
+				color: "red",
+				icon: <Icon path={iconDelete} />,
+				onClick: () => removeSavedQuery(entry.id),
+			},
+		]);
 
 	return (
-		<Drawer
-			withCloseButton={false}
+		<SearchDrawer
 			opened={opened}
+			title="Saved queries"
+			placeholder="Search saved queries..."
+			search={search}
+			empty={found.length === 0}
+			onSearch={setSearch}
 			onClose={onClose}
-			position="right"
-			trapFocus={false}
-		>
-			<Group mb="md">
-				<PrimaryTitle>Saved queries</PrimaryTitle>
-
-				<Spacer />
-
+			actions={
 				<ActionButton
 					label="Save current query"
 					onClick={onSaveQuery}
 				>
 					<Icon path={iconPlus} />
 				</ActionButton>
-
-				<ActionButton
-					label="Close drawer"
-					onClick={onClose}
-				>
-					<Icon path={iconClose} />
-				</ActionButton>
-			</Group>
-			<TextInput
-				autoFocus
-				placeholder="Search saved queries..."
-				leftSection={<Icon path={iconSearch} />}
-				value={filterText}
-				spellCheck={false}
-				onChange={setFilterText}
-				mb="sm"
-			/>
-			{showTags && (
-				<ScrollArea
-					w="100%"
-					scrollbars="x"
-					type="scroll"
-				>
-					<Group
-						gap={6}
-						pb="sm"
-					>
-						<Button
-							size="xs"
-							color="obsidian"
-							className={clsx(classes.tag, showAll && classes.tagActive)}
-							variant={showAll ? "filled" : "subtle"}
-							onClick={() => setFilterTag(null)}
-						>
-							All queries
-						</Button>
-						{tags.map((tag, i) => {
-							const isActive = tag === filterTag;
-
-							return (
-								<Button
-									key={i}
-									size="xs"
-									color="obsidian"
-									className={clsx(classes.tag, isActive && classes.tagActive)}
-									variant={isActive ? "filled" : "subtle"}
-									onClick={() => setFilterTag(tag)}
-								>
-									{tag}
-								</Button>
-							);
-						})}
-					</Group>
-				</ScrollArea>
+			}
+		>
+			{labels.length > 0 && (
+				<Labels
+					labels={labels}
+					chosen={label}
+					onChoose={setWanted}
+				/>
 			)}
-
-			{filtered.length === 0 && (
-				<Text
-					ta="center"
-					mt="sm"
-					c="obsidian"
-				>
-					No queries to display
-				</Text>
-			)}
-
-			<Accordion
-				styles={{
-					content: {
-						paddingInline: 0,
-					},
-					label: {
-						paddingBlock: 0,
-					},
-					control: {
-						paddingLeft: 8,
-					},
-				}}
-			>
-				{filtered.map((entry, i) => (
+			<Accordion classNames={{ content: classes.content, label: classes.label }}>
+				{found.map((entry) => (
 					<Accordion.Item
-						key={i}
+						key={entry.id}
 						value={entry.id}
 						className={classes.query}
-						onContextMenu={showContextMenu([
-							{
-								key: "open",
-								title: "Open in new tab",
-								icon: <Icon path={iconQuery} />,
-								onClick: () => handleUseQuery(entry),
-							},
-							{
-								key: "replace",
-								title: "Open in current tab",
-								icon: <Icon path={iconText} />,
-								onClick: () => handleReplaceQuery(entry),
-							},
-							{
-								key: "edit",
-								title: "Edit query",
-								icon: <Icon path={iconEdit} />,
-								onClick: () => onEditQuery(entry),
-							},
-							{
-								key: "delete",
-								title: "Delete query",
-								color: "pink.7",
-								icon: <Icon path={iconDelete} />,
-								onClick: () => handleDeleteQuery(entry),
-							},
-						])}
+						onContextMenu={menu(entry)}
 					>
-						<Accordion.Control>
+						<Accordion.Control pl="sm">
 							<Group
 								gap="sm"
 								mr="md"
 								h={46}
+								wrap="nowrap"
 							>
 								<Text
-									c="violet"
+									c="rrflow.4"
 									fw={600}
+									truncate
 								>
 									{entry.name}
 								</Text>
 								<Spacer />
 								<ActionButton
+									component="div"
 									variant="gradient"
-									className={classes.queryAction}
-									onClick={(e) => handleUseQuery(entry, e)}
+									className={classes.open}
 									label="Open in new tab"
+									onClick={(event: React.MouseEvent) => {
+										event.stopPropagation();
+										open(entry);
+									}}
 								>
 									<Icon path={iconQuery} />
 								</ActionButton>
 							</Group>
 						</Accordion.Control>
-						<Accordion.Panel
-							p={0}
-							px={4}
-						>
+						<Accordion.Panel px={4}>
 							<CodeBlock
 								value={entry.query}
 								lang="rrflowql"
 							/>
-							{entry.tags.length > 0 && (
-								<Group
-									mt="sm"
-									gap="xs"
-								>
-									{entry.tags.map((tag, i) => (
-										<Badge
-											key={i}
-											size="xs"
-											radius="sm"
-										>
-											{tag}
-										</Badge>
-									))}
-								</Group>
-							)}
+							<Group
+								mt="sm"
+								gap="xs"
+							>
+								{entry.tags.map((tag) => (
+									<Badge
+										key={tag}
+										size="xs"
+										radius="sm"
+									>
+										{tag}
+									</Badge>
+								))}
+							</Group>
 						</Accordion.Panel>
 					</Accordion.Item>
 				))}
 			</Accordion>
-		</Drawer>
+		</SearchDrawer>
 	);
 }

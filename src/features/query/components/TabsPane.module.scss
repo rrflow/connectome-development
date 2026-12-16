@@ -1,26 +1,28 @@
-.scroller > div {
+// The scroll area lays its content out as a table, which a long name would widen.
+.viewport > div {
 	width: 100%;
-    table-layout: fixed;
+	table-layout: fixed;
 }
 
-.query {
+.tab {
 	cursor: pointer !important;
 
-	&.query-dragging {
+	&[data-dragging] {
 		cursor: grabbing !important;
-	}
-
-	&:hover {
-		.query-live {
-			display: none;
-		}
-	
-		.query-close {
-			display: flex;
-		}
 	}
 }
 
-.query-close {
+// Under the pointer, the mark of a followed query gives its place to the close button.
+.close {
 	display: none;
+}
+
+.tab:hover {
+	.close {
+		display: flex;
+	}
+
+	.live {
+		display: none;
+	}
 }

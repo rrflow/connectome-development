@@ -38,8 +38,8 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 	const showStray = useWorkspaceConnection((c) => c?.graphShowStray ?? false);
 	const straightEdges = useWorkspaceConnection((c) => c?.graphStraightEdges ?? false);
 	const [extra, setExtra] = useState<RrdQueryRowView[]>([]);
-	const [hiddenKinds, toggleKind, setHiddenKinds] = useToggleList<string>();
-	const [hiddenRelations, toggleRelation, setHiddenRelations] = useToggleList<string>();
+	const [hiddenKinds, toggleKind, setHiddenKinds] = useToggleList();
+	const [hiddenRelations, toggleRelation, setHiddenRelations] = useToggleList();
 	const [hiddenNodes, setHiddenNodes] = useState<Set<string>>(new Set());
 	const [chosen, setChosen] = useState<string | null>(null);
 	const [expanding, setExpanding] = useState(false);
@@ -266,9 +266,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 								.getState()
 								.updateConnection({ id: connection, graphStraightEdges: straight })
 						}
-						onConfigureLabels={() =>
-							openGraphLabelEditorModal(connection, schema, () => undefined)
-						}
+						onConfigureLabels={() => openGraphLabelEditorModal(connection, schema)}
 						relations={relations}
 						selected={chosenNode}
 						expanding={expanding}

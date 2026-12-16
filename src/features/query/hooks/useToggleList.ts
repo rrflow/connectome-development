@@ -1,22 +1,11 @@
-import { type Dispatch, type SetStateAction, useState } from "react";
-import { useStable } from "~/hooks/state/stable";
+import { useState } from "react";
 
-export function useToggleList<T = string>(
-	initial?: T[],
-): [T[], (item: T) => boolean, Dispatch<SetStateAction<T[]>>] {
-	const [list, setList] = useState<T[]>(initial ?? []);
-
-	const toggle = useStable((item: T) => {
-		const index = list.indexOf(item);
-
-		if (index === -1) {
-			setList((list) => [...list, item]);
-		} else {
-			setList((list) => list.filter((i) => i !== item));
-		}
-
-		return index === -1;
-	});
-
-	return [list, toggle, setList];
+/** A list of names each of which is in or out, such as the kinds a graph hides. */
+export function useToggleList(): [string[], (name: string) => void, (names: string[]) => void] {
+	const [names, setNames] = useState<string[]>([]);
+	const toggle = (name: string) =>
+		setNames((current) =>
+			current.includes(name) ? current.filter((other) => other !== name) : [...current, name],
+		);
+	return [names, toggle, setNames];
 }

@@ -1,7 +1,6 @@
 import { json } from "@codemirror/lang-json";
 import { Accordion, Badge, Center, Group, ScrollArea, Stack, Text } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
-import { useMemo } from "react";
 import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { useInspector } from "~/providers/Inspector";
@@ -15,164 +14,132 @@ import {
 	iconHammer,
 	iconPlus,
 } from "~/shared/assets/icons";
-import { ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
-import { useRefreshTimer } from "../../hooks/useRefreshTimer";
 import { referenceLinks } from "../../services/reference-links";
 import { type LiveAction, type LiveMessage, useQueryResults } from "../../state/results";
 import { RelativeTime } from "../controls/RelativeTime";
 import type { PreviewProps } from "./preview";
 
-const ACTIONS: Record<LiveAction, { label: string; color: string; icon: string }> = {
-	added: { label: "ADDED", color: "rrflow.3", icon: iconPlus },
-	updated: { label: "UPDATED", color: "orange", icon: iconHammer },
-	removed: { label: "REMOVED", color: "red", icon: iconDelete },
-	ended: { label: "ENDED", color: "obsidian", icon: iconClose },
+const LANGUAGE = [
+	json(),
+	referenceLinks((reference) => useInspector.getState().inspect(reference)),
+];
+
+const ACTIONS: Record<LiveAction, { color: string; icon: string }> = {
+	added: { color: "green", icon: iconPlus },
+	updated: { color: "orange", icon: iconHammer },
+	removed: { color: "red", icon: iconDelete },
+	ended: { color: "slate", icon: iconClose },
 };
 
 const NONE: LiveMessage[] = [];
 
 /** What a message carries: the row, the row before and after, or why it ended. */
-function body(message: LiveMessage): string | null {
-	if (message.action === "ended") return message.message ? JSON.stringify(message.message) : null;
-	if (!message.row) return null;
-	if (message.before) {
-		return JSON.stringify(
-			{ before: plainRow(message.before), after: plainRow(message.row) },
-			null,
-			"\t",
-		);
-	}
-	return JSON.stringify(plainRow(message.row), null, "\t");
+function content({ action, message, row, before }: LiveMessage): string | undefined {
+	if (action === "ended") return message ? JSON.stringify(message) : undefined;
+	if (!row) return undefined;
+	const value = before ? { before: plainRow(before), after: plainRow(row) } : plainRow(row);
+	return JSON.stringify(value, null, "\t");
 }
+
+const Nothing = ({ isLive }: { isLive: boolean }) => (
+	<Center h="100%">
+		<Stack align="center">
+			<Icon
+				path={isLive ? iconBroadcastOn : iconBroadcastOff}
+				c="obsidian"
+				size="lg"
+			/>
+			<Text c="obsidian">
+				{isLive
+					? "Waiting for the followed queries to add, update or remove a row..."
+					: "No query is being followed. Run in Live mode to follow one."}
+			</Text>
+			{isLive && <Badge color="red">Listening...</Badge>}
+		</Stack>
+	</Center>
+);
 
 /** The rows followed queries add, update and remove, newest first. */
 export function LivePreview({ tab, isLive }: PreviewProps) {
 	const { client } = useQueryWorkspace();
-	const messages = useQueryResults((state) => state.live[tab.id]?.messages ?? NONE);
 	const { showContextMenu } = useContextMenu();
-	const extensions = useMemo(() => [json(), referenceLinks(useInspector.getState().inspect)], []);
+	const messages = useQueryResults((state) => state.live[tab.id]?.messages ?? NONE);
 
-	useRefreshTimer(30_000);
+	if (messages.length === 0) return <Nothing isLive={isLive} />;
 
-	if (messages.length === 0) {
-		return (
-			<Center
-				h="100%"
-				c="obsidian"
-			>
-				<Stack>
-					<Icon
-						path={isLive ? iconBroadcastOn : iconBroadcastOff}
-						mx="auto"
-						size="lg"
-					/>
-					{isLive
-						? "Waiting for the followed queries to add, update or remove a row..."
-						: "No query is being followed. Run in Live mode to follow one."}
-					{isLive && (
-						<Badge
-							color="red"
-							mx="auto"
-						>
-							Listening...
-						</Badge>
-					)}
-				</Stack>
-			</Center>
-		);
-	}
+	const menu = ({ row, query, handle }: LiveMessage) =>
+		showContextMenu([
+			{
+				key: "copy",
+				hidden: !row,
+				title: "Copy the row's identity",
+				icon: <Icon path={iconCopy} />,
+				onClick: () => void navigator.clipboard.writeText(row?.identity ?? ""),
+			},
+			{
+				key: "stop",
+				title: `Stop following query ${query}`,
+				icon: <Icon path={iconDelete} />,
+				onClick: () => {
+					useQueryResults.getState().endLive(tab.id, handle);
+					client?.closeLive(handle);
+				},
+			},
+		]);
 
 	return (
 		<ScrollArea
 			pos="absolute"
-			top={0}
-			left={12}
-			right={12}
-			bottom={12}
+			inset="0 12px 12px"
 		>
-			<Accordion styles={{ label: { paddingBlock: 8 } }}>
+			<Accordion>
 				{messages.map((message) => {
-					const action = ACTIONS[message.action];
-					const content = body(message);
+					const { color, icon } = ACTIONS[message.action];
+					const text = content(message);
 					return (
 						<Accordion.Item
 							key={message.id}
 							value={message.id}
 						>
-							<Accordion.Control
-								pl="xs"
-								onContextMenu={showContextMenu([
-									{
-										key: "copy",
-										title: "Copy the row's identity",
-										icon: <Icon path={iconCopy} />,
-										onClick: () =>
-											navigator.clipboard.writeText(
-												message.row?.identity ?? "",
-											),
-									},
-									{
-										key: "stop",
-										title: `Stop following query ${message.query}`,
-										icon: <Icon path={iconDelete} />,
-										onClick: () => {
-											useQueryResults
-												.getState()
-												.endLive(tab.id, message.handle);
-											client?.closeLive(message.handle);
-										},
-									},
-								])}
-							>
+							<Accordion.Control onContextMenu={menu(message)}>
 								<Group>
 									<Badge
-										h={28}
-										color={action.color}
-										variant="light"
-										leftSection={
-											<Icon
-												path={action.icon}
-												c={action.color}
-											/>
-										}
+										size="lg"
+										color={color}
+										leftSection={<Icon path={icon} />}
 									>
-										<Text
-											c={action.color}
-											fw={700}
-										>
-											{action.label}
-										</Text>
+										{message.action.toUpperCase()}
 									</Badge>
 									<Stack gap={0}>
-										<RelativeTime value={message.at} />
+										<Text>
+											<RelativeTime value={message.at} />
+										</Text>
 										<Text
 											c="obsidian"
 											size="xs"
 										>
 											Query {message.query}
 											{message.row && (
-												<>
+												<Text
+													span
+													inherit
+													ff="monospace"
+												>
 													{" · "}
-													<Text
-														span
-														ff="mono"
-														onFocus={ON_FOCUS_SELECT}
-													>
-														{message.row.identity}
-													</Text>
-												</>
+													{message.row.identity}
+												</Text>
 											)}
 										</Text>
 									</Stack>
 								</Group>
 							</Accordion.Control>
-							{content && (
+							{text && (
 								<Accordion.Panel>
 									<CodeEditor
-										value={content}
 										readOnly
-										extensions={extensions}
+										value={text}
+										extensions={LANGUAGE}
 									/>
 								</Accordion.Panel>
 							)}

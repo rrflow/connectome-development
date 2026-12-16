@@ -1,73 +1,70 @@
-import { Menu, MenuDropdownProps, MenuProps, ScrollArea, Text, ThemeIcon } from "@mantine/core";
-import type { PropsWithChildren } from "react";
+import { Button, Menu, ScrollArea, Text, ThemeIcon, Tooltip } from "@mantine/core";
+import type { ReactNode } from "react";
 import { Icon } from "~/components/Icon";
-import { useIsLight } from "~/hooks/ui/theme";
 import type { Listable } from "~/shared/types";
 
 export interface ListMenuProps<T extends string> {
+	/** What is chosen here, said on hover and to a screen reader. */
+	label: string;
+	icon?: string;
 	data: Listable<T>[];
-	value: T | undefined;
+	value: T;
 	onChange: (value: T) => void;
-	menuProps?: MenuProps;
-	dropdownProps?: MenuDropdownProps;
+	children: ReactNode;
 }
 
-export function ListMenu<T extends string>({
-	data,
-	value,
-	onChange,
-	children,
-	menuProps,
-	dropdownProps,
-}: PropsWithChildren<ListMenuProps<T>>) {
-	const isLight = useIsLight();
-
-	return (
-		<Menu
-			// position="bottom-end"
-			{...menuProps}
-			transitionProps={{
-				transition: "scale-y",
-			}}
-		>
-			<Menu.Target>{children}</Menu.Target>
-			<Menu.Dropdown {...dropdownProps}>
-				<ScrollArea.Autosize mah={250}>
-					{data.map(({ label, value: itemValue, icon, description }) => (
-						<Menu.Item
-							key={itemValue}
-							onClick={() => onChange(itemValue)}
-							leftSection={
-								icon && (
-									<ThemeIcon
-										color="obsidian"
-										variant={value === itemValue ? "gradient" : "light"}
-										mr="xs"
-									>
-										<Icon path={icon} />
-									</ThemeIcon>
-								)
-							}
-						>
-							<Text
-								c="bright"
-								fw={500}
-							>
-								{label}
-							</Text>
-							{description && (
-								<Text
-									c={isLight ? "obsidian.5" : "obsidian.3"}
-									size="sm"
-									mt={-2}
+/** A button that shows a choice, and the menu that changes it, each option with what it means. */
+export const ListMenu = <T extends string>(props: ListMenuProps<T>) => (
+	<Menu transitionProps={{ transition: "scale-y" }}>
+		<Menu.Target>
+			<Tooltip
+				label={props.label}
+				openDelay={300}
+			>
+				<Button
+					size="xs"
+					aria-label={props.label}
+					leftSection={props.icon && <Icon path={props.icon} />}
+				>
+					{props.children}
+				</Button>
+			</Tooltip>
+		</Menu.Target>
+		<Menu.Dropdown>
+			<ScrollArea.Autosize mah={250}>
+				{props.data.map(({ label, value, icon, description }) => (
+					<Menu.Item
+						key={value}
+						aria-current={value === props.value || undefined}
+						onClick={() => props.onChange(value)}
+						leftSection={
+							icon && (
+								<ThemeIcon
+									mr="xs"
+									variant={value === props.value ? "gradient" : "light"}
 								>
-									{description}
-								</Text>
-							)}
-						</Menu.Item>
-					))}
-				</ScrollArea.Autosize>
-			</Menu.Dropdown>
-		</Menu>
-	);
-}
+									<Icon path={icon} />
+								</ThemeIcon>
+							)
+						}
+					>
+						<Text
+							c="bright"
+							fw={500}
+						>
+							{label}
+						</Text>
+						{description && (
+							<Text
+								c="dimmed"
+								size="sm"
+							>
+								{description}
+							</Text>
+						)}
+					</Menu.Item>
+				))}
+			</ScrollArea.Autosize>
+		</Menu.Dropdown>
+	</Menu>
+);
