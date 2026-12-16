@@ -133,7 +133,7 @@ export function docsCommands(project: string, go: (path: string) => void): Comma
 			aliases: [`API reference ${label}`, `${label} examples`, `Docs in ${label}`],
 			icon: iconBook,
 			action: launch(() => {
-				useConfigStore.getState().updateBehaviorSettings({ docsLanguage: value });
+				useConfigStore.getState().updateSettings("behavior", { docsLanguage: value });
 				go(`/runtime/${project}/system/api`);
 			}),
 		})),

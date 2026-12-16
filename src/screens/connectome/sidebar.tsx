@@ -1,199 +1,135 @@
-import {
-	Box,
-	type BoxProps,
-	Divider,
-	Flex,
-	Group,
-	Image,
-	ScrollArea,
-	Stack,
-	Text,
-	UnstyledButton,
-} from "@mantine/core";
+import { Box, Group, Image, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core";
 import clsx from "clsx";
-import { Fragment, useMemo } from "react";
+import { useState } from "react";
 import { NavigationIcon } from "~/components/NavigationIcon";
 import { Shortcut } from "~/components/Shortcut";
 import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { useAvailablePages } from "~/hooks/connection/connection";
-import { useBoolean } from "~/hooks/state/boolean";
-import { useStable } from "~/hooks/state/stable";
-import { useIsLight } from "~/hooks/ui/theme";
 import { iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
-import type { GlobalPage, SidebarMode } from "~/shared/types";
+import type { SidebarMode } from "~/shared/types";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { isMobile } from "~/shared/util/text/helpers";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { ProjectNavigation } from "./project-navigation";
 import classes from "./style.module.scss";
 
-const GLOBAL_NAVIGATION: GlobalPage[][] = [["/overview"]];
+const HOME = "/overview";
 
-interface NavigationItem {
-	name: string;
-	icon: string;
-	match: string[];
-	navigate: () => void;
+const Brand = ({ onClick }: { onClick: () => void }) => (
+	<UnstyledButton
+		aria-label="Open the overview"
+		onClick={onClick}
+	>
+		<Group
+			gap="sm"
+			wrap="nowrap"
+		>
+			<Image
+				my={-9}
+				src={pictoBrain}
+				w={42}
+			/>
+			<Box className={classes.brand}>
+				<Text
+					className={classes.name}
+					fw={750}
+					lh={1}
+				>
+					CONNECTOME
+				</Text>
+				<Text
+					className={classes.role}
+					fw={650}
+					lh={1.5}
+				>
+					RRFLOW CONTROL SURFACE
+				</Text>
+			</Box>
+		</Group>
+	</UnstyledButton>
+);
+
+export interface SidebarProps {
+	/** `fill` is the sidebar as a drawer, over the page of a narrow window. */
+	mode: SidebarMode;
 }
 
-export interface ConnectomeSidebarProps extends BoxProps {
-	sidebarMode: SidebarMode;
-}
-
-export function ConnectomeSidebar({ sidebarMode, className, ...other }: ConnectomeSidebarProps) {
-	const isLight = useIsLight();
+/** The overview, the open project's areas, and what belongs to every page. */
+export function Sidebar({ mode }: SidebarProps) {
 	const [, navigate] = useAbsoluteLocation();
-	const availableUpdate = useInterfaceStore((s) => s.availableUpdate);
-	const [, setSidebarMode] = useSetting("appearance", "sidebarMode");
-	const pages = useAvailablePages();
+	const [, setMode] = useSetting("appearance", "sidebarMode");
+	const overview = useAvailablePages()[HOME];
+	const update = useInterfaceStore((state) => state.availableUpdate);
+	const hideDrawer = () => useInterfaceStore.getState().setOverlaySidebar(false);
+	// It stops widening under the pointer once something in it was chosen.
+	const [widens, setWidens] = useState(true);
+	const narrow = mode === "compact" || mode === "expandable";
+	const item = {
+		onMouseEnter: () => setWidens(true),
+		withTooltip: mode === "compact",
+	};
 
-	const { setOverlaySidebar } = useInterfaceStore.getState();
-	const [canHoverSidebar, hoverSidebarHandle] = useBoolean(true);
-
-	const setLocation = useStable((location: string) => {
-		hoverSidebarHandle.close();
-		navigate(location);
-	});
-
-	const globalNavigation: NavigationItem[][] = useMemo(() => {
-		return GLOBAL_NAVIGATION.flatMap((row) => {
-			const items = row.flatMap((id) => {
-				const info = pages[id];
-
-				if (!info) {
-					return [];
-				}
-
-				return {
-					id: info.id,
-					name: info.name,
-					icon: info.icon,
-					match: [info.id, ...(info.aliases || [])],
-					navigate: () => setLocation(info.id),
-				};
-			});
-
-			return items.length > 0 ? [items] : [];
-		});
-	}, [pages]);
-
-	const navigation = globalNavigation;
-
-	const openSettings = useStable(() => dispatchIntent("open-settings"));
-	const openCommands = useStable(() => dispatchIntent("open-command-palette"));
-
-	const isHoverable = sidebarMode === "expandable" && canHoverSidebar;
-	const isCollapsed = sidebarMode === "compact" || sidebarMode === "expandable";
-	const isFilled = sidebarMode === "fill";
+	const goHome = () => {
+		setWidens(false);
+		navigate(HOME);
+	};
 
 	return (
 		<ScrollArea
+			component="aside"
 			scrollbars="y"
 			type="auto"
 			pos="fixed"
-			component="aside"
-			top={0}
-			left={0}
-			bottom={0}
+			inset="0 auto 0 0"
 			bg="var(--mantine-color-body)"
-			onMouseEnter={hoverSidebarHandle.open}
+			visibleFrom={mode === "fill" ? undefined : "md"}
+			onMouseEnter={() => setWidens(true)}
 			className={clsx(
 				classes.sidebar,
-				isHoverable && classes.sidebarHoverable,
-				isCollapsed && classes.sidebarCollapsed,
-				isFilled && classes.sidebarFill,
-				className,
+				narrow && classes.narrow,
+				mode === "fill" && classes.fill,
+				mode === "expandable" && widens && classes.widens,
 			)}
-			{...other}
 		>
-			<Flex
-				className={classes.sidebarInner}
-				direction="column"
+			<Stack
+				className={classes.contents}
+				gap={22}
 				px={16}
 			>
-				<UnstyledButton
+				<Brand
 					onClick={() => {
-						setLocation("/overview");
-						setOverlaySidebar(false);
+						goHome();
+						hideDrawer();
 					}}
-				>
-					<Group
-						gap="lg"
-						wrap="nowrap"
-						align="center"
-						style={{ flexShrink: 0 }}
-					>
-						<Image
-							my={-9}
-							src={pictoBrain}
-							w={42}
-							className={classes.hat}
-						/>
-						<Box className={classes.wordmark}>
-							<Text
-								className={classes.wordmarkTitle}
-								fw={750}
-								lh={1}
-							>
-								CONNECTOME
-							</Text>
-							<Text
-								className={classes.wordmarkSub}
-								fz={9}
-								fw={650}
-								lh={1.5}
-							>
-								RRFLOW CONTROL SURFACE
-							</Text>
-						</Box>
-					</Group>
-				</UnstyledButton>
+				/>
 				<Stack
-					gap="sm"
-					mt={22}
-					pb={18}
 					component="nav"
+					gap="sm"
+					pb={18}
 					flex={1}
 				>
-					{navigation.map((items, i) => (
-						<Fragment key={i}>
-							{items.map((info) => (
-								<Group
-									key={info.name}
-									gap="lg"
-									wrap="nowrap"
-								>
-									<NavigationIcon
-										name={info.name}
-										icon={info.icon}
-										match={info.match}
-										onClick={info.navigate}
-										onMouseEnter={hoverSidebarHandle.open}
-										withTooltip={sidebarMode === "compact"}
-									/>
-								</Group>
-							))}
-							{i < navigation.length - 1 && (
-								<Divider color={isLight ? "obsidian.2" : "obsidian.7"} />
-							)}
-						</Fragment>
-					))}
-
-					{isCollapsed && (
+					{overview && (
+						<NavigationIcon
+							name={overview.name}
+							icon={overview.icon}
+							match={[overview.id, ...(overview.aliases ?? [])]}
+							onClick={goHome}
+							{...item}
+						/>
+					)}
+					{narrow && (
 						<NavigationIcon
 							name="Show navigation labels"
 							icon={iconChevronRight}
 							withTooltip
-							onClick={() => setSidebarMode("wide")}
+							onClick={() => setMode("wide")}
 						/>
 					)}
-					<ProjectNavigation compact={isCollapsed} />
-
+					<ProjectNavigation compact={narrow} />
 					<Spacer />
-
 					<NavigationIcon
 						name={
 							<Group wrap="nowrap">
@@ -202,21 +138,18 @@ export function ConnectomeSidebar({ sidebarMode, className, ...other }: Connecto
 							</Group>
 						}
 						icon={iconSearch}
-						onClick={openCommands}
-						onMouseEnter={hoverSidebarHandle.open}
-						withTooltip={sidebarMode === "compact"}
+						onClick={() => dispatchIntent("open-command-palette")}
+						{...item}
 					/>
-
 					<NavigationIcon
 						name="Settings"
 						icon={iconCog}
-						onClick={openSettings}
-						onMouseEnter={hoverSidebarHandle.open}
-						withTooltip={sidebarMode === "compact"}
-						indicator={!!availableUpdate}
+						indicator={update !== null}
+						onClick={() => dispatchIntent("open-settings")}
+						{...item}
 					/>
 				</Stack>
-			</Flex>
+			</Stack>
 		</ScrollArea>
 	);
 }

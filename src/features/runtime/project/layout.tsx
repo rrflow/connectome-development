@@ -4,17 +4,17 @@ import { Navigate, Outlet, useRouter } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useState } from "react";
 import { type MenuCounts, useMenuCounts } from "~/app/router/menu-counts";
-import { projectAreas } from "~/app/router/project-menu";
+import { MOVED_VIEWS, projectAreas } from "~/app/router/project-menu";
 import { AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { InspectorHost } from "~/providers/Inspector";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
-import { connectionProject } from "~/rrflow/instances";
-import { connectionsByNamespace } from "~/rrflow/project-manager";
+import { connectionProject } from "~/rrflow/projects/instances";
+import { connectionsByNamespace } from "~/rrflow/projects/project-manager";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
-import { iconBook, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
+import { iconErrorCircle } from "~/shared/assets/icons";
 import { GlossaryDrawer } from "~/shared/ui/glossary/GlossaryDrawer";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useConfigStore } from "~/shell/stores/config";
@@ -23,26 +23,11 @@ import { databaseQuery } from "../api/queries";
 import { SessionPanel } from "../session/session";
 import { WorkspaceShell } from "../shell/shell";
 import type { RuntimeLens } from "../types";
-import { ConnectionMenu } from "./connection-menu";
 import { ProjectContext, type ProjectContextValue } from "./context";
 import { EngineDriftNotice } from "./engine-drift";
+import { ProjectStatus } from "./project-status";
 import { useEngineReconnect } from "./use-reconnect";
 import { ViewGate } from "./view-gate";
-
-/**
- * Addresses saved before the project had areas, and where their views live now.
- * The smoke suite pins this ("addresses saved before these areas still open
- * their view"). Pre-release policy says no compatibility, so whether to retire
- * it is the owner's decision at the reorganization; until then nothing that
- * opened before stops opening.
- */
-const BEFORE_AREAS: Record<string, string> = {
-	tasks: "reasoning/tasks",
-	workbench: "reasoning/workbench",
-	plan: "reasoning/plan",
-	api: "system/api",
-	"knowledge/storage": "system/storage",
-};
 
 /**
  * The frame every view of one project renders inside: it negotiates with the
@@ -59,7 +44,7 @@ export function ProjectLayout({ id }: { id: string }) {
 		: "";
 	const open = (next: string) => navigate(next ? `${prefix}/${next}` : prefix);
 	const openLens = (next: RuntimeLens) =>
-		open(next === "storage" ? "system/storage" : `knowledge/${next}`);
+		open(next === "storage" ? "engine/storage" : `knowledge/${next}`);
 	const connection = useConfigStore((state) =>
 		state.connections.find((candidate) => candidate.id === id),
 	);
@@ -150,8 +135,8 @@ export function ProjectLayout({ id }: { id: string }) {
 	if (connection?.target !== "runtime") {
 		return <Navigate to="/overview" />;
 	}
-	if (path in BEFORE_AREAS) {
-		return <AppRedirect to={`${prefix}/${BEFORE_AREAS[path]}`} />;
+	if (path in MOVED_VIEWS) {
+		return <AppRedirect to={`${prefix}/${MOVED_VIEWS[path]}`} />;
 	}
 	// An address no tab owns opens the project's first tab.
 	const known = new Set(areas.flatMap((area) => [area.id, ...area.tabs.map((tab) => tab.path)]));
@@ -191,104 +176,40 @@ export function ProjectLayout({ id }: { id: string }) {
 				project={id}
 				route={path || (areas[0]?.tabs[0].path ?? "")}
 				onOpen={open}
-				top={
-					<>
-						<Group
-							gap="xs"
-							wrap="nowrap"
-							miw={0}
-						>
-							<Select
-								aria-label="Selected project"
-								size="xs"
-								w={200}
-								value={id}
-								data={connectionsByNamespace(connections)}
-								onChange={(next) => {
-									if (next) navigate(`/runtime/${next}/${path}`);
-								}}
-								searchable
-								allowDeselect={false}
-							/>
-							<Text
-								fz="sm"
-								c="slate"
-							>
-								›
-							</Text>
-							<Text
-								fz="sm"
-								c="slate"
-							>
-								Engram
-							</Text>
-							<Text
-								ff="monospace"
-								fz="sm"
-								truncate
-							>
-								{handshake?.service.instance.id ?? "instance not confirmed"}
-							</Text>
-						</Group>
-						<Group
-							gap="xs"
-							wrap="nowrap"
-						>
-							<ConnectionMenu
-								signedIn={Boolean(session)}
-								onOpen={open}
-							>
-								<Badge
-									variant="dot"
-									color={
-										unreachable
-											? "yellow"
-											: handshake
-												? "green"
-												: query.isError
-													? "red"
-													: "gray"
-									}
-								>
-									{/* A cached handshake must not claim a connection the engine no longer answers. */}
-									{unreachable
-										? query.isFetching
-											? "Reconnecting"
-											: "Unreachable"
-										: handshake
-											? "RRD connected"
-											: query.isError
-												? "Rejected"
-												: "Negotiating"}
-								</Badge>
-							</ConnectionMenu>
-							<Button
-								variant="subtle"
-								color="obsidian"
-								size="xs"
-								leftSection={<Icon path={iconBook} />}
-								onClick={() => setGlossaryOpen(true)}
-							>
-								What do these words mean?
-							</Button>
-							<Button
-								variant="light"
-								size="xs"
-								onClick={() => dispatchIntent("toggle-serving")}
-							>
-								Manage projects
-							</Button>
-							<Button
-								variant="light"
-								size="xs"
-								leftSection={<Icon path={iconRefresh} />}
-								onClick={() => query.refetch()}
-								loading={query.isFetching}
-							>
-								Reconnect
-							</Button>
-						</Group>
-					</>
+				switcher={
+					<Select
+						aria-label="Selected project"
+						size="xs"
+						w={170}
+						value={id}
+						data={connectionsByNamespace(connections)}
+						onChange={(next) => {
+							if (next) navigate(`/runtime/${next}/${path}`);
+						}}
+						searchable
+						allowDeselect={false}
+					/>
+				}
+				status={
+					<ProjectStatus
+						state={
+							unreachable
+								? query.isFetching
+									? "reconnecting"
+									: "unreachable"
+								: handshake
+									? "connected"
+									: query.isError
+										? "rejected"
+										: "negotiating"
+						}
+						instance={handshake?.service.instance.id}
+						signedIn={Boolean(session)}
+						checking={query.isFetching}
+						onOpen={open}
+						onReconnect={() => query.refetch()}
+						onGlossary={() => setGlossaryOpen(true)}
+					/>
 				}
 			>
 				{unreachable && (

@@ -12,10 +12,10 @@ test("startup exposes the existing tools without selecting or starting an engine
 	await page.goto("/overview");
 	const navigation = page.getByRole("navigation", { name: "Project areas" });
 	for (const name of [
-		"Local engines",
+		"Projects",
 		"Workbench",
 		"Home",
-		"Labs",
+		"Query",
 		"Knowledge",
 		"Reasoning",
 		"System",

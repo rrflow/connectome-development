@@ -6,7 +6,7 @@ export const Route = createFileRoute("/runtime/$id/reasoning/routes")({
 	staticData: {
 		menu: {
 			label: "Routes",
-			order: 6,
+			order: 7,
 			icon: iconTransfer,
 			hint: "Which model endpoint decides where work goes, and which endpoints it may pick.",
 		},

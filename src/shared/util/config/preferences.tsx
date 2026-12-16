@@ -14,7 +14,7 @@ import {
 	SYNTAX_THEMES,
 	THEMES,
 } from "~/shared/config/constants";
-import { type ConnectomeConfig, Flags, type Listable, Selectable } from "~/shared/types";
+import type { Accent, ConnectomeConfig, Flags, Listable, Selectable } from "~/shared/types";
 import { optional } from "../text/helpers";
 import { useFeatureFlags } from "./feature-flags";
 
@@ -145,6 +145,21 @@ export function useComputedPreferences(): PreferenceSection[] {
 							}),
 						},
 					),
+					{
+						id: "accent",
+						name: "Colors",
+						description: "Teal and orange, or the violet Connectome started with",
+						controller: new SelectionController<Accent>({
+							options: [
+								{ label: "Teal and orange", value: "teal" },
+								{ label: "Violet", value: "violet" },
+							],
+							reader: (config) => config.settings.appearance.accent,
+							writer: (config, value) => {
+								config.settings.appearance.accent = value;
+							},
+						}),
+					},
 					...optional(
 						syntax_themes && {
 							id: "syntax-theme",

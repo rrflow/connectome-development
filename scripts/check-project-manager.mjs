@@ -12,7 +12,7 @@ import {
 	projectRows,
 	removalStatement,
 	rowControls,
-} from "../src/rrflow/project-manager.ts";
+} from "../src/rrflow/projects/project-manager.ts";
 
 const engram = (project) => ({
 	project,

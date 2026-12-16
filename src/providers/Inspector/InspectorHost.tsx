@@ -57,7 +57,7 @@ export function InspectorHost({
 			name: `${reference.kind}:${reference.id}`,
 			query: `${referenceQuery(reference)};\n`,
 		});
-		onOpenView("workbench/query");
+		onOpenView("query/editor");
 	};
 
 	return (

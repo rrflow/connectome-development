@@ -60,7 +60,7 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 			const keep = () =>
 				sessionStorage.setItem(
 					"smoke-native",
-					JSON.stringify({ revision, savedConfig, instances }),
+					JSON.stringify({ revision, savedConfig, instances, namespaces }),
 				);
 			const waiting: Record<string, boolean> = {};
 			const stopFailures: Record<string, string> = {};
@@ -74,6 +74,18 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 			};
 			const emit = (event: string, payload: unknown) => {
 				for (const id of listeners[event] ?? []) callbacks[id]?.({ event, id, payload });
+			};
+			const namespaces: Record<string, [string, string][]> = kept.namespaces ?? {};
+			const release = (project: string) => {
+				for (const name of Object.keys(namespaces))
+					namespaces[name] = namespaces[name].filter(([, root]) => root !== project);
+				keep();
+			};
+			const placeIn = (project: string, servedAs: string) => {
+				release(project);
+				const name = servedAs.split("::")[0];
+				namespaces[name] = [...(namespaces[name] ?? []), [servedAs, project]];
+				keep();
 			};
 			const transition = (project: string, state: string, extra: object = {}) => {
 				revision++;
@@ -166,6 +178,7 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 				rrd_engram_serve: async ({ request }) => {
 					const { project } = request;
 					await pause(project, "before");
+					if (request.served_as) placeIn(project, request.served_as);
 					transition(project, "starting", { stage: "serve" });
 					await pause(project, "serve");
 					const view = engram(project, request);
@@ -175,6 +188,33 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 				},
 				rrd_engram_stop: ({ project }) => stop(project),
 				rrd_engram_forget: ({ project }) => stop(project),
+				// The engine's namespace record, with the refusals it makes.
+				rrd_namespaces: () =>
+					Object.entries(namespaces).map(([name, projects]) => ({
+						name,
+						created_at: 1,
+						projects: projects.map(([served_as, project_root]) => ({
+							served_as,
+							project_root,
+							instance_id: `instance-${project_root}`,
+							project_present: true,
+							endpoint: null,
+							process_id: null,
+						})),
+					})),
+				rrd_namespace_create: ({ name }) => {
+					if (namespaces[name]) throw { message: `namespace ${name} already exists` };
+					namespaces[name] = [];
+					keep();
+				},
+				rrd_namespace_drop: ({ name }) => {
+					if (namespaces[name]?.length)
+						throw { message: `namespace ${name} holds ${namespaces[name][0][0]}` };
+					delete namespaces[name];
+					keep();
+				},
+				rrd_namespace_place: ({ project, servedAs }) => placeIn(project, servedAs),
+				rrd_namespace_release: ({ project }) => release(project),
 				rrd_connect: () => {
 					throw { message: "this smoke registry serves no data" };
 				},
@@ -628,7 +668,16 @@ test("projects are grouped by namespace in one engine, and one can be moved or r
 	await row(page, "beta").getByLabel("Name in the namespace").fill("site");
 	await row(page, "beta").getByRole("switch", { name: "Run in an engine of its own" }).click();
 	await button(page, "beta", "Save placement").click();
+	// The namespace stays when its last project leaves, until it is deleted.
+	await expect(namespace("work")).toContainText("Empty");
+	await expect(
+		dialog(page).getByRole("button", { name: "Delete namespace default" }),
+	).toHaveAttribute("aria-disabled", "true");
+	await dialog(page).getByRole("button", { name: "Delete namespace work" }).click();
 	await expect(namespace("work")).toHaveCount(0);
+	await dialog(page).getByLabel("New namespace").fill("research");
+	await dialog(page).getByRole("button", { name: "Create namespace", exact: true }).click();
+	await expect(namespace("research")).toContainText("Empty");
 	await expect(namespace("default").getByTestId("served-as")).toHaveText([
 		"default::alpha",
 		"default::site · engine of its own",

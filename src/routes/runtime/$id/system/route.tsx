@@ -5,7 +5,7 @@ export const Route = createFileRoute("/runtime/$id/system")({
 	staticData: {
 		area: {
 			label: "System",
-			order: 7,
+			order: 8,
 			icon: iconServer,
 			hint: "Which engine this is, how it is reached, and what it can do.",
 		},

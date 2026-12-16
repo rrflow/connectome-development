@@ -49,32 +49,9 @@ export type QueryType = "config" | "file";
 export type GlobalPage = "/overview";
 /**
  * Where an intent or a `connectome://` link takes the window: a view of the open
- * project, named by its path under the project, such as `workbench/query`.
+ * project, named by its path under the project, such as `query/editor`.
  */
 export type IntentTarget = string;
-
-export type AppMenuItemType =
-	| "Separator"
-	| "Copy"
-	| "Cut"
-	| "Paste"
-	| "SelectAll"
-	| "Undo"
-	| "Redo"
-	| "Minimize"
-	| "Maximize"
-	| "Fullscreen"
-	| "Hide"
-	| "HideOthers"
-	| "ShowAll"
-	| "CloseWindow"
-	| "Quit"
-	| "Services"
-	| "Command"
-	| "Custom"
-	| {
-			About: AboutMetadata | null;
-	  };
 
 export type CodeLang = "cli" | "rust" | "js" | "go" | "py" | "csharp" | "java" | "php" | "c";
 
@@ -309,8 +286,12 @@ export interface ConnectomeBehaviorSettings {
 	diagnosticsHistorySize: number;
 }
 
+/** The look a person chose: Connectome's own, or the one it started with. */
+export type Accent = "teal" | "violet";
+
 export interface ConnectomeAppearanceSettings {
 	colorScheme: MantineColorScheme;
+	accent: Accent;
 	syntaxTheme: SyntaxTheme;
 	windowScale: number;
 	editorScale: number;
@@ -423,6 +404,21 @@ export interface ProjectInstance {
 }
 
 /** Every tracked instance, as of one native transition number. */
+/** One namespace the engine keeps, with the projects in it. */
+export interface Namespace {
+	name: string;
+	created_at: number;
+	projects: {
+		/** `namespace::project`. */
+		served_as: string;
+		project_root: string;
+		instance_id: string;
+		project_present: boolean;
+		endpoint: string | null;
+		process_id: number | null;
+	}[];
+}
+
 export interface InstanceStatus {
 	revision: number;
 	instances: ProjectInstance[];
@@ -507,21 +503,4 @@ export interface GlobalCondition {
 export interface Dataset {
 	name: string;
 	path: string;
-}
-
-export interface AppMenu {
-	id: string;
-	name: string;
-	disabled?: boolean;
-	items: AppMenuItem[];
-}
-
-export interface AppMenuItem {
-	id: string;
-	type: AppMenuItemType;
-	name?: string;
-	data?: any;
-	disabled?: boolean;
-	binding?: string[];
-	action?: () => void;
 }

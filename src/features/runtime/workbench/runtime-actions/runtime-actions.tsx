@@ -163,7 +163,7 @@ export function WorkbenchRuntimeActions({
 					<Button
 						size="xs"
 						variant="subtle"
-						onClick={() => openRoute("system/storage")}
+						onClick={() => openRoute("engine/storage")}
 					>
 						Open storage
 					</Button>

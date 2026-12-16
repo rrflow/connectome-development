@@ -2,8 +2,8 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { useConfirmation } from "~/providers/Confirmation";
 import { duplicateProfile } from "~/rrflow/client/runtime-profile";
-import { connectionProject } from "~/rrflow/instances";
-import { projectRows, rowControls } from "~/rrflow/project-manager";
+import { connectionProject } from "~/rrflow/projects/instances";
+import { projectRows, rowControls } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import type { Connection } from "~/shared/types";
@@ -12,7 +12,7 @@ import { newId, showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { removeProject } from "./project-actions";
-import { RemovalStatement } from "./project-row";
+import { RemovalStatement } from "./projects/project-row";
 
 /** Saves the configuration, or puts `connections` back and says what was not saved. */
 async function persistOrRestore(connections: Connection[], what: string) {

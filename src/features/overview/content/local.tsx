@@ -8,9 +8,10 @@ import { useDatabaseStore } from "~/stores/database";
 export function LocalStart() {
 	const isServing = useDatabaseStore((s) => s.isServing);
 	const pending = useDatabaseStore((s) => s.servePending);
-	const running = useDatabaseStore(
-		(s) => Object.values(s.instances).filter((instance) => instance.state === "ready").length,
-	);
+	const instances = useDatabaseStore((s) => s.instances);
+	const ready = Object.values(instances).filter((instance) => instance.state === "ready");
+	const running = ready.length;
+	const engines = new Set(ready.map((instance) => instance.engram?.endpoint)).size;
 	const [, navigate] = useAbsoluteLocation();
 	const [learn, setLearn] = useState(false);
 	const open = () => dispatchIntent("toggle-serving");
@@ -38,7 +39,7 @@ export function LocalStart() {
 						color={running > 0 ? "green" : "gray"}
 					>
 						{running > 0
-							? `${running} local engine${running === 1 ? "" : "s"} running`
+							? `${running} project${running === 1 ? "" : "s"} running in ${engines} engine${engines === 1 ? "" : "s"}`
 							: "No running local engine reported"}
 					</Badge>
 					<Text

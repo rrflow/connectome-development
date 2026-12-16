@@ -1,43 +1,43 @@
-import { Alert, Group, Modal, Stack, Text } from "@mantine/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Alert, Modal, Stack, Text } from "@mantine/core";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 import { adapter } from "~/adapter";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
 import { useConfirmation } from "~/providers/Confirmation";
-import { connectionProject } from "~/rrflow/instances";
+import { NAMESPACES_QUERY_KEY, placeProject } from "~/rrflow/projects/namespaces";
 import {
 	type ActivityMap,
 	type AwaitedStart,
 	beginAction,
-	byNamespace,
 	endAction,
 	engines,
 	freeName,
 	type ListedProject,
 	opensWhenStarted,
 	projectName,
-	projectRows,
 	type ProjectRow as Row,
 	type RowAction,
-} from "~/rrflow/project-manager";
+} from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconPlay } from "~/shared/assets/icons";
 import type { EngramSelection, ServedEngram } from "~/shared/types";
 import { persistCurrentConfig } from "~/shared/util/config/config";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
-import { AddProject } from "./add-project";
 import {
 	disconnectProject,
 	INSTANCES_QUERY_KEY,
 	projectConnections,
 	removeProject,
 } from "./project-actions";
-import type { Placement } from "./project-placement";
-import { ProjectRow, RemovalStatement, type Review } from "./project-row";
-import { ProjectsSummary } from "./projects-summary";
+import { AddProject } from "./projects/add-project";
+import { CreateNamespace, NamespaceSection } from "./projects/namespace-section";
+import type { Placement } from "./projects/project-placement";
+import { ProjectRow, RemovalStatement, type Review } from "./projects/project-row";
+import { ProjectsSummary } from "./projects/projects-summary";
+import { useProjects } from "./projects/use-projects";
 import { resolveServedConnection } from "./served-connection";
 
 const without = <T,>(map: Record<string, T>, project: string) => {
@@ -61,38 +61,7 @@ export function DatabaseServing() {
 	const [path] = useAbsoluteLocation();
 	const location = useRef(path);
 	location.current = path;
-	const connections = useConfigStore((state) => state.connections);
-	const checkSeconds = useConfigStore((state) => state.settings.serving.instanceCheckSeconds);
-	const instances = useDatabaseStore((state) => state.instances);
-	const saved = useMemo(
-		() =>
-			connections.flatMap((connection) => {
-				const project = connectionProject(connection);
-				return project
-					? [
-							{
-								project,
-								name: connection.name,
-								servedAs: connection.runtimeName,
-								ownEngine: connection.runtimeOwnEngine,
-							},
-						]
-					: [];
-			}),
-		[connections],
-	);
-	// Paused while the window is hidden and read at once when it is shown
-	// again (`bindQueryFocus`); the pace is the Serving setting.
-	const status = useQuery({
-		queryKey: [...INSTANCES_QUERY_KEY, saved.map((entry) => entry.project)],
-		queryFn: () => adapter.projectInstances(saved.map((entry) => entry.project)),
-		enabled: adapter.isServeSupported,
-		refetchInterval: checkSeconds * 1000,
-	});
-	useEffect(() => {
-		if (status.data) useDatabaseStore.getState().applyStatus(status.data);
-	}, [status.data]);
-	const rows = useMemo(() => projectRows(saved, added, instances), [saved, added, instances]);
+	const { saved, rows, groups, namespaces, problems } = useProjects(added);
 
 	/**
 	 * Runs one row's action; only that row is busy, and its failure stays on
@@ -112,6 +81,7 @@ export function DatabaseServing() {
 		inFlight.current.delete(project);
 		setActivity((current) => endAction(current, project, error));
 		void queryClient.invalidateQueries({ queryKey: INSTANCES_QUERY_KEY });
+		void queryClient.invalidateQueries({ queryKey: NAMESPACES_QUERY_KEY });
 	};
 
 	/** Saves the served project's connection so it reopens; returns the connection. */
@@ -240,6 +210,8 @@ export function DatabaseServing() {
 	/** Keeps a stopped project under another name, or in an engine of its own. */
 	const place = (project: string, placement: Placement) =>
 		act(project, "placing", async () => {
+			// The engine decides first; what it refuses is not saved here.
+			if (placement.servedAs) await placeProject(project, placement.servedAs);
 			const { connections, updateConnection, setConnections } = useConfigStore.getState();
 			for (const connection of projectConnections(project)) {
 				updateConnection({
@@ -310,31 +282,20 @@ export function DatabaseServing() {
 						engines={engines(rows)}
 						projects={rows.length}
 					/>
-					{status.error && (
+					{problems.map(({ title, error }) => (
 						<Alert
+							key={title}
 							color="red"
-							title="Connectome could not read the project instances"
+							title={title}
 						>
-							{describeRrdError(status.error)}
+							{describeRrdError(error)}
 						</Alert>
-					)}
-					{byNamespace(rows).map((group) => (
-						<Stack
+					))}
+					{groups.map((group) => (
+						<NamespaceSection
 							key={group.namespace}
-							gap="xs"
-							role="region"
-							aria-label={`Namespace ${group.namespace}`}
-							data-testid="namespace"
+							group={group}
 						>
-							<Group justify="space-between">
-								<Text fw={700}>{group.namespace}</Text>
-								<Text
-									size="sm"
-									c="dimmed"
-								>
-									{group.running} of {group.rows.length} running
-								</Text>
-							</Group>
 							{group.rows.map((row) => (
 								<ProjectRow
 									key={row.project}
@@ -362,18 +323,20 @@ export function DatabaseServing() {
 										})
 									}
 									taken={rows}
+									namespaces={namespaces}
 									onPlace={(placement) => void place(row.project, placement)}
 									onRemove={() => confirmRemove(row)}
 									onInstall={() => install(row.project, reviews[row.project])}
 									onCancelReview={() => cancelReview(row.project)}
 								/>
 							))}
-						</Stack>
+						</NamespaceSection>
 					))}
+					{adapter.isServeSupported && <CreateNamespace existing={namespaces} />}
 					{rows.length === 0 && <Text c="dimmed">No projects yet. Add one below.</Text>}
 					<AddProject
 						canServe={adapter.isServeSupported}
-						namespaces={byNamespace(rows).map((group) => group.namespace)}
+						namespaces={namespaces}
 						onAdd={add}
 					/>
 					{!adapter.isServeSupported && (

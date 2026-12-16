@@ -4,9 +4,9 @@ import { createDiagnosticProfiles, openDiagnosticWorkbench } from "./support/dia
 async function openAccess(page: Page) {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "System", exact: true }).click();
-	await page.getByRole("tab", { name: "Access", exact: true }).click();
-	await expect(page).toHaveURL(/\/system\/access$/);
+	await page.getByRole("button", { name: "Access", exact: true }).click();
+	await page.getByRole("tab", { name: "Principals", exact: true }).click();
+	await expect(page).toHaveURL(/\/access\/principals$/);
 }
 
 test("the Access view lists who may sign in and what each may do", async ({ page }) => {
@@ -246,8 +246,8 @@ test("a sign-in that may not read access is told which permission it lacks", asy
 	await signInWith(page, ["session_create"]);
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "System", exact: true }).click();
-	await page.getByRole("tab", { name: "Access", exact: true }).click();
+	await page.getByRole("button", { name: "Access", exact: true }).click();
+	await page.getByRole("tab", { name: "Principals", exact: true }).click();
 	await expect(page.getByText("Your sign-in may not open this view")).toBeVisible();
 	await expect(page.getByText(/needs the permission security read/)).toBeVisible();
 	await expect(page.getByText("Policy revision")).toHaveCount(0);
@@ -313,6 +313,7 @@ test("a person signs in with a name and a password, and a wrong one is refused",
 	page,
 }) => {
 	await openAccess(page);
+	await page.getByRole("button", { name: "System", exact: true }).click();
 	await page.getByRole("tab", { name: "Instance", exact: true }).click();
 	await page.getByRole("button", { name: "Disconnect", exact: true }).click();
 	await expect(

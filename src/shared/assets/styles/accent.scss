@@ -1,0 +1,66 @@
+/*
+ * The two looks a person can choose, as values of the same tokens. Teal and
+ * orange is Connectome's own; violet is the look it started with. Each has a
+ * gradient between two neighbouring hues, for what is chosen or is the main
+ * action, and a glow. A gradient across the wheel, from teal to orange,
+ * passes through brown, so the two are only ever set side by side.
+ */
+:root {
+	--connectome-gradient-from: #f47b20;
+	--connectome-gradient-to: #b93a00;
+	--connectome-gradient: linear-gradient(
+		100deg,
+		var(--connectome-gradient-from),
+		var(--connectome-gradient-to)
+	);
+	--connectome-brand: linear-gradient(100deg, #f3f7f7 8%, #2fd0d6 50%, #f47b20 100%);
+	--connectome-glow-from: rgb(17 178 186 / 0.75);
+	--connectome-glow-to: rgb(9 92 108 / 0.35);
+	--connectome-type: #2fd0d6;
+}
+
+:root[data-mantine-color-scheme="light"] {
+	--connectome-brand: linear-gradient(100deg, #081417 8%, #0c7f87 50%, #b93a00 100%);
+	--connectome-glow-from: rgb(17 178 186 / 0.35);
+	--connectome-glow-to: rgb(17 178 186 / 0.1);
+	--connectome-type: #0c7f87;
+}
+
+:root[data-accent="violet"] {
+	--connectome-gradient-from: #c04bfa;
+	--connectome-gradient-to: #5c20d6;
+	--connectome-brand: linear-gradient(100deg, #f5f5f7 8%, #a58bff 55%, #5cc8f5 100%);
+	--connectome-glow-from: rgb(168 70 255 / 0.75);
+	--connectome-glow-to: rgb(72 32 190 / 0.4);
+	--connectome-type: #8b6cff;
+	--connectome-paper-background-filled: rgb(21 17 31 / 0.96);
+
+	$obsidian: #f5f5f7, #e9e7ed, #dedce4, #a29fac, #888495, #595466, #3d3948, #201d29, #16141f,
+		#0e0c14;
+	$accent: #f1edff, #e0d7ff, #c4b3ff, #a58bff, #8b6cff, #7c5cf6, #6e4ce8, #5b3cc9, #4a30a6,
+		#3a2683;
+
+	@for $shade from 1 through 10 {
+		--mantine-color-obsidian-#{$shade - 1}: #{nth($obsidian, $shade)};
+		--mantine-color-rrflow-#{$shade - 1}: #{nth($accent, $shade)};
+		--mantine-color-violet-#{$shade - 1}: #{nth($accent, $shade)};
+	}
+
+	&[data-mantine-color-scheme="light"] {
+		--connectome-brand: linear-gradient(100deg, #0e0c14 8%, #6e4ce8 55%, #0784b5 100%);
+		--connectome-glow-from: rgb(168 70 255 / 0.3);
+		--connectome-glow-to: rgb(168 70 255 / 0.08);
+		--connectome-type: #6e4ce8;
+		--connectome-paper-background-filled: rgb(255 255 255 / 0.96);
+	}
+}
+
+@mixin brand-text {
+	-webkit-text-fill-color: transparent;
+	background: var(--connectome-brand);
+	background-clip: text;
+}
+
+.connectome-brand-text {
+	@include brand-text;
+}

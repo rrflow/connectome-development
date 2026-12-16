@@ -1,0 +1,73 @@
+// The bar and its buttons are one height, so the buttons reach both edges.
+$height: 32px;
+
+@mixin bar-button($hover, $hover-text) {
+	color: var(--mantine-color-obsidian-2);
+	border-radius: 0;
+
+	@include light {
+		color: var(--mantine-color-obsidian-7);
+	}
+
+	&:hover {
+		background: $hover;
+		color: $hover-text;
+	}
+}
+
+.bar {
+	position: fixed;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: $height;
+	user-select: none;
+	background-color: var(--mantine-color-body);
+	border-bottom: 1px solid var(--mantine-color-obsidian-7);
+
+	@include light {
+		border-color: var(--mantine-color-obsidian-2);
+	}
+}
+
+.drag {
+	flex: 1;
+	display: grid;
+	place-items: center;
+	height: 100%;
+	cursor: default;
+}
+
+.menu,
+.control {
+	@include bar-button(var(--mantine-color-obsidian-6), white);
+
+	&:hover {
+		@include light {
+			background: var(--mantine-color-obsidian-1);
+			color: black;
+		}
+	}
+}
+
+.menu {
+	padding: 6px 10px;
+	font-size: small;
+}
+
+.close {
+	@include bar-button(var(--mantine-color-red-7), white);
+
+	&:hover {
+		@include light {
+			color: white;
+		}
+	}
+}
+
+.control,
+.close {
+	width: 46px;
+	height: $height;
+}

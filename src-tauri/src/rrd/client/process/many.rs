@@ -10,6 +10,7 @@
 
 use super::*;
 use crate::rrd::engram::lifecycle::InstanceState;
+use crate::rrd::engram::namespaces;
 use crate::rrd::engram::EngramState;
 
 /// One more than the four engines the registry once refused to exceed.
@@ -237,8 +238,38 @@ fn named_projects_share_one_engine_across_namespaces_and_stop_alone() {
     taken.accepted_plan_sha256 = None;
     taken.served_as = Some("home::site".into());
     let refused = owner.start(taken, observer.clone()).unwrap_err();
-    assert!(refused.message.contains("already served"), "{refused}");
+    assert!(
+        refused.message.contains("already the project at"),
+        "{refused}"
+    );
     assert_eq!(parameters(&on_home), 0);
+
+    // The engine keeps every namespace a project was started in, and refuses
+    // to drop one that holds a project.
+    let executable = || rrflow().to_string_lossy().into_owned();
+    let kept = tauri::async_runtime::block_on(namespaces::rrd_namespaces(executable())).unwrap();
+    let named = |name: &str| -> Vec<String> {
+        kept.iter()
+            .find(|namespace| namespace.name == name)
+            .map(|namespace| {
+                let projects = namespace.projects.iter();
+                projects.map(|entry| entry.served_as.clone()).collect()
+            })
+            .unwrap_or_default()
+    };
+    assert_eq!(named("archive"), ["archive::site"]);
+    assert_eq!(named("home"), ["home::site"]);
+    assert_eq!(named("work"), ["work::api"], "site left it");
+    let drop_work = || {
+        tauri::async_runtime::block_on(namespaces::rrd_namespace_drop(executable(), "work".into()))
+    };
+    assert!(drop_work().unwrap_err().message.contains("holds work::api"));
+    tauri::async_runtime::block_on(namespaces::rrd_namespace_release(
+        executable(),
+        api.project.clone(),
+    ))
+    .unwrap();
+    drop_work().expect("an empty namespace is dropped");
 
     for engram in [&moved, home, apart] {
         assert!(owner.stop(&engram.project, observer.as_ref()).unwrap());

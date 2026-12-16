@@ -90,15 +90,22 @@ export async function createDiagnosticProfiles(page: Page) {
 	await page.getByPlaceholder("Connection name").fill("Diagnostic Profile A");
 	await page.getByLabel("RRD host").fill("localhost:9477");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
-	await expect(page.getByText("diagnostic-profile-a", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"diagnostic-profile-a",
+	);
 	const profileA = new URL(page.url()).pathname;
 	await page.goto("/connections/create");
 	await page.getByPlaceholder("Connection name").fill("Diagnostic Profile B");
 	await page.getByLabel("RRD host").fill("localhost:9478");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
-	await expect(page.getByText("diagnostic-profile-b", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"diagnostic-profile-b",
+	);
 	const profileB = new URL(page.url()).pathname;
 	await page.getByRole("button", { name: "Knowledge", exact: true }).click();
+	await page.getByRole("tab", { name: "Graph", exact: true }).click();
 	await page.getByRole("textbox", { name: "Selected project", exact: true }).click();
 	await page.getByRole("option", { name: "Diagnostic Profile A" }).click();
 	await expect(page).toHaveURL(new RegExp(`${profileA}/knowledge/records$`));

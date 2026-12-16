@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/reasoning/tasks")({
 	staticData: {
 		menu: {
 			label: "Tasks",
-			order: 1,
+			order: 2,
 			icon: iconList,
 			hint: "Units of work the engine tracks, with the prompts that belong to each.",
 		},

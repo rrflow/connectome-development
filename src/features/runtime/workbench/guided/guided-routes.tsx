@@ -68,7 +68,7 @@ const routePlans: WorkbenchRoutePlan[] = [
 				id: "storage",
 				title: "Inspect storage",
 				detail: "Review physical counters and retention status before change execution.",
-				route: "system/storage",
+				route: "engine/storage",
 			},
 		],
 	},
@@ -81,7 +81,7 @@ const routePlans: WorkbenchRoutePlan[] = [
 				id: "storage",
 				title: "Read storage cold-path signals",
 				detail: "Check cache/cold metrics and observed-at timestamp from storage diagnostics.",
-				route: "system/storage",
+				route: "engine/storage",
 			},
 			{
 				id: "vectors",
@@ -130,7 +130,7 @@ const routines: Routine[] = [
 			"knowledge/models",
 			"knowledge/records",
 			"knowledge/vectors",
-			"system/storage",
+			"engine/storage",
 			"reasoning/workbench",
 		],
 	},
@@ -138,7 +138,7 @@ const routines: Routine[] = [
 		id: "cold-trigger-triage",
 		title: "Cold trigger triage",
 		description: "Investigate cold-path pressure and validate vector-search implications.",
-		stepRoutes: ["system/storage", "knowledge/vectors", "reasoning/workbench"],
+		stepRoutes: ["engine/storage", "knowledge/vectors", "reasoning/workbench"],
 	},
 ];
 

@@ -54,7 +54,7 @@ test("an operation the catalogue names no permission for is never refused here",
 });
 
 test("a view the sign-in cannot read is not permitted, and says which permission", () => {
-	const state = viewState("system/access", offer, {
+	const state = viewState("access/principals", offer, {
 		actions,
 		permissions: signedIn("audit_read"),
 	});
@@ -65,23 +65,23 @@ test("a view the sign-in cannot read is not permitted, and says which permission
 
 test("a view the sign-in can read but not change opens, and names what it may not change", () => {
 	const access = { actions, permissions: signedIn("security_read") };
-	assert.equal(viewState("system/access", offer, access).kind, "ready");
-	assert.deepEqual(refusedChanges("system/access", access), [
+	assert.equal(viewState("access/principals", offer, access).kind, "ready");
+	assert.deepEqual(refusedChanges("access/principals", access), [
 		{ operation: "access-preview", action: "security_admin" },
 		{ operation: "access-apply", action: "security_admin" },
 	]);
-	assert.equal(missingPermissions(refusedChanges("system/access", access)), "security admin");
+	assert.equal(missingPermissions(refusedChanges("access/principals", access)), "security admin");
 });
 
 test("a sign-in that may do both opens the view with nothing refused", () => {
 	const access = { actions, permissions: signedIn("security_read", "security_admin") };
-	assert.equal(viewState("system/access", offer, access).kind, "ready");
-	assert.deepEqual(refusedChanges("system/access", access), []);
+	assert.equal(viewState("access/principals", offer, access).kind, "ready");
+	assert.deepEqual(refusedChanges("access/principals", access), []);
 });
 
 test("an unserved operation is reported before a missing permission", () => {
 	const state = viewState(
-		"system/access",
+		"access/principals",
 		{ operations: new Set(), capabilities: [] },
 		{ actions, permissions: signedIn() },
 	);

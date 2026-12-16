@@ -36,6 +36,11 @@ export function useThemePreference(): ColorScheme {
 	// Listen for the preferred color scheme
 	const [preferredScheme] = useSetting("appearance", "colorScheme");
 
+	const [accent] = useSetting("appearance", "accent");
+	useLayoutEffect(() => {
+		document.documentElement.dataset.accent = accent;
+	}, [accent]);
+
 	// Listen for the system color scheme
 	const [systemScheme, setSystemScheme] = useState<ColorScheme>("dark");
 

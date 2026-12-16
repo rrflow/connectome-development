@@ -1,4 +1,4 @@
-import { Menu, UnstyledButton } from "@mantine/core";
+import { Menu, Text, UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Icon } from "~/components/Icon";
 import { iconDownload, iconUpload } from "~/shared/assets/icons";
@@ -10,10 +10,13 @@ import { iconDownload, iconUpload } from "~/shared/assets/icons";
  */
 export function ConnectionMenu({
 	signedIn,
+	instance,
 	onOpen,
 	children,
 }: {
 	signedIn: boolean;
+	/** The engine instance this connection is proved to reach. */
+	instance?: string;
 	onOpen: (route: string) => void;
 	children: ReactNode;
 }) {
@@ -27,9 +30,24 @@ export function ConnectionMenu({
 			withinPortal
 		>
 			<Menu.Target>
-				<UnstyledButton aria-label="Connection actions">{children}</UnstyledButton>
+				<UnstyledButton
+					aria-label="Connection actions"
+					aria-description={instance}
+				>
+					{children}
+				</UnstyledButton>
 			</Menu.Target>
 			<Menu.Dropdown>
+				<Menu.Label>Engine instance</Menu.Label>
+				<Text
+					px="sm"
+					pb="xs"
+					ff="monospace"
+					size="xs"
+				>
+					{instance ?? "Not confirmed"}
+				</Text>
+				<Menu.Divider />
 				<Menu.Label>{hint ?? "This project's data"}</Menu.Label>
 				<Menu.Item
 					disabled={!signedIn}

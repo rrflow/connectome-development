@@ -80,11 +80,10 @@
 .workspaceTop {
 	flex-shrink: 0;
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
-	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	gap: var(--mantine-spacing-md);
+	height: 48px;
+	padding: 0 var(--mantine-spacing-md);
 	border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
@@ -94,59 +93,21 @@
 	display: flex;
 }
 
-.areaRail {
-	flex-shrink: 0;
-	width: 168px;
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: var(--mantine-spacing-sm);
-	border-right: 1px solid var(--mantine-color-default-border);
-	overflow-y: auto;
-}
-
-.area {
-	display: flex;
-	align-items: center;
-	gap: var(--mantine-spacing-sm);
-	padding: 8px 10px;
-	border-radius: var(--mantine-radius-xs);
-	font-weight: 500;
-	color: var(--mantine-color-dimmed);
-
-	&:hover {
-		background: var(--mantine-color-default-hover);
-		color: var(--mantine-color-bright);
-	}
-
-	&[data-active] {
-		background: var(--mantine-color-default-hover);
-		color: var(--mantine-color-bright);
-
-		svg {
-			color: var(--mantine-color-violet-5);
-		}
-	}
-}
-
-.workspaceMain {
+/* The tabs take what the project and its state leave, and scroll when that is too little. */
+.areaTabs {
 	flex: 1;
 	min-width: 0;
-	display: flex;
-	flex-direction: column;
-}
-
-.areaTabs {
-	flex-shrink: 0;
+	align-self: stretch;
 	display: flex;
 	gap: 2px;
-	padding: 4px var(--mantine-spacing-md) 0;
-	border-bottom: 1px solid var(--mantine-color-default-border);
 	overflow-x: auto;
+	scrollbar-width: none;
 }
 
 .areaTab {
-	padding: 8px 12px;
+	display: flex;
+	align-items: center;
+	padding: 0 12px;
 	border-bottom: 2px solid transparent;
 	font-weight: 500;
 	white-space: nowrap;
@@ -164,7 +125,7 @@
 
 .workspacePane {
 	flex: 1;
-	min-height: 0;
+	min-width: 0;
 	position: relative;
 }
 

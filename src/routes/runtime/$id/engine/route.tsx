@@ -5,7 +5,7 @@ export const Route = createFileRoute("/runtime/$id/engine")({
 	staticData: {
 		area: {
 			label: "Engine",
-			order: 4,
+			order: 5,
 			icon: iconMemory,
 			hint: "The storage layers under the project, with their live counters.",
 		},

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/runtime/$id/knowledge/tables")({
 	staticData: {
 		menu: {
 			label: "Tables",
-			order: 4,
+			order: 1,
 			icon: iconTable,
 			hint: "The project's tables and the records each one holds now: browse, filter, inspect, create, edit and retire them.",
 			count: "tables",

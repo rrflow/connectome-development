@@ -6,7 +6,7 @@ import { adapter } from "~/adapter";
 import { displayPath } from "~/components/ActionBar/installation-facts";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { connectionProject } from "~/rrflow/instances";
+import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import type { InstanceState, ProjectInstance } from "~/shared/types";

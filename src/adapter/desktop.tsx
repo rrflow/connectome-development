@@ -434,7 +434,7 @@ export class DesktopAdapter implements ConnectomeAdapter {
 					addQueryTab(connection.id, { type: "file", name: name, query: path });
 				}
 
-				NavigateViewEvent.dispatch("workbench/query");
+				NavigateViewEvent.dispatch("query/editor");
 				await invoke("clear_opened_resources");
 			} else if (Link) {
 				const { host, path, params } = Link;

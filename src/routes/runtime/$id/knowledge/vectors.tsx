@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/knowledge/vectors")({
 	staticData: {
 		menu: {
 			label: "Vectors",
-			order: 3,
+			order: 4,
 			icon: iconTarget,
 			hint: "Find records with similar meaning by comparing their vectors.",
 			count: "collections",

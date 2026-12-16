@@ -29,17 +29,17 @@ export interface ViewNeeds {
 }
 
 export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
-	"system/access": {
+	"access/principals": {
 		operations: ["access-read"],
 		changes: ["access-preview", "access-apply"],
 		capabilities: [],
 	},
-	"workbench/functions": {
+	"query/functions": {
 		operations: ["function-catalogue-read", "function-runtime-read"],
 		changes: ["function-catalogue-replace", "function-execute"],
 		capabilities: [],
 	},
-	"workbench/parameters": {
+	"query/parameters": {
 		operations: ["query-execute"],
 		changes: ["query-transaction-execute"],
 		capabilities: [],
@@ -69,14 +69,14 @@ export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 		operations: ["knowledge-tree-list", "knowledge-tree-replace"],
 		capabilities: ["knowledge-tree-catalogue"],
 	},
-	"system/storage": { operations: ["diagnostics-read"], capabilities: [] },
+	"engine/storage": { operations: ["diagnostics-read"], capabilities: [] },
 	"system/api": { operations: ["endpoint-catalogue"], capabilities: ["endpoint-catalogue"] },
 	"activity/stream": {
 		operations: ["changefeed-read", "changefeed-follow"],
 		capabilities: ["changefeed-follow"],
 	},
 	"activity/audit": { operations: ["audit-read"], capabilities: [] },
-	"workbench/flights": { operations: ["flight-list", "flight-read"], capabilities: [] },
+	"reasoning/flights": { operations: ["flight-list", "flight-read"], capabilities: [] },
 	"reasoning/tasks": { operations: ["task-list", "task-read"], capabilities: [] },
 };
 

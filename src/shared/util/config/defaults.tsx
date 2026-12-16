@@ -50,6 +50,7 @@ export function createBaseSettings(): ConnectomeSettings {
 		},
 		appearance: {
 			colorScheme: "dark",
+			accent: "teal",
 			syntaxTheme: "default",
 			windowScale: 100,
 			editorScale: 100,

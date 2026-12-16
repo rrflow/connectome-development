@@ -97,9 +97,33 @@ export function windowTitle(parts: {
 	return parts.pinned ? `${head} (Pinned)` : head;
 }
 
+/**
+ * Addresses views had before, and where they live now, for a saved address and
+ * for a `connectome://` link alike.
+ * The smoke suite pins this ("addresses saved before these areas still open
+ * their view"). Pre-release policy says no compatibility, so whether to retire
+ * it is the owner's decision at the reorganization; until then nothing that
+ * opened before stops opening.
+ */
+export const MOVED_VIEWS: Record<string, string> = {
+	tasks: "reasoning/tasks",
+	workbench: "reasoning/workbench",
+	plan: "reasoning/plan",
+	api: "system/api",
+	"knowledge/storage": "engine/storage",
+	"workbench/query": "query/editor",
+	"workbench/functions": "query/functions",
+	"workbench/parameters": "query/parameters",
+	"workbench/flights": "reasoning/flights",
+	"workbench/visuals": "overview/visuals",
+	"system/storage": "engine/storage",
+	"system/access": "access/principals",
+	"system/policies": "access/policies",
+};
+
 /** The two short deep-link hosts the desktop app has always answered. */
 const LINK_ALIASES: Record<string, string> = {
-	query: "workbench/query",
+	query: "query/editor",
 	tables: "knowledge/tables",
 };
 
@@ -112,7 +136,7 @@ const LINK_ALIASES: Record<string, string> = {
 export function linkedView(areas: ProjectArea[], host: string, path = ""): string | undefined {
 	const named =
 		LINK_ALIASES[host] ?? [host, path.replace(/^\/+|\/+$/g, "")].filter(Boolean).join("/");
-	const view = viewAt(areas, named);
-	if (view) return named;
+	const moved = MOVED_VIEWS[named] ?? named;
+	if (viewAt(areas, moved)) return moved;
 	return areas.find((area) => area.id === named)?.tabs[0]?.path;
 }

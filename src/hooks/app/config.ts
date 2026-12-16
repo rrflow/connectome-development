@@ -1,28 +1,14 @@
 import type { Category, Settings } from "~/shared/util/config/config";
-import { type ConfigStore, useConfigStore } from "~/shell/stores/config";
+import { useConfigStore } from "~/shell/stores/config";
 import { useStable } from "../state/stable";
 
-const ACTIONS = {
-	behavior: "updateBehaviorSettings",
-	appearance: "updateAppearanceSettings",
-	templates: "updateTemplateSettings",
-	serving: "updateServingSettings",
-} satisfies Record<Category, keyof ConfigStore>;
-
-/**
- * Subscribe to a setting in the config store and
- * expose an updater function to change the setting.
- *
- * @param category The category of the setting.
- * @param key The key of the setting.
- */
+/** One saved setting, and how to change it. */
 export function useSetting<C extends Category, K extends keyof Settings<C>>(category: C, key: K) {
-	return [
-		useConfigStore((state) => state.settings[category][key]),
-		useStable((value: Settings<C>[typeof key]) => {
-			useConfigStore.getState()[ACTIONS[category]]({
-				[key]: value,
-			});
-		}),
-	] as const;
+	const value = useConfigStore((state) => (state.settings[category] as Settings<C>)[key]);
+	const setValue = useStable((next: Settings<C>[K]) =>
+		useConfigStore
+			.getState()
+			.updateSettings(category, { [key]: next } as unknown as Partial<Settings<C>>),
+	);
+	return [value, setValue] as const;
 }

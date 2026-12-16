@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/reasoning/plan")({
 	staticData: {
 		menu: {
 			label: "Project plan",
-			order: 2,
+			order: 3,
 			icon: iconRoutes,
 			hint: "How the engine learns this project, step by step, and what each step found.",
 		},

@@ -48,7 +48,7 @@ const ICON_SIZES: Record<string, number> = {
 	xl: 1.5,
 };
 
-/** Near-black violet-tinted neutrals, the surface of the dark scheme. */
+/** Near-black teal-tinted neutrals, the surface of the dark scheme. */
 const OBSIDIAN = [
 	"#F3F7F7",
 	"#E3EBEC",

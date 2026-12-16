@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/reasoning/workbench")({
 	staticData: {
 		menu: {
 			label: "Workbench",
-			order: 3,
+			order: 1,
 			icon: iconHammer,
 			hint: "Run prompts against this project and see exactly what the engine read.",
 		},
