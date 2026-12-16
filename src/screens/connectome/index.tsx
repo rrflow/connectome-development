@@ -1,107 +1,106 @@
 import { Box, Drawer, Flex, Group, Stack } from "@mantine/core";
 import { Outlet } from "@tanstack/react-router";
-import { memo, useLayoutEffect } from "react";
+import { useLayoutEffect } from "react";
 import { adapter, isDesktop } from "~/adapter";
+import { ActionBar } from "~/components/ActionBar";
+import { SidebarToggle } from "~/components/SidebarToggle";
+import { Spacer } from "~/components/Spacer";
 import { TopGlow } from "~/components/TopGlow";
 import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
-import { useStable } from "~/hooks/state/stable";
-import { useGlowOffset } from "~/hooks/ui/glow";
-import { AppTitleBar } from "~/shell/components/AppTitleBar";
 import { useInterfaceStore } from "~/shell/stores/interface";
-import { ConnectomeSidebar } from "./sidebar";
+import { TitleBar } from "~/shell/title-bar";
+import { Sidebar } from "./sidebar";
 import classes from "./style.module.scss";
-import { ConnectomeToolbar } from "./toolbar";
 
-const DatabaseSidebarLazy = memo(ConnectomeSidebar);
+/** The room the sidebar takes beside the page, in pixels. */
+const BESIDE = { wide: 215, narrow: 74 };
 
-export function ConnectomeScreen() {
-	const { setOverlaySidebar } = useInterfaceStore.getState();
-
-	const overlaySidebar = useInterfaceStore((s) => s.overlaySidebar);
-	const title = useInterfaceStore((s) => s.title);
-
-	const [sidebarMode] = useSetting("appearance", "sidebarMode");
-	const isMacos = adapter.platform === "darwin" && isDesktop;
-	const isOtherOS = adapter.platform !== "darwin" && isDesktop;
-
-	const onCloseSidebar = useStable(() => {
-		setOverlaySidebar(false);
-	});
-
-	const glowOffset = useGlowOffset();
+/**
+ * The window toolbar. Every project's engine state is shown inside the
+ * project's own views; the toolbar carries only window-level actions.
+ */
+function Toolbar() {
 	const [location] = useAbsoluteLocation();
-	const sidebarOffset = 25 + (sidebarMode === "wide" ? 190 : 49);
+	return (
+		<Group
+			className={classes.toolbar}
+			data-workspace={location.startsWith("/runtime/") || undefined}
+			pos="absolute"
+			inset="0 0 auto 0"
+			gap="md"
+			wrap="nowrap"
+		>
+			<SidebarToggle />
+			<Spacer />
+			<ActionBar />
+		</Group>
+	);
+}
 
+/** The frame every page is shown in. */
+export function ConnectomeScreen() {
+	const overlaid = useInterfaceStore((state) => state.overlaySidebar);
+	const setOverlaid = useInterfaceStore((state) => state.setOverlaySidebar);
+	const title = useInterfaceStore((state) => state.title);
+	const [mode] = useSetting("appearance", "sidebarMode");
+	const [location] = useAbsoluteLocation();
+	const mac = adapter.platform === "darwin";
+	const beside = mode === "wide" ? BESIDE.wide : BESIDE.narrow;
+
+	// On the page itself, because dialogs are drawn outside this frame.
 	useLayoutEffect(() => {
-		const body = document.body;
-
-		body.style.setProperty("--sidebar-offset", `${sidebarOffset}px`);
-		body.style.setProperty("--titlebar-offset", `${adapter.titlebarOffset}px`);
-	}, [sidebarOffset]);
+		const { style } = document.body;
+		style.setProperty("--sidebar-offset", `${beside}px`);
+		style.setProperty("--titlebar-offset", `${adapter.titlebarOffset}px`);
+	}, [beside]);
 
 	return (
 		<Box
-			className={classes.root}
+			className={classes.frame}
 			bg="var(--mantine-color-body)"
 		>
-			{isOtherOS && <AppTitleBar />}
+			{isDesktop && !mac && <TitleBar />}
 			<Flex
-				direction="column"
 				flex={1}
+				direction="column"
 				pos="relative"
 			>
-				<DatabaseSidebarLazy
-					sidebarMode={sidebarMode}
-					visibleFrom="md"
-				/>
-
-				<Box className={classes.wrapper}>
-					{isMacos && (
+				<Sidebar mode={mode} />
+				<Flex
+					className={classes.page}
+					direction="column"
+					flex={1}
+				>
+					{isDesktop && mac && (
 						<Flex
+							className={classes.title}
 							data-tauri-drag-region
-							className={classes.titlebar}
 							justify="center"
 							align="center"
 						>
 							{title}
 						</Flex>
 					)}
-
 					<Stack
+						className={classes.content}
 						flex={1}
-						className={classes.pageContent}
 						pos="relative"
 						gap="lg"
 					>
-						<TopGlow offset={glowOffset} />
-
-						<Group
-							gap="md"
-							pos="absolute"
-							left={0}
-							right={0}
-							top={0}
-							align="center"
-							wrap="nowrap"
-							className={classes.toolbar}
-							data-workspace={location.startsWith("/runtime/") || undefined}
-						>
-							<ConnectomeToolbar />
-						</Group>
-
+						{!location.startsWith("/runtime/") && <TopGlow />}
+						<Toolbar />
 						<Outlet />
 					</Stack>
-				</Box>
+				</Flex>
 			</Flex>
-
 			<Drawer
 				withCloseButton={false}
-				opened={overlaySidebar}
-				onClose={onCloseSidebar}
-				size={215}
+				opened={overlaid}
+				onClose={() => setOverlaid(false)}
+				size={BESIDE.wide}
 			>
-				<DatabaseSidebarLazy sidebarMode="fill" />
+				<Sidebar mode="fill" />
 			</Drawer>
 		</Box>
 	);

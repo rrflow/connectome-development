@@ -93,7 +93,7 @@ test("policy editor previews before approval and recovers a lost reply by readin
 		};
 		Object.assign(globalThis, { policyApplyCount: () => applies });
 	});
-	await page.getByRole("button", { name: "System", exact: true }).click();
+	await page.getByRole("button", { name: "Access", exact: true }).click();
 	await page.getByRole("tab", { name: "Policies and preferences", exact: true }).click();
 	await page.getByRole("button", { name: "Read current policies", exact: true }).click();
 	await expect(page.getByText(/This project has no bound user policy source/)).toBeVisible();

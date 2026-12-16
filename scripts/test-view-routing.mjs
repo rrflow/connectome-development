@@ -15,11 +15,11 @@ const areas = [
 		],
 	},
 	{
-		id: "workbench",
-		label: "Labs",
+		id: "query",
+		label: "Query",
 		icon: "",
 		hint: "",
-		tabs: [{ label: "Query", icon: "", hint: "", path: "workbench/query" }],
+		tabs: [{ label: "Query", icon: "", hint: "", path: "query/editor" }],
 	},
 ];
 
@@ -44,11 +44,13 @@ test("windowTitle puts the view, then the project, then the app", () => {
 });
 
 test("linkedView keeps the two old hosts and reads any view path", () => {
-	assert.equal(linkedView(areas, "query"), "workbench/query");
+	assert.equal(linkedView(areas, "query"), "query/editor");
 	assert.equal(linkedView(areas, "tables"), "knowledge/tables");
 	assert.equal(linkedView(areas, "knowledge", "models"), "knowledge/models");
 	assert.equal(linkedView(areas, "knowledge", "/models/"), "knowledge/models");
-	assert.equal(linkedView(areas, "workbench", "query"), "workbench/query");
+	assert.equal(linkedView(areas, "query", "editor"), "query/editor");
+	// A link made before a view moved still opens it.
+	assert.equal(linkedView(areas, "workbench", "query"), "query/editor");
 });
 
 test("linkedView opens an area's first tab and refuses unknown views", () => {

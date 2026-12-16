@@ -48,7 +48,7 @@ export function useRecordActions() {
 			name,
 			query: `${query};\n`,
 		});
-		open("workbench/query");
+		open("query/editor");
 	};
 
 	const copyIds = (rows: RrdQueryRowView[]) => {

@@ -411,7 +411,10 @@ test("diagnostic capture is discarded after an in-place session and instance cha
 		"diagnostic-profile-a-v2",
 	);
 	await page.getByRole("button", { name: "Reconnect", exact: true }).click();
-	await expect(page.getByText("diagnostic-profile-a-v2", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"diagnostic-profile-a-v2",
+	);
 	await expect(page.getByRole("button", { name: "Open session", exact: true })).toBeEnabled();
 	await page.getByRole("button", { name: "Open session", exact: true }).click();
 	await expect(page).toHaveURL(pageUrl);
@@ -577,7 +580,10 @@ test("diagnostic capture does not write into either profile after switching proj
 	await page.getByRole("textbox", { name: "Selected project", exact: true }).click();
 	await page.getByRole("option", { name: "Diagnostic Profile B" }).click();
 	await expect(page).toHaveURL(new RegExp(`${profileB}/reasoning/workbench$`));
-	await expect(page.getByText("diagnostic-profile-b", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"diagnostic-profile-b",
+	);
 	await page.getByLabel("Workbench name", { exact: true }).fill("Profile B notes");
 	await page.getByRole("button", { name: "Create local workbench", exact: true }).click();
 	await page.getByLabel("Note intent", { exact: true }).fill("Profile B manual note");
@@ -586,7 +592,10 @@ test("diagnostic capture does not write into either profile after switching proj
 	await page.getByRole("textbox", { name: "Selected project", exact: true }).click();
 	await page.getByRole("option", { name: "Diagnostic Profile A" }).click();
 	await expect(page).toHaveURL(new RegExp(`${profileA}/reasoning/workbench$`));
-	await expect(page.getByText("diagnostic-profile-a", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"diagnostic-profile-a",
+	);
 	await page.getByLabel("Note intent", { exact: true }).fill("stale profile-switch probe");
 	await page.evaluate(() => {
 		(
@@ -644,7 +653,7 @@ test("renders the Connectome overview from the production bundle", async ({ page
 	await page.mouse.move(1279, 360);
 
 	await expect(page).toHaveTitle("Connectome");
-	await expect(page.getByText("RRFlow instances", { exact: true })).toBeVisible();
+	await expect(page.getByText("RRFlow projects", { exact: true })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Connect instance" })).toBeVisible();
 
 	await testInfo.attach("connectome-overview", {
@@ -734,7 +743,10 @@ test("creates an RRD HTTP runtime profile by default", async ({ page }, testInfo
 	await connect.click();
 
 	await expect(page.getByText("RRD connected", { exact: true })).toBeVisible();
-	await expect(page.getByText("rrd-smoke", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"rrd-smoke",
+	);
 	// The form checks the typed address as it is typed, and connecting runs the same
 	// handshake, so the page asked for nothing but the handshake's three reads.
 	expect(new Set(requests)).toEqual(
@@ -759,8 +771,9 @@ test("creates an RRD HTTP runtime profile by default", async ({ page }, testInfo
 	).toBe(true);
 	// Addresses saved before these areas still open their view.
 	await page.goto(`${firstProject}/knowledge/storage`);
-	await expect(page).toHaveURL(/\/system\/storage$/);
+	await expect(page).toHaveURL(/\/engine\/storage$/);
 	await page.getByRole("button", { name: "Reasoning", exact: true }).click();
+	await page.getByRole("tab", { name: "Tasks", exact: true }).click();
 	await expect(page).toHaveURL(/\/reasoning\/tasks$/);
 	await page.getByRole("tab", { name: "Workbench", exact: true }).click();
 	await expect(page).toHaveURL(/\/reasoning\/workbench$/);
@@ -808,12 +821,18 @@ test("creates an RRD HTTP runtime profile by default", async ({ page }, testInfo
 	await page.goto("/connections/create");
 	await page.getByLabel("RRD host").fill("localhost:9478");
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
-	await expect(page.getByText("rrd-project-b", { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"rrd-project-b",
+	);
 	await page.getByRole("button", { name: "Knowledge", exact: true }).click();
 	await page.getByRole("textbox", { name: "Selected project", exact: true }).click();
 	await page.getByRole("option").first().click();
-	await expect(page).toHaveURL(`${firstProject}/knowledge/records`);
-	await expect(page.getByText("rrd-smoke", { exact: true })).toBeVisible();
+	await expect(page).toHaveURL(`${firstProject}/knowledge/tables`);
+	await expect(page.getByRole("button", { name: "Connection actions" })).toHaveAttribute(
+		"aria-description",
+		"rrd-smoke",
+	);
 	await expect(page.getByText("rrd-project-b", { exact: true })).toHaveCount(0);
 	await page.mouse.move(1279, 360);
 	await testInfo.attach("project-knowledge-workspace", {
@@ -1153,6 +1172,7 @@ test("clears withheld worker output and rejects a delayed read after task contex
 	await expect(page.getByText("RRD connected", { exact: true })).toBeVisible();
 	await page.evaluate(installNativeBridge, CATALOGUE);
 	await page.getByRole("button", { name: "Reasoning", exact: true }).click();
+	await page.getByRole("tab", { name: "Tasks", exact: true }).click();
 	await expect(page).toHaveURL(/\/reasoning\/tasks$/);
 	await expect
 		.poll(() =>
@@ -1874,6 +1894,7 @@ test("runs explicit binary, score and choice assessments with protected readback
 	await page.getByRole("button", { name: "Save & connect to RRD" }).click();
 	await expect(page.getByText("RRD connected", { exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Reasoning", exact: true }).click();
+	await page.getByRole("tab", { name: "Tasks", exact: true }).click();
 	await page.getByRole("button", { name: "Read tasks" }).click();
 	await page.getByRole("button", { name: /Assessment task/ }).click();
 	await page.getByRole("button", { name: "Read budget and attempt" }).click();
@@ -2193,7 +2214,7 @@ test("an unknown project link returns safely to the overview", async ({ page }) 
 	const errors: Error[] = [];
 	page.on("pageerror", (error) => errors.push(error));
 	await page.goto("/runtime/missing-profile/knowledge/records");
-	await expect(page.getByText("RRFlow instances", { exact: true })).toBeVisible();
+	await expect(page.getByText("RRFlow projects", { exact: true })).toBeVisible();
 	expect(errors).toEqual([]);
 });
 

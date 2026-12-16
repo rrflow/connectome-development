@@ -430,10 +430,10 @@ try {
 			.first()
 			.click();
 	};
-	// The Query view (Labs > Query lab) in the states the inherited view was
+	// The Query view (Query > Query) in the states the inherited view was
 	// captured in (tests/visual/baseline/inherited/38142b7), over the seeded engram.
 	const queryView = async () => {
-		await page.goto(`${workbench.replace(/\/$/, "")}/workbench/query`, {
+		await page.goto(`${workbench.replace(/\/$/, "")}/query/editor`, {
 			waitUntil: "domcontentloaded",
 		});
 		await wait(5000);
@@ -643,8 +643,8 @@ try {
 		}
 	});
 	await step("functions-states", async () => {
-		// By its address: the view is a tab of the Labs area, not a menu entry.
-		await page.goto(`${workbench.replace(/\/$/, "")}/workbench/functions`, {
+		// By its address: the view is a tab of the Query area, not a menu entry.
+		await page.goto(`${workbench.replace(/\/$/, "")}/query/functions`, {
 			waitUntil: "domcontentloaded",
 		});
 		await wait(6000);

@@ -15,9 +15,9 @@ const programs = (page: Page) =>
 async function openParameters(page: Page) {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "Labs", exact: true }).click();
+	await page.getByRole("button", { name: "Query", exact: true }).click();
 	await page.getByRole("tab", { name: "Parameters", exact: true }).click();
-	await expect(page).toHaveURL(/\/workbench\/parameters$/);
+	await expect(page).toHaveURL(/\/query\/parameters$/);
 }
 
 test("the Parameters view lists the stored parameters and changes one", async ({ page }) => {
@@ -116,8 +116,8 @@ test("a parameter is made, duplicated and removed", async ({ page }) => {
 test("the Query lab offers a stored parameter's name after $", async ({ page }) => {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "Labs", exact: true }).click();
-	await page.getByRole("tab", { name: "Query lab", exact: true }).click();
+	await page.getByRole("button", { name: "Query", exact: true }).click();
+	await page.getByRole("tab", { name: "Query", exact: true }).click();
 	await page.getByRole("button", { name: "New query", exact: true }).click();
 	const editor = page.locator(".cm-content").first();
 	await editor.click();

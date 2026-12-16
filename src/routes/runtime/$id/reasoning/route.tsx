@@ -5,7 +5,7 @@ export const Route = createFileRoute("/runtime/$id/reasoning")({
 	staticData: {
 		area: {
 			label: "Reasoning",
-			order: 5,
+			order: 4,
 			icon: iconBrain,
 			hint: "The work the engine does: tasks, plans, prompt traces, runs and routing.",
 		},

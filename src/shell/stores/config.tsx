@@ -1,27 +1,23 @@
 import type { FeatureFlag, FeatureFlagOption } from "@theopensource-company/feature-flags";
-import { unique } from "radash";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { MAX_HISTORY_SIZE } from "~/shared/config/constants";
 import type {
 	Connection,
-	ConnectomeAppearanceSettings,
-	ConnectomeBehaviorSettings,
 	ConnectomeConfig,
-	ConnectomeServingSettings,
-	ConnectomeTemplateSettings,
-	DesignerPanel,
 	HistoryQuery,
 	PartialId,
 	QueryTab,
 	QueryType,
 	SavedQuery,
 } from "~/shared/types";
+import type { Category, Settings } from "~/shared/util/config/config";
 import { createBaseConfig, createBaseQuery } from "~/shared/util/config/defaults";
 import type { schema } from "~/shared/util/config/feature-flags";
 import { newId, uniqueName } from "~/shared/util/text/helpers";
 
-type ConnectionUpdater = (value: Connection) => Partial<Connection>;
+/** How many earlier searches the command palette offers. */
+const REMEMBERED_COMMANDS = 3;
 
 interface NewQueryTab {
 	type: QueryType;
@@ -30,321 +26,188 @@ interface NewQueryTab {
 	variables?: string;
 }
 
-function modifyConnection(state: ConfigStore, connection: string, modifier: ConnectionUpdater) {
-	return {
-		connections: state.connections.map((con) => {
-			return con.id === connection ? { ...con, ...modifier(con), id: con.id } : con;
-		}),
-	};
-}
-
-export type ConfigStore = ConnectomeConfig & {
-	applyPreference: <T>(updater: (state: ConfigStore, value: T) => void, value: T) => void;
+interface ConnectionActions {
 	addConnection: (connection: Connection) => void;
-	removeConnection: (connectionId: string) => void;
+	removeConnection: (connection: string) => void;
 	updateConnection: (connection: PartialId<Connection>) => void;
 	setConnections: (connections: Connection[]) => void;
-	setActiveResource: (resource: string) => void;
-	addQueryTab: (connectionId: string, options: NewQueryTab) => void;
-	removeQueryTab: (connectionId: string, tabId: string) => void;
-	updateQueryTab: (connectionId: string, connection: PartialId<QueryTab>) => void;
-	setActiveQueryTab: (connectionId: string, tabId: string) => void;
+	toggleTablePin: (connection: string, table: string) => void;
+}
+
+interface QueryActions {
+	addQueryTab: (connection: string, options: NewQueryTab) => void;
+	removeQueryTab: (connection: string, tab: string) => void;
+	updateQueryTab: (connection: string, tab: PartialId<QueryTab>) => void;
+	setActiveQueryTab: (connection: string, tab: string) => void;
+	addHistoryEntry: (connection: string, entry: HistoryQuery) => void;
+	removeHistoryEntry: (connection: string, entry: string) => void;
 	saveQuery: (query: SavedQuery) => void;
-	removeSavedQuery: (savedId: string) => void;
-	setSavedQueries: (queries: SavedQuery[]) => void;
-	setLastPromptedVersion: (lastPromptedVersion: string) => void;
-	addHistoryEntry: (connectionId: string, entry: HistoryQuery) => void;
-	removeHistoryEntry: (connectionId: string, id: string) => void;
-	toggleTablePin: (connectionId: string, table: string) => void;
-	updateBehaviorSettings: (settings: Partial<ConnectomeBehaviorSettings>) => void;
-	updateAppearanceSettings: (settings: Partial<ConnectomeAppearanceSettings>) => void;
-	updateTemplateSettings: (settings: Partial<ConnectomeTemplateSettings>) => void;
-	updateServingSettings: (settings: Partial<ConnectomeServingSettings>) => void;
+	removeSavedQuery: (query: string) => void;
+}
+
+interface PreferenceActions {
+	applyPreference: <T>(updater: (state: ConfigStore, value: T) => void, value: T) => void;
+	updateSettings: <C extends Category>(category: C, settings: Partial<Settings<C>>) => void;
 	setFeatureFlag: <T extends FeatureFlag<typeof schema>>(
 		key: T,
 		value: FeatureFlagOption<typeof schema, T>,
 	) => void;
-	setPreviousVersion: (previousVersion: string) => void;
-	pushCommand: (command: string) => void;
-	updateViewedNews: () => void;
-	completeOnboarding: (key: string) => void;
-	resetOnboardings: () => void;
-	setOpenDesignerPanels: (openDesignerPanels: DesignerPanel[]) => void;
-	setKeybinding: (command: string, action: string[]) => void;
+	setKeybinding: (command: string, binding: string[]) => void;
 	removeKeybinding: (command: string) => void;
-};
+}
+
+interface WindowActions {
+	setActiveResource: (resource: string) => void;
+	setLastPromptedVersion: (version: string) => void;
+	pushCommand: (command: string) => void;
+	resetOnboardings: () => void;
+	setOpenDesignerPanels: (panels: ConnectomeConfig["openDesignerPanels"]) => void;
+}
+
+/** The saved configuration and every change that is made to it. */
+export type ConfigStore = ConnectomeConfig &
+	ConnectionActions &
+	QueryActions &
+	PreferenceActions &
+	WindowActions;
+
+/** Puts `item` in place of the one with its id, or after the others. */
+function put<T extends { id: string }>(list: T[], item: T) {
+	const at = list.findIndex(({ id }) => id === item.id);
+	if (at < 0) list.push(item);
+	else list[at] = item;
+}
+
+const without = <T extends { id: string }>(list: T[], id: string) =>
+	list.filter((item) => item.id !== id);
 
 export const useConfigStore = create<ConfigStore>()(
-	immer((set) => ({
-		...createBaseConfig(),
-
-		applyPreference: (updater, value) =>
+	immer((set) => {
+		/** Changes one connection; one that is gone is left gone. */
+		const change = (id: string, edit: (connection: Connection, state: ConfigStore) => void) =>
 			set((state) => {
-				updater(state, value);
-				return state;
-			}),
+				const connection = state.connections.find((entry) => entry.id === id);
+				if (connection) edit(connection, state);
+			});
 
-		addConnection: (connection) =>
-			set((state) => ({
-				connections: [...state.connections, connection],
-			})),
-
-		removeConnection: (connectionId) =>
-			set((state) => {
-				return {
-					connections: state.connections.filter(
-						(connection) => connection.id !== connectionId,
-					),
-				};
-			}),
-
-		updateConnection: (connection) =>
-			set((state) => modifyConnection(state, connection.id, () => connection)),
-
-		setConnections: (connections) => set(() => ({ connections })),
-
-		setActiveResource: (activeResource) => set(() => ({ activeResource })),
-
-		addQueryTab: (connectionId, options) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => {
-					const tabId = newId();
-					const existing = current.queries.map((query) => query.name ?? "");
-					const queryName = uniqueName(options?.name || "New query", existing);
-
-					return {
-						queries: [
-							...current.queries,
-							{
-								...createBaseQuery(state.settings, options?.type),
-								query: options?.query || "",
-								variables: options?.variables || "{}",
-								name: queryName,
-								id: tabId,
-							},
-						],
-						activeQuery: tabId,
-					};
+		const connections: ConnectionActions = {
+			addConnection: (connection) =>
+				set((state) => {
+					state.connections.push(connection);
 				}),
-			),
-
-		removeQueryTab: (connectionId, queryId) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => {
-					const index = current.queries.findIndex((query) => query.id === queryId);
-
-					if (index < 0) {
-						return {};
-					}
-
-					let activeQuery = current.activeQuery;
-
-					if (current.activeQuery === queryId) {
-						activeQuery =
-							index === current.queries.length - 1
-								? current.queries[index - 1]?.id
-								: current.queries[index + 1]?.id;
-					}
-
-					return {
-						queries: current.queries.toSpliced(index, 1),
-						activeQuery,
-					};
+			removeConnection: (id) =>
+				set((state) => {
+					state.connections = without(state.connections, id);
 				}),
-			),
-
-		updateQueryTab: (connectionId, connection) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => {
-					const index = current.queries.findIndex((query) => query.id === connection.id);
-
-					if (index < 0) {
-						return {};
-					}
-
-					return {
-						queries: current.queries.with(index, {
-							...current.queries[index],
-							...connection,
-						}),
-					};
+			updateConnection: (changes) =>
+				change(changes.id, (connection) => {
+					Object.assign(connection, changes);
 				}),
-			),
-
-		setActiveQueryTab: (connectionId, tabId) =>
-			set((state) =>
-				modifyConnection(state, connectionId, () => ({
-					activeQuery: tabId,
-				})),
-			),
-
-		saveQuery: (query) =>
-			set((state) => {
-				const savedQueries = [...state.savedQueries];
-				const index = savedQueries.findIndex((entry) => entry.id === query.id);
-
-				if (index < 0) {
-					savedQueries.push(query);
-				} else {
-					savedQueries[index] = query;
-				}
-
-				return {
-					savedQueries,
-				};
-			}),
-
-		removeSavedQuery: (savedId) =>
-			set((state) => ({
-				savedQueries: state.savedQueries.filter((entry) => entry.id !== savedId),
-			})),
-
-		setSavedQueries: (savedQueries) =>
-			set(() => ({
-				savedQueries,
-			})),
-
-		setLastPromptedVersion: (lastPromptedVersion) => set(() => ({ lastPromptedVersion })),
-
-		addHistoryEntry: (connectionId, entry) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => ({
-					queryHistory: [...current.queryHistory, entry].slice(-MAX_HISTORY_SIZE),
-				})),
-			),
-
-		removeHistoryEntry: (connectionId, id) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => ({
-					queryHistory: current.queryHistory.filter((entry) => entry.id !== id),
-				})),
-			),
-
-		toggleTablePin: (connectionId, table) =>
-			set((state) =>
-				modifyConnection(state, connectionId, (current) => {
-					const pinnedTables = [...current.pinnedTables];
-					const index = pinnedTables.indexOf(table);
-
-					if (index < 0) {
-						pinnedTables.push(table);
-					} else {
-						pinnedTables.splice(index, 1);
-					}
-
-					return {
-						pinnedTables,
-					};
+			setConnections: (connections) => set({ connections }),
+			toggleTablePin: (id, table) =>
+				change(id, (connection) => {
+					const pinned = connection.pinnedTables;
+					connection.pinnedTables = pinned.includes(table)
+						? pinned.filter((name) => name !== table)
+						: [...pinned, table];
 				}),
-			),
+		};
 
-		setFeatureFlag: (key, value) =>
-			set(({ featureFlags }) => ({
-				featureFlags: {
-					...featureFlags,
-					[key]: value,
-				},
-			})),
+		const queries: QueryActions = {
+			addQueryTab: (id, { type, query = "", variables = "{}", name = "New query" }) =>
+				change(id, (connection, state) => {
+					const taken = connection.queries.map((tab) => tab.name ?? "");
+					const tab: QueryTab = {
+						...createBaseQuery(state.settings, type),
+						id: newId(),
+						name: uniqueName(name || "New query", taken),
+						query,
+						variables: variables || "{}",
+					};
+					connection.queries.push(tab);
+					connection.activeQuery = tab.id;
+				}),
+			removeQueryTab: (id, tab) =>
+				change(id, (connection) => {
+					const at = connection.queries.findIndex((query) => query.id === tab);
+					if (at < 0) return;
+					connection.queries.splice(at, 1);
+					// The tab after it takes its place, or the one before the last.
+					if (connection.activeQuery === tab) {
+						const next = connection.queries[at] ?? connection.queries[at - 1];
+						connection.activeQuery = next?.id;
+					}
+				}),
+			updateQueryTab: (id, changes) =>
+				change(id, (connection) => {
+					const tab = connection.queries.find((query) => query.id === changes.id);
+					if (tab) Object.assign(tab, changes);
+				}),
+			setActiveQueryTab: (id, tab) =>
+				change(id, (connection) => {
+					connection.activeQuery = tab;
+				}),
+			addHistoryEntry: (id, entry) =>
+				change(id, (connection) => {
+					connection.queryHistory = [...connection.queryHistory, entry].slice(
+						-MAX_HISTORY_SIZE,
+					);
+				}),
+			removeHistoryEntry: (id, entry) =>
+				change(id, (connection) => {
+					connection.queryHistory = without(connection.queryHistory, entry);
+				}),
+			saveQuery: (query) =>
+				set((state) => {
+					put(state.savedQueries, query);
+				}),
+			removeSavedQuery: (id) =>
+				set((state) => {
+					state.savedQueries = without(state.savedQueries, id);
+				}),
+		};
 
-		updateBehaviorSettings: (settings) =>
-			set((state) => ({
-				settings: {
-					...state.settings,
-					behavior: {
-						...state.settings.behavior,
-						...settings,
-					},
-				},
-			})),
+		const preferences: PreferenceActions = {
+			applyPreference: (updater, value) =>
+				set((state) => {
+					updater(state, value);
+				}),
+			updateSettings: (category, settings) =>
+				set((state) => {
+					Object.assign(state.settings[category], settings);
+				}),
+			setFeatureFlag: (key, value) =>
+				set((state) => {
+					Object.assign(state.featureFlags, { [key]: value });
+				}),
+			setKeybinding: (command, binding) =>
+				set((state) => {
+					state.keybindings[command] = binding;
+				}),
+			removeKeybinding: (command) =>
+				set((state) => {
+					delete state.keybindings[command];
+				}),
+		};
 
-		updateAppearanceSettings: (settings) =>
-			set((state) => ({
-				settings: {
-					...state.settings,
-					appearance: {
-						...state.settings.appearance,
-						...settings,
-					},
-				},
-			})),
+		const window: WindowActions = {
+			setActiveResource: (activeResource) => set({ activeResource }),
+			setLastPromptedVersion: (lastPromptedVersion) => set({ lastPromptedVersion }),
+			pushCommand: (command) =>
+				set((state) => {
+					const earlier = state.commandHistory.filter((entry) => entry !== command);
+					state.commandHistory = [command, ...earlier].slice(0, REMEMBERED_COMMANDS);
+				}),
+			resetOnboardings: () => set({ onboarding: [] }),
+			setOpenDesignerPanels: (openDesignerPanels) => set({ openDesignerPanels }),
+		};
 
-		updateTemplateSettings: (settings) =>
-			set((state) => ({
-				settings: {
-					...state.settings,
-					templates: {
-						...state.settings.templates,
-						...settings,
-					},
-				},
-			})),
-
-		updateServingSettings: (settings) =>
-			set((state) => ({
-				settings: {
-					...state.settings,
-					serving: {
-						...state.settings.serving,
-						...settings,
-					},
-				},
-			})),
-
-		pushCommand: (command) =>
-			set((state) => {
-				const commandHistory = [...state.commandHistory];
-				const index = commandHistory.indexOf(command);
-
-				if (index >= 0) {
-					commandHistory.splice(index, 1);
-				}
-
-				commandHistory.unshift(command);
-
-				if (commandHistory.length > 3) {
-					commandHistory.pop();
-				}
-
-				return {
-					commandHistory,
-				};
-			}),
-
-		setPreviousVersion: (previousVersion) =>
-			set(() => ({
-				previousVersion,
-			})),
-
-		updateViewedNews: () =>
-			set(() => ({
-				lastViewedNewsAt: Date.now(),
-			})),
-
-		completeOnboarding: (key) =>
-			set((state) => ({
-				onboarding: unique([...state.onboarding, key]),
-			})),
-
-		resetOnboardings: () =>
-			set(() => ({
-				onboarding: [],
-			})),
-
-		setOpenDesignerPanels: (openDesignerPanels) =>
-			set(() => ({
-				openDesignerPanels,
-			})),
-
-		setKeybinding: (command, action) =>
-			set((state) => {
-				return { keybindings: { ...state.keybindings, [command]: action } };
-			}),
-
-		removeKeybinding: (command) =>
-			set((state) => {
-				const keybindings = { ...state.keybindings };
-				delete keybindings[command];
-				return { keybindings };
-			}),
-	})),
+		return {
+			...createBaseConfig(),
+			...connections,
+			...queries,
+			...preferences,
+			...window,
+		};
+	}),
 );

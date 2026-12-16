@@ -16,13 +16,16 @@ import { Route as ControlIdRouteImport } from './../../routes/control/$id'
 import { Route as DiagnosticsIdRouteImport } from './../../routes/diagnostics/$id'
 import { Route as RuntimeIdRouteRouteImport } from './../../routes/runtime/$id/route'
 import { Route as RuntimeIdIndexRouteImport } from './../../routes/runtime/$id/index'
+import { Route as RuntimeIdAccessRouteRouteImport } from './../../routes/runtime/$id/access/route'
 import { Route as RuntimeIdActivityRouteRouteImport } from './../../routes/runtime/$id/activity/route'
 import { Route as RuntimeIdEngineRouteRouteImport } from './../../routes/runtime/$id/engine/route'
 import { Route as RuntimeIdKnowledgeRouteRouteImport } from './../../routes/runtime/$id/knowledge/route'
 import { Route as RuntimeIdOverviewRouteRouteImport } from './../../routes/runtime/$id/overview/route'
+import { Route as RuntimeIdQueryRouteRouteImport } from './../../routes/runtime/$id/query/route'
 import { Route as RuntimeIdReasoningRouteRouteImport } from './../../routes/runtime/$id/reasoning/route'
 import { Route as RuntimeIdSystemRouteRouteImport } from './../../routes/runtime/$id/system/route'
-import { Route as RuntimeIdWorkbenchRouteRouteImport } from './../../routes/runtime/$id/workbench/route'
+import { Route as RuntimeIdAccessPoliciesRouteImport } from './../../routes/runtime/$id/access/policies'
+import { Route as RuntimeIdAccessPrincipalsRouteImport } from './../../routes/runtime/$id/access/principals'
 import { Route as RuntimeIdActivityAuditRouteImport } from './../../routes/runtime/$id/activity/audit'
 import { Route as RuntimeIdActivityCallsRouteImport } from './../../routes/runtime/$id/activity/calls'
 import { Route as RuntimeIdActivityStreamRouteImport } from './../../routes/runtime/$id/activity/stream'
@@ -30,6 +33,7 @@ import { Route as RuntimeIdEngineCldRouteImport } from './../../routes/runtime/$
 import { Route as RuntimeIdEngineCursorRouteImport } from './../../routes/runtime/$id/engine/cursor'
 import { Route as RuntimeIdEngineKvRouteImport } from './../../routes/runtime/$id/engine/kv'
 import { Route as RuntimeIdEngineLsmRouteImport } from './../../routes/runtime/$id/engine/lsm'
+import { Route as RuntimeIdEngineStorageRouteImport } from './../../routes/runtime/$id/engine/storage'
 import { Route as RuntimeIdKnowledgeClaimsRouteImport } from './../../routes/runtime/$id/knowledge/claims'
 import { Route as RuntimeIdKnowledgeModelsRouteImport } from './../../routes/runtime/$id/knowledge/models'
 import { Route as RuntimeIdKnowledgePathsRouteImport } from './../../routes/runtime/$id/knowledge/paths'
@@ -37,13 +41,17 @@ import { Route as RuntimeIdKnowledgeRecordsRouteImport } from './../../routes/ru
 import { Route as RuntimeIdKnowledgeTablesRouteImport } from './../../routes/runtime/$id/knowledge/tables'
 import { Route as RuntimeIdKnowledgeVectorsRouteImport } from './../../routes/runtime/$id/knowledge/vectors'
 import { Route as RuntimeIdOverviewIndexRouteImport } from './../../routes/runtime/$id/overview/index'
+import { Route as RuntimeIdOverviewVisualsRouteImport } from './../../routes/runtime/$id/overview/visuals'
+import { Route as RuntimeIdQueryEditorRouteImport } from './../../routes/runtime/$id/query/editor'
+import { Route as RuntimeIdQueryFunctionsRouteImport } from './../../routes/runtime/$id/query/functions'
+import { Route as RuntimeIdQueryParametersRouteImport } from './../../routes/runtime/$id/query/parameters'
+import { Route as RuntimeIdReasoningFlightsRouteImport } from './../../routes/runtime/$id/reasoning/flights'
 import { Route as RuntimeIdReasoningPlanRouteImport } from './../../routes/runtime/$id/reasoning/plan'
 import { Route as RuntimeIdReasoningRoutesRouteImport } from './../../routes/runtime/$id/reasoning/routes'
 import { Route as RuntimeIdReasoningRunsRouteImport } from './../../routes/runtime/$id/reasoning/runs'
 import { Route as RuntimeIdReasoningTasksRouteImport } from './../../routes/runtime/$id/reasoning/tasks'
 import { Route as RuntimeIdReasoningTracesRouteImport } from './../../routes/runtime/$id/reasoning/traces'
 import { Route as RuntimeIdReasoningWorkbenchRouteImport } from './../../routes/runtime/$id/reasoning/workbench'
-import { Route as RuntimeIdSystemAccessRouteImport } from './../../routes/runtime/$id/system/access'
 import { Route as RuntimeIdSystemApiRouteImport } from './../../routes/runtime/$id/system/api'
 import { Route as RuntimeIdSystemBackupsRouteImport } from './../../routes/runtime/$id/system/backups'
 import { Route as RuntimeIdSystemCapabilitiesRouteImport } from './../../routes/runtime/$id/system/capabilities'
@@ -51,13 +59,6 @@ import { Route as RuntimeIdSystemClusterRouteImport } from './../../routes/runti
 import { Route as RuntimeIdSystemConnectionsRouteImport } from './../../routes/runtime/$id/system/connections'
 import { Route as RuntimeIdSystemEnginesRouteImport } from './../../routes/runtime/$id/system/engines'
 import { Route as RuntimeIdSystemInstanceRouteImport } from './../../routes/runtime/$id/system/instance'
-import { Route as RuntimeIdSystemPoliciesRouteImport } from './../../routes/runtime/$id/system/policies'
-import { Route as RuntimeIdSystemStorageRouteImport } from './../../routes/runtime/$id/system/storage'
-import { Route as RuntimeIdWorkbenchFlightsRouteImport } from './../../routes/runtime/$id/workbench/flights'
-import { Route as RuntimeIdWorkbenchFunctionsRouteImport } from './../../routes/runtime/$id/workbench/functions'
-import { Route as RuntimeIdWorkbenchParametersRouteImport } from './../../routes/runtime/$id/workbench/parameters'
-import { Route as RuntimeIdWorkbenchQueryRouteImport } from './../../routes/runtime/$id/workbench/query'
-import { Route as RuntimeIdWorkbenchVisualsRouteImport } from './../../routes/runtime/$id/workbench/visuals'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const RuntimeIdIndexRoute = RuntimeIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => RuntimeIdRouteRoute,
 } as any)
+const RuntimeIdAccessRouteRoute = RuntimeIdAccessRouteRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => RuntimeIdRouteRoute,
+} as any)
 const RuntimeIdActivityRouteRoute = RuntimeIdActivityRouteRouteImport.update({
   id: '/activity',
   path: '/activity',
@@ -114,6 +120,11 @@ const RuntimeIdOverviewRouteRoute = RuntimeIdOverviewRouteRouteImport.update({
   path: '/overview',
   getParentRoute: () => RuntimeIdRouteRoute,
 } as any)
+const RuntimeIdQueryRouteRoute = RuntimeIdQueryRouteRouteImport.update({
+  id: '/query',
+  path: '/query',
+  getParentRoute: () => RuntimeIdRouteRoute,
+} as any)
 const RuntimeIdReasoningRouteRoute = RuntimeIdReasoningRouteRouteImport.update({
   id: '/reasoning',
   path: '/reasoning',
@@ -124,11 +135,17 @@ const RuntimeIdSystemRouteRoute = RuntimeIdSystemRouteRouteImport.update({
   path: '/system',
   getParentRoute: () => RuntimeIdRouteRoute,
 } as any)
-const RuntimeIdWorkbenchRouteRoute = RuntimeIdWorkbenchRouteRouteImport.update({
-  id: '/workbench',
-  path: '/workbench',
-  getParentRoute: () => RuntimeIdRouteRoute,
+const RuntimeIdAccessPoliciesRoute = RuntimeIdAccessPoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
+  getParentRoute: () => RuntimeIdAccessRouteRoute,
 } as any)
+const RuntimeIdAccessPrincipalsRoute =
+  RuntimeIdAccessPrincipalsRouteImport.update({
+    id: '/principals',
+    path: '/principals',
+    getParentRoute: () => RuntimeIdAccessRouteRoute,
+  } as any)
 const RuntimeIdActivityAuditRoute = RuntimeIdActivityAuditRouteImport.update({
   id: '/audit',
   path: '/audit',
@@ -162,6 +179,11 @@ const RuntimeIdEngineKvRoute = RuntimeIdEngineKvRouteImport.update({
 const RuntimeIdEngineLsmRoute = RuntimeIdEngineLsmRouteImport.update({
   id: '/lsm',
   path: '/lsm',
+  getParentRoute: () => RuntimeIdEngineRouteRoute,
+} as any)
+const RuntimeIdEngineStorageRoute = RuntimeIdEngineStorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
   getParentRoute: () => RuntimeIdEngineRouteRoute,
 } as any)
 const RuntimeIdKnowledgeClaimsRoute =
@@ -204,6 +226,34 @@ const RuntimeIdOverviewIndexRoute = RuntimeIdOverviewIndexRouteImport.update({
   path: '/',
   getParentRoute: () => RuntimeIdOverviewRouteRoute,
 } as any)
+const RuntimeIdOverviewVisualsRoute =
+  RuntimeIdOverviewVisualsRouteImport.update({
+    id: '/visuals',
+    path: '/visuals',
+    getParentRoute: () => RuntimeIdOverviewRouteRoute,
+  } as any)
+const RuntimeIdQueryEditorRoute = RuntimeIdQueryEditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => RuntimeIdQueryRouteRoute,
+} as any)
+const RuntimeIdQueryFunctionsRoute = RuntimeIdQueryFunctionsRouteImport.update({
+  id: '/functions',
+  path: '/functions',
+  getParentRoute: () => RuntimeIdQueryRouteRoute,
+} as any)
+const RuntimeIdQueryParametersRoute =
+  RuntimeIdQueryParametersRouteImport.update({
+    id: '/parameters',
+    path: '/parameters',
+    getParentRoute: () => RuntimeIdQueryRouteRoute,
+  } as any)
+const RuntimeIdReasoningFlightsRoute =
+  RuntimeIdReasoningFlightsRouteImport.update({
+    id: '/flights',
+    path: '/flights',
+    getParentRoute: () => RuntimeIdReasoningRouteRoute,
+  } as any)
 const RuntimeIdReasoningPlanRoute = RuntimeIdReasoningPlanRouteImport.update({
   id: '/plan',
   path: '/plan',
@@ -237,11 +287,6 @@ const RuntimeIdReasoningWorkbenchRoute =
     path: '/workbench',
     getParentRoute: () => RuntimeIdReasoningRouteRoute,
   } as any)
-const RuntimeIdSystemAccessRoute = RuntimeIdSystemAccessRouteImport.update({
-  id: '/access',
-  path: '/access',
-  getParentRoute: () => RuntimeIdSystemRouteRoute,
-} as any)
 const RuntimeIdSystemApiRoute = RuntimeIdSystemApiRouteImport.update({
   id: '/api',
   path: '/api',
@@ -279,45 +324,6 @@ const RuntimeIdSystemInstanceRoute = RuntimeIdSystemInstanceRouteImport.update({
   path: '/instance',
   getParentRoute: () => RuntimeIdSystemRouteRoute,
 } as any)
-const RuntimeIdSystemPoliciesRoute = RuntimeIdSystemPoliciesRouteImport.update({
-  id: '/policies',
-  path: '/policies',
-  getParentRoute: () => RuntimeIdSystemRouteRoute,
-} as any)
-const RuntimeIdSystemStorageRoute = RuntimeIdSystemStorageRouteImport.update({
-  id: '/storage',
-  path: '/storage',
-  getParentRoute: () => RuntimeIdSystemRouteRoute,
-} as any)
-const RuntimeIdWorkbenchFlightsRoute =
-  RuntimeIdWorkbenchFlightsRouteImport.update({
-    id: '/flights',
-    path: '/flights',
-    getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
-  } as any)
-const RuntimeIdWorkbenchFunctionsRoute =
-  RuntimeIdWorkbenchFunctionsRouteImport.update({
-    id: '/functions',
-    path: '/functions',
-    getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
-  } as any)
-const RuntimeIdWorkbenchParametersRoute =
-  RuntimeIdWorkbenchParametersRouteImport.update({
-    id: '/parameters',
-    path: '/parameters',
-    getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
-  } as any)
-const RuntimeIdWorkbenchQueryRoute = RuntimeIdWorkbenchQueryRouteImport.update({
-  id: '/query',
-  path: '/query',
-  getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
-} as any)
-const RuntimeIdWorkbenchVisualsRoute =
-  RuntimeIdWorkbenchVisualsRouteImport.update({
-    id: '/visuals',
-    path: '/visuals',
-    getParentRoute: () => RuntimeIdWorkbenchRouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -326,14 +332,17 @@ export interface FileRoutesByFullPath {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
+  '/runtime/$id/access': typeof RuntimeIdAccessRouteRouteWithChildren
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
   '/runtime/$id/overview': typeof RuntimeIdOverviewRouteRouteWithChildren
+  '/runtime/$id/query': typeof RuntimeIdQueryRouteRouteWithChildren
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
-  '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id/': typeof RuntimeIdIndexRoute
+  '/runtime/$id/access/policies': typeof RuntimeIdAccessPoliciesRoute
+  '/runtime/$id/access/principals': typeof RuntimeIdAccessPrincipalsRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
   '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
@@ -341,19 +350,24 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
   '/runtime/$id/engine/lsm': typeof RuntimeIdEngineLsmRoute
+  '/runtime/$id/engine/storage': typeof RuntimeIdEngineStorageRoute
   '/runtime/$id/knowledge/claims': typeof RuntimeIdKnowledgeClaimsRoute
   '/runtime/$id/knowledge/models': typeof RuntimeIdKnowledgeModelsRoute
   '/runtime/$id/knowledge/paths': typeof RuntimeIdKnowledgePathsRoute
   '/runtime/$id/knowledge/records': typeof RuntimeIdKnowledgeRecordsRoute
   '/runtime/$id/knowledge/tables': typeof RuntimeIdKnowledgeTablesRoute
   '/runtime/$id/knowledge/vectors': typeof RuntimeIdKnowledgeVectorsRoute
+  '/runtime/$id/overview/visuals': typeof RuntimeIdOverviewVisualsRoute
+  '/runtime/$id/query/editor': typeof RuntimeIdQueryEditorRoute
+  '/runtime/$id/query/functions': typeof RuntimeIdQueryFunctionsRoute
+  '/runtime/$id/query/parameters': typeof RuntimeIdQueryParametersRoute
+  '/runtime/$id/reasoning/flights': typeof RuntimeIdReasoningFlightsRoute
   '/runtime/$id/reasoning/plan': typeof RuntimeIdReasoningPlanRoute
   '/runtime/$id/reasoning/routes': typeof RuntimeIdReasoningRoutesRoute
   '/runtime/$id/reasoning/runs': typeof RuntimeIdReasoningRunsRoute
   '/runtime/$id/reasoning/tasks': typeof RuntimeIdReasoningTasksRoute
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
-  '/runtime/$id/system/access': typeof RuntimeIdSystemAccessRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
   '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
@@ -361,13 +375,6 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
   '/runtime/$id/system/engines': typeof RuntimeIdSystemEnginesRoute
   '/runtime/$id/system/instance': typeof RuntimeIdSystemInstanceRoute
-  '/runtime/$id/system/policies': typeof RuntimeIdSystemPoliciesRoute
-  '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
-  '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
-  '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
-  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
-  '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
-  '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview/': typeof RuntimeIdOverviewIndexRoute
 }
 export interface FileRoutesByTo {
@@ -376,13 +383,16 @@ export interface FileRoutesByTo {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
+  '/runtime/$id/access': typeof RuntimeIdAccessRouteRouteWithChildren
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
+  '/runtime/$id/query': typeof RuntimeIdQueryRouteRouteWithChildren
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
-  '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id': typeof RuntimeIdIndexRoute
+  '/runtime/$id/access/policies': typeof RuntimeIdAccessPoliciesRoute
+  '/runtime/$id/access/principals': typeof RuntimeIdAccessPrincipalsRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
   '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
@@ -390,19 +400,24 @@ export interface FileRoutesByTo {
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
   '/runtime/$id/engine/lsm': typeof RuntimeIdEngineLsmRoute
+  '/runtime/$id/engine/storage': typeof RuntimeIdEngineStorageRoute
   '/runtime/$id/knowledge/claims': typeof RuntimeIdKnowledgeClaimsRoute
   '/runtime/$id/knowledge/models': typeof RuntimeIdKnowledgeModelsRoute
   '/runtime/$id/knowledge/paths': typeof RuntimeIdKnowledgePathsRoute
   '/runtime/$id/knowledge/records': typeof RuntimeIdKnowledgeRecordsRoute
   '/runtime/$id/knowledge/tables': typeof RuntimeIdKnowledgeTablesRoute
   '/runtime/$id/knowledge/vectors': typeof RuntimeIdKnowledgeVectorsRoute
+  '/runtime/$id/overview/visuals': typeof RuntimeIdOverviewVisualsRoute
+  '/runtime/$id/query/editor': typeof RuntimeIdQueryEditorRoute
+  '/runtime/$id/query/functions': typeof RuntimeIdQueryFunctionsRoute
+  '/runtime/$id/query/parameters': typeof RuntimeIdQueryParametersRoute
+  '/runtime/$id/reasoning/flights': typeof RuntimeIdReasoningFlightsRoute
   '/runtime/$id/reasoning/plan': typeof RuntimeIdReasoningPlanRoute
   '/runtime/$id/reasoning/routes': typeof RuntimeIdReasoningRoutesRoute
   '/runtime/$id/reasoning/runs': typeof RuntimeIdReasoningRunsRoute
   '/runtime/$id/reasoning/tasks': typeof RuntimeIdReasoningTasksRoute
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
-  '/runtime/$id/system/access': typeof RuntimeIdSystemAccessRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
   '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
@@ -410,13 +425,6 @@ export interface FileRoutesByTo {
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
   '/runtime/$id/system/engines': typeof RuntimeIdSystemEnginesRoute
   '/runtime/$id/system/instance': typeof RuntimeIdSystemInstanceRoute
-  '/runtime/$id/system/policies': typeof RuntimeIdSystemPoliciesRoute
-  '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
-  '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
-  '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
-  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
-  '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
-  '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview': typeof RuntimeIdOverviewIndexRoute
 }
 export interface FileRoutesById {
@@ -427,14 +435,17 @@ export interface FileRoutesById {
   '/connections/create': typeof ConnectionsCreateRoute
   '/control/$id': typeof ControlIdRoute
   '/diagnostics/$id': typeof DiagnosticsIdRoute
+  '/runtime/$id/access': typeof RuntimeIdAccessRouteRouteWithChildren
   '/runtime/$id/activity': typeof RuntimeIdActivityRouteRouteWithChildren
   '/runtime/$id/engine': typeof RuntimeIdEngineRouteRouteWithChildren
   '/runtime/$id/knowledge': typeof RuntimeIdKnowledgeRouteRouteWithChildren
   '/runtime/$id/overview': typeof RuntimeIdOverviewRouteRouteWithChildren
+  '/runtime/$id/query': typeof RuntimeIdQueryRouteRouteWithChildren
   '/runtime/$id/reasoning': typeof RuntimeIdReasoningRouteRouteWithChildren
   '/runtime/$id/system': typeof RuntimeIdSystemRouteRouteWithChildren
-  '/runtime/$id/workbench': typeof RuntimeIdWorkbenchRouteRouteWithChildren
   '/runtime/$id/': typeof RuntimeIdIndexRoute
+  '/runtime/$id/access/policies': typeof RuntimeIdAccessPoliciesRoute
+  '/runtime/$id/access/principals': typeof RuntimeIdAccessPrincipalsRoute
   '/runtime/$id/activity/audit': typeof RuntimeIdActivityAuditRoute
   '/runtime/$id/activity/calls': typeof RuntimeIdActivityCallsRoute
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
@@ -442,19 +453,24 @@ export interface FileRoutesById {
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
   '/runtime/$id/engine/lsm': typeof RuntimeIdEngineLsmRoute
+  '/runtime/$id/engine/storage': typeof RuntimeIdEngineStorageRoute
   '/runtime/$id/knowledge/claims': typeof RuntimeIdKnowledgeClaimsRoute
   '/runtime/$id/knowledge/models': typeof RuntimeIdKnowledgeModelsRoute
   '/runtime/$id/knowledge/paths': typeof RuntimeIdKnowledgePathsRoute
   '/runtime/$id/knowledge/records': typeof RuntimeIdKnowledgeRecordsRoute
   '/runtime/$id/knowledge/tables': typeof RuntimeIdKnowledgeTablesRoute
   '/runtime/$id/knowledge/vectors': typeof RuntimeIdKnowledgeVectorsRoute
+  '/runtime/$id/overview/visuals': typeof RuntimeIdOverviewVisualsRoute
+  '/runtime/$id/query/editor': typeof RuntimeIdQueryEditorRoute
+  '/runtime/$id/query/functions': typeof RuntimeIdQueryFunctionsRoute
+  '/runtime/$id/query/parameters': typeof RuntimeIdQueryParametersRoute
+  '/runtime/$id/reasoning/flights': typeof RuntimeIdReasoningFlightsRoute
   '/runtime/$id/reasoning/plan': typeof RuntimeIdReasoningPlanRoute
   '/runtime/$id/reasoning/routes': typeof RuntimeIdReasoningRoutesRoute
   '/runtime/$id/reasoning/runs': typeof RuntimeIdReasoningRunsRoute
   '/runtime/$id/reasoning/tasks': typeof RuntimeIdReasoningTasksRoute
   '/runtime/$id/reasoning/traces': typeof RuntimeIdReasoningTracesRoute
   '/runtime/$id/reasoning/workbench': typeof RuntimeIdReasoningWorkbenchRoute
-  '/runtime/$id/system/access': typeof RuntimeIdSystemAccessRoute
   '/runtime/$id/system/api': typeof RuntimeIdSystemApiRoute
   '/runtime/$id/system/backups': typeof RuntimeIdSystemBackupsRoute
   '/runtime/$id/system/capabilities': typeof RuntimeIdSystemCapabilitiesRoute
@@ -462,13 +478,6 @@ export interface FileRoutesById {
   '/runtime/$id/system/connections': typeof RuntimeIdSystemConnectionsRoute
   '/runtime/$id/system/engines': typeof RuntimeIdSystemEnginesRoute
   '/runtime/$id/system/instance': typeof RuntimeIdSystemInstanceRoute
-  '/runtime/$id/system/policies': typeof RuntimeIdSystemPoliciesRoute
-  '/runtime/$id/system/storage': typeof RuntimeIdSystemStorageRoute
-  '/runtime/$id/workbench/flights': typeof RuntimeIdWorkbenchFlightsRoute
-  '/runtime/$id/workbench/functions': typeof RuntimeIdWorkbenchFunctionsRoute
-  '/runtime/$id/workbench/parameters': typeof RuntimeIdWorkbenchParametersRoute
-  '/runtime/$id/workbench/query': typeof RuntimeIdWorkbenchQueryRoute
-  '/runtime/$id/workbench/visuals': typeof RuntimeIdWorkbenchVisualsRoute
   '/runtime/$id/overview/': typeof RuntimeIdOverviewIndexRoute
 }
 export interface FileRouteTypes {
@@ -480,14 +489,17 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
+    | '/runtime/$id/access'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
     | '/runtime/$id/overview'
+    | '/runtime/$id/query'
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
-    | '/runtime/$id/workbench'
     | '/runtime/$id/'
+    | '/runtime/$id/access/policies'
+    | '/runtime/$id/access/principals'
     | '/runtime/$id/activity/audit'
     | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
@@ -495,19 +507,24 @@ export interface FileRouteTypes {
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
     | '/runtime/$id/engine/lsm'
+    | '/runtime/$id/engine/storage'
     | '/runtime/$id/knowledge/claims'
     | '/runtime/$id/knowledge/models'
     | '/runtime/$id/knowledge/paths'
     | '/runtime/$id/knowledge/records'
     | '/runtime/$id/knowledge/tables'
     | '/runtime/$id/knowledge/vectors'
+    | '/runtime/$id/overview/visuals'
+    | '/runtime/$id/query/editor'
+    | '/runtime/$id/query/functions'
+    | '/runtime/$id/query/parameters'
+    | '/runtime/$id/reasoning/flights'
     | '/runtime/$id/reasoning/plan'
     | '/runtime/$id/reasoning/routes'
     | '/runtime/$id/reasoning/runs'
     | '/runtime/$id/reasoning/tasks'
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
-    | '/runtime/$id/system/access'
     | '/runtime/$id/system/api'
     | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
@@ -515,13 +532,6 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/connections'
     | '/runtime/$id/system/engines'
     | '/runtime/$id/system/instance'
-    | '/runtime/$id/system/policies'
-    | '/runtime/$id/system/storage'
-    | '/runtime/$id/workbench/flights'
-    | '/runtime/$id/workbench/functions'
-    | '/runtime/$id/workbench/parameters'
-    | '/runtime/$id/workbench/query'
-    | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -530,13 +540,16 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
+    | '/runtime/$id/access'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
+    | '/runtime/$id/query'
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
-    | '/runtime/$id/workbench'
     | '/runtime/$id'
+    | '/runtime/$id/access/policies'
+    | '/runtime/$id/access/principals'
     | '/runtime/$id/activity/audit'
     | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
@@ -544,19 +557,24 @@ export interface FileRouteTypes {
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
     | '/runtime/$id/engine/lsm'
+    | '/runtime/$id/engine/storage'
     | '/runtime/$id/knowledge/claims'
     | '/runtime/$id/knowledge/models'
     | '/runtime/$id/knowledge/paths'
     | '/runtime/$id/knowledge/records'
     | '/runtime/$id/knowledge/tables'
     | '/runtime/$id/knowledge/vectors'
+    | '/runtime/$id/overview/visuals'
+    | '/runtime/$id/query/editor'
+    | '/runtime/$id/query/functions'
+    | '/runtime/$id/query/parameters'
+    | '/runtime/$id/reasoning/flights'
     | '/runtime/$id/reasoning/plan'
     | '/runtime/$id/reasoning/routes'
     | '/runtime/$id/reasoning/runs'
     | '/runtime/$id/reasoning/tasks'
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
-    | '/runtime/$id/system/access'
     | '/runtime/$id/system/api'
     | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
@@ -564,13 +582,6 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/connections'
     | '/runtime/$id/system/engines'
     | '/runtime/$id/system/instance'
-    | '/runtime/$id/system/policies'
-    | '/runtime/$id/system/storage'
-    | '/runtime/$id/workbench/flights'
-    | '/runtime/$id/workbench/functions'
-    | '/runtime/$id/workbench/parameters'
-    | '/runtime/$id/workbench/query'
-    | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview'
   id:
     | '__root__'
@@ -580,14 +591,17 @@ export interface FileRouteTypes {
     | '/connections/create'
     | '/control/$id'
     | '/diagnostics/$id'
+    | '/runtime/$id/access'
     | '/runtime/$id/activity'
     | '/runtime/$id/engine'
     | '/runtime/$id/knowledge'
     | '/runtime/$id/overview'
+    | '/runtime/$id/query'
     | '/runtime/$id/reasoning'
     | '/runtime/$id/system'
-    | '/runtime/$id/workbench'
     | '/runtime/$id/'
+    | '/runtime/$id/access/policies'
+    | '/runtime/$id/access/principals'
     | '/runtime/$id/activity/audit'
     | '/runtime/$id/activity/calls'
     | '/runtime/$id/activity/stream'
@@ -595,19 +609,24 @@ export interface FileRouteTypes {
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
     | '/runtime/$id/engine/lsm'
+    | '/runtime/$id/engine/storage'
     | '/runtime/$id/knowledge/claims'
     | '/runtime/$id/knowledge/models'
     | '/runtime/$id/knowledge/paths'
     | '/runtime/$id/knowledge/records'
     | '/runtime/$id/knowledge/tables'
     | '/runtime/$id/knowledge/vectors'
+    | '/runtime/$id/overview/visuals'
+    | '/runtime/$id/query/editor'
+    | '/runtime/$id/query/functions'
+    | '/runtime/$id/query/parameters'
+    | '/runtime/$id/reasoning/flights'
     | '/runtime/$id/reasoning/plan'
     | '/runtime/$id/reasoning/routes'
     | '/runtime/$id/reasoning/runs'
     | '/runtime/$id/reasoning/tasks'
     | '/runtime/$id/reasoning/traces'
     | '/runtime/$id/reasoning/workbench'
-    | '/runtime/$id/system/access'
     | '/runtime/$id/system/api'
     | '/runtime/$id/system/backups'
     | '/runtime/$id/system/capabilities'
@@ -615,13 +634,6 @@ export interface FileRouteTypes {
     | '/runtime/$id/system/connections'
     | '/runtime/$id/system/engines'
     | '/runtime/$id/system/instance'
-    | '/runtime/$id/system/policies'
-    | '/runtime/$id/system/storage'
-    | '/runtime/$id/workbench/flights'
-    | '/runtime/$id/workbench/functions'
-    | '/runtime/$id/workbench/parameters'
-    | '/runtime/$id/workbench/query'
-    | '/runtime/$id/workbench/visuals'
     | '/runtime/$id/overview/'
   fileRoutesById: FileRoutesById
 }
@@ -685,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdIndexRouteImport
       parentRoute: typeof RuntimeIdRouteRoute
     }
+    '/runtime/$id/access': {
+      id: '/runtime/$id/access'
+      path: '/access'
+      fullPath: '/runtime/$id/access'
+      preLoaderRoute: typeof RuntimeIdAccessRouteRouteImport
+      parentRoute: typeof RuntimeIdRouteRoute
+    }
     '/runtime/$id/activity': {
       id: '/runtime/$id/activity'
       path: '/activity'
@@ -713,6 +732,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdOverviewRouteRouteImport
       parentRoute: typeof RuntimeIdRouteRoute
     }
+    '/runtime/$id/query': {
+      id: '/runtime/$id/query'
+      path: '/query'
+      fullPath: '/runtime/$id/query'
+      preLoaderRoute: typeof RuntimeIdQueryRouteRouteImport
+      parentRoute: typeof RuntimeIdRouteRoute
+    }
     '/runtime/$id/reasoning': {
       id: '/runtime/$id/reasoning'
       path: '/reasoning'
@@ -727,12 +753,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdSystemRouteRouteImport
       parentRoute: typeof RuntimeIdRouteRoute
     }
-    '/runtime/$id/workbench': {
-      id: '/runtime/$id/workbench'
-      path: '/workbench'
-      fullPath: '/runtime/$id/workbench'
-      preLoaderRoute: typeof RuntimeIdWorkbenchRouteRouteImport
-      parentRoute: typeof RuntimeIdRouteRoute
+    '/runtime/$id/access/policies': {
+      id: '/runtime/$id/access/policies'
+      path: '/policies'
+      fullPath: '/runtime/$id/access/policies'
+      preLoaderRoute: typeof RuntimeIdAccessPoliciesRouteImport
+      parentRoute: typeof RuntimeIdAccessRouteRoute
+    }
+    '/runtime/$id/access/principals': {
+      id: '/runtime/$id/access/principals'
+      path: '/principals'
+      fullPath: '/runtime/$id/access/principals'
+      preLoaderRoute: typeof RuntimeIdAccessPrincipalsRouteImport
+      parentRoute: typeof RuntimeIdAccessRouteRoute
     }
     '/runtime/$id/activity/audit': {
       id: '/runtime/$id/activity/audit'
@@ -781,6 +814,13 @@ declare module '@tanstack/react-router' {
       path: '/lsm'
       fullPath: '/runtime/$id/engine/lsm'
       preLoaderRoute: typeof RuntimeIdEngineLsmRouteImport
+      parentRoute: typeof RuntimeIdEngineRouteRoute
+    }
+    '/runtime/$id/engine/storage': {
+      id: '/runtime/$id/engine/storage'
+      path: '/storage'
+      fullPath: '/runtime/$id/engine/storage'
+      preLoaderRoute: typeof RuntimeIdEngineStorageRouteImport
       parentRoute: typeof RuntimeIdEngineRouteRoute
     }
     '/runtime/$id/knowledge/claims': {
@@ -832,6 +872,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdOverviewIndexRouteImport
       parentRoute: typeof RuntimeIdOverviewRouteRoute
     }
+    '/runtime/$id/overview/visuals': {
+      id: '/runtime/$id/overview/visuals'
+      path: '/visuals'
+      fullPath: '/runtime/$id/overview/visuals'
+      preLoaderRoute: typeof RuntimeIdOverviewVisualsRouteImport
+      parentRoute: typeof RuntimeIdOverviewRouteRoute
+    }
+    '/runtime/$id/query/editor': {
+      id: '/runtime/$id/query/editor'
+      path: '/editor'
+      fullPath: '/runtime/$id/query/editor'
+      preLoaderRoute: typeof RuntimeIdQueryEditorRouteImport
+      parentRoute: typeof RuntimeIdQueryRouteRoute
+    }
+    '/runtime/$id/query/functions': {
+      id: '/runtime/$id/query/functions'
+      path: '/functions'
+      fullPath: '/runtime/$id/query/functions'
+      preLoaderRoute: typeof RuntimeIdQueryFunctionsRouteImport
+      parentRoute: typeof RuntimeIdQueryRouteRoute
+    }
+    '/runtime/$id/query/parameters': {
+      id: '/runtime/$id/query/parameters'
+      path: '/parameters'
+      fullPath: '/runtime/$id/query/parameters'
+      preLoaderRoute: typeof RuntimeIdQueryParametersRouteImport
+      parentRoute: typeof RuntimeIdQueryRouteRoute
+    }
+    '/runtime/$id/reasoning/flights': {
+      id: '/runtime/$id/reasoning/flights'
+      path: '/flights'
+      fullPath: '/runtime/$id/reasoning/flights'
+      preLoaderRoute: typeof RuntimeIdReasoningFlightsRouteImport
+      parentRoute: typeof RuntimeIdReasoningRouteRoute
+    }
     '/runtime/$id/reasoning/plan': {
       id: '/runtime/$id/reasoning/plan'
       path: '/plan'
@@ -873,13 +948,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/runtime/$id/reasoning/workbench'
       preLoaderRoute: typeof RuntimeIdReasoningWorkbenchRouteImport
       parentRoute: typeof RuntimeIdReasoningRouteRoute
-    }
-    '/runtime/$id/system/access': {
-      id: '/runtime/$id/system/access'
-      path: '/access'
-      fullPath: '/runtime/$id/system/access'
-      preLoaderRoute: typeof RuntimeIdSystemAccessRouteImport
-      parentRoute: typeof RuntimeIdSystemRouteRoute
     }
     '/runtime/$id/system/api': {
       id: '/runtime/$id/system/api'
@@ -930,57 +998,21 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuntimeIdSystemInstanceRouteImport
       parentRoute: typeof RuntimeIdSystemRouteRoute
     }
-    '/runtime/$id/system/policies': {
-      id: '/runtime/$id/system/policies'
-      path: '/policies'
-      fullPath: '/runtime/$id/system/policies'
-      preLoaderRoute: typeof RuntimeIdSystemPoliciesRouteImport
-      parentRoute: typeof RuntimeIdSystemRouteRoute
-    }
-    '/runtime/$id/system/storage': {
-      id: '/runtime/$id/system/storage'
-      path: '/storage'
-      fullPath: '/runtime/$id/system/storage'
-      preLoaderRoute: typeof RuntimeIdSystemStorageRouteImport
-      parentRoute: typeof RuntimeIdSystemRouteRoute
-    }
-    '/runtime/$id/workbench/flights': {
-      id: '/runtime/$id/workbench/flights'
-      path: '/flights'
-      fullPath: '/runtime/$id/workbench/flights'
-      preLoaderRoute: typeof RuntimeIdWorkbenchFlightsRouteImport
-      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
-    }
-    '/runtime/$id/workbench/functions': {
-      id: '/runtime/$id/workbench/functions'
-      path: '/functions'
-      fullPath: '/runtime/$id/workbench/functions'
-      preLoaderRoute: typeof RuntimeIdWorkbenchFunctionsRouteImport
-      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
-    }
-    '/runtime/$id/workbench/parameters': {
-      id: '/runtime/$id/workbench/parameters'
-      path: '/parameters'
-      fullPath: '/runtime/$id/workbench/parameters'
-      preLoaderRoute: typeof RuntimeIdWorkbenchParametersRouteImport
-      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
-    }
-    '/runtime/$id/workbench/query': {
-      id: '/runtime/$id/workbench/query'
-      path: '/query'
-      fullPath: '/runtime/$id/workbench/query'
-      preLoaderRoute: typeof RuntimeIdWorkbenchQueryRouteImport
-      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
-    }
-    '/runtime/$id/workbench/visuals': {
-      id: '/runtime/$id/workbench/visuals'
-      path: '/visuals'
-      fullPath: '/runtime/$id/workbench/visuals'
-      preLoaderRoute: typeof RuntimeIdWorkbenchVisualsRouteImport
-      parentRoute: typeof RuntimeIdWorkbenchRouteRoute
-    }
   }
 }
+
+interface RuntimeIdAccessRouteRouteChildren {
+  RuntimeIdAccessPoliciesRoute: typeof RuntimeIdAccessPoliciesRoute
+  RuntimeIdAccessPrincipalsRoute: typeof RuntimeIdAccessPrincipalsRoute
+}
+
+const RuntimeIdAccessRouteRouteChildren: RuntimeIdAccessRouteRouteChildren = {
+  RuntimeIdAccessPoliciesRoute: RuntimeIdAccessPoliciesRoute,
+  RuntimeIdAccessPrincipalsRoute: RuntimeIdAccessPrincipalsRoute,
+}
+
+const RuntimeIdAccessRouteRouteWithChildren =
+  RuntimeIdAccessRouteRoute._addFileChildren(RuntimeIdAccessRouteRouteChildren)
 
 interface RuntimeIdActivityRouteRouteChildren {
   RuntimeIdActivityAuditRoute: typeof RuntimeIdActivityAuditRoute
@@ -1005,6 +1037,7 @@ interface RuntimeIdEngineRouteRouteChildren {
   RuntimeIdEngineCursorRoute: typeof RuntimeIdEngineCursorRoute
   RuntimeIdEngineKvRoute: typeof RuntimeIdEngineKvRoute
   RuntimeIdEngineLsmRoute: typeof RuntimeIdEngineLsmRoute
+  RuntimeIdEngineStorageRoute: typeof RuntimeIdEngineStorageRoute
 }
 
 const RuntimeIdEngineRouteRouteChildren: RuntimeIdEngineRouteRouteChildren = {
@@ -1012,6 +1045,7 @@ const RuntimeIdEngineRouteRouteChildren: RuntimeIdEngineRouteRouteChildren = {
   RuntimeIdEngineCursorRoute: RuntimeIdEngineCursorRoute,
   RuntimeIdEngineKvRoute: RuntimeIdEngineKvRoute,
   RuntimeIdEngineLsmRoute: RuntimeIdEngineLsmRoute,
+  RuntimeIdEngineStorageRoute: RuntimeIdEngineStorageRoute,
 }
 
 const RuntimeIdEngineRouteRouteWithChildren =
@@ -1042,11 +1076,13 @@ const RuntimeIdKnowledgeRouteRouteWithChildren =
   )
 
 interface RuntimeIdOverviewRouteRouteChildren {
+  RuntimeIdOverviewVisualsRoute: typeof RuntimeIdOverviewVisualsRoute
   RuntimeIdOverviewIndexRoute: typeof RuntimeIdOverviewIndexRoute
 }
 
 const RuntimeIdOverviewRouteRouteChildren: RuntimeIdOverviewRouteRouteChildren =
   {
+    RuntimeIdOverviewVisualsRoute: RuntimeIdOverviewVisualsRoute,
     RuntimeIdOverviewIndexRoute: RuntimeIdOverviewIndexRoute,
   }
 
@@ -1055,7 +1091,23 @@ const RuntimeIdOverviewRouteRouteWithChildren =
     RuntimeIdOverviewRouteRouteChildren,
   )
 
+interface RuntimeIdQueryRouteRouteChildren {
+  RuntimeIdQueryEditorRoute: typeof RuntimeIdQueryEditorRoute
+  RuntimeIdQueryFunctionsRoute: typeof RuntimeIdQueryFunctionsRoute
+  RuntimeIdQueryParametersRoute: typeof RuntimeIdQueryParametersRoute
+}
+
+const RuntimeIdQueryRouteRouteChildren: RuntimeIdQueryRouteRouteChildren = {
+  RuntimeIdQueryEditorRoute: RuntimeIdQueryEditorRoute,
+  RuntimeIdQueryFunctionsRoute: RuntimeIdQueryFunctionsRoute,
+  RuntimeIdQueryParametersRoute: RuntimeIdQueryParametersRoute,
+}
+
+const RuntimeIdQueryRouteRouteWithChildren =
+  RuntimeIdQueryRouteRoute._addFileChildren(RuntimeIdQueryRouteRouteChildren)
+
 interface RuntimeIdReasoningRouteRouteChildren {
+  RuntimeIdReasoningFlightsRoute: typeof RuntimeIdReasoningFlightsRoute
   RuntimeIdReasoningPlanRoute: typeof RuntimeIdReasoningPlanRoute
   RuntimeIdReasoningRoutesRoute: typeof RuntimeIdReasoningRoutesRoute
   RuntimeIdReasoningRunsRoute: typeof RuntimeIdReasoningRunsRoute
@@ -1066,6 +1118,7 @@ interface RuntimeIdReasoningRouteRouteChildren {
 
 const RuntimeIdReasoningRouteRouteChildren: RuntimeIdReasoningRouteRouteChildren =
   {
+    RuntimeIdReasoningFlightsRoute: RuntimeIdReasoningFlightsRoute,
     RuntimeIdReasoningPlanRoute: RuntimeIdReasoningPlanRoute,
     RuntimeIdReasoningRoutesRoute: RuntimeIdReasoningRoutesRoute,
     RuntimeIdReasoningRunsRoute: RuntimeIdReasoningRunsRoute,
@@ -1080,7 +1133,6 @@ const RuntimeIdReasoningRouteRouteWithChildren =
   )
 
 interface RuntimeIdSystemRouteRouteChildren {
-  RuntimeIdSystemAccessRoute: typeof RuntimeIdSystemAccessRoute
   RuntimeIdSystemApiRoute: typeof RuntimeIdSystemApiRoute
   RuntimeIdSystemBackupsRoute: typeof RuntimeIdSystemBackupsRoute
   RuntimeIdSystemCapabilitiesRoute: typeof RuntimeIdSystemCapabilitiesRoute
@@ -1088,12 +1140,9 @@ interface RuntimeIdSystemRouteRouteChildren {
   RuntimeIdSystemConnectionsRoute: typeof RuntimeIdSystemConnectionsRoute
   RuntimeIdSystemEnginesRoute: typeof RuntimeIdSystemEnginesRoute
   RuntimeIdSystemInstanceRoute: typeof RuntimeIdSystemInstanceRoute
-  RuntimeIdSystemPoliciesRoute: typeof RuntimeIdSystemPoliciesRoute
-  RuntimeIdSystemStorageRoute: typeof RuntimeIdSystemStorageRoute
 }
 
 const RuntimeIdSystemRouteRouteChildren: RuntimeIdSystemRouteRouteChildren = {
-  RuntimeIdSystemAccessRoute: RuntimeIdSystemAccessRoute,
   RuntimeIdSystemApiRoute: RuntimeIdSystemApiRoute,
   RuntimeIdSystemBackupsRoute: RuntimeIdSystemBackupsRoute,
   RuntimeIdSystemCapabilitiesRoute: RuntimeIdSystemCapabilitiesRoute,
@@ -1101,54 +1150,32 @@ const RuntimeIdSystemRouteRouteChildren: RuntimeIdSystemRouteRouteChildren = {
   RuntimeIdSystemConnectionsRoute: RuntimeIdSystemConnectionsRoute,
   RuntimeIdSystemEnginesRoute: RuntimeIdSystemEnginesRoute,
   RuntimeIdSystemInstanceRoute: RuntimeIdSystemInstanceRoute,
-  RuntimeIdSystemPoliciesRoute: RuntimeIdSystemPoliciesRoute,
-  RuntimeIdSystemStorageRoute: RuntimeIdSystemStorageRoute,
 }
 
 const RuntimeIdSystemRouteRouteWithChildren =
   RuntimeIdSystemRouteRoute._addFileChildren(RuntimeIdSystemRouteRouteChildren)
 
-interface RuntimeIdWorkbenchRouteRouteChildren {
-  RuntimeIdWorkbenchFlightsRoute: typeof RuntimeIdWorkbenchFlightsRoute
-  RuntimeIdWorkbenchFunctionsRoute: typeof RuntimeIdWorkbenchFunctionsRoute
-  RuntimeIdWorkbenchParametersRoute: typeof RuntimeIdWorkbenchParametersRoute
-  RuntimeIdWorkbenchQueryRoute: typeof RuntimeIdWorkbenchQueryRoute
-  RuntimeIdWorkbenchVisualsRoute: typeof RuntimeIdWorkbenchVisualsRoute
-}
-
-const RuntimeIdWorkbenchRouteRouteChildren: RuntimeIdWorkbenchRouteRouteChildren =
-  {
-    RuntimeIdWorkbenchFlightsRoute: RuntimeIdWorkbenchFlightsRoute,
-    RuntimeIdWorkbenchFunctionsRoute: RuntimeIdWorkbenchFunctionsRoute,
-    RuntimeIdWorkbenchParametersRoute: RuntimeIdWorkbenchParametersRoute,
-    RuntimeIdWorkbenchQueryRoute: RuntimeIdWorkbenchQueryRoute,
-    RuntimeIdWorkbenchVisualsRoute: RuntimeIdWorkbenchVisualsRoute,
-  }
-
-const RuntimeIdWorkbenchRouteRouteWithChildren =
-  RuntimeIdWorkbenchRouteRoute._addFileChildren(
-    RuntimeIdWorkbenchRouteRouteChildren,
-  )
-
 interface RuntimeIdRouteRouteChildren {
+  RuntimeIdAccessRouteRoute: typeof RuntimeIdAccessRouteRouteWithChildren
   RuntimeIdActivityRouteRoute: typeof RuntimeIdActivityRouteRouteWithChildren
   RuntimeIdEngineRouteRoute: typeof RuntimeIdEngineRouteRouteWithChildren
   RuntimeIdKnowledgeRouteRoute: typeof RuntimeIdKnowledgeRouteRouteWithChildren
   RuntimeIdOverviewRouteRoute: typeof RuntimeIdOverviewRouteRouteWithChildren
+  RuntimeIdQueryRouteRoute: typeof RuntimeIdQueryRouteRouteWithChildren
   RuntimeIdReasoningRouteRoute: typeof RuntimeIdReasoningRouteRouteWithChildren
   RuntimeIdSystemRouteRoute: typeof RuntimeIdSystemRouteRouteWithChildren
-  RuntimeIdWorkbenchRouteRoute: typeof RuntimeIdWorkbenchRouteRouteWithChildren
   RuntimeIdIndexRoute: typeof RuntimeIdIndexRoute
 }
 
 const RuntimeIdRouteRouteChildren: RuntimeIdRouteRouteChildren = {
+  RuntimeIdAccessRouteRoute: RuntimeIdAccessRouteRouteWithChildren,
   RuntimeIdActivityRouteRoute: RuntimeIdActivityRouteRouteWithChildren,
   RuntimeIdEngineRouteRoute: RuntimeIdEngineRouteRouteWithChildren,
   RuntimeIdKnowledgeRouteRoute: RuntimeIdKnowledgeRouteRouteWithChildren,
   RuntimeIdOverviewRouteRoute: RuntimeIdOverviewRouteRouteWithChildren,
+  RuntimeIdQueryRouteRoute: RuntimeIdQueryRouteRouteWithChildren,
   RuntimeIdReasoningRouteRoute: RuntimeIdReasoningRouteRouteWithChildren,
   RuntimeIdSystemRouteRoute: RuntimeIdSystemRouteRouteWithChildren,
-  RuntimeIdWorkbenchRouteRoute: RuntimeIdWorkbenchRouteRouteWithChildren,
   RuntimeIdIndexRoute: RuntimeIdIndexRoute,
 }
 

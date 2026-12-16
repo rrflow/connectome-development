@@ -5,9 +5,6 @@
  * adopted, they are mapped here.
  */
 :root {
-	--connectome-gradient-from: #0f5c63;
-	--connectome-gradient-to: #cc5500;
-	--connectome-gradient: linear-gradient(135deg, var(--connectome-gradient-from), var(--connectome-gradient-to));
 	--connectome-glass-subtle: rgb(255 255 255 / 0.05);
 	--connectome-paper-background-filled: rgb(14 30 34 / 0.94);
 	--connectome-focus-outline: color-mix(in srgb, var(--mantine-color-rrflow-3) 75%, var(--connectome-glass-subtle));

@@ -45,7 +45,7 @@ export function CallsView() {
 	const calls = useSyncExternalStore(subscribe, entries);
 	const enabled = useConfigStore((state) => state.settings.behavior.recordDiagnostics);
 	const size = useConfigStore((state) => state.settings.behavior.diagnosticsHistorySize);
-	const update = useConfigStore((state) => state.updateBehaviorSettings);
+	const updateSettings = useConfigStore((state) => state.updateSettings);
 	const [chosen, setChosen] = useState<string[]>([]);
 	const [open, setOpen] = useState<number | null>(null);
 
@@ -78,7 +78,11 @@ export function CallsView() {
 			<Group justify="space-between">
 				<Switch
 					checked={enabled}
-					onChange={(event) => update({ recordDiagnostics: event.currentTarget.checked })}
+					onChange={(event) =>
+						updateSettings("behavior", {
+							recordDiagnostics: event.currentTarget.checked,
+						})
+					}
 					label={enabled ? "Recording calls" : "Record calls"}
 				/>
 				<Group gap="xs">

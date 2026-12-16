@@ -10,6 +10,7 @@ import "@fontsource-variable/jetbrains-mono";
 
 import "~/shared/assets/styles/layers.scss";
 import "~/shared/assets/styles/global.scss";
+import "~/shared/assets/styles/accent.scss";
 import "~/shared/assets/styles/theme.scss";
 import "~/shared/assets/styles/variants.scss";
 

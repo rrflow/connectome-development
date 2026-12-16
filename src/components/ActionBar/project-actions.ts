@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { adapter } from "~/adapter";
-import { connectionProject } from "~/rrflow/instances";
-import { rowControls } from "~/rrflow/project-manager";
+import { connectionProject } from "~/rrflow/projects/instances";
+import { NAMESPACES_QUERY_KEY, releaseProject } from "~/rrflow/projects/namespaces";
+import { rowControls } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { persistCurrentConfig } from "~/shared/util/config/config";
@@ -47,6 +48,10 @@ export async function removeProject(project: string, queryClient: QueryClient) {
 	// A session is closed through its engine, so before the engine is stopped.
 	await disconnectProject(project, queryClient);
 	const stopped = await adapter.forgetProject(project);
+	// A project another process still serves keeps its place in the engine.
+	if (instance?.origin !== "elsewhere" || instance.state !== "ready") {
+		await releaseProject(project);
+	}
 	const { connections, removeConnection, setConnections } = useConfigStore.getState();
 	for (const connection of projectConnections(project)) {
 		removeConnection(connection.id);
@@ -59,6 +64,7 @@ export async function removeProject(project: string, queryClient: QueryClient) {
 			`${stopped ? "The project was stopped, but the" : "The"} removal could not be saved, so the project is still listed: ${describeRrdError(cause)}`,
 		);
 	} finally {
+		await queryClient.invalidateQueries({ queryKey: NAMESPACES_QUERY_KEY });
 		await queryClient.invalidateQueries({ queryKey: INSTANCES_QUERY_KEY });
 	}
 }

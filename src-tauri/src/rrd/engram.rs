@@ -36,6 +36,7 @@ mod announcement;
 mod host;
 pub mod lifecycle;
 mod mode;
+pub mod namespaces;
 
 use announcement::{announced_identity, diagnostic};
 use host::{EngineHandle, EngineHost, Placed, Placement};
@@ -296,6 +297,16 @@ fn installation_plan(
 // Background engine helpers must not create a console window on Windows.
 fn engine_command(executable: &Path) -> Command {
     let command = Command::new(executable);
+    // A test's projects and namespaces never enter this user's own registry.
+    #[cfg(test)]
+    let command = {
+        let mut command = command;
+        command.env(
+            "RRFLOW_INSTANCE_REGISTRY",
+            std::env::temp_dir().join(format!("connectome-registry-{}", std::process::id())),
+        );
+        command
+    };
     #[cfg(windows)]
     let command = {
         let mut command = command;

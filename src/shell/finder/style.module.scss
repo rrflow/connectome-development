@@ -1,0 +1,42 @@
+.window {
+	border: 1px solid var(--mantine-color-default-border);
+	background-color: color-mix(in srgb, var(--mantine-color-body) 75%, transparent);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+
+	@include light {
+		background-color: white;
+	}
+}
+
+.body {
+	padding: 0;
+}
+
+.search input {
+	font-size: 1.15rem;
+	background-color: unset !important;
+
+	&::placeholder {
+		color: var(--mantine-color-obsidian-4);
+	}
+}
+
+.selected {
+	background-color: var(--mantine-color-obsidian-7);
+
+	@include light {
+		background-color: var(--mantine-color-obsidian-1);
+	}
+}
+
+.label[aria-pressed="true"] {
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	box-shadow: 0 7px 11px -6px rgba(0, 0, 0, 0.5);
+
+	@include light {
+		box-shadow: unset;
+		background-color: var(--mantine-color-obsidian-2);
+		color: var(--mantine-color-bright);
+	}
+}

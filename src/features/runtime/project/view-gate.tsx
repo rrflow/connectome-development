@@ -2,7 +2,7 @@ import { Alert, Button, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Icon } from "~/components/Icon";
-import { connectionProject } from "~/rrflow/instances";
+import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import {
 	type InstanceOffer,

@@ -1,116 +1,107 @@
-.root {
-	height: 100%;
+$narrow: 74px;
+$wide: 215px;
+
+.frame {
 	display: flex;
 	flex-direction: column;
+	height: 100%;
 }
 
-.wrapper {
-	gap: 16px;
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	flex-wrap: nowrap;
-
+.page {
 	@include md-and-up {
-		margin-left: var(--sidebar-offset) !important;
+		margin-left: var(--sidebar-offset);
 	}
 }
 
-.titlebar {
-	user-select: none;
-	cursor: default;
-	color: var(--mantine-color-bright);
+.content {
+	padding-top: calc(68px + var(--titlebar-offset));
+}
+
+// macOS draws the window's buttons; only its title is drawn here.
+.title {
 	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 32px;
+	inset: 0 0 auto 0;
 	z-index: 10000;
+	height: 32px;
+	cursor: default;
+	user-select: none;
+	color: var(--mantine-color-bright);
 
 	@include md-and-up {
-		padding-left: var(--sidebar-offset) !important;
+		padding-left: var(--sidebar-offset);
 	}
 }
 
 .toolbar {
 	z-index: 1;
-
-	/* A project's bar opens the same dialog and takes this band. The toolbar stays
-	   mounted because it holds that dialog; below this width it holds the sidebar toggle. */
-	&[data-workspace] {
-		@include md-and-up {
-			visibility: hidden;
-			pointer-events: none;
-		}
-	}
-
 	padding: var(--mantine-spacing-lg);
 	padding-top: calc(var(--mantine-spacing-lg) + var(--titlebar-offset));
 
 	@include md-and-up {
 		padding-left: 0;
 	}
-}
 
-$sidebar-thin: 74px;
-$sidebar-wide: 215px;
+	// A project's bar opens the same dialog and takes this band. The toolbar stays
+	// mounted because it holds that dialog; below this width it holds the sidebar toggle.
+	&[data-workspace] {
+		@include md-and-up {
+			visibility: hidden;
+			pointer-events: none;
+		}
+	}
+}
 
 .sidebar {
 	z-index: 10;
-	transition: all .15s ease-out;
+	width: $wide;
 	border-right: 1px solid transparent;
-	width: $sidebar-wide;
+	transition:
+		width 0.15s ease-out,
+		border-color 0.15s ease-out;
 
-	&-fill {
-		width: 100%;
-	}
-
-	&-collapsed {
-		width: $sidebar-thin;
-	}
-
-	&-hoverable:hover {
-		width: 230px;
-		border-color: var(--mantine-color-obsidian-7);
-
-		@include light {
-			border-color: var(--mantine-color-obsidian-1);
-		}
-	}
-
-	:global(.mantine-ScrollArea-viewport)>div {
+	// The scroll area lays its content out as a table, which would not fill it.
+	:global(.mantine-ScrollArea-viewport) > div {
 		display: unset !important;
 	}
 }
 
-.sidebar-inner {
-	padding-top: calc(22px + var(--titlebar-offset));
-	height: 100%;
+.narrow {
+	width: $narrow;
 }
 
-.wordmark {
+.fill {
+	width: 100%;
+}
+
+.widens:hover {
+	width: 230px;
+	border-color: var(--mantine-color-obsidian-7);
+
+	@include light {
+		border-color: var(--mantine-color-obsidian-1);
+	}
+}
+
+.contents {
+	height: 100%;
+	padding-top: calc(22px + var(--titlebar-offset));
+}
+
+.brand {
 	flex-shrink: 0;
 	white-space: nowrap;
 }
 
-.wordmark-title {
+.name {
 	letter-spacing: 0.08em;
-	background: linear-gradient(100deg, #f3f7f7 10%, #f79c62 55%, #5fc4cb 100%);
-	background-clip: text;
 	-webkit-text-fill-color: transparent;
-
-	@include light {
-		background: linear-gradient(100deg, #081417 10%, #b84d00 58%, #0f5c63 100%);
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-	}
+	background: var(--connectome-brand);
+	background-clip: text;
 }
 
-.wordmark-sub {
-	letter-spacing: 0.095em;
+// Set to end where the name above it ends, inside the sidebar's width.
+.role {
+	font-size: 8px;
+	letter-spacing: 0.06em;
 	color: var(--mantine-color-dimmed);
-}
-
-.page-content {
-	padding-top: calc(68px + var(--titlebar-offset));
 }

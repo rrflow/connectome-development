@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import { applyInstance, applyStatus, firstServed, type InstanceMap } from "~/rrflow/instances";
+import {
+	applyInstance,
+	applyStatus,
+	firstServed,
+	type InstanceMap,
+} from "~/rrflow/projects/instances";
 import type { EngramStage, InstanceStatus, ProjectInstance, ServedEngram } from "~/shared/types";
 
 /**

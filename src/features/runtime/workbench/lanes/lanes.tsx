@@ -76,7 +76,7 @@ const workbenchRouteOptions = [
 	{ value: "knowledge/models", label: "Knowledge · Schema" },
 	{ value: "knowledge/records", label: "Knowledge · Graph" },
 	{ value: "knowledge/vectors", label: "Knowledge · Vectors" },
-	{ value: "system/storage", label: "System · Storage" },
+	{ value: "engine/storage", label: "System · Storage" },
 	{ value: "reasoning/plan", label: "Reasoning · Project plan" },
 	{ value: "reasoning/tasks", label: "Reasoning · Tasks" },
 	{ value: "reasoning/workbench", label: "Reasoning · Workbench" },

@@ -1,19 +1,10 @@
+// Light falling from the top edge, strongest in the middle and gone at the sides.
 .glow {
 	position: absolute;
-	left: 0;
-	right: 0;
-	top: var(--offset);
-	height: 350px;
+	inset: calc(-1 * var(--titlebar-offset)) 0 auto 0;
 	z-index: 0;
+	height: 400px;
 	pointer-events: none;
-	transition: top 0.75s cubic-bezier(0, 0.55, 0.45, 1);
-	background:
-		radial-gradient(60% 90% at 50% -10%, rgb(15 92 99 / 0.55), transparent 70%),
-		radial-gradient(40% 60% at 70% -20%, rgb(204 85 0 / 0.2), transparent 70%);
-
-	@include light {
-		background:
-			radial-gradient(60% 90% at 50% -10%, rgb(15 92 99 / 0.28), transparent 70%),
-			radial-gradient(40% 60% at 70% -20%, rgb(204 85 0 / 0.12), transparent 70%);
-	}
+	background: linear-gradient(to bottom, var(--connectome-glow-from), var(--connectome-glow-to) 45%, transparent);
+	mask-image: radial-gradient(60% 100% at 50% 0, black, rgb(0 0 0 / 0.55) 45%, transparent);
 }

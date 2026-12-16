@@ -17,8 +17,8 @@ const capture = <T>(page: Page, read: (test: Capture) => T) =>
 async function openQueryView(page: Page) {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "Labs", exact: true }).click();
-	await page.getByRole("tab", { name: "Query lab", exact: true }).click();
+	await page.getByRole("button", { name: "Query", exact: true }).click();
+	await page.getByRole("tab", { name: "Query", exact: true }).click();
 	await expect(page.locator("#tabs").getByText("rrflowQL basics", { exact: true })).toBeVisible();
 }
 

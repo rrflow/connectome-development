@@ -84,6 +84,7 @@ export function AccessPrincipalAdd({ target, access }: AccessPrincipalAddProps) 
 						placeholder={
 							access.roles.length === 0 ? "No roles are defined" : "Choose roles"
 						}
+						searchable
 						data={access.roles.map((role) => role.id)}
 						value={roleIds}
 						onChange={setRoleIds}

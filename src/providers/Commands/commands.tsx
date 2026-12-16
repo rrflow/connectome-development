@@ -85,7 +85,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	return useMemo(() => {
 		const categories: CommandCategory[] = [];
 
-		const isQuery = path.startsWith(`/runtime/${project}/workbench/query`);
+		const isQuery = path.startsWith(`/runtime/${project}/query/editor`);
 
 		categories.push(
 			{

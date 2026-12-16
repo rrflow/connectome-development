@@ -1,48 +1,28 @@
-import { Box, Indicator, type IndicatorProps, Text, Tooltip } from "@mantine/core";
-import clsx from "clsx";
-import { isObject } from "radash";
-import type { HTMLProps, ReactNode } from "react";
+import { Box, Indicator, Text, Tooltip } from "@mantine/core";
+import type { ReactNode } from "react";
+import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { useRouteMatcher } from "~/hooks/app/routing";
-import { useStable } from "~/hooks/state/stable";
 import { useInterfaceStore } from "~/shell/stores/interface";
-import { Entry, type EntryProps } from "../Entry";
 import classes from "./style.module.scss";
 
-export interface NavigationIconProps
-	extends EntryProps,
-		Omit<HTMLProps<HTMLButtonElement>, "name" | "color" | "size" | "style" | "type" | "ref"> {
+export interface NavigationIconProps {
 	name: ReactNode;
+	icon: string;
+	/** The addresses at which this is where the person is. */
 	match?: string[];
-	indicator?: boolean | IndicatorProps;
-	icon: string | any;
+	/** Marks it as having something new. */
+	indicator?: boolean;
+	/** Says the name on hover, for a sidebar too narrow to show it. */
 	withTooltip?: boolean;
 	onClick: () => void;
+	onMouseEnter?: () => void;
 }
 
-export function NavigationIcon({
-	name,
-	match,
-	icon,
-	withTooltip,
-	onClick,
-	indicator,
-	...rest
-}: NavigationIconProps) {
-	const { setOverlaySidebar } = useInterfaceStore.getState();
-	const active = useRouteMatcher(match || []);
-	const isActive = match && active && match?.length > 0;
-
-	// const { isLoading, ref, onMouseEnter, onMouseLeave } = useHoverIcon({
-	// 	animation: hasIcon ? { w: 0, h: 0, layers: [] } : icon,
-	// 	className: classes.animation,
-	// });
-
-	const handleClick = useStable(() => {
-		setOverlaySidebar(false);
-		onClick();
-	});
-
+/** One place in the sidebar. */
+export function NavigationIcon(props: NavigationIconProps) {
+	const { name, icon, match = [], indicator, withTooltip, onClick, onMouseEnter } = props;
+	const here = useRouteMatcher(match) && match.length > 0;
 	return (
 		<Tooltip
 			label={name}
@@ -53,26 +33,27 @@ export function NavigationIcon({
 		>
 			<Box w="100%">
 				<Entry
-					className={clsx(classes.viewButton, isActive && classes.viewButtonActive)}
-					isActive={isActive}
-					onClick={handleClick}
+					className={classes.place}
+					isActive={here}
+					aria-current={here ? "page" : undefined}
+					onMouseEnter={onMouseEnter}
+					onClick={() => {
+						useInterfaceStore.getState().setOverlaySidebar(false);
+						onClick();
+					}}
 					leftSection={
-						<Indicator
-							disabled={!indicator || isActive}
-							{...(isObject(indicator) ? indicator : {})}
-						>
+						<Indicator disabled={!indicator || here}>
 							<Icon
 								path={icon}
 								size="lg"
 							/>
 						</Indicator>
 					}
-					{...rest}
 				>
 					<Text
-						truncate
-						inherit
 						span
+						inherit
+						truncate
 						lh="normal"
 					>
 						{name}

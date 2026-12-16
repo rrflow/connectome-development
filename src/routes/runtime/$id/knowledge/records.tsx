@@ -7,7 +7,7 @@ export const Route = createFileRoute("/runtime/$id/knowledge/records")({
 	staticData: {
 		menu: {
 			label: "Graph",
-			order: 1,
+			order: 3,
 			icon: iconRelation,
 			hint: "What the project knows and how each record links to the others.",
 		},

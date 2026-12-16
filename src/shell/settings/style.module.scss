@@ -1,0 +1,28 @@
+.sidebar {
+	flex: 0 0 250px;
+	border-right: 1px solid var(--mantine-color-default-border);
+}
+
+// Two lines of text beside a framed icon, taller than the tabs above it.
+.update {
+	height: 52px !important;
+	border: 1px solid rgba(255, 255, 255, 0.075);
+	box-shadow: var(--mantine-shadow-sm);
+
+	:global(.mantine-Button-label) {
+		flex-direction: column;
+		align-items: start;
+		justify-content: center;
+	}
+}
+
+.update-icon {
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	background-origin: border-box;
+}
+
+// One click takes the whole value, to paste into a report.
+.value {
+	-webkit-user-select: all;
+	user-select: all;
+}

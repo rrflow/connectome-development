@@ -15,9 +15,9 @@ const capture = <T>(page: Page, read: (test: Capture) => T) =>
 async function openFunctions(page: Page) {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "Labs", exact: true }).click();
+	await page.getByRole("button", { name: "Query", exact: true }).click();
 	await page.getByRole("tab", { name: "Functions", exact: true }).click();
-	await expect(page).toHaveURL(/\/workbench\/functions$/);
+	await expect(page).toHaveURL(/\/query\/functions$/);
 }
 
 /** Replaces what a code editor holds with `text`. */

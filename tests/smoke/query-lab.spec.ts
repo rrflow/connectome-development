@@ -4,8 +4,8 @@ import { createDiagnosticProfiles, openDiagnosticWorkbench } from "./support/dia
 test("the query lab sends typed variables and runs only what is selected", async ({ page }) => {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
-	await page.getByRole("button", { name: "Labs", exact: true }).click();
-	await page.getByRole("tab", { name: "Query lab", exact: true }).click();
+	await page.getByRole("button", { name: "Query", exact: true }).click();
+	await page.getByRole("tab", { name: "Query", exact: true }).click();
 	const infer = page.getByRole("button", { name: "Infer variables from query", exact: true });
 	await expect(infer).toBeVisible();
 	const requests = () =>

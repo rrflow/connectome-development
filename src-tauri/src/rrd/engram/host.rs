@@ -85,6 +85,9 @@ impl EngineHost {
         placement: &Placement<'_>,
         observer: &Arc<dyn ServeObserver>,
     ) -> Result<Placed, RrdError> {
+        if let Some(name) = placement.served_as {
+            namespaces::ensure(&placement.engine.path, name)?;
+        }
         let Some(name) = placement
             .served_as
             .filter(|_| !placement.own_engine && placement.endpoint_credentials.is_none())
