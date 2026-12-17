@@ -1,6 +1,4 @@
 import { Button, Group, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
-import { Icon } from "~/components/Icon";
-import { useSetting } from "~/hooks/app/config";
 import { adapter } from "~/platform";
 import { iconOpen } from "~/shared/assets/icons";
 import {
@@ -9,7 +7,9 @@ import {
 	EXAMPLE_LANGUAGES,
 	exampleLanguage,
 } from "~/shared/config/example-languages";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
+import { useSetting } from "~/shell/config/useSetting";
 import classes from "./style.module.scss";
 
 const open = (docs: string) => adapter.openUrl(`${ENGINE_DOCS}/${docs}`);

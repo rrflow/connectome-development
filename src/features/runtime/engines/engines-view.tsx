@@ -3,14 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { useMemo } from "react";
 import { displayPath } from "~/components/ActionBar/installation-facts";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { adapter } from "~/platform";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import type { InstanceState, ProjectInstance } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 

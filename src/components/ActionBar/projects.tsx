@@ -1,11 +1,9 @@
 import { Alert, Modal, Stack, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { useAbsoluteLocation, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
+import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { adapter } from "~/platform";
-import { useConfirmation } from "~/providers/Confirmation";
 import { NAMESPACES_QUERY_KEY, placeProject } from "~/rrflow/projects/namespaces";
 import {
 	type ActivityMap,
@@ -23,7 +21,11 @@ import {
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconPlay } from "~/shared/assets/icons";
 import type { EngramSelection, ServedEngram } from "~/shared/types";
+import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { persistCurrentConfig } from "~/shell/config/sync";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import {

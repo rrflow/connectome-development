@@ -3,7 +3,7 @@
  *
  * Every icon the interface draws is named here and resolves to a 24×24 SVG
  * path from Material Design Icons (`@mdi/js`, Apache-2.0, listed in the
- * application's Licenses tab). Components render them with `~/components/Icon`.
+ * application's Licenses tab). Components render them with `~/shared/ui/icon/Icon`.
  * Nothing else may import an icon library directly: one name per concept,
  * one place to change it.
  */

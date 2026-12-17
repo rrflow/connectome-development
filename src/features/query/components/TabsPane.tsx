@@ -1,9 +1,4 @@
 import { Badge, Divider, ScrollArea, Stack } from "@mantine/core";
-import { ActionButton } from "~/components/ActionButton";
-import { Entry } from "~/components/Entry";
-import { Icon } from "~/components/Icon";
-import { ContentPane } from "~/components/Pane";
-import { useIntent } from "~/hooks/app/routing";
 import { desktop } from "~/platform";
 import {
 	iconChevronLeft,
@@ -13,6 +8,11 @@ import {
 	iconPlus,
 	iconStar,
 } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Entry } from "~/shared/ui/controls/Entry";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { ContentPane } from "~/shared/ui/layout/ContentPane";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";

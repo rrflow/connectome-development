@@ -1,6 +1,5 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
-import { useConfirmation } from "~/providers/Confirmation";
 import { duplicateProfile } from "~/rrflow/client/runtime-profile";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { projectRows, rowControls } from "~/rrflow/projects/project-manager";
@@ -8,6 +7,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { newId } from "~/shared/lib/values";
 import type { Connection } from "~/shared/types";
+import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { showError } from "~/shared/ui/notices/notify";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";

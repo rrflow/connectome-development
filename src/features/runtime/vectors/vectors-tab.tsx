@@ -19,8 +19,6 @@ import {
 } from "@mantine/core";
 import { skipToken, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Icon } from "~/components/Icon";
-import { Label } from "~/components/Label";
 import type { RrdNodeView, RrdReference } from "~/rrflow/session";
 import {
 	iconChevronDown,
@@ -33,9 +31,11 @@ import { formatCount, formatTime } from "~/shared/lib/format";
 import { Term } from "~/shared/ui/glossary/Term";
 import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { type ColorGroup, colorOptions, grouping } from "~/shared/ui/graph/groups";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
 import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
 import { Section } from "~/shared/ui/Section";
+import { Label } from "~/shared/ui/text/Label";
 import { databaseQuery, quantizationsQuery } from "../api/queries";
 import classes from "../style.module.scss";
 import type { RecordFocusProps, RuntimeLensProps } from "../types";

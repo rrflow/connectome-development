@@ -10,8 +10,8 @@ import {
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 import equal from "fast-deep-equal";
 import { useEffect, useRef, useState } from "react";
-import { useStable } from "~/hooks/state/stable";
 import { focusWhenVisible } from "~/platform/visibility";
+import { useStable } from "~/shared/ui/hooks/useStable";
 
 /** An editor's state as it can be kept: its text, its selection and the `fields` asked for. */
 export interface StateSnapshot {

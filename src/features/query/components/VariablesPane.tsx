@@ -3,14 +3,13 @@ import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 import { ActionIcon, Badge, Group, Text, Tooltip } from "@mantine/core";
 import { useMemo } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { ContentPane } from "~/components/Pane";
-import { useDebouncedFunction } from "~/hooks/state/debounce";
 import { parseParameters } from "~/rrflow/client/query-parameters";
 import { iconClose, iconDollar, iconHelp, iconReset } from "~/shared/assets/icons";
 import type { QueryTab } from "~/shared/types";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { ContentPane } from "~/shared/ui/layout/ContentPane";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 
@@ -40,8 +39,6 @@ export function VariablesPane({ activeTab, lineNumbers, onClose }: VariablesPane
 	const parsed = useMemo(() => parseParameters(variables), [variables]);
 	const write = (id: string, text: string) =>
 		useConfigStore.getState().updateQueryTab(connection, { id, variables: text });
-	// With the tab it was typed in, which may not be the open one by then.
-	const writeSoon = useDebouncedFunction(write, 50);
 
 	return (
 		<ContentPane
@@ -93,7 +90,7 @@ export function VariablesPane({ activeTab, lineNumbers, onClose }: VariablesPane
 		>
 			<CodeEditor
 				value={variables}
-				onChange={(text: string) => writeSoon(activeTab.id, text)}
+				onChange={(text: string) => write(activeTab.id, text)}
 				lineNumbers={lineNumbers}
 				extensions={LANGUAGE}
 			/>

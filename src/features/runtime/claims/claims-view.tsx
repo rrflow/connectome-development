@@ -14,8 +14,6 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
@@ -23,7 +21,9 @@ import { formatCount, formatTime } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
 import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { busyRetry } from "../api/queries";
 import { useProject } from "../project/context";
 

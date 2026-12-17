@@ -1,10 +1,10 @@
 import { Group, Paper, Select, Stack, TagsInput, Text } from "@mantine/core";
 import { openModal } from "@mantine/modals";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import type { RrdDatabaseView } from "~/rrflow/session";
 import { iconClose, iconPlus, iconTable } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** Each record kind of the engine, with the properties seen on its records. */

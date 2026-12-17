@@ -12,7 +12,6 @@ import {
 	withLocation,
 } from "../src/components/DataTable/columns.ts";
 import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
-import { clampPage, pageCountOf } from "../src/components/Pagination/page.ts";
 import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
 import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
@@ -34,6 +33,7 @@ import {
 	tableRowsQuery,
 } from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
+import { clampPage, pageCountOf } from "../src/shared/ui/controls/page.ts";
 
 const row = (identity, typed, values = {}) => ({ identity, typed, values });
 const text = (value) => ({ type: "string", value });

@@ -2,13 +2,13 @@ import { Badge, Divider, ScrollArea, Stack, Text, TextInput } from "@mantine/cor
 import { useInputState } from "@mantine/hooks";
 import { type ContextMenuItemOptions, useContextMenu } from "mantine-contextmenu";
 import { type ReactNode, useMemo } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Entry } from "~/components/Entry";
-import { Icon } from "~/components/Icon";
-import { ContentPane } from "~/components/Pane";
-import { Spacer } from "~/components/Spacer";
 import { iconChevronLeft, iconPin, iconPinOff, iconPlus, iconSearch } from "~/shared/assets/icons";
 import { matchesAny } from "~/shared/lib/text";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Entry } from "~/shared/ui/controls/Entry";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { ContentPane } from "~/shared/ui/layout/ContentPane";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import classes from "./style.module.scss";
 
 /** One table in the list. */

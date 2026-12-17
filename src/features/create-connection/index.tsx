@@ -17,16 +17,12 @@ import {
 } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { useImmer } from "use-immer";
-import { AppLink } from "~/components/AppLink";
+import { readSavepoint } from "~/app/router/savepoint";
+import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
 import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
-import { Icon } from "~/components/Icon";
-import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
-import { useLastSavepoint } from "~/hooks/connection/overview";
-import { useStable } from "~/hooks/state/stable";
 import { adapter } from "~/platform";
 import { profileProblems } from "~/rrflow/client/runtime-profile";
 import {
@@ -40,9 +36,14 @@ import {
 } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import type { Template } from "~/shared/types";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { AppLink } from "~/shared/ui/text/AppLink";
+import { PageBreadcrumbs } from "~/shared/ui/text/PageBreadcrumbs";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { createBaseConnection } from "~/shell/config/defaults";
 import { persistCurrentConfig } from "~/shell/config/sync";
-import { applyTemplate, servedTemplate } from "~/shell/config/templates";
+import { applyTemplate, servedTemplate } from "~/shell/connections/templates";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
@@ -137,7 +138,7 @@ export function CreateConnectionPage() {
 	const localhost = useMemo(() => (served ? servedTemplate(served) : null), [served]);
 
 	const templates = useConfigStore((s) => s.settings.templates.list);
-	const savepoint = useLastSavepoint();
+	const savepoint = readSavepoint();
 
 	return (
 		<Box

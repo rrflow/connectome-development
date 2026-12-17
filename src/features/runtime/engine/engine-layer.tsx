@@ -1,11 +1,11 @@
 import { Alert, Loader, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { busyRetry } from "../api/queries";
 import { useProject } from "../project/context";
 import { ColdTier, PhysicalStorage } from "../storage/physical";

@@ -6,7 +6,6 @@ import {
 	matchesAny,
 	matchesWords,
 	plural,
-	sameWords,
 	slugify,
 	uniqueName,
 } from "../src/shared/lib/text.ts";
@@ -20,11 +19,6 @@ test("a search finds its words in order, as they are typed", () => {
 	assert.ok(!matchesWords("a.b", "axb"));
 	assert.ok(matchesAny("zebra, doc", "document"));
 	assert.ok(!matchesAny(" , ", "document"));
-});
-
-test("a typed confirmation ignores case, spacing and accents", () => {
-	assert.ok(sameWords("Delete  Été", "deleteete"));
-	assert.ok(!sameWords("delete", "deleted"));
 });
 
 test("names become addresses, and taken ones are numbered", () => {

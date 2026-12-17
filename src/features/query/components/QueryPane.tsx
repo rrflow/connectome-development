@@ -2,13 +2,7 @@ import type { SelectionRange } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { Alert, Button, Group, Paper, Text, Transition } from "@mantine/core";
 import { useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { ContentPane } from "~/components/Pane";
-import { Spacer } from "~/components/Spacer";
 import { readScript } from "~/editor/rrflowql";
-import { useSetting } from "~/hooks/app/config";
-import { useIntent } from "~/hooks/app/routing";
 import { inferParameters } from "~/rrflow/client/query-parameters";
 import {
 	iconAutoFix,
@@ -20,8 +14,14 @@ import {
 	iconWarning,
 } from "~/shared/assets/icons";
 import type { QueryTab } from "~/shared/types";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { ContentPane } from "~/shared/ui/layout/ContentPane";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { useSetting } from "~/shell/config/useSetting";
 import { dispatchIntent } from "~/shell/intents/intents";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
 import { KEPT, useDraft } from "../hooks/useDraft";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";

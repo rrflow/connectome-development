@@ -1,8 +1,8 @@
 import { ActionIcon, Group, Popover, Text } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { Children, isValidElement, type PropsWithChildren, type ReactNode, useState } from "react";
-import { Icon } from "~/components/Icon";
 import { iconHelp } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /** How long the pointer may be off the mark on its way to the explanation, in milliseconds. */
 const LEAVE_AFTER = 150;

@@ -1,5 +1,5 @@
-import { createEventBus } from "~/hooks/state/event";
 import type { IntentTarget } from "~/shared/types";
+import { createEventBus } from "~/shared/ui/hooks/event-bus";
 
 /** Records of the open project were changed. */
 export const RecordsChangedEvent = createEventBus();

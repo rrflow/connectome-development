@@ -1,13 +1,13 @@
 import { Badge, Center, Drawer, Group, Paper, ScrollArea, Text } from "@mantine/core";
 import AnsiToHtml from "ansi-to-html";
 import { useEffect, useRef, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
-import { useIntent } from "~/hooks/app/routing";
-import { useIsLight } from "~/hooks/ui/theme";
 import { iconClose, iconDelete } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { useIsLight } from "~/shared/ui/theme/useColorScheme";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useDatabaseStore } from "~/stores/database";
 
 /** How near the end, in pixels, still counts as reading the newest line. */

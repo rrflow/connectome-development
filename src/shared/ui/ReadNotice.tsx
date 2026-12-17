@@ -1,9 +1,9 @@
 import { Alert } from "@mantine/core";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { Icon } from "~/components/Icon";
 import { isRetryable } from "~/rrflow/session";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { formatMoment } from "~/shared/lib/format";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 export interface ReadNoticeProps {
 	/** A read retried with `busyRetry`. */

@@ -2,14 +2,8 @@ import { Box, Button, Group, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { Icon } from "~/components/Icon";
-import { Introduction } from "~/components/Introduction";
-import { PanelDragger } from "~/components/Pane/dragger";
 import { TablesPane } from "~/components/TablesPane";
 import { tableEntry } from "~/components/TablesPane/entries";
-import { useIntent } from "~/hooks/app/routing";
-import { useFillHeight } from "~/hooks/ui/fill-height";
-import { usePanelMinSize } from "~/hooks/ui/panels";
 import { adapter } from "~/platform";
 import { useInspector } from "~/providers/Inspector";
 import { writeFamily } from "~/rrflow/client/mutations";
@@ -28,7 +22,13 @@ import {
 	iconUpload,
 } from "~/shared/assets/icons";
 import { DropTableModal } from "~/shared/ui/change/DropTableModal";
+import { useFillHeight } from "~/shared/ui/hooks/useFillHeight";
+import { usePanelMinSize } from "~/shared/ui/hooks/usePanelMinSize";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { PanelDragger } from "~/shared/ui/layout/ContentPane";
+import { Introduction } from "~/shared/ui/text/Introduction";
 import { RecordsChangedEvent } from "~/shell/intents/events";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	ExplorerContext,

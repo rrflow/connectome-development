@@ -18,10 +18,6 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { AppRedirect } from "~/components/AppLink";
-import { Icon } from "~/components/Icon";
-import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { visibleInterval } from "~/platform/visibility";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
@@ -31,6 +27,10 @@ import {
 	type VyrmFlight,
 } from "~/rrflow/diagnostics";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { AppRedirect } from "~/shared/ui/text/AppLink";
+import { PageBreadcrumbs } from "~/shared/ui/text/PageBreadcrumbs";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "./style.module.scss";
 

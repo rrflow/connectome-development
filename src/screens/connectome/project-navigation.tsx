@@ -8,11 +8,11 @@ import {
 	projectAreas,
 } from "~/app/router/project-menu";
 import { projectOfPath } from "~/app/router/project-path";
-import { Icon } from "~/components/Icon";
-import { NavigationIcon } from "~/components/NavigationIcon";
-import { useSetting } from "~/hooks/app/config";
-import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
+import { NavigationIcon } from "~/screens/connectome/NavigationIcon";
 import { iconEye, iconEyeOff, iconHammer, iconPlay } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { useSetting } from "~/shell/config/useSetting";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { ProjectChooser } from "./project-chooser";

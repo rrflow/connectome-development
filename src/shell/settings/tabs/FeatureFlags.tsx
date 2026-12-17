@@ -1,10 +1,10 @@
 import { Group, Select, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { Spacer } from "~/components/Spacer";
 import { iconReset } from "~/shared/assets/icons";
 import { matchesWords } from "~/shared/lib/text";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { featureFlags, schema, useFeatureFlags } from "~/shell/config/feature-flags";
 import { NoMatches, SettingsPage, SettingsSearch } from "../layout";
 

@@ -13,13 +13,11 @@ import {
 } from "@mantine/core";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import {
 	duplicateConnection,
 	useConnectionRemoval,
 } from "~/components/ActionBar/connection-actions";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { openConnectionEditModal } from "~/modals/edit-connection";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
@@ -38,8 +36,10 @@ import {
 import { formatTime } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 

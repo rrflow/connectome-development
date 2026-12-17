@@ -1,5 +1,5 @@
 import { Badge, Box, Group, Paper, SimpleGrid, Text } from "@mantine/core";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 import { SessionPanel } from "../session/session";
 import classes from "../style.module.scss";

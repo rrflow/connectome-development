@@ -152,7 +152,7 @@ for (const path of sources(join(root, "src"))) {
 }
 assert.deepEqual(offenders, [], "every repeating timer pauses with app visibility");
 assert.match(
-	readFileSync(join(root, "src/components/Scaffold/index.tsx"), "utf8"),
+	readFileSync(join(root, "src/app/frame/Frame.tsx"), "utf8"),
 	/bindQueryFocus\(focusManager\)/,
 	"the app's query client is bound to app visibility",
 );

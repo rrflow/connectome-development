@@ -1,7 +1,7 @@
 import { Box, Divider, Flex, Stack, Text } from "@mantine/core";
 import { Fragment, useMemo, useState } from "react";
-import { Spacer } from "~/components/Spacer";
 import { matchesWords } from "~/shared/lib/text";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";
 import type { Preference } from "../preferences/model";
 import { PreferenceInput } from "../preferences/PreferenceInput";

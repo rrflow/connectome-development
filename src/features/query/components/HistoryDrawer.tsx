@@ -1,12 +1,12 @@
 import { ActionIcon, Box, Divider, Group, Menu, Text } from "@mantine/core";
 import { memo, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
 import { CodeBlock } from "~/components/CodeBlock";
-import { Icon } from "~/components/Icon";
-import { Spacer } from "~/components/Spacer";
-import { useStable } from "~/hooks/state/stable";
 import { iconDelete, iconDotsVertical, iconQuery, iconText } from "~/shared/assets/icons";
 import type { HistoryQuery } from "~/shared/types";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { RelativeTime } from "./controls/RelativeTime";

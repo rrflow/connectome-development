@@ -14,14 +14,14 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { shortDigest } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { busyRetry } from "../api/queries";
 import { useProject } from "../project/context";
 import { LastProposal } from "./last-proposal";

@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { createElement } = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { MantineProvider } = require("@mantine/core");
-const source = readFileSync(new URL("../src/components/Icon/index.tsx", import.meta.url), "utf8");
+const source = readFileSync(new URL("../src/shared/ui/icon/Icon.tsx", import.meta.url), "utf8");
 const compiled = { exports: {} };
 const output = ts.transpileModule(source, {
 	compilerOptions: {
@@ -19,7 +19,7 @@ const output = ts.transpileModule(source, {
 }).outputText;
 // Only the CSS module is substituted; React, Mantine and Icon execute unchanged.
 new Function("require", "module", "exports", output)(
-	(name) => (name === "./style.module.scss" ? { icon: "icon", spin: "spin" } : require(name)),
+	(name) => (name === "./icon.module.scss" ? { icon: "icon", spin: "spin" } : require(name)),
 	compiled,
 	compiled.exports,
 );

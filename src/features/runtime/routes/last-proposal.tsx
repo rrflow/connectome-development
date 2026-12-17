@@ -1,10 +1,10 @@
 import { Alert, Badge, Group, Loader, Paper, SimpleGrid, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { Icon } from "~/components/Icon";
 import { describeRrdError } from "~/rrflow/runtime";
 import { readTaskRecovery } from "~/rrflow/tasks";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { shortDigest } from "~/shared/lib/format";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";
 import { busyRetry } from "../api/queries";

@@ -12,9 +12,9 @@ import {
 } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useEffect, useMemo, useState } from "react";
-import { Icon } from "~/components/Icon";
 import { iconCheck, iconCopy } from "~/shared/assets/icons";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { Icon } from "~/shared/ui/icon/Icon";
 import classes from "./style.module.scss";
 
 export interface CodeBlockProps extends Omit<PaperProps, "children" | "styles"> {

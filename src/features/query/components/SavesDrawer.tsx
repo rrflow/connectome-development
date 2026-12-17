@@ -1,13 +1,13 @@
 import { Accordion, Badge, Button, Group, ScrollArea, Text } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
 import { useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
 import { CodeBlock } from "~/components/CodeBlock";
-import { Icon } from "~/components/Icon";
-import { Spacer } from "~/components/Spacer";
-import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { iconDelete, iconEdit, iconPlus, iconQuery, iconText } from "~/shared/assets/icons";
 import type { SavedQuery } from "~/shared/types";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { useSavedQueryTags } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 import { holds, SearchDrawer } from "./controls/SearchDrawer";

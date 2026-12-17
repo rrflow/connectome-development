@@ -1,6 +1,6 @@
-import { useSetting } from "~/hooks/app/config";
-import { useIntent } from "~/hooks/app/routing";
 import { SCALE_STEPS } from "~/shared/config/constants";
+import { useSetting } from "~/shell/config/useSetting";
+import { useIntent } from "~/shell/intents/useIntent";
 
 /** The zoom levels Settings offers, in percent, from the smallest. */
 const LEVELS = SCALE_STEPS.map(({ value }) => Number(value)).sort((a, b) => a - b);

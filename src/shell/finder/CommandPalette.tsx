@@ -1,13 +1,13 @@
 import { Box, Stack, Text } from "@mantine/core";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Shortcut } from "~/components/Shortcut";
-import { Spacer } from "~/components/Spacer";
-import { useIntent } from "~/hooks/app/routing";
 import { iconSearch } from "~/shared/assets/icons";
 import { matchesWords } from "~/shared/lib/text";
 import { keepInside } from "~/shared/ui/interaction";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { useCommands } from "~/shell/commands/CommandsProvider";
 import type { Command, CommandCategory } from "~/shell/commands/model";
+import { useIntent } from "~/shell/intents/useIntent";
 import { PreferenceInput } from "~/shell/settings/preferences/PreferenceInput";
 import { useConfigStore } from "~/shell/stores/config";
 import { Finder, FinderRow, NothingFound } from "./Finder";

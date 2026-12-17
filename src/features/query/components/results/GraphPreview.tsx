@@ -1,7 +1,5 @@
 import { Center, Divider, Group, Stack, Text } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
-import { Icon } from "~/components/Icon";
-import { useStable } from "~/hooks/state/stable";
 import { useInspector } from "~/providers/Inspector";
 import { parseReference } from "~/rrflow/client/references";
 import { describeRrdError } from "~/rrflow/runtime";
@@ -9,6 +7,8 @@ import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconRelation } from "~/shared/assets/icons";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { grouping } from "~/shared/ui/graph/groups";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace, useWorkspaceConnection } from "../../hooks/useQueryWorkspace";

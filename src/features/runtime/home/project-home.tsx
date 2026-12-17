@@ -1,13 +1,13 @@
 import { Alert, Box, Group, Paper, SimpleGrid, Text, UnstyledButton } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconBook, iconMemory, iconRelation, iconTarget } from "~/shared/assets/icons";
 import { formatCount } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { databaseQuery } from "../api/queries";
 import { graphTotals } from "../graph/totals";
 import { GuideCards } from "../guides/cards";

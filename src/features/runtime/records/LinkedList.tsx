@@ -1,7 +1,7 @@
 import { Box, Stack, Text } from "@mantine/core";
-import { Label } from "~/components/Label";
 import type { RrdEdgeView, RrdNodeView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
+import { Label } from "~/shared/ui/text/Label";
 import { RecordRow } from "./RecordRow";
 
 /** Linked records listed per direction before the list says how many remain. */

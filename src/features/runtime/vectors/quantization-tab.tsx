@@ -22,9 +22,6 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
-import { Icon } from "~/components/Icon";
-import { Label } from "~/components/Label";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import type { TurboQuantBits, VectorQuantizationMethod } from "~/rrflow/model";
 import {
 	isRetryable,
@@ -50,8 +47,11 @@ import {
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
 import { Term } from "~/shared/ui/glossary/Term";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";
+import { Label } from "~/shared/ui/text/Label";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { quantizationsQuery } from "../api/queries";
 import classes from "../style.module.scss";
 
