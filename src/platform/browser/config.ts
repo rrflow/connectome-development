@@ -25,3 +25,10 @@ export async function readBrowserConfig(): Promise<unknown> {
 export async function writeBrowserConfig(config: unknown): Promise<void> {
 	await (await database()).put(STORE, config, CONFIG);
 }
+
+/** Keeps the configuration as it is beside the one that will be written, and says under which key. */
+export async function setAsideBrowserConfig(): Promise<string> {
+	const key = `${CONFIG}:unread-${Date.now()}`;
+	await (await database()).put(STORE, await readBrowserConfig(), key);
+	return `this browser's storage, "${key}"`;
+}

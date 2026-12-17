@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { isDesktop } from "~/platform";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { CONFIG_VERSION } from "./defaults";
+import { CONFIG_VERSION } from "./model/config";
 
 const ours = { version: CONFIG_VERSION };
 

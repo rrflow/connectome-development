@@ -4,10 +4,11 @@ import { adapter } from "~/platform";
 import { parameterNames, parseParameters } from "~/rrflow/client/query-parameters";
 import { type PlainValue, plainRow } from "~/rrflow/client/query-values";
 import type { RrdSavedArtifactView, RrdSessionClient } from "~/rrflow/session";
-import { CSV_FILTER } from "~/shared/config/constants";
 import { slugify } from "~/shared/lib/text";
-import type { QueryTab } from "~/shared/types";
+import type { QueryTab } from "~/shell/config/model/queries";
 import type { QueryRun } from "../state/results";
+
+const CSV = { name: "CSV File", extensions: ["csv"] };
 
 /** A cell as CSV holds it: nested values as their JSON. */
 const cell = (value: PlainValue) =>
@@ -29,7 +30,7 @@ export function saveCsv(tab: QueryTab, run: QueryRun): Promise<boolean> {
 	return adapter.saveFile(
 		"Save the rows as CSV",
 		name,
-		[CSV_FILTER],
+		[CSV],
 		() => new Blob([csvOf(run)], { type: "text/csv" }),
 	);
 }

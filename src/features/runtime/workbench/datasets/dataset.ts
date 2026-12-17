@@ -1,4 +1,7 @@
-import type { WorkbenchDatasetTemplate, WorkbenchRemoteSource } from "~/shared/types";
+import type {
+	WorkbenchDatasetTemplate,
+	WorkbenchRemoteSource,
+} from "~/shell/config/model/workbench";
 
 export interface DatasetBuildArtifact {
 	fileName: string;

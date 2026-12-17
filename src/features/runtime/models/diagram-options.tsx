@@ -1,6 +1,6 @@
 import { Button, Popover, Select, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { DESIGNER_LINE_STYLES, DESIGNER_LINKS } from "~/shared/config/constants";
+import { DIAGRAM_LINE_STYLES, DIAGRAM_LINKS } from "~/shell/config/options";
 import { useSetting } from "~/shell/config/useSetting";
 import { useConfigStore } from "~/shell/stores/config";
 import {
@@ -62,7 +62,7 @@ export function DiagramOptionsMenu({
 				<Stack gap="sm">
 					<Select
 						label="Links"
-						data={DESIGNER_LINE_STYLES}
+						data={DIAGRAM_LINE_STYLES}
 						value={options.lineStyle}
 						allowDeselect={false}
 						onChange={(value) =>
@@ -71,7 +71,7 @@ export function DiagramOptionsMenu({
 					/>
 					<Select
 						label="Links drawn"
-						data={DESIGNER_LINKS}
+						data={DIAGRAM_LINKS}
 						value={options.linkMode}
 						allowDeselect={false}
 						onChange={(value) =>

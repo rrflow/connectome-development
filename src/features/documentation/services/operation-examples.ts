@@ -8,8 +8,9 @@
  * keeps a per-operation table: an operation the engine adds gets examples
  * without a change in Connectome.
  */
+
+import type { ExampleLanguage } from "~/rrflow/languages";
 import type { RrdOperation } from "~/rrflow/runtime";
-import type { ExampleLanguage } from "~/shared/config/example-languages";
 
 export interface ExampleTarget {
 	/** The engine's base URL, for example `http://127.0.0.1:9477`. */

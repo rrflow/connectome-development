@@ -1,24 +1,23 @@
 import type { FeatureFlag, FeatureFlagOption } from "@theopensource-company/feature-flags";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
-import { MAX_HISTORY_SIZE } from "~/shared/config/constants";
 import { uniqueName } from "~/shared/lib/text";
 import { newId } from "~/shared/lib/values";
-import type {
-	Connection,
-	ConnectomeConfig,
-	HistoryQuery,
-	PartialId,
-	QueryTab,
-	QueryType,
-	SavedQuery,
-} from "~/shared/types";
-import { createBaseConfig, createBaseQuery } from "~/shell/config/defaults";
+import { createBaseQuery } from "~/shell/config/defaults";
 import type { schema } from "~/shell/config/feature-flags";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
+import { createBaseConfig } from "~/shell/config/model/config";
+import type { Connection } from "~/shell/config/model/connection";
+import type { HistoryQuery, QueryTab, QueryType, SavedQuery } from "~/shell/config/model/queries";
 import type { Category, Settings } from "~/shell/config/read";
 
+/** How many of a project's latest queries its history keeps. */
+const MAX_HISTORY_SIZE = 50;
 /** How many earlier searches the command palette offers. */
 const REMEMBERED_COMMANDS = 3;
+
+/** Changes to the one with this id. */
+type PartialId<T extends { id: string }> = Pick<T, "id"> & Partial<T>;
 
 interface NewQueryTab {
 	type: QueryType;
@@ -61,7 +60,6 @@ interface WindowActions {
 	setActiveResource: (resource: string) => void;
 	setLastPromptedVersion: (version: string) => void;
 	pushCommand: (command: string) => void;
-	resetOnboardings: () => void;
 	setOpenDesignerPanels: (panels: ConnectomeConfig["openDesignerPanels"]) => void;
 }
 
@@ -199,7 +197,6 @@ export const useConfigStore = create<ConfigStore>()(
 					const earlier = state.commandHistory.filter((entry) => entry !== command);
 					state.commandHistory = [command, ...earlier].slice(0, REMEMBERED_COMMANDS);
 				}),
-			resetOnboardings: () => set({ onboarding: [] }),
 			setOpenDesignerPanels: (openDesignerPanels) => set({ openDesignerPanels }),
 		};
 

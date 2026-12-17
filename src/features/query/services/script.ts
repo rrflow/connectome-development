@@ -1,5 +1,7 @@
 import { readScript, type ScriptQuery } from "~/editor/rrflowql";
-import { MAX_HISTORY_QUERY_LENGTH } from "~/shared/config/constants";
+
+/** A longer query is run, but not kept in the history. */
+const MAX_HISTORY_QUERY_LENGTH = 7500;
 
 /** CodeMirror supplies the same anchor and head in a live view and a saved tab. */
 type Range = { anchor: number; head: number };

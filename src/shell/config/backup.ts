@@ -1,4 +1,5 @@
-import type { Connection, ConnectomeConfig } from "~/shared/types";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
+import type { Connection } from "~/shell/config/model/connection";
 import { useConfigStore } from "~/shell/stores/config";
 
 export interface ConfigBackupOptions {
@@ -9,10 +10,8 @@ export interface ConfigBackupOptions {
 
 /** What belongs to this window or this version, and not to the person's configuration. */
 const NOT_BACKED_UP = [
-	"previousVersion",
 	"activeResource",
 	"lastPromptedVersion",
-	"lastViewedNewsAt",
 ] satisfies (keyof ConnectomeConfig)[];
 
 /** The configuration as a file a person can keep or take to another machine. */

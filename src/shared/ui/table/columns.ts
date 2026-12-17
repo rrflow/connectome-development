@@ -8,6 +8,9 @@
 import { type PlainValue, plainValue } from "../../../rrflow/client/query-values.ts";
 import type { RrdQueryRowView } from "../../../rrflow/client/query-views.ts";
 
+/** The column rows are ordered by, and which way. */
+export type ColumnSort = [column: string, direction: "asc" | "desc"];
+
 /** Columns the engine gives as parts, shown joined. */
 const PARTS: Record<string, string[]> = {
 	from: ["from_kind", "from_id"],

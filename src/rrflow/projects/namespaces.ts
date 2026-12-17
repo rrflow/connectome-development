@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import type { Namespace } from "~/shared/types";
+import type { Namespace } from "~/rrflow/projects/served";
 import { useConfigStore } from "~/shell/stores/config";
 
 /**

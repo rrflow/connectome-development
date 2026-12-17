@@ -18,16 +18,16 @@ import {
 	type ProjectRow as Row,
 	type RowAction,
 } from "~/rrflow/projects/project-manager";
+import type { EngramSelection, ServedEngram } from "~/rrflow/projects/served";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconPlay } from "~/shared/assets/icons";
-import type { EngramSelection, ServedEngram } from "~/shared/types";
 import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 import {
 	disconnectProject,
 	INSTANCES_QUERY_KEY,
@@ -122,7 +122,7 @@ export function DatabaseServing() {
 	 */
 	const start = async (project: string, selection: EngramSelection, digest?: string) => {
 		const engram = await adapter.serveEngram(digest, selection);
-		useDatabaseStore.getState().confirmServing(engram);
+		useServingStore.getState().confirmServing(engram);
 		const connection = await saveServed(engram, selection);
 		// Its address may be the one it had, so what was read there is read again.
 		await queryClient.resetQueries({ queryKey: ["rrd-runtime-handshake", connection] });

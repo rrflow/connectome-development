@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 import type { ColumnIndex } from "~/rrflow/client/query-indexes";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
-import type { ColumnSort } from "~/shared/types";
+import type { ColumnSort } from "~/shared/ui/table/columns";
 import { useInspector } from "../inspector/store";
 import { ColumnHeader } from "./ColumnHeader";
 import { RowCell } from "./RowCell";

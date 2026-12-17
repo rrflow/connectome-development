@@ -2,12 +2,12 @@ import { Box, Button, Menu, Text, ThemeIcon } from "@mantine/core";
 import { adapter } from "~/platform";
 import { iconChevronDown, iconChevronRight, iconHomePlus } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
-import type { Template } from "~/shared/types";
 import { Icon } from "~/shared/ui/icon/Icon";
+import type { Template } from "~/shell/config/model/connection";
 import { servedTemplate } from "~/shell/connections/templates";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 
 const TemplateIcon = ({ path }: { path: string }) => (
 	<ThemeIcon
@@ -22,7 +22,7 @@ const TemplateIcon = ({ path }: { path: string }) => (
 
 /** Fills the form from a template: one a person made, or the engram this desktop serves. */
 export function TemplateMenu({ onApply }: { onApply: (template: Template) => void }) {
-	const served = useDatabaseStore((state) => state.servedEngram);
+	const served = useServingStore((state) => state.servedEngram);
 	const templates = useConfigStore((state) => state.settings.templates.list);
 	return (
 		<Menu position="bottom-end">

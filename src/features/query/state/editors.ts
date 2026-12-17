@@ -12,7 +12,7 @@ export interface QueryStore {
 	setQueryValid: (valid: boolean) => void;
 }
 
-export const useQueryStore = create<QueryStore>((set) => ({
+export const useEditorStore = create<QueryStore>((set) => ({
 	queryState: {},
 	isQueryValid: true,
 	updateQueryState: (tab, state) =>

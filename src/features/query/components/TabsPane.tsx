@@ -1,4 +1,5 @@
 import { Badge, Divider, ScrollArea, Stack } from "@mantine/core";
+import { useEditorStore } from "~/features/query/state/editors";
 import { desktop } from "~/platform";
 import {
 	iconChevronLeft,
@@ -14,7 +15,6 @@ import { Icon } from "~/shared/ui/icon/Icon";
 import { ContentPane } from "~/shared/ui/layout/ContentPane";
 import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
-import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { stopFollowing } from "../services/execute";
 import { useLiveTabs, useQueryResults } from "../state/results";
@@ -40,7 +40,7 @@ function useTabs() {
 			removeQueryTab(connection, id);
 			stopFollowing(client, id);
 			useQueryResults.getState().clear(id);
-			useQueryStore.getState().removeQueryState(id);
+			useEditorStore.getState().removeQueryState(id);
 		}
 		desktop?.queryFiles.prune();
 		if (tabs.every(({ id }) => ids.includes(id))) add();

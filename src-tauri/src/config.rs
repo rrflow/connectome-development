@@ -5,7 +5,7 @@ use std::{
     sync::Mutex,
 };
 
-use crate::paths::{get_config_backup_path, get_config_path};
+use crate::paths::{get_config_backup_path, get_config_path, get_unread_config_path};
 
 const DEFAULT_CONFIG: &str = "{}";
 static CONFIG_WRITE: Mutex<()> = Mutex::new(());
@@ -62,6 +62,22 @@ pub fn backup_config(config: &str, version: u32) -> Result<(), String> {
     write_config(config, &get_config_backup_path(version))
 }
 
+/// Keeps the configuration file as it is, byte for byte, before a window that
+/// could not read all of it saves over it. Says where it is kept.
+#[tauri::command]
+pub fn set_aside_config() -> Result<String, String> {
+    set_aside(&get_config_path(), &get_unread_config_path())
+}
+
+fn set_aside(config: &Path, kept: &Path) -> Result<String, String> {
+    let parent = kept.parent().ok_or("configuration path has no parent")?;
+    fs::create_dir_all(parent)
+        .map_err(|error| format!("cannot create configuration directory: {error}"))?;
+    fs::copy(config, kept)
+        .map_err(|error| format!("cannot keep the configuration as it is: {error}"))?;
+    Ok(kept.display().to_string())
+}
+
 #[tauri::command]
 pub fn has_config_backup(version: u32) -> bool {
     get_config_backup_path(version).exists()
@@ -103,6 +119,18 @@ mod tests {
         write_config(r#"{"projects":["first","second"]}"#, &path).unwrap();
         let reopened: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
         assert_eq!(reopened["projects"], serde_json::json!(["first", "second"]));
+    }
+
+    #[test]
+    fn a_configuration_set_aside_is_kept_as_it_was_written() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("config.json");
+        let kept = root.path().join("backups").join("kept.json");
+        fs::write(&path, b"{ \"odd\" : 1 }").unwrap();
+        let said = set_aside(&path, &kept).unwrap();
+        write_config("{}", &path).unwrap();
+        assert_eq!(said, kept.display().to_string());
+        assert_eq!(fs::read(kept).unwrap(), b"{ \"odd\" : 1 }");
     }
 
     #[test]

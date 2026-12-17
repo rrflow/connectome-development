@@ -1,7 +1,7 @@
 import { Badge, Button, Group, Paper, Select, Stack, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
-import type { WorkbenchLearningEvent } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
+import type { WorkbenchLearningEvent } from "~/shell/config/model/workbench";
 
 interface WorkbenchLearningEventEntry {
 	templateId: string;

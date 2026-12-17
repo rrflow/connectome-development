@@ -6,12 +6,12 @@ import { projectRows, rowControls } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { newId } from "~/shared/lib/values";
-import type { Connection } from "~/shared/types";
 import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { showError } from "~/shared/ui/notices/notify";
+import type { Connection } from "~/shell/config/model/connection";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 import { removeProject } from "./project-actions";
 import { RemovalStatement } from "./projects/project-row";
 
@@ -63,7 +63,7 @@ export async function removeProfile(connection: Connection, queryClient: QueryCl
  */
 export function useConnectionRemoval(connection: Connection) {
 	const queryClient = useQueryClient();
-	const instances = useDatabaseStore((state) => state.instances);
+	const instances = useServingStore((state) => state.instances);
 	const saved = useConfigStore((state) => state.connections);
 	const project = connectionProject(connection);
 	const siblings = project

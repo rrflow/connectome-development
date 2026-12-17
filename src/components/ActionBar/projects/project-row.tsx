@@ -11,7 +11,7 @@ import type {
 	EngramSelection,
 	InstanceState,
 	ProjectInstance,
-} from "~/shared/types";
+} from "~/rrflow/projects/served";
 import { displayPath } from "../installation-facts";
 import { InstallationSummary } from "./installation-summary";
 import { type Placement, ProjectPlacement } from "./project-placement";

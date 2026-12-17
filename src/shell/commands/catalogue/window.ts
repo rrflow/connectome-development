@@ -196,12 +196,6 @@ export const DEVELOPER: CommandCategory = {
 			icon: iconRefresh,
 			action: run(() => location.reload()),
 		},
-		{
-			id: "reset-tours",
-			name: "Reset guides",
-			icon: iconRoutes,
-			action: run(() => useConfigStore.getState().resetOnboardings()),
-		},
 		...inWindow([
 			{
 				id: "toggle-dev-tools",

@@ -1,68 +1,39 @@
-import * as v from "valibot";
-import type { WorkbenchDatasetTemplate } from "~/shared/types";
+import { type } from "arktype";
+import {
+	DatasetTemplate,
+	type WorkbenchDatasetTemplate,
+} from "../../../../shell/config/model/workbench.ts";
 
-const action = v.looseObject({
-	id: v.string(),
-	name: v.picklist([
-		"navigate-route",
-		"refresh-storage-signals",
-		"refresh-governed-flights",
-		"open-workbench",
-		"capture-runtime-receipt",
-	]),
-	label: v.string(),
-	payload: v.optional(v.string()),
-});
-const trigger = v.looseObject({
-	id: v.string(),
-	kind: v.picklist([
-		"manual",
-		"cold-signal",
-		"linked-path-missing",
-		"governed-flights-available",
-	]),
-	description: v.string(),
-});
-const event = v.looseObject({
-	id: v.string(),
-	kind: v.picklist(["did-you-know", "knowledge-drop", "factoid"]),
-	mode: v.picklist(["passive", "interactive"]),
-	title: v.string(),
-	body: v.string(),
-	component: v.picklist(["card", "alert", "badge"]),
-	route: v.optional(v.string()),
-	requiresOperatorSignoff: v.boolean(),
-	triggers: v.array(trigger),
-	actions: v.array(action),
-	catamorphismTarget: v.string(),
-	catamorphismNote: v.string(),
-});
-const step = v.looseObject({
-	id: v.string(),
-	title: v.string(),
-	detail: v.string(),
-	route: v.string(),
-	linkedPathId: v.optional(v.string()),
-});
-const template = v.looseObject({
-	id: v.string(),
-	name: v.pipe(v.string(), v.nonEmpty()),
-	description: v.string(),
-	schema: v.string(),
-	skills: v.array(v.string()),
-	researchReferences: v.array(v.string()),
-	minimumRequirements: v.array(v.string()),
-	filePatterns: v.array(v.string()),
-	folderPatterns: v.array(v.string()),
-	createdAtUnixMs: v.number(),
-	updatedAtUnixMs: v.number(),
-	steps: v.pipe(v.array(step), v.maxLength(5)),
-	learningEvents: v.array(event),
-});
-const payload = v.looseObject({
-	version: v.literal(1),
-	exportedAtUnixMs: v.number(),
-	templates: v.pipe(v.array(template), v.minLength(1)),
+/** The steps a template's checklist holds. */
+const MOST_STEPS = 5;
+
+/**
+ * A file of templates. Unlike one that was saved here, a template from a file
+ * has to be whole. What it says besides is a person's own, and is kept.
+ */
+const TemplateFile = type({
+	version: "1",
+	exportedAtUnixMs: "number",
+	templates: DatasetTemplate.and({
+		name: "string > 0",
+		description: "string",
+		schema: "string",
+		skills: "string[]",
+		researchReferences: "string[]",
+		minimumRequirements: "string[]",
+		filePatterns: "string[]",
+		folderPatterns: "string[]",
+		createdAtUnixMs: "number",
+		updatedAtUnixMs: "number",
+		steps: type("unknown[]").atMostLength(MOST_STEPS),
+		learningEvents: type({
+			requiresOperatorSignoff: "boolean",
+			triggers: "unknown[]",
+			actions: "unknown[]",
+		}).array(),
+	})
+		.array()
+		.atLeastLength(1),
 });
 
 export function buildTemplateExport(templates: WorkbenchDatasetTemplate[], now: number) {
@@ -73,11 +44,11 @@ export function parseTemplateImport(
 	input: unknown,
 	newId: () => string,
 ): WorkbenchDatasetTemplate[] {
-	const result = v.safeParse(payload, input);
-	if (!result.success) {
-		throw new Error(`Invalid or unsupported template export: ${result.issues[0].message}`);
+	const file = TemplateFile(input);
+	if (file instanceof type.errors) {
+		throw new Error(`Invalid or unsupported template export: ${file[0].message}`);
 	}
-	return structuredClone(result.output.templates).map((entry) => ({
+	return structuredClone(file.templates).map((entry) => ({
 		...entry,
 		id: newId(),
 		steps: entry.steps.map((item) => ({ ...item, id: newId() })),

@@ -19,12 +19,12 @@ import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
-import type { Connection } from "~/shared/types";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
+import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 
 /** What can be done with a saved project besides opening it. */
 function CardMenu({ connection }: { connection: Connection }) {
@@ -90,7 +90,7 @@ export function ProjectCard(props: { connection: Connection; onOpen: () => void 
 	// Set up by whoever deployed this Connectome, so it is not edited here.
 	const managed = Boolean(connection.instance);
 	const project = connectionProject(connection);
-	const running = useDatabaseStore(
+	const running = useServingStore(
 		(state) => project !== undefined && state.instances[project]?.state === "ready",
 	);
 

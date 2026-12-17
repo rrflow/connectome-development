@@ -1,13 +1,13 @@
 import { Button, Menu, ScrollArea, Text, ThemeIcon, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
-import type { Listable } from "~/shared/types";
+import type { Option } from "~/shared/ui/controls/option";
 import { Icon } from "~/shared/ui/icon/Icon";
 
 export interface ListMenuProps<T extends string> {
 	/** What is chosen here, said on hover and to a screen reader. */
 	label: string;
 	icon?: string;
-	data: Listable<T>[];
+	data: Option<T>[];
 	value: T;
 	onChange: (value: T) => void;
 	children: ReactNode;

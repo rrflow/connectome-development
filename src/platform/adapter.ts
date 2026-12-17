@@ -1,12 +1,15 @@
 import type {
-	ConnectomeConfig,
 	EngramPreview,
 	EngramSelection,
 	InstanceStatus,
-	Platform,
 	ServedEngram,
-	UrlTarget,
-} from "~/shared/types";
+} from "~/rrflow/projects/served";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
+
+/** The system this computer runs. */
+export type Platform = "darwin" | "windows" | "linux";
+/** Whether an address opens here or in the browser. */
+export type UrlTarget = "internal" | "external";
 
 export interface FileFilter {
 	name: string;
@@ -64,6 +67,8 @@ export interface PlatformAdapter extends ProjectServing {
 
 	/** The saved configuration, or an empty object when there is none. */
 	loadConfig(): Promise<Partial<ConnectomeConfig>>;
+	/** Keeps the saved configuration as it is under another name, and says where. */
+	setAsideConfig(): Promise<string>;
 	/** Adds what this environment configures itself to what a person saved. */
 	processConfig?(config: ConnectomeConfig): Result<ConnectomeConfig>;
 	saveConfig(config: ConnectomeConfig): Promise<void>;

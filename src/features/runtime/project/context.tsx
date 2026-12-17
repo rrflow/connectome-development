@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { RrdHandshake } from "~/rrflow/runtime";
 import type { RrdConnectionView, RrdSessionClient } from "~/rrflow/session";
-import type { Connection } from "~/shared/types";
+import type { Connection } from "~/shell/config/model/connection";
 import type { RuntimeLens } from "../types";
 
 /**

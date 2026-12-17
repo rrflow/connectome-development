@@ -1,25 +1,44 @@
-import * as v from "valibot";
-import { INSTANCE_CONFIG } from "~/shared/config/constants";
-import { type InstanceConfig, InstanceConfigSchema } from "~/shared/config/schemas";
-import type { ConnectomeConfig } from "~/shared/types";
+import { type } from "arktype";
 import { showError } from "~/shared/ui/notices/notify";
 import { createBaseConnection } from "~/shell/config/defaults";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
+import { Endpoint } from "~/shell/config/model/connection";
 import { BrowserAdapter } from "./browser";
 
+/** The file served beside a hosted Connectome. */
+const INSTANCE_CONFIG = "instance.json";
+
+/**
+ * The connections it offers. A hosted page has no native process, so these show
+ * the engine's handshake, catalogue and API reference; signing in needs the
+ * desktop app.
+ */
+const InstanceConfig = type({
+	"connections?": type({
+		id: "string",
+		name: "string",
+		"endpoint?": Endpoint,
+		"runtimeInstance?": "string",
+		"labels?": "string[]",
+	}).array(),
+});
+
+type Offer = NonNullable<typeof InstanceConfig.infer.connections>[number];
+
 /** The connections the container's own file offers, if it has such a file. */
-async function offered(): Promise<InstanceConfig | null> {
+async function offered(): Promise<Offer[] | null> {
 	const answer = await fetch(`/${INSTANCE_CONFIG}`).catch(() => null);
 	const written: unknown = await answer?.json().catch(() => null);
 	if (!written) return null;
-	const config = v.parse(InstanceConfigSchema, written);
-	const ids = config.connections.map(({ id }) => id);
+	const { connections = [] } = InstanceConfig.assert(written);
+	const ids = connections.map(({ id }) => id);
 	const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
 	if (repeated) throw new Error(`Two connections have the id "${repeated}"`);
-	return config;
+	return connections;
 }
 
 /** Puts the offered connections among a person's own, and takes out those no longer offered. */
-function withOffered(config: ConnectomeConfig, { connections }: InstanceConfig) {
+function withOffered(config: ConnectomeConfig, connections: Offer[]) {
 	const ids = new Set(connections.map(({ id }) => id));
 	const kept = config.connections.filter(({ id, instance }) => !instance || ids.has(id));
 	for (const offer of connections) {

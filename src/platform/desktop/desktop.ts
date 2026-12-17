@@ -7,14 +7,14 @@ import { readFile, writeFile } from "@tauri-apps/plugin-fs";
 import { attachConsole, info, warn } from "@tauri-apps/plugin-log";
 import { arch, type } from "@tauri-apps/plugin-os";
 import { open as openInBrowser } from "@tauri-apps/plugin-shell";
+import type { Platform } from "~/platform/adapter";
 import type {
-	ConnectomeConfig,
 	EngramPreview,
 	EngramSelection,
 	InstanceStatus,
-	Platform,
 	ServedEngram,
-} from "~/shared/types";
+} from "~/rrflow/projects/served";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
 import { followConfig } from "~/shell/config/read";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
@@ -98,6 +98,10 @@ export class DesktopAdapter implements PlatformAdapter {
 
 	async loadConfig() {
 		return JSON.parse(await invoke<string>("load_config")) as Partial<ConnectomeConfig>;
+	}
+
+	setAsideConfig() {
+		return invoke<string>("set_aside_config");
 	}
 
 	saveConfig(config: ConnectomeConfig) {

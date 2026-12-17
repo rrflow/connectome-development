@@ -8,7 +8,7 @@ import { Spacer } from "~/shared/ui/layout/Spacer";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useIsLight } from "~/shared/ui/theme/useColorScheme";
 import { useIntent } from "~/shell/intents/useIntent";
-import { useDatabaseStore } from "~/stores/database";
+import { useIsServing, useServingStore } from "~/shell/stores/serving";
 
 /** How near the end, in pixels, still counts as reading the newest line. */
 const FOLLOWS_WITHIN = 100;
@@ -26,9 +26,9 @@ const terminal = new AnsiToHtml({
 /** What the local engine writes while it serves. */
 export function ServingConsole() {
 	const [opened, setOpened] = useState(false);
-	const serving = useDatabaseStore((state) => state.isServing);
-	const lines = useDatabaseStore((state) => state.consoleOutput);
-	const clear = useDatabaseStore((state) => state.clearConsole);
+	const serving = useIsServing();
+	const lines = useServingStore((state) => state.consoleOutput);
+	const clear = useServingStore((state) => state.clearConsole);
 	const light = useIsLight();
 	const view = useRef<HTMLDivElement>(null);
 

@@ -2,7 +2,7 @@ import type {
 	ConnectionWorkbenchState,
 	WorkbenchDatasetTemplate,
 	WorkbenchLearningTrigger,
-} from "~/shared/types";
+} from "~/shell/config/model/workbench";
 import { parseTemplateImport } from "../templates/template-interchange.ts";
 
 /**
@@ -55,31 +55,13 @@ export function finishTemplateImport(
 	}
 }
 
-/** Fills the fields a connection saved before these lanes existed. */
-export function normalizeWorkbench(
-	state: ConnectionWorkbenchState | undefined,
-	newId: NewId,
-): ConnectionWorkbenchState {
-	const templates = (state?.templates ?? []).map((template) => ({
-		...template,
-		skills: template.skills ?? [],
-		researchReferences: template.researchReferences ?? [],
-		learningEvents: (template.learningEvents ?? []).map((event) => ({
-			...event,
-			requiresOperatorSignoff:
-				typeof event.requiresOperatorSignoff === "boolean"
-					? event.requiresOperatorSignoff
-					: event.mode === "interactive",
-			triggers: event.triggers ?? [manualTrigger(newId)],
-			actions: event.actions ?? [],
-		})),
-	}));
-	return {
-		workbenches: state?.workbenches ?? [],
-		activeWorkbenchId: state?.activeWorkbenchId,
-		receipts: state?.receipts ?? [],
-		templates,
-		linkedPaths: state?.linkedPaths ?? [],
-		remoteSources: state?.remoteSources ?? [],
-	};
-}
+/** What a connection's workbench holds; one that has none yet is empty. */
+export const workbenchOf = (state?: ConnectionWorkbenchState): ConnectionWorkbenchState => ({
+	workbenches: [],
+	activeWorkbenchId: undefined,
+	receipts: [],
+	templates: [],
+	linkedPaths: [],
+	remoteSources: [],
+	...state,
+});

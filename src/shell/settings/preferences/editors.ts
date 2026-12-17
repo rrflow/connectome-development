@@ -1,4 +1,4 @@
-import { EMPTY_RESULT_MODES, ORIENTATIONS, RESULT_MODES } from "~/shared/config/constants";
+import { EMPTY_RESULT_MODES, ORIENTATIONS, RESULT_MODES } from "~/shell/config/options";
 import type { PreferenceSection } from "./model";
 
 /** Every code editor, and the Query view. */

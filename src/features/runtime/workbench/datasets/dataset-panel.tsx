@@ -11,8 +11,8 @@ import {
 	TextInput,
 	Title,
 } from "@mantine/core";
-import type { WorkbenchDatasetTemplate } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
+import type { WorkbenchDatasetTemplate } from "~/shell/config/model/workbench";
 import type { BenchmarkWorkloadProfile, DatasetBuildResult, DatasetTelemetry } from "./dataset";
 
 interface DatasetLaneReadiness {

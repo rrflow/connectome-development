@@ -5,7 +5,7 @@ import { connectionProject } from "~/rrflow/projects/instances";
 import { listNamespaces, NAMESPACES_QUERY_KEY } from "~/rrflow/projects/namespaces";
 import { byNamespace, type ListedProject, projectRows } from "~/rrflow/projects/project-manager";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 import { INSTANCES_QUERY_KEY } from "../project-actions";
 
 /**
@@ -15,7 +15,7 @@ import { INSTANCES_QUERY_KEY } from "../project-actions";
 export function useProjects(added: ListedProject[]) {
 	const connections = useConfigStore((state) => state.connections);
 	const checkSeconds = useConfigStore((state) => state.settings.serving.instanceCheckSeconds);
-	const instances = useDatabaseStore((state) => state.instances);
+	const instances = useServingStore((state) => state.instances);
 	const saved = useMemo(
 		() =>
 			connections.flatMap((connection) => {
@@ -60,7 +60,7 @@ export function useProjects(added: ListedProject[]) {
 		refetchInterval: checkSeconds * 1000,
 	});
 	useEffect(() => {
-		if (status.data) useDatabaseStore.getState().applyStatus(status.data);
+		if (status.data) useServingStore.getState().applyStatus(status.data);
 	}, [status.data]);
 	const rows = useMemo(
 		() => projectRows(saved, added, instances, kept.data),

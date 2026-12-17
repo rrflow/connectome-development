@@ -1,4 +1,4 @@
-import { SCALE_STEPS } from "~/shared/config/constants";
+import { SCALE_STEPS } from "~/shell/config/options";
 import { useSetting } from "~/shell/config/useSetting";
 import { useIntent } from "~/shell/intents/useIntent";
 

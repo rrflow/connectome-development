@@ -5,7 +5,7 @@ import type {
 	WorkbenchLearningEvent,
 	WorkbenchLinkedPath,
 	WorkbenchRemoteSource,
-} from "~/shared/types";
+} from "~/shell/config/model/workbench";
 import {
 	type BenchmarkWorkloadProfile,
 	benchmarkWorkloadProfiles,

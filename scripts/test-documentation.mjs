@@ -14,7 +14,7 @@ import {
 	guideEntries,
 } from "../src/features/documentation/services/guide.ts";
 import { requestExamples } from "../src/features/documentation/services/request-examples.ts";
-import { EXAMPLE_LANGUAGES } from "../src/shared/config/example-languages.ts";
+import { EXAMPLE_LANGUAGES } from "../src/rrflow/languages.ts";
 
 const calls = JSON.parse(
 	readFileSync(new URL("../src/rrflow/fixtures/documented-calls.json", import.meta.url), "utf8"),
@@ -150,9 +150,7 @@ test("each language says what the engine requires of the request", () => {
 });
 
 test("every client and engine reference points into the engine's public repository", async () => {
-	const { ENGINE_DOCS, ENGINE_REFERENCES } = await import(
-		"../src/shared/config/example-languages.ts"
-	);
+	const { ENGINE_DOCS, ENGINE_REFERENCES } = await import("../src/rrflow/languages.ts");
 	assert.equal(ENGINE_DOCS, "https://github.com/rrflow/rrflow-development/blob/main");
 	for (const { docs } of [...EXAMPLE_LANGUAGES, ...ENGINE_REFERENCES]) {
 		assert.match(docs, /^docs\/reference\/[A-Za-z/-]+\.md$/);

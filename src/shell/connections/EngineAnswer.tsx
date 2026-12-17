@@ -3,7 +3,7 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { endpointProblem, endpointUrl } from "~/rrflow/client/runtime-profile";
 import { describeRrdError, isUnreachable, RrdRuntimeClient } from "~/rrflow/runtime";
-import type { Connection } from "~/shared/types";
+import type { Connection } from "~/shell/config/model/connection";
 
 /** How long after the last keystroke the engine is asked, in milliseconds. */
 const ASK_AFTER = 500;

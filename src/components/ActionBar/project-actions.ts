@@ -7,7 +7,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 
 /** The query every screen that lists project instances shares. */
 export const INSTANCES_QUERY_KEY = ["project-instances"] as const;
@@ -42,7 +42,7 @@ export async function disconnectProject(project: string, queryClient: QueryClien
  * the error says so.
  */
 export async function removeProject(project: string, queryClient: QueryClient) {
-	const instance = useDatabaseStore.getState().instances[project];
+	const instance = useServingStore.getState().instances[project];
 	const blocked = instance && rowControls(instance, undefined, false).removeBlocked;
 	if (blocked) throw new Error(blocked);
 	// A session is closed through its engine, so before the engine is stopped.

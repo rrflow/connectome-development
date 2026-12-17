@@ -1,12 +1,7 @@
 import { Button, Group, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import { adapter } from "~/platform";
+import { ENGINE_DOCS, ENGINE_REFERENCES, EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import { iconOpen } from "~/shared/assets/icons";
-import {
-	ENGINE_DOCS,
-	ENGINE_REFERENCES,
-	EXAMPLE_LANGUAGES,
-	exampleLanguage,
-} from "~/shared/config/example-languages";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
 import { useSetting } from "~/shell/config/useSetting";
@@ -21,8 +16,7 @@ const open = (docs: string) => adapter.openUrl(`${ENGINE_DOCS}/${docs}`);
  * repository.
  */
 export function ReferenceIntroduction() {
-	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
-	const language = exampleLanguage(saved);
+	const [language, setLanguage] = useSetting("behavior", "docsLanguage");
 	const chosen = EXAMPLE_LANGUAGES.find((entry) => entry.value === language);
 
 	return (
@@ -44,7 +38,7 @@ export function ReferenceIntroduction() {
 							aria-checked={entry.value === language}
 							className={classes.languageTile}
 							data-active={entry.value === language || undefined}
-							onClick={() => setSaved(entry.value)}
+							onClick={() => setLanguage(entry.value)}
 						>
 							<Text fw={600}>{entry.label}</Text>
 							<Text

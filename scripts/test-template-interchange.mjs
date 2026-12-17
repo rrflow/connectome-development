@@ -70,6 +70,7 @@ assert.deepEqual(imported, {
 assert.equal(imported.steps[0].linkedPathId, "not-in-destination");
 const { skills: _skills, ...missingSkills } = snapshot[0];
 const { researchReferences: _references, ...missingReferences } = snapshot[0];
+const { triggers: _triggers, ...missingTriggers } = snapshot[0].learningEvents[0];
 for (const invalid of [
 	null,
 	{},
@@ -78,6 +79,11 @@ for (const invalid of [
 	{ version: 1, exportedAtUnixMs: 100, templates: [templates[0], { name: "broken" }] },
 	{ version: 1, exportedAtUnixMs: 100, templates: [missingSkills] },
 	{ version: 1, exportedAtUnixMs: 100, templates: [missingReferences] },
+	{
+		version: 1,
+		exportedAtUnixMs: 100,
+		templates: [{ ...templates[0], learningEvents: [missingTriggers] }],
+	},
 	{
 		version: 1,
 		exportedAtUnixMs: 100,

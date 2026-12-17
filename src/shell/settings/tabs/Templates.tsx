@@ -5,7 +5,6 @@ import { iconCopy, iconDelete, iconDotsVertical, iconPlus } from "~/shared/asset
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import { uniqueName } from "~/shared/lib/text";
 import { newId } from "~/shared/lib/values";
-import type { Connection, Template } from "~/shared/types";
 import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { Entry } from "~/shared/ui/controls/Entry";
 import { Form } from "~/shared/ui/controls/Form";
@@ -13,6 +12,7 @@ import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { Spacer } from "~/shared/ui/layout/Spacer";
 import { createBaseConnection } from "~/shell/config/defaults";
+import type { Connection, Template } from "~/shell/config/model/connection";
 import { useSetting } from "~/shell/config/useSetting";
 import { ConnectionPart } from "~/shell/connections/ConnectionPart";
 import { ConnectionProblem } from "~/shell/connections/ConnectionProblem";

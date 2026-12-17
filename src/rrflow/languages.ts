@@ -52,10 +52,3 @@ export const ENGINE_REFERENCES: { label: string; description: string; docs: stri
 		docs: "docs/reference/sdk/README.md",
 	},
 ];
-
-/** A saved documentation language RRFlow has no client for falls back to curl. */
-export function exampleLanguage(saved: string | undefined): ExampleLanguage {
-	return EXAMPLE_LANGUAGES.some((language) => language.value === saved)
-		? (saved as ExampleLanguage)
-		: "cli";
-}

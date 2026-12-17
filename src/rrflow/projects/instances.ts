@@ -1,4 +1,5 @@
-import type { Connection, InstanceStatus, ProjectInstance } from "~/shared/types";
+import type { InstanceStatus, ProjectInstance } from "~/rrflow/projects/served";
+import type { Connection } from "~/shell/config/model/connection";
 
 /**
  * Each project's RRFlow instance in the webview (sprint 009, decision 19).

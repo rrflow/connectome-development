@@ -43,6 +43,16 @@ pub fn get_config_backup_path(version: u32) -> PathBuf {
     config_path
 }
 
+/// A new path for a configuration file that could not be read in full
+pub fn get_unread_config_path() -> PathBuf {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_millis());
+    get_data_directory()
+        .join("backups")
+        .join(format!("config-unread-{now}.json"))
+}
+
 /// The path to the file whitelist
 pub fn get_file_whitelist_path() -> PathBuf {
     let mut config_path = get_data_directory();

@@ -6,7 +6,7 @@ import {
 	splitEndpoint,
 	sshProblem,
 } from "~/rrflow/client/runtime-profile";
-import type { Connection } from "~/shared/types";
+import type { Connection } from "~/shell/config/model/connection";
 import { EngineAnswer } from "./EngineAnswer";
 import type { ConnectionFieldsProps } from "./fields";
 

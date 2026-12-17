@@ -1,5 +1,5 @@
 import { isEqual } from "radash";
-import type { ConnectomeConfig } from "~/shared/types";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
 import { type ConfigStore, useConfigStore } from "~/shell/stores/config";
 
 export type Category = keyof ConnectomeConfig["settings"];

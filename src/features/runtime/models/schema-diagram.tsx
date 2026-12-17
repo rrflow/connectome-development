@@ -19,11 +19,11 @@ import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdQueryIndexEnsureRequest, RrdSessionClient } from "~/rrflow/session";
 import { iconModel } from "~/shared/assets/icons";
-import { DESIGNER_HOVER_FOCUS, DESIGNER_LAYOUTS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
 import { tableEntry } from "~/shared/ui/table-list/entries";
 import { TablesPane } from "~/shared/ui/table-list/TablesPane";
+import { DIAGRAM_HOVER_FOCUS, DIAGRAM_LAYOUTS } from "~/shell/config/options";
 import { useConfigStore } from "~/shell/stores/config";
 import { DiagramOptionsMenu, useDiagramOptions } from "./diagram-options";
 import { DiagramPanels } from "./diagram-panels";
@@ -68,7 +68,7 @@ const FAMILY_OF: Record<string, string> = {
 type Scope = "all" | "near";
 
 /** The hover-focus setting, worded for the diagram's own toolbar. */
-const HOVER_CHOICES = DESIGNER_HOVER_FOCUS.map((choice) => ({
+const HOVER_CHOICES = DIAGRAM_HOVER_FOCUS.map((choice) => ({
 	value: choice.value,
 	label: `Hover lights: ${choice.label.toLowerCase()}`,
 }));
@@ -249,7 +249,7 @@ export function SchemaDiagram({
 					<Select
 						w={200}
 						aria-label="Layout"
-						data={DESIGNER_LAYOUTS}
+						data={DIAGRAM_LAYOUTS}
 						value={layout}
 						allowDeselect={false}
 						onChange={(value) =>

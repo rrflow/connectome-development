@@ -5,14 +5,15 @@ import { useLanguageExtension } from "~/components/CodeBlock";
 import { highlightHtml } from "~/editor/core/highlight-html";
 import { colorNames } from "~/editor/core/theme";
 import { iconCopy } from "~/shared/assets/icons";
-import { SYNTAX_THEMES } from "~/shared/config/constants";
-import type { ColorScheme, SyntaxTheme } from "~/shared/types";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { SLIDE_DOWN } from "~/shared/ui/interaction";
 import { showError, showInfo } from "~/shared/ui/notices/notify";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import type { ColorScheme } from "~/shared/ui/theme/useColorScheme";
 import { useTheme } from "~/shared/ui/theme/useColorScheme";
+import type { SyntaxTheme } from "~/shell/config/model/settings";
+import { SYNTAX_THEMES } from "~/shell/config/options";
 import { useSetting } from "~/shell/config/useSetting";
 import { useIntent } from "~/shell/intents/useIntent";
 

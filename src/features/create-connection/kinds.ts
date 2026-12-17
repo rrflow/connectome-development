@@ -1,4 +1,4 @@
-import type { Connection } from "~/shared/types";
+import type { Connection } from "~/shell/config/model/connection";
 
 /** The two things Connectome can be connected to from here. */
 export type ConnectionKind = "runtime" | "control-plane";

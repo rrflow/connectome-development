@@ -1,10 +1,10 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { assign, debounce, isEmpty } from "radash";
+import { debounce } from "radash";
 import { adapter, desktop } from "~/platform";
-import type { ConnectomeConfig } from "~/shared/types";
+import { showError } from "~/shared/ui/notices/notify";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
 import { useConfigStore } from "~/shell/stores/config";
-import { CONFIG_VERSION, createBaseConfig } from "./defaults";
-import { applyMigrations } from "./migrations";
+import { CONFIG_VERSION, readConfig } from "./model/config";
 import { openNewerVersionNotice } from "./NewerVersion";
 import { createWindowSync, type SharedConfig } from "./window-sync";
 import { createConfigWriteQueue } from "./write-queue";
@@ -39,18 +39,30 @@ async function shareBetweenWindows() {
 	return sync;
 }
 
+/** Says what could not be read, and where the file it was in is now. */
+async function reportUnread(unread: string[]) {
+	const kept = await adapter.setAsideConfig();
+	const content = new Error(
+		`${unread.join("\n")}\n\nThe configuration as it was is kept: ${kept}`,
+	);
+	content.name = "Unread settings";
+	showError({ title: "Some of what was saved could not be read", content });
+}
+
 /** Reads the saved configuration into the store, then saves every change made to it. */
 export async function startConfigSync() {
 	const loaded = await adapter.loadConfig();
-	const saved = { ...createBaseConfig(), ...(isEmpty(loaded) ? {} : loaded) };
-	if (saved.configVersion > CONFIG_VERSION) {
+	const version = loaded.configVersion ?? CONFIG_VERSION;
+	if (version > CONFIG_VERSION) {
 		// Nothing is read or saved: an older Connectome would lose what it does not know.
 		setTimeout(openNewerVersionNotice, SAVE_AFTER_MS);
 		return;
 	}
-	const own = applyMigrations(saved);
+	const { config: own, unread } = readConfig(loaded);
+	// Before anything is saved over it.
+	if (unread.length > 0) await reportUnread(unread);
 	const config = (await adapter.processConfig?.(own)) ?? own;
-	useConfigStore.setState(assign<ConnectomeConfig>(useConfigStore.getState(), config));
+	useConfigStore.setState(config);
 
 	const save = debounce({ delay: SAVE_AFTER_MS }, () => {
 		persistCurrentConfig().catch(report("could not save its configuration"));
