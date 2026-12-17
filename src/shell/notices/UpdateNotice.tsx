@@ -1,18 +1,16 @@
 import { ActionIcon, Box, Dialog, Group, Text } from "@mantine/core";
-import { Icon } from "~/components/Icon";
-import { useDesktopUpdater } from "~/hooks/app/updater";
 import { iconClose, iconDownload } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { type UpdateState, useUpdate } from "~/shell/notices/useUpdate";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import classes from "./style.module.scss";
 
-type Progress = Pick<ReturnType<typeof useDesktopUpdater>, "phase" | "progress" | "version">;
-
 /** Where an update is: offered, being installed, or failed. */
-export function UpdateProgress({ phase, progress, version, fz }: Progress & { fz?: string }) {
+export function UpdateProgress({ phase, progress, version, fz }: UpdateState & { fz?: string }) {
 	const said = {
 		idle: `Click to install version ${version}`,
 		downloading: `Installing... (${progress}%)`,
-		error: "Failed to install update",
+		error: "Failed to install the update. Click to try again",
 	};
 	return (
 		<Text
@@ -28,7 +26,7 @@ export function UpdateProgress({ phase, progress, version, fz }: Progress & { fz
 export function UpdateNotice() {
 	const opened = useInterfaceStore((state) => state.showAvailableUpdate);
 	const hide = useInterfaceStore((state) => state.hideAvailableUpdate);
-	const { startUpdate, ...progress } = useDesktopUpdater();
+	const { startUpdate, ...progress } = useUpdate();
 	const corner = "var(--mantine-spacing-xl)";
 
 	return (

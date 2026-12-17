@@ -12,16 +12,16 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useState } from "react";
-import { AppLink } from "~/components/AppLink";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
-import { useConnectionNavigator } from "~/hooks/app/routing";
-import { useConnectionOverview } from "~/hooks/connection/connection";
-import { OVERVIEW, useSavepoint } from "~/hooks/connection/overview";
+import { OVERVIEW, useSavepoint } from "~/app/router/savepoint";
+import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
 import { projectGroups } from "~/rrflow/projects/project-manager";
 import { iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { AppLink } from "~/shared/ui/text/AppLink";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { useFoundConnections } from "~/shell/connections/connections";
 import { LabelFilter, type LabelSelection, NO_LABELS } from "./content/label-filter";
 import { LocalStart } from "./content/local";
 import { ProjectCard } from "./content/project-card";
@@ -70,13 +70,13 @@ export function OverviewPage() {
 	const open = useConnectionNavigator();
 	const [search, setSearch] = useState("");
 	const [labels, setLabels] = useState<LabelSelection>(NO_LABELS);
-	const { userConnections } = useConnectionOverview({
+	const found = useFoundConnections({
 		search,
 		labels: labels.chosen,
 		labelMode: labels.match,
 		labelInclude: labels.include,
 	});
-	const groups = projectGroups(userConnections);
+	const groups = projectGroups(found);
 
 	useSavepoint(OVERVIEW);
 

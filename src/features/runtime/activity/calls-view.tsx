@@ -12,7 +12,6 @@ import {
 	Text,
 } from "@mantine/core";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { adapter } from "~/platform";
 import {
 	type CallRecord,
@@ -23,6 +22,7 @@ import {
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { showInfo } from "~/shared/ui/notices/notify";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 
 const entries = () => callLog.entries();

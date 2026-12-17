@@ -173,3 +173,19 @@ test("a field chosen as the record form opens keeps the typing", async ({ page }
 	await page.keyboard.type("grace");
 	await expect(id).toHaveValue("grace");
 });
+
+test("a page number left empty and a page length chosen again change nothing", async ({ page }) => {
+	await openExplorer(page);
+	await openTable(page, "document");
+	const number = page.getByRole("textbox", { name: "Page", exact: true });
+	await expect(number).toHaveValue("1");
+	await number.fill("");
+	await number.blur();
+	await expect(number).toHaveValue("1");
+	const length = page.getByRole("textbox", { name: "Page length", exact: true });
+	await length.click();
+	await page.getByRole("option", { name: "25 Results per page", exact: true }).click();
+	await expect(length).toHaveValue("25 Results per page");
+	await expect(page.getByText("of 1 pages", { exact: true })).toBeVisible();
+	await expect(page.getByRole("cell", { name: "Ada", exact: true })).toBeVisible();
+});

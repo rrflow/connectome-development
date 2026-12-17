@@ -1,12 +1,6 @@
 import { Box, Center, Drawer, Group, Modal, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { type ComponentType, useEffect, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Entry } from "~/components/Entry";
-import { Icon } from "~/components/Icon";
-import { Spacer } from "~/components/Spacer";
 import { Wordmark } from "~/components/Wordmark";
-import { useIntent } from "~/hooks/app/routing";
-import { useDesktopUpdater } from "~/hooks/app/updater";
 import { isDesktop } from "~/platform";
 import {
 	iconBalance,
@@ -21,8 +15,14 @@ import {
 	iconTransfer,
 	iconTune,
 } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Entry } from "~/shared/ui/controls/Entry";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { useFeatureFlags } from "~/shell/config/feature-flags";
+import { useIntent } from "~/shell/intents/useIntent";
 import { UpdateProgress } from "~/shell/notices/UpdateNotice";
+import { useUpdate } from "~/shell/notices/useUpdate";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import classes from "./style.module.scss";
 import { AboutTab } from "./tabs/About";
@@ -55,7 +55,7 @@ const TABS: SettingsTab[] = [
 
 /** Offers a newer version at the foot of the sidebar. */
 function AvailableUpdate() {
-	const { startUpdate, ...progress } = useDesktopUpdater();
+	const { startUpdate, ...progress } = useUpdate();
 	return (
 		<Entry
 			onClick={startUpdate}

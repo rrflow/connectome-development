@@ -1,11 +1,11 @@
 import { ActionIcon, Button, Group, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { type PropsWithChildren, useState } from "react";
-import { Icon } from "~/components/Icon";
 import { createNamespace, dropNamespace, NAMESPACES_QUERY_KEY } from "~/rrflow/projects/namespaces";
 import { type NamespaceGroup, nameProblem } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconDelete } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /** Runs one namespace change, then reads the engine's list again. */
 function useNamespaceChange() {

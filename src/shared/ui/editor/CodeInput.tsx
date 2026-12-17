@@ -6,9 +6,9 @@ import { useMemo } from "react";
 import { ACCEPT_WITH_TAB, SMALL_EDITOR } from "~/editor/core/setup";
 import { editorColors } from "~/editor/core/theme";
 import { rrflowql } from "~/editor/rrflowql";
-import { useSetting } from "~/hooks/app/config";
-import { useStable } from "~/hooks/state/stable";
-import { useTheme } from "~/hooks/ui/theme";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { useTheme } from "~/shared/ui/theme/useColorScheme";
+import { useSetting } from "~/shell/config/useSetting";
 import classes from "./editor.module.scss";
 import { useEditorView } from "./useEditorView";
 

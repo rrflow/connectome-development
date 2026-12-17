@@ -14,11 +14,11 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 import { ChangeDetail } from "./change-detail";
 

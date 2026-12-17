@@ -10,11 +10,11 @@ import {
 	rrflowqlSourceCompletion,
 	showRefusal,
 } from "~/editor/rrflowql";
-import { useSetting } from "~/hooks/app/config";
-import { useStable } from "~/hooks/state/stable";
 import { queryRefusal } from "~/rrflow/session";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { useStable } from "~/shared/ui/hooks/useStable";
 import { getSetting } from "~/shell/config/read";
+import { useSetting } from "~/shell/config/useSetting";
 import classes from "./QueryEditor.module.scss";
 
 /** The Editors preferences, read each time a completion is asked for. */

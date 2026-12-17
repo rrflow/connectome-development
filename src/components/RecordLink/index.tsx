@@ -1,9 +1,9 @@
 import { type BoxProps, type ElementProps, Group, Text } from "@mantine/core";
 import type { MouseEvent } from "react";
-import { Icon } from "~/components/Icon";
 import { useInspector } from "~/providers/Inspector/store";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import { iconArrowUpRight } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 export interface RecordLinkProps extends BoxProps, ElementProps<"div"> {
 	/** The record, or the `kind:id` / `record:kind:id` text that names one. */

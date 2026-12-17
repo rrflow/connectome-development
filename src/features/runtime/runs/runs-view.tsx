@@ -15,10 +15,10 @@ import {
 } from "@mantine/core";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 
 /** Runs change while the engine works, so both lists follow it. */

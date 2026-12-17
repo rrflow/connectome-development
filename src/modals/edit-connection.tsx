@@ -7,13 +7,13 @@ import { useImmer } from "use-immer";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
 import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
-import { Form } from "~/components/Form";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { useStable } from "~/hooks/state/stable";
 import { profileProblems, reachChanged } from "~/rrflow/client/runtime-profile";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import type { Connection } from "~/shared/types";
+import { Form } from "~/shared/ui/controls/Form";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 

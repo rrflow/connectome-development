@@ -15,13 +15,13 @@ import {
 	duplicateConnection,
 	useConnectionRemoval,
 } from "~/components/ActionBar/connection-actions";
-import { Icon } from "~/components/Icon";
 import { openConnectionEditModal } from "~/modals/edit-connection";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import type { Connection } from "~/shared/types";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
 import { useDatabaseStore } from "~/stores/database";
@@ -74,7 +74,7 @@ function CardMenu({ connection }: { connection: Connection }) {
 						/>
 					}
 					disabled={blocked !== undefined}
-					onClick={remove}
+					onClick={() => remove()}
 				>
 					{removesProject ? "Remove project" : "Remove profile"}
 					{blocked && <Text size="xs">{blocked}</Text>}

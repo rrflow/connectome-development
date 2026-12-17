@@ -9,8 +9,8 @@ import {
 	UnstyledButton,
 } from "@mantine/core";
 import { type RefObject, useState } from "react";
-import { Icon } from "~/components/Icon";
 import { iconChevronDown, iconChevronUp } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import type { ColorGroup } from "./groups";
 
 /** Legend rows are fixed width so long group names truncate instead of pushing counts out. */

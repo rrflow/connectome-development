@@ -1,8 +1,8 @@
 import { Box, Divider, Group, Modal, ScrollArea, Text, TextInput } from "@mantine/core";
 import clsx from "clsx";
 import type { KeyboardEvent, PropsWithChildren, Ref } from "react";
-import { Entry, type EntryProps } from "~/components/Entry";
-import { Icon } from "~/components/Icon";
+import { Entry, type EntryProps } from "~/shared/ui/controls/Entry";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { SLIDE_DOWN } from "~/shared/ui/interaction";
 import { ROW } from "./navigation";
 import classes from "./style.module.scss";

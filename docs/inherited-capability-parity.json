@@ -2089,7 +2089,7 @@
 			"name": "Credential handling in config backup and templates",
 			"status": "native",
 			"what": "Settings > Manage data: config backup with 'Include authentication credentials' unchecked by default; when unchecked, username, password, token and access fields are blanked for every connection and template. Connection templates carry default authentication values (mode, user, namespace, etc.) that 'Apply template' copies into a new connection.",
-			"native": "No RRD secret is ever in the configuration: a runtime profile stores the operator credential file's path only (Connection.runtimeCredential) and the native process reads the file per connect (client.rs read_credential). backupConfig removes a control plane's controlToken unless 'Include authentication credentials' is ticked. A template carries the engine address and runtime fields (src/shell/config/templates.ts) and no token.",
+			"native": "No RRD secret is ever in the configuration: a runtime profile stores the operator credential file's path only (Connection.runtimeCredential) and the native process reads the file per connect (client.rs read_credential). backupConfig removes a control plane's controlToken unless 'Include authentication credentials' is ticked. A template carries the engine address and runtime fields (src/shell/connections/templates.ts) and no token.",
 			"gap": "The credential file's path stays in a backup by design: it is a location, not a secret. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -3941,7 +3941,7 @@
 			"status": "native",
 			"what": "Labels on a connection (tags input with known-label suggestions); overview filter menu: toggle labels, ctrl/cmd-click to select one, reset, show/hide matching, any/all mode; search box fuzzy-matches name and hostname; Connections modal (open-connections intent) with search, label chips, keyboard navigation.",
 			"native": "src/features/overview/index.tsx:66-71 and 149-262 are the live overview for runtime profiles; src/features/create-connection/index.tsx:536-539 sets labels.",
-			"gap": "UI: filterConnections reads target.authentication.hostname (connection.ts:256) and the modal lists the sandbox entry; rewire to endpoint and drop the sandbox. The native project switcher (layout.tsx:195-208) and system/connections table show no labels or icons. Engine: none.",
+			"gap": "UI: filterConnections reads target.authentication.hostname (connections.ts:256) and the modal lists the sandbox entry; rewire to endpoint and drop the sandbox. The native project switcher (layout.tsx:195-208) and system/connections table show no labels or icons. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/hooks/connection/connection.ts (useConnectionLabels, useConnectionOverview, filterConnections)",
@@ -3956,7 +3956,7 @@
 			"name": "Connection templates",
 			"status": "native",
 			"what": "Settings > Templates: list, New template, edit (name, icon, address, authentication, labels), Duplicate, Delete with confirmation; create page 'Apply template' fills name, icon, labels and authentication; built-in 'Served engram' template from the running local instance.",
-			"native": "Settings > Templates lists, creates, edits, duplicates and deletes templates over the RRD profile (src/shell/settings/tabs/Templates.tsx): name and icon, the engine address with the same live probe and native rules as a connection (src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails), expected instance, SSH host, project folder, credential file, and labels, which are now kept. The create page's Apply template fills all of them (src/shell/config/templates.ts applyTemplate); the built-in 'Served engram' template carries the served address, instance, project and credential file (servedTemplate). The inherited address editor is removed, so one address editor remains. scripts/test-templates.mjs (3).",
+			"native": "Settings > Templates lists, creates, edits, duplicates and deletes templates over the RRD profile (src/shell/settings/tabs/Templates.tsx): name and icon, the engine address with the same live probe and native rules as a connection (src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails), expected instance, SSH host, project folder, credential file, and labels, which are now kept. The create page's Apply template fills all of them (src/shell/connections/templates.ts applyTemplate); the built-in 'Served engram' template carries the served address, instance, project and credential file (servedTemplate). The inherited address editor is removed, so one address editor remains. scripts/test-templates.mjs (3).",
 			"gap": "Not exercised in a running window here (no browser for Playwright). Engine: none.",
 			"dependsOn": "RRD-only connection model; native connection editor.",
 			"inheritedPaths": [
@@ -4395,7 +4395,7 @@
 			"name": "Editor preferences",
 			"status": "native",
 			"what": "Suggest table names, suggest param names, auto-collapse depth, line numbers for query editor / record inspector / function editor, query validation (lint), execute selection (+ warning), query panel orientation, enter-to-confirm in confirmation dialogs.",
-			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/shared/ui/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/shared/ui/editor/CodeEditor.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/providers/Confirmation/index.tsx). The function-editor line-number preference was removed: there is no function editor.",
+			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/shared/ui/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/shared/ui/editor/CodeEditor.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/shared/ui/confirm/ConfirmationProvider.tsx). The function-editor line-number preference was removed: there is no function editor.",
 			"gap": "None.",
 			"dependsOn": "Native query tabs; query variables.",
 			"inheritedPaths": [

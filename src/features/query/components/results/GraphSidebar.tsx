@@ -11,10 +11,10 @@ import {
 	Text,
 } from "@mantine/core";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
 import type { RrdNodeView } from "~/rrflow/session";
 import { iconEyeOff, iconPlus, iconRelation, iconReset, iconSearch } from "~/shared/assets/icons";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 export type ExpandDirection = "OUTGOING" | "INCOMING" | "BOTH";
 

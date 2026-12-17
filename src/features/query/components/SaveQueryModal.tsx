@@ -1,16 +1,16 @@
 import { Button, Group, Modal, Stack, TagsInput, TextInput } from "@mantine/core";
 import { useState } from "react";
-import { Form } from "~/components/Form";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
 import { rrflowql } from "~/editor/rrflowql";
-import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { iconCheck } from "~/shared/assets/icons";
 import { newId } from "~/shared/lib/values";
 import type { SavedQuery } from "~/shared/types";
+import { Form } from "~/shared/ui/controls/Form";
 import { CodeInput } from "~/shared/ui/editor/CodeInput";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { selectContents } from "~/shared/ui/interaction";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { useSavedQueryTags } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** A query to keep: a new one has no id yet. */

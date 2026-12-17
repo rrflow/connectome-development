@@ -12,12 +12,12 @@ import {
 	Stack,
 	Text,
 } from "@mantine/core";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 import { FlightEventMap } from "../workbench/visuals";
 import {

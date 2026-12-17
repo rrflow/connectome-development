@@ -14,13 +14,13 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { AppLink, AppRedirect } from "~/components/AppLink";
-import { Icon } from "~/components/Icon";
-import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import { RRFlowControlPlaneClient, type RRFlowManagedInstance } from "~/rrflow/control-plane";
 import { iconDatabase, iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { AppLink, AppRedirect } from "~/shared/ui/text/AppLink";
+import { PageBreadcrumbs } from "~/shared/ui/text/PageBreadcrumbs";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "./style.module.scss";
 

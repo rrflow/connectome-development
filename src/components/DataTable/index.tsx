@@ -10,13 +10,13 @@ import {
 } from "@mantine/core";
 import clsx from "clsx";
 import type { MouseEvent } from "react";
-import { Icon } from "~/components/Icon";
 import { useInspector } from "~/providers/Inspector/store";
 import { type ColumnIndex, indexHint } from "~/rrflow/client/query-indexes";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconChevronDown, iconChevronUp, iconIndex } from "~/shared/assets/icons";
 import type { ColumnSort } from "~/shared/types";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { RowCell } from "./RowCell";
 import classes from "./style.module.scss";
 

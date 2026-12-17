@@ -1,8 +1,8 @@
 import { Group, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { ComponentPropsWithoutRef, MouseEvent } from "react";
-import { Icon } from "~/components/Icon";
 import { iconMarker } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { GeographyDrawer } from "../GeographyDrawer";
 import { degreesText, type GeoShape } from "../GeographyMap/shape";
 

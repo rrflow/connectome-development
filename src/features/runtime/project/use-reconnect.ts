@@ -1,9 +1,9 @@
 import { type UseQueryResult, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useIntent } from "~/hooks/app/routing";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { reconnectDelay } from "~/rrflow/connection/reconnect";
 import { isUnreachable } from "~/rrflow/runtime";
+import { useIntent } from "~/shell/intents/useIntent";
 import { databaseQueryKey } from "../types";
 
 export interface EngineReconnect {

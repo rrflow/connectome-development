@@ -1,10 +1,10 @@
 import { Drawer, Group, Stack, Text, TextInput } from "@mantine/core";
 import type { PropsWithChildren, ReactNode } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
 import { iconClose, iconSearch } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 
 export interface SearchDrawerProps {
 	opened: boolean;

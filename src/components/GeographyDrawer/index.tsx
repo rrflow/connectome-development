@@ -1,13 +1,13 @@
 import { ActionIcon, Box, Code, Drawer, Group, Stack, Text } from "@mantine/core";
 import { lazy, Suspense, useState } from "react";
-import { DrawerResizer } from "~/components/DrawerResizer";
-import { Icon } from "~/components/Icon";
-import { Label } from "~/components/Label";
-import { LoadingContainer } from "~/components/LoadingContainer";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
 import { iconClose, iconMarker } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
+import { DrawerResizer } from "~/shared/ui/layout/DrawerResizer";
+import { LoadingContainer } from "~/shared/ui/layout/LoadingContainer";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { Label } from "~/shared/ui/text/Label";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { type GeoShape, geoJsonOf, geoLabel } from "../GeographyMap/shape";
 
 const GeographyMap = lazy(() => import("../GeographyMap"));

@@ -13,11 +13,11 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { readAccess } from "../services/access";
 import {
 	type AccessPrincipal,

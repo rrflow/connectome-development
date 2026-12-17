@@ -4,13 +4,6 @@ import { Alert, Badge, Box, Button, Drawer, Group, Stack, Text } from "@mantine/
 import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { DrawerResizer } from "~/components/DrawerResizer";
-import { Icon } from "~/components/Icon";
-import { Label } from "~/components/Label";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
-import { Spacer } from "~/components/Spacer";
-import { useSetting } from "~/hooks/app/config";
 import {
 	BUILT_IN_FIELDS,
 	contentsProblem,
@@ -30,7 +23,14 @@ import type { RrdSessionClient } from "~/rrflow/session";
 import { iconClose, iconEdit, iconPlus, iconWarning } from "~/shared/assets/icons";
 import { ChangePreview } from "~/shared/ui/change/ChangePreview";
 import { useChange } from "~/shared/ui/change/useChange";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { DrawerResizer } from "~/shared/ui/layout/DrawerResizer";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { Label } from "~/shared/ui/text/Label";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { useSetting } from "~/shell/config/useSetting";
 import { RecordTargetFields } from "./RecordTargetFields";
 import { useInspector } from "./store";
 

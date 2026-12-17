@@ -1,6 +1,6 @@
 import { NumberInput, Stack, Text, TextInput } from "@mantine/core";
-import { useSetting } from "~/hooks/app/config";
 import type { ConnectomeServingSettings } from "~/shared/types";
+import { useSetting } from "~/shell/config/useSetting";
 import { SettingsPage, SettingsSection } from "../layout";
 
 type Of<T> = {

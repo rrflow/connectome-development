@@ -21,12 +21,6 @@ export function matchesAny(queries: string, text: string): boolean {
 	return queries.split(",").some((query) => query.trim() !== "" && matchesWords(query, text));
 }
 
-/** Whether a person typed the same words, whatever the case, spacing or accents. */
-export function sameWords(a: string, b: string): boolean {
-	const plain = (text: string) => withoutAccents(text).replace(/\s/g, "").toLowerCase();
-	return plain(a) === plain(b);
-}
-
 /** A name as part of an address or a file name: "Été 2026" is "ete-2026". */
 export function slugify(text: string): string {
 	return withoutAccents(text)

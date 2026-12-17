@@ -7,8 +7,8 @@ import { useEffect, useMemo } from "react";
 import { foldAtDepth } from "~/editor/core/folding";
 import { FULL_EDITOR } from "~/editor/core/setup";
 import { editorColors } from "~/editor/core/theme";
-import { useSetting } from "~/hooks/app/config";
-import { useTheme } from "~/hooks/ui/theme";
+import { useTheme } from "~/shared/ui/theme/useColorScheme";
+import { useSetting } from "~/shell/config/useSetting";
 import classes from "./editor.module.scss";
 import { type EditorViewOptions, useEditorView } from "./useEditorView";
 

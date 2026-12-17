@@ -1,8 +1,8 @@
 import { Box } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { PanelDragger } from "~/components/Pane/dragger";
-import { usePanelMinSize } from "~/hooks/ui/panels";
+import { usePanelMinSize } from "~/shared/ui/hooks/usePanelMinSize";
+import { PanelDragger } from "~/shared/ui/layout/ContentPane";
 
 /** The narrowest the table list may be dragged, in pixels. */
 const LIST_MIN_WIDTH = 240;

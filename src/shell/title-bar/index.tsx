@@ -1,11 +1,11 @@
 import { Box, Group, Image, Menu, Text } from "@mantine/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
-import { Spacer } from "~/components/Spacer";
 import { iconClose, iconMaximize, iconMinimize, iconRestore } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { Spacer } from "~/shared/ui/layout/Spacer";
 import { BindingKeys } from "~/shell/commands/BindingKeys";
 import { useCommands } from "~/shell/commands/CommandsProvider";
 import { type ApplicationMenu, applicationMenus, type MenuEntry } from "~/shell/menu/menus";

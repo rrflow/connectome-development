@@ -1,6 +1,6 @@
 import { Group, Paper, Text } from "@mantine/core";
 import type { PropsWithChildren, Ref } from "react";
-import { useIsLight } from "~/hooks/ui/theme";
+import { useIsLight } from "~/shared/ui/theme/useColorScheme";
 
 export interface GraphHeaderProps {
 	/** What can be done with the picture, in one line. */

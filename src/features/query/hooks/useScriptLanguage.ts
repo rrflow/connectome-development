@@ -11,12 +11,12 @@ import {
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
 } from "~/editor/rrflowql";
-import { useStable } from "~/hooks/state/stable";
 import { useInspector } from "~/providers/Inspector";
 import { parseParameters, sourceKinds, sourceProperties } from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSchemaView } from "~/rrflow/session";
+import { useStable } from "~/shared/ui/hooks/useStable";
 import { getSetting } from "~/shell/config/read";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace } from "./useQueryWorkspace";

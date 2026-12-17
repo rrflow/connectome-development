@@ -1,11 +1,13 @@
 import { Button, Group, ScrollArea, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { projectOfPath } from "~/app/router/project-path";
-import { useAbsoluteLocation, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
-import { useConnectionLabels, useConnectionOverview } from "~/hooks/connection/connection";
+import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { projectGroups } from "~/rrflow/projects/project-manager";
 import { iconServer } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
+import { useConnectionLabels, useFoundConnections } from "~/shell/connections/connections";
+import { useIntent } from "~/shell/intents/useIntent";
 import { Finder, FinderRow, NothingFound } from "./Finder";
 import { useFinderSelection } from "./navigation";
 import classes from "./style.module.scss";
@@ -19,12 +21,12 @@ export function ProjectFinder() {
 	const open = projectOfPath(path) ?? undefined;
 	const navigate = useConnectionNavigator();
 	const labels = useConnectionLabels();
-	const { userConnections } = useConnectionOverview({
+	const found = useFoundConnections({
 		search,
 		labels: label ? [label] : undefined,
 	});
 
-	const groups = projectGroups(userConnections);
+	const groups = projectGroups(found);
 
 	const choose = ({ id }: { id: string }) => {
 		navigate(id);

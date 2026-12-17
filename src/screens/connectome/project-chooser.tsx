@@ -1,10 +1,10 @@
 import { Button, Group, Modal, Select, Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
 import type { ProjectTab } from "~/app/router/project-menu";
-import { Icon } from "~/components/Icon";
-import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { connectionsByNamespace } from "~/rrflow/projects/project-manager";
 import { iconPlay, iconPlus } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 

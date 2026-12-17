@@ -1,9 +1,9 @@
 import { Badge, Box, Group, Loader, Paper, SimpleGrid, Stack, Table, Text } from "@mantine/core";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError, type RrdCapability } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 
 type CapabilityStatus = RrdCapability["status"];

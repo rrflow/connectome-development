@@ -2,8 +2,8 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 import { PROJECT_ROUTE, projectAreas, viewAt, windowTitle } from "~/app/router/project-menu";
 import { projectOfPath } from "~/app/router/project-path";
-import { useSetting } from "~/hooks/app/config";
 import { adapter } from "~/platform";
+import { useSetting } from "~/shell/config/useSetting";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 

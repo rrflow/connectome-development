@@ -3,14 +3,14 @@ import type { EditorView } from "@codemirror/view";
 import { Box } from "@mantine/core";
 import { useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { PanelDragger } from "~/components/Pane/dragger";
-import { useSetting } from "~/hooks/app/config";
-import { useIntent } from "~/hooks/app/routing";
-import { useEventSubscription } from "~/hooks/state/event";
-import { useFillHeight } from "~/hooks/ui/fill-height";
-import { usePanelMinSize } from "~/hooks/ui/panels";
 import type { QueryTab } from "~/shared/types";
+import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
+import { useFillHeight } from "~/shared/ui/hooks/useFillHeight";
+import { usePanelMinSize } from "~/shared/ui/hooks/usePanelMinSize";
+import { PanelDragger } from "~/shared/ui/layout/ContentPane";
+import { useSetting } from "~/shell/config/useSetting";
 import { SetQueryEvent } from "~/shell/intents/events";
+import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	type QueryWorkspace,

@@ -1,10 +1,10 @@
 import { Badge, Box, Group, Paper, Progress, Stack, Text } from "@mantine/core";
-import { Icon } from "~/components/Icon";
 import type { RrdMetricView, RrdPhysicalStorageView } from "~/rrflow/session";
 import { iconChevronRight } from "~/shared/assets/icons";
 import { formatCount } from "~/shared/lib/format";
 import type { GlossaryTerm } from "~/shared/ui/glossary/glossary";
 import { Term } from "~/shared/ui/glossary/Term";
+import { Icon } from "~/shared/ui/icon/Icon";
 import statClasses from "~/shared/ui/Stat.module.scss";
 import { fill, fillColor, formatMetric } from "./physical";
 

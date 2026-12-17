@@ -12,13 +12,13 @@ import {
 	Text,
 } from "@mantine/core";
 import { useMemo, useState } from "react";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdAuditRecordView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useProject } from "../project/context";
 import { AUDIT_REFRESH_MS, useAuditTrail } from "./audit-trail";
 

@@ -3,15 +3,8 @@ import { useDebouncedValue, useInputState } from "@mantine/hooks";
 import clsx from "clsx";
 import { useContextMenu } from "mantine-contextmenu";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { ActionButton } from "~/components/ActionButton";
 import { DataTable } from "~/components/DataTable";
 import { tableColumns } from "~/components/DataTable/columns";
-import { Icon } from "~/components/Icon";
-import { LoadingContainer } from "~/components/LoadingContainer";
-import { Pagination } from "~/components/Pagination";
-import { usePagination } from "~/components/Pagination/hook";
-import { ContentPane } from "~/components/Pane";
-import { useEventSubscription } from "~/hooks/state/event";
 import { useInspector } from "~/providers/Inspector";
 import {
 	declaredProperties,
@@ -39,6 +32,13 @@ import {
 import { formatCount } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
 import type { ColumnSort } from "~/shared/types";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Pagination } from "~/shared/ui/controls/Pagination";
+import { usePagination } from "~/shared/ui/controls/usePagination";
+import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
+import { Icon } from "~/shared/ui/icon/Icon";
+import { ContentPane } from "~/shared/ui/layout/ContentPane";
+import { LoadingContainer } from "~/shared/ui/layout/LoadingContainer";
 import { RecordsChangedEvent } from "~/shell/intents/events";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace, useQueryIndexes } from "../hooks/useExplorerWorkspace";

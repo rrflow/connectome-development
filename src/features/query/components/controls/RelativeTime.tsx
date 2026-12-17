@@ -1,6 +1,6 @@
 import { useForceUpdate } from "@mantine/hooks";
 import dayjs from "dayjs";
-import { useVisibleInterval } from "~/hooks/state/interval";
+import { useVisibleInterval } from "~/shared/ui/hooks/useVisibleInterval";
 
 /** The smallest step the wording has ("a minute ago"); a unit, not a setting. */
 const MINUTE_MS = 60_000;

@@ -1,14 +1,14 @@
 import { Button, Checkbox, Group, MultiSelect, Stack, Text } from "@mantine/core";
 import { assign } from "radash";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
-import { useConnectionList } from "~/hooks/connection/connection";
 import { adapter } from "~/platform";
 import { iconCheck, iconDownload, iconUpload } from "~/shared/assets/icons";
 import { JSON_FILTER } from "~/shared/config/constants";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { showError, showInfo } from "~/shared/ui/notices/notify";
 import { backupConfig } from "~/shell/config/backup";
 import { applyMigrations } from "~/shell/config/migrations";
+import { useConnectionList } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
 import { SettingsPage, SettingsSection } from "../layout";
 

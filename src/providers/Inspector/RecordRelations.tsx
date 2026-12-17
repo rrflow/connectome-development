@@ -1,12 +1,12 @@
 import { Badge, Group, Loader, Paper, Stack, Text } from "@mantine/core";
 import { useQueries } from "@tanstack/react-query";
-import { Icon } from "~/components/Icon";
 import { RecordLink } from "~/components/RecordLink";
 import { relationEnds, type TableDeclaration } from "~/rrflow/client/mutations";
 import { endOf, endpointQuery, type RecordReference } from "~/rrflow/client/references";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryRowView, RrdSessionClient } from "~/rrflow/session";
 import { iconCircle } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /** Relations of one kind listed per direction; a read past it says so. */
 const LINKS_PER_KIND = 50;

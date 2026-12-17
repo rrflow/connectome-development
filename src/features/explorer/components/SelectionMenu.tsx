@@ -1,6 +1,6 @@
 import { Button, Menu } from "@mantine/core";
-import { Icon } from "~/components/Icon";
 import { iconChevronDown, iconDelete } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 export interface SelectionMenuProps {
 	count: number;

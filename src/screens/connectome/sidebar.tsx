@@ -1,16 +1,16 @@
 import { Box, Group, Image, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core";
 import clsx from "clsx";
 import { useState } from "react";
-import { NavigationIcon } from "~/components/NavigationIcon";
+import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { Shortcut } from "~/components/Shortcut";
-import { Spacer } from "~/components/Spacer";
-import { useSetting } from "~/hooks/app/config";
-import { useAbsoluteLocation } from "~/hooks/app/routing";
-import { useAvailablePages } from "~/hooks/connection/connection";
 import { isPhoneOrTablet } from "~/platform/device";
+import { NavigationIcon } from "~/screens/connectome/NavigationIcon";
 import { iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
 import type { SidebarMode } from "~/shared/types";
+import { Spacer } from "~/shared/ui/layout/Spacer";
+import { useSetting } from "~/shell/config/useSetting";
+import { useAvailablePages } from "~/shell/connections/connections";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { ProjectNavigation } from "./project-navigation";
@@ -61,7 +61,7 @@ export interface SidebarProps {
 export function Sidebar({ mode }: SidebarProps) {
 	const [, navigate] = useAbsoluteLocation();
 	const [, setMode] = useSetting("appearance", "sidebarMode");
-	const overview = useAvailablePages()[HOME];
+	const overview = useAvailablePages().find(({ id }) => id === HOME);
 	const update = useInterfaceStore((state) => state.availableUpdate);
 	const hideDrawer = () => useInterfaceStore.getState().setOverlaySidebar(false);
 	// It stops widening under the pointer once something in it was chosen.

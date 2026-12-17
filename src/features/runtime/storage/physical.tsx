@@ -1,9 +1,9 @@
 import { Badge, Box, Group, Paper, Progress, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import { useEffect, useMemo, useRef } from "react";
-import { Label } from "~/components/Label";
 import type { RrdMetricView, RrdPhysicalStorageView } from "~/rrflow/session";
 import { formatCount, formatSize } from "~/shared/lib/format";
 import statClasses from "~/shared/ui/Stat.module.scss";
+import { Label } from "~/shared/ui/text/Label";
 
 const COLD_TIER_GROUP = "rrflow_cld";
 

@@ -1,10 +1,10 @@
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
-import { Icon } from "~/components/Icon";
 import { RecordLink } from "~/components/RecordLink";
 import { endOf, parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconExplorer } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { GeographyLink } from "../GeographyLink";
 import { geoShapeOf } from "../GeographyMap/shape";
 import { TIME_COLUMNS } from "./columns";

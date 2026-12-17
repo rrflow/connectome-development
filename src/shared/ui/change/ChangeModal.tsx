@@ -1,7 +1,7 @@
 import { Alert, Button, Group, Modal, Stack, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { Icon } from "~/components/Icon";
 import { iconErrorCircle } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { ChangePreview } from "./ChangePreview";
 import type { ChangeHandle } from "./useChange";
 

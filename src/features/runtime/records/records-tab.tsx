@@ -19,9 +19,6 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Icon } from "~/components/Icon";
-import { Label } from "~/components/Label";
-import { useStable } from "~/hooks/state/stable";
 import { queryRefusal, type RrdNodeView } from "~/rrflow/session";
 import {
 	iconChevronDown,
@@ -40,11 +37,14 @@ import { Term } from "~/shared/ui/glossary/Term";
 import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { colorOptions, degrees, grouping } from "~/shared/ui/graph/groups";
 import { useGuideSignal, useGuideState } from "~/shared/ui/guides/useGuideSignals";
+import { useStable } from "~/shared/ui/hooks/useStable";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
 import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
 import { QueryEditor } from "~/shared/ui/QueryEditor";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { Section } from "~/shared/ui/Section";
+import { Label } from "~/shared/ui/text/Label";
 import { databaseQuery } from "../api/queries";
 import { clusterMembers, clusterOverview, groupAnchor, groupOfRecord } from "../graph/drill";
 import { type GraphDirection, type GraphScope, kinds, selectSubgraph } from "../graph/subgraph";

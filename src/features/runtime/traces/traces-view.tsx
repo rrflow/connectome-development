@@ -10,11 +10,11 @@ import {
 	Text,
 	Timeline,
 } from "@mantine/core";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { FlightPager } from "../flights/flights-view";
 import { useFlightDetail, useFlightPage, useFlightSelection } from "../flights/use-flights";
 import { useProject } from "../project/context";

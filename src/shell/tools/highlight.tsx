@@ -1,20 +1,20 @@
 import { Box, Button, Group, Modal, SegmentedControl, Select, Stack, Text } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { useMemo, useState } from "react";
 import { useLanguageExtension } from "~/components/CodeBlock";
-import { Icon } from "~/components/Icon";
-import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { highlightHtml } from "~/editor/core/highlight-html";
 import { colorNames } from "~/editor/core/theme";
-import { useSetting } from "~/hooks/app/config";
-import { useIntent } from "~/hooks/app/routing";
-import { useBoolean } from "~/hooks/state/boolean";
-import { useTheme } from "~/hooks/ui/theme";
 import { iconCopy } from "~/shared/assets/icons";
 import { SYNTAX_THEMES } from "~/shared/config/constants";
 import type { ColorScheme, SyntaxTheme } from "~/shared/types";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { SLIDE_DOWN } from "~/shared/ui/interaction";
 import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { useTheme } from "~/shared/ui/theme/useColorScheme";
+import { useSetting } from "~/shell/config/useSetting";
+import { useIntent } from "~/shell/intents/useIntent";
 
 /** What the tool colours; each value is a name `useLanguageExtension` knows. */
 const LANGUAGES = [
@@ -63,7 +63,7 @@ async function copyHighlighted(html: string, text: string): Promise<boolean> {
  * it for places that take only text. Opened from the command palette.
  */
 export function HighlightModal() {
-	const [isOpen, openHandle] = useBoolean();
+	const [isOpen, openHandle] = useDisclosure();
 	const appScheme = useTheme();
 	const [appSyntax] = useSetting("appearance", "syntaxTheme");
 	const [code, setCode] = useState("");

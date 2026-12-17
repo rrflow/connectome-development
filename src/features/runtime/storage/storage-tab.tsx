@@ -14,7 +14,6 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
 import {
 	iconChevronDown,
 	iconChevronUp,
@@ -23,6 +22,7 @@ import {
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
 import { Term } from "~/shared/ui/glossary/Term";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";

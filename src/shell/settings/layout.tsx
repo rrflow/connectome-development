@@ -1,7 +1,7 @@
 import { Box, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import type { PropsWithChildren, ReactNode } from "react";
-import { Icon } from "~/components/Icon";
 import { iconSearch } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /** The scrolling body of a settings tab. */
 export const SettingsPage = ({ children }: PropsWithChildren) => (

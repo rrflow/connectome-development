@@ -1,6 +1,4 @@
 import { Box, Menu } from "@mantine/core";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
 import {
 	iconFullscreen,
 	iconMagnifyMinus,
@@ -8,6 +6,8 @@ import {
 	iconRefresh,
 	iconTarget,
 } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /** Where the menu opened, in the canvas's own pixels, and the node under the pointer. */
 export interface MenuPoint {

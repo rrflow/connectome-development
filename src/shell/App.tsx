@@ -1,4 +1,4 @@
-import { Scaffold } from "~/components/Scaffold";
+import { Frame } from "~/app/frame/Frame";
 import { adapter, isDesktop } from "~/platform";
 import { ConnectomeScreen } from "~/screens/connectome";
 import { CommandPalette } from "./finder/CommandPalette";
@@ -31,7 +31,7 @@ function NativeMenuBar() {
 }
 
 export const App = () => (
-	<Scaffold>
+	<Frame>
 		<WindowBehavior />
 		{isDesktop && adapter.platform === "darwin" && <NativeMenuBar />}
 		<ConnectomeScreen />
@@ -41,5 +41,5 @@ export const App = () => (
 		<ServingConsole />
 		<HighlightModal />
 		{isDesktop && <UpdateNotice />}
-	</Scaffold>
+	</Frame>
 );

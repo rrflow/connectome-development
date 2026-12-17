@@ -1,9 +1,9 @@
 import { Box, Stack } from "@mantine/core";
 import { type ReactNode, useContext, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { ActionButton } from "~/components/ActionButton";
-import { Icon } from "~/components/Icon";
 import { iconClose } from "~/shared/assets/icons";
+import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { InspectorContext } from "./InspectorContext";
 
 /**

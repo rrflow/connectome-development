@@ -1,7 +1,7 @@
 import { TagsInput } from "@mantine/core";
 import { Updater } from "use-immer";
-import { useConnectionLabels } from "~/hooks/connection/connection";
 import { Connection } from "~/shared/types";
+import { useConnectionLabels } from "~/shell/connections/connections";
 
 export interface ConnectionLabelsDetailsProps {
 	value: Connection;

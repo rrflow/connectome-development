@@ -1,7 +1,7 @@
 import { Button, Group, PasswordInput, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
 import { iconAccount, iconKey } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /**
  * A principal's name and password, as the native connect takes them beside the

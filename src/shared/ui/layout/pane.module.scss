@@ -1,0 +1,41 @@
+.pane {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	border-radius: 0;
+	background: transparent;
+}
+
+.head {
+	flex-shrink: 0;
+}
+
+.content {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.dragger {
+	flex: 0 0 var(--connectome-divider-size);
+}
+
+.resizer {
+	cursor: ew-resize;
+	touch-action: none;
+
+	&::before {
+		content: "";
+		display: block;
+		width: 3px;
+		height: 100%;
+		transition: background-color 0.1s;
+	}
+
+	&:hover::before,
+	&[data-resizing]::before {
+		background-color: var(--mantine-color-rrflow-6);
+	}
+}

@@ -1,6 +1,5 @@
 import type { ContextMenuItemOptions } from "mantine-contextmenu";
 import { useState } from "react";
-import { Icon } from "~/components/Icon";
 import { useInspector } from "~/providers/Inspector";
 import {
 	editableProperties,
@@ -17,6 +16,7 @@ import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCopy, iconDelete, iconEdit, iconQuery, iconSearch } from "~/shared/assets/icons";
 import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
+import { Icon } from "~/shared/ui/icon/Icon";
 import { showInfo } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";

@@ -1,7 +1,7 @@
 import { Menu, Text, UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
-import { Icon } from "~/components/Icon";
 import { iconDownload, iconUpload } from "~/shared/assets/icons";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 /**
  * The project's connection badge, which opens on hover or click to import

@@ -1,9 +1,9 @@
 import { ActionIcon, Box, Group, Popover, SimpleGrid, TextInput, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Updater } from "use-immer";
-import { Icon } from "~/components/Icon";
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import { Connection } from "~/shared/types";
+import { Icon } from "~/shared/ui/icon/Icon";
 
 export interface ConnectionNameDetailsProps {
 	value: Connection;
