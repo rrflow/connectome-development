@@ -1,6 +1,5 @@
 import { Box, Center, Drawer, Group, Modal, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { type ComponentType, useEffect, useState } from "react";
-import { Wordmark } from "~/components/Wordmark";
 import { isDesktop } from "~/platform";
 import {
 	iconBalance,
@@ -19,6 +18,7 @@ import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Entry } from "~/shared/ui/controls/Entry";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { Spacer } from "~/shared/ui/layout/Spacer";
+import { Wordmark } from "~/shared/ui/text/Wordmark";
 import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { useIntent } from "~/shell/intents/useIntent";
 import { UpdateProgress } from "~/shell/notices/UpdateNotice";

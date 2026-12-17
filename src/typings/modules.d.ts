@@ -1,14 +1,9 @@
-declare module "*.md" {
-	const attributes: Record<string, unknown>;
-	const html: string;
-
-	export { attributes, html };
-}
+/* Parsers that come without types of their own. */
 
 declare module "@lezer/php" {
-	export const parser: any;
+	export const parser: import("@lezer/lr").LRParser;
 }
 
 declare module "@fig/lezer-bash" {
-	export const parser: any;
+	export const parser: import("@lezer/lr").LRParser;
 }

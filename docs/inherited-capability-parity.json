@@ -629,7 +629,7 @@
 			"name": "Show table definition",
 			"status": "native",
 			"what": "Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.",
-			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/explorer/components/TableDefinition.tsx, src/components/QueryIndexList, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).",
+			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/explorer/components/TableDefinition.tsx, src/shared/ui/query-index, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).",
 			"gap": "None for the user need. There is no DEFINE text: the registry entry is the definition, and the rrflowQL TABLE statement that restates it is shown in the Schema view.",
 			"dependsOn": "none",
 			"inheritedPaths": [
@@ -1742,7 +1742,7 @@
 			"name": "Code inputs with query-language highlighting in the designer",
 			"status": "partial",
 			"what": "Permission, value, assertion, default, index and event editors are CodeMirror inputs with the query-language grammar, theme following app settings, placeholder text, Enter-to-submit on single-line inputs and Tab acceptance on multi-line ones.",
-			"native": "The native index editor (src/components/QueryIndexList/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/shared/ui/editor/CodeInput.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
+			"native": "The native index editor (src/shared/ui/query-index/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/shared/ui/editor/CodeInput.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
 			"gap": "UI: a refused definition is shown as the engine's sentence under the editor, not underlined at the refused token. Connectome can locate a parse refusal only by reading the byte offset out of the message text (src-tauri/src/rrd/error.rs in_query). The permission, value, assertion, default and event editors depend on the engine gaps above. Engine: give a parse refusal a structured offset in its error details (on the engine request list).",
 			"dependsOn": "",
 			"inheritedPaths": ["src/components/Inputs/index.tsx"],
@@ -2662,7 +2662,7 @@
 			"name": "Migration: resource detail panel and resolve tracking",
 			"status": "not applicable",
 			"what": "Per-resource page: back button, resource name, unresolved badge; one numbered card per finding with kind label (17 kinds, e.g. 'Stored closure', 'Mtree index removal'), severity badge (Note / Potential issue / Breaking issue, colour-coded), 'Learn more' button opening the kind's documentation URL in the browser, 'Mark as resolved' / 'Mark as unresolved' toggle (resolved cards dim to 50%), affected-record link that opens the record inspector, error text, details text and the offending source shown as a highlighted read-only code block. For table-record resources findings are grouped by kind with the worst severity, a record count badge and 'Mark all as resolved/unresolved'. When everything in the resource is resolved a transition shows 'Back to overview' or 'Complete migration'. Resolved marks are held in memory only (lost on reload).",
-			"native": "None for the findings. Shared pieces that survive: src/components/CodeBlock/index.tsx (opened; used by the native API reference too).",
+			"native": "None for the findings. Shared pieces that survive: src/shared/ui/code/CodeBlock.tsx (opened; used by the native API reference too).",
 			"gap": "Every kind and severity is a the inherited client 3.0 breaking-change category. Not portable. Note for the removal work: RecordLink and the inspector it opens are inherited and are used here; removing this view removes one caller.",
 			"dependsOn": "Migration: diagnostics organiser",
 			"inheritedPaths": [
@@ -2802,7 +2802,7 @@
 			"status": "native",
 			"what": "Each article shows a titled, read-only code block with a copy button; text is dedented; when the chosen language has no snippet it shows 'No example available for this language'; topics and whole sections are hidden for languages listed in excludeLanguages (for example Java and C see only the introduction).",
 			"native": "src/features/documentation/components/OperationReference.tsx lines 355-371 uses the same CodeBlock with a per-language title; src/features/documentation/services/operation-examples.ts operationExamples() generates all six languages for every operation from the catalogue entry, so no operation is ever missing an example and nothing needs excluding.",
-			"gap": "None. The block colours rrflowQL, JSON and 22 more language names (src/components/CodeBlock/languages.ts); the inherited one coloured rrflowQL only.",
+			"gap": "None. The block colours rrflowQL, JSON and 22 more language names (src/shared/ui/code/languages.ts); the inherited one coloured rrflowQL only.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/features/documentation/components/CodeSnippet/index.tsx",
@@ -2917,7 +2917,7 @@
 			"status": "partial",
 			"what": "Show DEFINE ANALYZER (tokenizers, n-gram and snowball filters) and a full set of DEFINE INDEX ... SEARCH ANALYZER ... BM25(1.2,0.75) HIGHLIGHTS statements, with prose and three outbound links (search functions, indexes, reference guide).",
 			"native": "The Documentation view's table guide now carries two full-text articles after the filter one, built by the native layer (src-tauri/src/rrd/client/documentation.rs) from the engine contract's own EnsureQueryIndex and query types: 'Index a property for full-text search' (query-index-ensure, POST /v1/query/indexes/ensure, kind bm25, the default full_text analysis spelled out: unicode_lowercase, unicode_alphanumeric, 1 to 40 characters, no stemmer, k1 1.2, b 0.75) on the table's first text property, and 'Search by words' (query-execute with WHERE <property> MATCH \"example\"), each printed in every client language. Proved against a live RRD (src-tauri/src/rrd/client/process/documentation.rs): the index is ensured as printed, the search finds nothing before the guide's write and the written record after it, the engine selects the commit-maintained index for it, and the row carries _score, _matched_terms and _highlight \"<em>example</em>\".",
-			"gap": "UI: indexes are listed per table and a lookup, full-text or count index is added from the schema diagram (src/components/QueryIndexList/AddQueryIndex.tsx through the native rrd_query_index_ensure command); the guide shows the default analysis only, with no worked stop-word, folding or stemmer variant. Engine differs from inherited: no named reusable analyzers, no n-gram or edge-n-gram, no index drop or rebuild operation (on the engine request list); score and highlights come back as _score and _highlight columns, not as functions in query text.",
+			"gap": "UI: indexes are listed per table and a lookup, full-text or count index is added from the schema diagram (src/shared/ui/query-index/AddQueryIndex.tsx through the native rrd_query_index_ensure command); the guide shows the default analysis only, with no worked stop-word, folding or stemmer variant. Engine differs from inherited: no named reusable analyzers, no n-gram or edge-n-gram, no index drop or rebuild operation (on the engine request list); score and highlights come back as _score and _highlight columns, not as functions in query text.",
 			"dependsOn": "Engine: index drop and rebuild, named analyzers.",
 			"inheritedPaths": [
 				"src/features/documentation/content/topics/schema/analyzers.tsx",
@@ -3209,7 +3209,7 @@
 			"name": "Embedded in-browser database (Memory and IndexedDB) and sandbox bootstrap",
 			"status": "engine cannot do it",
 			"what": "Connect with no server at all: an in-page WASM engine, either in memory or persisted in IndexedDB under a chosen name, with experimental, functions, guest access, live notifications and network targets enabled. The Sandbox connection defines namespace/database 'sandbox' (optionally STRICT via the strictSandbox setting), loads starter query tabs on first use (Basics, Graph, Vector; V2 or V3 by version), and 'Reset sandbox environment' reconnects and clears all tab results.",
-			"native": "crates/authority/rrd-engine/src/capabilities.rs: 'deployment-in-memory' and 'deployment-wasm-browser' are Planned rows with no implementation. Nearest native path: desktop 'Manage project engines' (src/components/ActionBar/projects.tsx Add project; rrd_engram_preview/serve, which install an empty folder fresh without asking for a mode) starts a real engine for a project folder.",
+			"native": "crates/authority/rrd-engine/src/capabilities.rs: 'deployment-in-memory' and 'deployment-wasm-browser' are Planned rows with no implementation. Nearest native path: desktop 'Manage project engines' (src/shell/projects/ProjectsWindow.tsx Add project; rrd_engram_preview/serve, which install an empty folder fresh without asking for a mode) starts a real engine for a project folder.",
 			"gap": "Engine: no in-memory and no browser/WASM deployment, and no operation to wipe an instance. UI: a zero-setup scratch project (create a fresh project in a temporary folder, start it, open it, discard it) is not authored; no starter queries exist in rrflowQL. The user need (try queries without installing anything) is met today only by starting a fresh project engine from the desktop app.",
 			"dependsOn": "Sandbox area decision; rrd_engram_serve fresh mode; engine deployment-in-memory",
 			"inheritedPaths": [
@@ -3266,7 +3266,7 @@
 			"name": "Namespace list and switching",
 			"status": "partial",
 			"what": "Toolbar dropdown lists namespaces (or the single one the credentials are scoped to), highlights the active one, switches on click with a loader, shows 'No namespaces defined', remembers the last namespace per connection, validates the remembered one on connect and falls back to the server default.",
-			"native": "One engine serves many projects, each as `namespace::project` from its own storage directory, credential and sessions (src-tauri/src/rrd/engram/host.rs; EngramServeRequest.served_as). The Projects dialog (src/components/ActionBar/projects.tsx) lists the engine's own namespaces, empty ones too, with the projects in each with how many run, and which engines serve them; the 'Selected project' Select in layout.tsx lists them under their namespaces and switches between them.",
+			"native": "One engine serves many projects, each as `namespace::project` from its own storage directory, credential and sessions (src-tauri/src/rrd/engram/host.rs; EngramServeRequest.served_as). The Projects dialog (src/shell/projects/ProjectsWindow.tsx) lists the engine's own namespaces, empty ones too, with the projects in each with how many run, and which engines serve them; the 'Selected project' Select in layout.tsx lists them under their namespaces and switches between them.",
 			"gap": "Engine: nothing can be granted to a namespace (engine POAM-098, step 4).",
 			"dependsOn": "Engram/engram domain model direction; RRD-only connection model (drop lastNamespace/lastDatabase)",
 			"inheritedPaths": [
@@ -3299,7 +3299,7 @@
 			"name": "Create namespace / create database",
 			"status": "partial",
 			"what": "Modal with a name field, explanatory text, duplicate-name check that disables Create, then defines it and switches to it. A prominent 'Create namespace' / 'Create database' button replaces the dropdown when none exist; the plus button is disabled when not connected or when the credentials are database-scoped.",
-			"native": "One engine serves many projects, each as `namespace::project` from its own storage directory, credential and sessions (src-tauri/src/rrd/engram/host.rs; EngramServeRequest.served_as). Add project (src/components/ActionBar/projects/add-project.tsx) takes a folder and a namespace; typing a new name creates it, a name the engine refuses is refused before it is sent, and a taken project name is numbered. The installation is reviewed on the project's own row, then it is installed, joins the running engine, is saved and opened. 'Namespace and engine' on a stopped project (project-placement.tsx) moves it, or gives it an engine of its own.",
+			"native": "One engine serves many projects, each as `namespace::project` from its own storage directory, credential and sessions (src-tauri/src/rrd/engram/host.rs; EngramServeRequest.served_as). Add project (src/shell/projects/AddProject.tsx) takes a folder and a namespace; typing a new name creates it, a name the engine refuses is refused before it is sent, and a taken project name is numbered. The installation is reviewed on the project's own row, then it is installed, joins the running engine, is saved and opened. 'Namespace and engine' on a stopped project (ProjectPlacement.tsx) moves it, or gives it an engine of its own.",
 			"gap": "Browser build cannot create anything.",
 			"dependsOn": "Instance lifecycle (rrd_engram_*)",
 			"inheritedPaths": [
@@ -3315,7 +3315,7 @@
 			"name": "Delete namespace / delete database with typed confirmation",
 			"status": "engine cannot do it",
 			"what": "Trash button on each row opens a confirmation that requires typing the exact name, warns the deletion cannot be undone, removes it, and deselects it if it was active.",
-			"native": "No engine operation removes an engram, instance or its data (lifecycle catalogue has engram-read, backup-create/list, restore-create only; retire_data ends single identities at valid time). Native UI can only remove the saved connection profile (overview card 'Remove connection') or stop the project (projects.tsx 'Stop this project').",
+			"native": "No engine operation removes an engram, instance or its data (lifecycle catalogue has engram-read, backup-create/list, restore-create only; retire_data ends single identities at valid time). Native UI can only remove the saved connection profile (overview card 'Remove connection') or stop the project (ProjectsWindow.tsx 'Stop this project').",
 			"gap": "Engine: no delete/uninstall-engram operation over the public surface. UI: no 'delete this project's data' action; if the owner wants the capability kept, it needs an engine lifecycle operation first, then a typed-name confirmation in the Projects dialog.",
 			"dependsOn": "Engine lifecycle operation; owner decision on whether wiping an engram is wanted",
 			"inheritedPaths": [
@@ -3471,7 +3471,7 @@
 			"name": "Edit, duplicate and delete a saved connection",
 			"status": "native",
 			"what": "'Edit connection' (status menu, overview card menu) opens a modal with icon picker, name, address, authentication and labels, validates before Save, and reopens the connection if it is the active one. Overview card also offers duplicate and remove (with confirmation).",
-			"native": "Edit: src/shell/connections/ConnectionEditor.tsx is re-authored to the RRD profile: name and icon, engine (EngineFields: endpoint, expected instance, SSH host, credential file, project folder, live probe), labels; control-plane profiles get host and token. Save is durable (persistCurrentConfig, the change is put back if it cannot be saved) and, when the endpoint, expected instance or SSH host changed (reachChanged), closes the native session that was open to the old engine; the project layout's handshake key then names the new engine. Duplicate and remove: src/components/ActionBar/connection-actions.tsx duplicateConnection (new id, 'Name copy' / 'Name copy 2', empty query history, saved at once) and useConnectionRemoval (the last profile of a project Connectome manages removes the project with the manager's statement; any other profile is removed alone after its own session is closed). Offered from the overview card menu and from a new menu on every row of the Connections page (src/features/runtime/connections/connections-view.tsx). Live proof: rrd-proof/saved-connections (8 of 8 steps on two RRD instances).",
+			"native": "Edit: src/shell/connections/ConnectionEditor.tsx is re-authored to the RRD profile: name and icon, engine (EngineFields: endpoint, expected instance, SSH host, credential file, project folder, live probe), labels; control-plane profiles get host and token. Save is durable (persistCurrentConfig, the change is put back if it cannot be saved) and, when the endpoint, expected instance or SSH host changed (reachChanged), closes the native session that was open to the old engine; the project layout's handshake key then names the new engine. Duplicate and remove: src/shell/projects/profile-actions.tsx duplicateConnection (new id, 'Name copy' / 'Name copy 2', empty query history, saved at once) and useConnectionRemoval (the last profile of a project Connectome manages removes the project with the manager's statement; any other profile is removed alone after its own session is closed). Offered from the overview card menu and from a new menu on every row of the Connections page (src/features/runtime/connections/connections-view.tsx). Live proof: rrd-proof/saved-connections (8 of 8 steps on two RRD instances).",
 			"gap": "Not proven live: the session close on Save needs the desktop app (Tauri), which this environment cannot build without installing webkit2gtk; the modal itself was type-checked and built, not clicked in a browser.",
 			"dependsOn": "RRD-only connection model; removal of ConnectionAuthDetails",
 			"inheritedPaths": [
@@ -3488,7 +3488,7 @@
 			"name": "Sandbox: zero-setup in-browser engine",
 			"status": "engine cannot do it",
 			"what": "Open 'Sandbox' (command 'Open the Sandbox', sandbox icon in connection status) and immediately run queries against an in-memory engine with no install, no project folder, no credential. Works in the browser build, Docker build and desktop. Data is cleared when the app closes.",
-			"native": "Engine: crates/authority/rrd-engine/src/capabilities.rs rows 'deployment-in-memory' (line 215) and 'deployment-wasm-browser' (line 221) are Planned with no implementation. Native UI: src/components/ActionBar/projects.tsx (rrd_engram_preview/serve/status/stop) starts a real engine for a project folder, desktop only; src/platform/browser/browser.ts previewEngram throws 'Use the native desktop to start RRFlow'.",
+			"native": "Engine: crates/authority/rrd-engine/src/capabilities.rs rows 'deployment-in-memory' (line 215) and 'deployment-wasm-browser' (line 221) are Planned with no implementation. Native UI: src/shell/projects/ProjectsWindow.tsx (rrd_engram_preview/serve/status/stop) starts a real engine for a project folder, desktop only; src/platform/browser/browser.ts previewEngram throws 'Use the native desktop to start RRFlow'.",
 			"gap": "Engine: no ephemeral/in-memory authority and no WASM build, so nothing can run in a browser tab or without a project folder. Smallest honest replacement on desktop: a 'scratch project' that serves a real engine in an app-owned temporary folder (rrd_engram_serve mode fresh) and deletes it on close; needs a native command to create/own/delete that folder and a UI entry ('Open scratch project'). Browser and Docker builds lose the sandbox entirely until deployment-in-memory/deployment-wasm-browser exist. UI: no native 'sandbox' entry point at all today.",
 			"dependsOn": "Engine deployment-in-memory (or desktop temp-folder engram lifecycle); RRD-only connection model; native query lab",
 			"inheritedPaths": [
@@ -3818,7 +3818,7 @@
 			"name": "Local serving launcher and console",
 			"status": "native",
 			"what": "Desktop: start/stop a local engine for a project, see its staged startup, add, start, stop and remove any number of engines, each by itself, and open a 'Serving output' drawer with the engine's ANSI-coloured log, online/offline badge, clear and close; commands 'Start/Stop database serving' and 'Open serving console'; overview card 'Start local RRFlow'.",
-			"native": "src/platform/desktop/desktop.ts previewEngram/serveEngram/projectInstances/stopEngram invoke rrd_engram_preview/serve/status/stop and listen to engram:stage, engram:lifecycle, engram:output; src/components/ActionBar/projects.tsx handles 'toggle-serving', previews the install plan before applying it, attaches to engines started elsewhere; src/shell/notices/ServingConsole.tsx renders engram:output.",
+			"native": "src/platform/desktop/desktop.ts previewEngram/serveEngram/projectInstances/stopEngram invoke rrd_engram_preview/serve/status/stop and listen to engram:stage, engram:lifecycle, engram:output; src/shell/projects/ProjectsWindow.tsx handles 'toggle-serving', previews the install plan before applying it, attaches to engines started elsewhere; src/shell/notices/ServingConsole.tsx renders engram:output.",
 			"gap": "Already native and richer than the inherited launcher (install preview with plan digest, multi-project registry, attach). Nothing to author for removal. Leftover inherited wording: command label 'database serving', adapter doc comment 'Wails desktop app'. Browser/Docker builds report not supported, same as before.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -3926,7 +3926,7 @@
 			"name": "Duplicate and delete a connection",
 			"status": "native",
 			"what": "Overview card menu: Duplicate (new id, clears lastNamespace/lastDatabase), Delete with a skippable confirmation; managed (instance/sandbox) connections show LOCAL and no menu.",
-			"native": "src/features/overview/content/project-card.tsx shows a saved connection by its endpoint, with Edit, Duplicate and Remove. src/components/ActionBar/connection-actions.tsx copies it under a new id and name, and removes it after a question, closing its native session first; the last profile of a managed project removes the project.",
+			"native": "src/features/overview/components/ProjectCard.tsx shows a saved connection by its endpoint, with Edit, Duplicate and Remove. src/shell/projects/profile-actions.tsx copies it under a new id and name, and removes it after a question, closing its native session first; the last profile of a managed project removes the project.",
 			"gap": "",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -3940,7 +3940,7 @@
 			"name": "Connection labels, search and filters",
 			"status": "native",
 			"what": "Labels on a connection (tags input with known-label suggestions); overview filter menu: toggle labels, ctrl/cmd-click to select one, reset, show/hide matching, any/all mode; search box fuzzy-matches name and hostname; Connections modal (open-connections intent) with search, label chips, keyboard navigation.",
-			"native": "src/features/overview/index.tsx:66-71 and 149-262 are the live overview for runtime profiles; src/features/create-connection/components/CreateConnectionPage.tsx sets labels.",
+			"native": "src/features/overview/components/OverviewPage.tsx are the live overview for runtime profiles; src/features/create-connection/components/CreateConnectionPage.tsx sets labels.",
 			"gap": "UI: filterConnections reads target.authentication.hostname (connections.ts:256) and the modal lists the sandbox entry; rewire to endpoint and drop the sandbox. The native project switcher (layout.tsx:195-208) and system/connections table show no labels or icons. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -4331,7 +4331,7 @@
 			"name": "Global pages",
 			"status": "partial",
 			"what": "GLOBAL_PAGES: Overview and Embed Connectome (/mini/new) shown in the sidebar when no connection is open, with a disabled hook and aliases; root path restores the last active resource.",
-			"native": "Overview is native (src/features/overview/index.tsx, 'NATIVE RRFLOW CONTROL SURFACE'); activeResource restore works for /runtime paths (shell/window/location.ts:14-24). On /runtime routes the app sidebar shows these global entries beside the native area rail.",
+			"native": "Overview is native (src/features/overview/components/OverviewPage.tsx, 'NATIVE RRFLOW CONTROL SURFACE'); activeResource restore works for /runtime paths (shell/window/location.ts:14-24). On /runtime routes the app sidebar shows these global entries beside the native area rail.",
 			"gap": "UI: the Embed entry depends on the mini runner (other audit); when it goes, GLOBAL_PAGES has one entry and can become a route-file-generated list like the project menu. Engine: none for Overview.",
 			"dependsOn": "Mini-embed runner audit.",
 			"inheritedPaths": [
@@ -4363,7 +4363,7 @@
 			"name": "Sidebar appearance and per-view hiding",
 			"status": "native",
 			"what": "Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).",
-			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/screens/connectome/project-navigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (readConfig in src/shell/config/model/config.ts). Tested in scripts/test-config-model.mjs and tests/smoke/sidebar-areas.spec.ts.",
+			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/app/layout/WindowLayout.tsx, Sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/app/layout/ProjectNavigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (readConfig in src/shell/config/model/config.ts). Tested in scripts/test-config-model.mjs and tests/smoke/sidebar-areas.spec.ts.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "View catalogue replacement.",
 			"inheritedPaths": [
@@ -4897,7 +4897,7 @@
 			"name": "Syntax highlighting of queries and code",
 			"status": "native",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
-			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/components/CodeBlock/index.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
+			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/shared/ui/code/CodeBlock.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
 			"gap": "None in the editor. Connectome now pins RRFlow main 72630086, which accepts NEAREST, GROUP BY, totals, patterns and TABLE statements.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -5152,12 +5152,12 @@
 		},
 		{
 			"name": "Browser context-menu suppression and native-feel shell",
-			"where": "src/adapter/desktop.tsx (constructor), src/components/Scaffold/index.tsx, src/startup/connectome.tsx",
+			"where": "src/adapter/desktop.tsx (constructor), src/components/Scaffold/index.tsx, src/app/start.tsx",
 			"why": "The desktop build suppresses the default webview context menu and provides its own context-menu provider; the window is shown only after first paint (500 ms). Not listed; matters when the authored views add their own context menus."
 		},
 		{
 			"name": "Overview start panel and resource tiles",
-			"where": "src/features/overview/content/local.tsx, resource.tsx, components/Faint",
+			"where": "src/features/overview/components/LocalStart.tsx, resource.tsx, components/Faint",
 			"why": "'Start local RRFlow / Manage project engines' call to action, the 'How RRFlow fits together' explainer and resource tiles. The list covers the overview's connection cards only."
 		},
 		{

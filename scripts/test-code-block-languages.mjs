@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classHighlighter, highlightTree } from "@lezer/highlight";
-import { CODE_LANGUAGES } from "../src/components/CodeBlock/languages.ts";
+import { CODE_LANGUAGES } from "../src/shared/ui/code/languages.ts";
 
 /** A snippet per language whose first word that language colours. */
 const SAMPLES = {

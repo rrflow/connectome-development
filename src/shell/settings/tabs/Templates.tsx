@@ -8,8 +8,8 @@ import { newId } from "~/shared/lib/values";
 import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { Entry } from "~/shared/ui/controls/Entry";
 import { Form } from "~/shared/ui/controls/Form";
+import { RowActions } from "~/shared/ui/controls/RowActions";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { keepInside } from "~/shared/ui/interaction";
 import { Spacer } from "~/shared/ui/layout/Spacer";
 import { createBaseConnection } from "~/shell/config/defaults";
 import type { Connection, Template } from "~/shell/config/model/connection";
@@ -167,22 +167,18 @@ const TemplateRow = (props: {
 	onDuplicate: () => void;
 	onRemove: () => void;
 }) => (
-	<Entry
-		onClick={props.onOpen}
-		leftSection={<Icon path={USER_ICONS[props.template.icon]} />}
-		rightSection={
+	<RowActions
+		actions={
 			<Menu transitionProps={{ transition: "scale-y" }}>
 				<Menu.Target>
 					<ActionIcon
-						component="div"
 						variant="transparent"
 						aria-label={`Options for ${props.template.name}`}
-						onClick={keepInside}
 					>
 						<Icon path={iconDotsVertical} />
 					</ActionIcon>
 				</Menu.Target>
-				<Menu.Dropdown onClick={keepInside}>
+				<Menu.Dropdown>
 					<Menu.Item
 						leftSection={<Icon path={iconCopy} />}
 						onClick={props.onDuplicate}
@@ -206,6 +202,12 @@ const TemplateRow = (props: {
 			</Menu>
 		}
 	>
-		<Text truncate>{props.template.name}</Text>
-	</Entry>
+		<Entry
+			pr={48}
+			onClick={props.onOpen}
+			leftSection={<Icon path={USER_ICONS[props.template.icon]} />}
+		>
+			<Text truncate>{props.template.name}</Text>
+		</Entry>
+	</RowActions>
 );

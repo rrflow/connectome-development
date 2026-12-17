@@ -1,6 +1,5 @@
 import { Box, Button, Divider, Group, Modal, Paper, Stack, Text } from "@mantine/core";
 import { Fragment, useMemo, useState } from "react";
-import { Shortcut } from "~/components/Shortcut";
 import { adapter } from "~/platform";
 import { iconEdit, iconPlus } from "~/shared/assets/icons";
 import { matchesWords } from "~/shared/lib/text";
@@ -11,6 +10,7 @@ import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { useCommands } from "~/shell/commands/CommandsProvider";
 import { signatureOf } from "~/shell/commands/keys";
 import type { Command } from "~/shell/commands/model";
+import { Shortcut } from "~/shell/commands/Shortcut";
 import { useConfigStore } from "~/shell/stores/config";
 import { KeybindInput } from "../KeybindInput";
 import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";

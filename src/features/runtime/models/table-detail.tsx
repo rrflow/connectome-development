@@ -10,13 +10,13 @@ import {
 	Table,
 	Text,
 } from "@mantine/core";
-import { CodeBlock } from "~/components/CodeBlock";
-import { QueryIndexList } from "~/components/QueryIndexList";
 import type {
 	RrdQueryIndexEnsuredView,
 	RrdQueryIndexEnsureRequest,
 	RrdQueryIndexView,
 } from "~/rrflow/session";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
+import { QueryIndexList } from "~/shared/ui/query-index/QueryIndexList";
 import { draftFromTable, tableStatement } from "../designer/program";
 import { propertyRows, type SchemaTable, shapesOf, tableDefinition } from "./schema-graph";
 

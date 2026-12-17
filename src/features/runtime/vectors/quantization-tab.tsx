@@ -21,7 +21,6 @@ import {
 } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
-import { CodeBlock } from "~/components/CodeBlock";
 import type { TurboQuantBits, VectorQuantizationMethod } from "~/rrflow/model";
 import {
 	isRetryable,
@@ -46,6 +45,7 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
 import { Term } from "~/shared/ui/glossary/Term";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { Section } from "~/shared/ui/Section";
