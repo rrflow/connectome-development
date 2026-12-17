@@ -1,10 +1,10 @@
 import {
-	DESIGNER_HOVER_FOCUS,
-	DESIGNER_LAYOUTS,
-	DESIGNER_LINE_STYLES,
-	DESIGNER_LINKS,
-	DESIGNER_NODE_CONTENT,
-} from "~/shared/config/constants";
+	DIAGRAM_HOVER_FOCUS,
+	DIAGRAM_LAYOUTS,
+	DIAGRAM_LINE_STYLES,
+	DIAGRAM_LINKS,
+	DIAGRAM_NODE_CONTENT,
+} from "~/shell/config/options";
 import type { PreferenceSection } from "./model";
 
 /** What the schema diagram draws until a project chooses otherwise. */
@@ -19,7 +19,7 @@ export const DIAGRAM: PreferenceSection = {
 			control: {
 				kind: "choice",
 				setting: { group: "appearance", key: "defaultDiagramLineStyle" },
-				options: DESIGNER_LINE_STYLES,
+				options: DIAGRAM_LINE_STYLES,
 			},
 		},
 		{
@@ -29,7 +29,7 @@ export const DIAGRAM: PreferenceSection = {
 			control: {
 				kind: "choice",
 				setting: { group: "appearance", key: "defaultDiagramLinkMode" },
-				options: DESIGNER_LINKS,
+				options: DIAGRAM_LINKS,
 			},
 		},
 		{
@@ -40,7 +40,7 @@ export const DIAGRAM: PreferenceSection = {
 			control: {
 				kind: "choice",
 				setting: { group: "appearance", key: "defaultDiagramHoverFocus" },
-				options: DESIGNER_HOVER_FOCUS,
+				options: DIAGRAM_HOVER_FOCUS,
 			},
 		},
 		{
@@ -51,7 +51,7 @@ export const DIAGRAM: PreferenceSection = {
 			control: {
 				kind: "choice",
 				setting: { group: "appearance", key: "defaultDiagramLayout" },
-				options: DESIGNER_LAYOUTS,
+				options: DIAGRAM_LAYOUTS,
 			},
 		},
 		{
@@ -62,7 +62,7 @@ export const DIAGRAM: PreferenceSection = {
 			control: {
 				kind: "choice",
 				setting: { group: "appearance", key: "defaultDiagramNodeContent" },
-				options: DESIGNER_NODE_CONTENT,
+				options: DIAGRAM_NODE_CONTENT,
 			},
 		},
 	],

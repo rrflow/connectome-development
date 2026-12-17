@@ -9,10 +9,10 @@ import type { RrdConnectionView, RrdConnectRequest, RrdSessionClient } from "~/r
 import { sessionQueryKey } from "~/rrflow/session";
 import { iconErrorCircle, iconKey, iconOpenFolder, iconPower } from "~/shared/assets/icons";
 import { formatMoment, formatSpan } from "~/shared/lib/format";
-import type { Connection } from "~/shared/types";
 import { Hint } from "~/shared/ui/glossary/Hint";
 import { Term } from "~/shared/ui/glossary/Term";
 import { Icon } from "~/shared/ui/icon/Icon";
+import type { Connection } from "~/shell/config/model/connection";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "../style.module.scss";

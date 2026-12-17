@@ -1,4 +1,4 @@
-import type { ServedEngram } from "~/shared/types";
+import type { ServedEngram } from "~/rrflow/projects/served";
 import { createBaseConnection } from "~/shell/config/defaults";
 import { useConfigStore } from "~/shell/stores/config";
 

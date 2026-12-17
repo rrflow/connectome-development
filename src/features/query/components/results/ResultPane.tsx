@@ -1,9 +1,9 @@
 import { Button, Center, Stack, Text } from "@mantine/core";
 import { type ComponentType, useLayoutEffect, useState } from "react";
 import { iconLive, iconQuery } from "~/shared/assets/icons";
-import type { QueryTab, ResultMode } from "~/shared/types";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { ContentPane } from "~/shared/ui/layout/ContentPane";
+import type { QueryTab, ResultMode } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { type QueryRun, useIsLive, useQueryResults } from "../../state/results";

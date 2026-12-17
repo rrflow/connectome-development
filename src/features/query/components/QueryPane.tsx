@@ -13,12 +13,12 @@ import {
 	iconText,
 	iconWarning,
 } from "~/shared/assets/icons";
-import type { QueryTab } from "~/shared/types";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { ContentPane } from "~/shared/ui/layout/ContentPane";
 import { Spacer } from "~/shared/ui/layout/Spacer";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { useSetting } from "~/shell/config/useSetting";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useIntent } from "~/shell/intents/useIntent";

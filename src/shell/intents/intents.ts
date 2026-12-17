@@ -1,4 +1,3 @@
-import type { IntentTarget } from "~/shared/types";
 import { IntentEvent, NavigateViewEvent } from "./events";
 
 /** Where each thing that can be asked of the window is done: one view, or any. */
@@ -26,7 +25,7 @@ const INTENTS = {
 	"open-saved-queries": "query/editor",
 	"open-query-history": "query/editor",
 	"explore-table": "knowledge/tables",
-} satisfies Record<string, IntentTarget | null>;
+} satisfies Record<string, string | null>;
 
 export type IntentType = keyof typeof INTENTS;
 export type IntentPayload = Record<string, string>;

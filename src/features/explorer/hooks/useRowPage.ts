@@ -13,9 +13,9 @@ import {
 } from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
-import type { ColumnSort } from "~/shared/types";
 import { usePagination } from "~/shared/ui/controls/usePagination";
 import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
+import type { ColumnSort } from "~/shared/ui/table/columns";
 import { tableColumns } from "~/shared/ui/table/columns";
 import { RecordsChangedEvent } from "~/shell/intents/events";
 import { useTableRows } from "./useTableRows";

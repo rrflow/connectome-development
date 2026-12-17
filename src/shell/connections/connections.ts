@@ -1,8 +1,6 @@
 import { useMemo } from "react";
-import { GLOBAL_PAGES } from "~/shared/config/constants";
 import { matchesWords } from "~/shared/lib/text";
-import type { Connection, GlobalPageInfo } from "~/shared/types";
-import { useFeatureFlags } from "~/shell/config/feature-flags";
+import type { Connection } from "~/shell/config/model/connection";
 import { useConfigStore } from "~/shell/stores/config";
 
 export const useConnectionList = () => useConfigStore((state) => state.connections);
@@ -20,15 +18,6 @@ export function useConnectionLabels(): string[] {
 export function useSavedQueryTags(): string[] {
 	const queries = useConfigStore((state) => state.savedQueries);
 	return useMemo(() => [...new Set(queries.flatMap(({ tags }) => tags))], [queries]);
-}
-
-/** The pages that belong to no project and can be opened now. */
-export function useAvailablePages(): GlobalPageInfo[] {
-	const [flags] = useFeatureFlags();
-	return useMemo(
-		() => Object.values(GLOBAL_PAGES).filter((page) => !page.disabled?.({ flags })),
-		[flags],
-	);
 }
 
 export type FilterMode = "any" | "all";

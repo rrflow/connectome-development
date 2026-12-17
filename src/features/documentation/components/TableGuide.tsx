@@ -2,10 +2,10 @@ import { Alert, Box, Group, Loader, Paper, Select, Stack, Text } from "@mantine/
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
+import type { ExampleLanguage } from "~/rrflow/languages";
+import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
-import { EXAMPLE_LANGUAGES, exampleLanguage } from "~/shared/config/example-languages";
-import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
 import { useSetting } from "~/shell/config/useSetting";
 import { useConfigStore } from "~/shell/stores/config";
@@ -37,8 +37,7 @@ export function TableGuide({
 	endpoint,
 	instance,
 }: TableGuideProps) {
-	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
-	const language = exampleLanguage(saved);
+	const [language, setLanguage] = useSetting("behavior", "docsLanguage");
 	// The chosen table, kept on the saved connection between visits.
 	const remembered = useConfigStore(
 		(state) => state.connections.find((entry) => entry.id === connection)?.docsTable ?? "",
@@ -77,7 +76,7 @@ export function TableGuide({
 						aria-label="Example language"
 						data={EXAMPLE_LANGUAGES.map(({ value, label }) => ({ value, label }))}
 						value={language}
-						onChange={(next) => next && setSaved(next as CodeLang)}
+						onChange={(next) => next && setLanguage(next as ExampleLanguage)}
 						allowDeselect={false}
 						w={160}
 					/>

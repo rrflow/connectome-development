@@ -1,6 +1,6 @@
 import type { Update } from "@tauri-apps/plugin-updater";
 import { create } from "zustand";
-import type { ColorScheme } from "~/shared/types";
+import type { ColorScheme } from "~/shared/ui/theme/useColorScheme";
 
 /** What this window shows now. Nothing here is saved. */
 interface InterfaceState {

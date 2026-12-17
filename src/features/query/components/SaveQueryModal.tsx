@@ -3,13 +3,13 @@ import { useState } from "react";
 import { rrflowql } from "~/editor/rrflowql";
 import { iconCheck } from "~/shared/assets/icons";
 import { newId } from "~/shared/lib/values";
-import type { SavedQuery } from "~/shared/types";
 import { Form } from "~/shared/ui/controls/Form";
 import { CodeInput } from "~/shared/ui/editor/CodeInput";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { selectContents } from "~/shared/ui/interaction";
 import { Spacer } from "~/shared/ui/layout/Spacer";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import type { SavedQuery } from "~/shell/config/model/queries";
 import { useSavedQueryTags } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
 

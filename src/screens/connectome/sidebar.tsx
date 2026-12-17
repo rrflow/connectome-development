@@ -5,12 +5,11 @@ import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { Shortcut } from "~/components/Shortcut";
 import { isPhoneOrTablet } from "~/platform/device";
 import { NavigationIcon } from "~/screens/connectome/NavigationIcon";
-import { iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
+import { iconChevronRight, iconCog, iconExplorer, iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
-import type { SidebarMode } from "~/shared/types";
 import { Spacer } from "~/shared/ui/layout/Spacer";
+import type { SidebarMode } from "~/shell/config/model/settings";
 import { useSetting } from "~/shell/config/useSetting";
-import { useAvailablePages } from "~/shell/connections/connections";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { ProjectNavigation } from "./project-navigation";
@@ -54,14 +53,13 @@ const Brand = ({ onClick }: { onClick: () => void }) => (
 
 export interface SidebarProps {
 	/** `fill` is the sidebar as a drawer, over the page of a narrow window. */
-	mode: SidebarMode;
+	mode: SidebarMode | "fill";
 }
 
 /** The overview, the open project's areas, and what belongs to every page. */
 export function Sidebar({ mode }: SidebarProps) {
 	const [, navigate] = useAbsoluteLocation();
 	const [, setMode] = useSetting("appearance", "sidebarMode");
-	const overview = useAvailablePages().find(({ id }) => id === HOME);
 	const update = useInterfaceStore((state) => state.availableUpdate);
 	const hideDrawer = () => useInterfaceStore.getState().setOverlaySidebar(false);
 	// It stops widening under the pointer once something in it was chosen.
@@ -111,15 +109,13 @@ export function Sidebar({ mode }: SidebarProps) {
 					pb={18}
 					flex={1}
 				>
-					{overview && (
-						<NavigationIcon
-							name={overview.name}
-							icon={overview.icon}
-							match={[overview.id, ...(overview.aliases ?? [])]}
-							onClick={goHome}
-							{...item}
-						/>
-					)}
+					<NavigationIcon
+						name="Overview"
+						icon={iconExplorer}
+						match={[HOME]}
+						onClick={goHome}
+						{...item}
+					/>
 					{narrow && (
 						<NavigationIcon
 							name="Show navigation labels"

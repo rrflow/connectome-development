@@ -14,14 +14,14 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CodeBlock } from "~/components/CodeBlock";
+import type { ExampleLanguage } from "~/rrflow/languages";
+import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import {
 	describeRrdError,
 	type RrdOperation,
 	type RrdOperationFamily,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
-import { EXAMPLE_LANGUAGES, exampleLanguage } from "~/shared/config/example-languages";
-import type { CodeLang } from "~/shared/types";
 import { Section } from "~/shared/ui/Section";
 import { useSetting } from "~/shell/config/useSetting";
 import { operationExamples } from "../services/operation-examples";
@@ -68,8 +68,7 @@ export function OperationReference({
 		staleTime: Number.POSITIVE_INFINITY,
 		retry: false,
 	});
-	const [saved, setSaved] = useSetting("behavior", "docsLanguage");
-	const language = exampleLanguage(saved);
+	const [language, setLanguage] = useSetting("behavior", "docsLanguage");
 	const [active, setActive] = useState<string | null>(null);
 
 	const operations = useMemo(
@@ -176,7 +175,7 @@ export function OperationReference({
 					aria-label="Example language"
 					data={EXAMPLE_LANGUAGES.map(({ value, label }) => ({ value, label }))}
 					value={language}
-					onChange={(next) => next && setSaved(next as CodeLang)}
+					onChange={(next) => next && setLanguage(next as ExampleLanguage)}
 					allowDeselect={false}
 					w={180}
 				/>

@@ -1,4 +1,4 @@
-import { SCALE_STEPS, SIDEBAR_MODES, SYNTAX_THEMES, THEMES } from "~/shared/config/constants";
+import { SCALE_STEPS, SIDEBAR_MODES, SYNTAX_THEMES, THEMES } from "~/shell/config/options";
 import type { PreferenceSection } from "./model";
 
 /** The window, its look, and how Connectome behaves everywhere. */

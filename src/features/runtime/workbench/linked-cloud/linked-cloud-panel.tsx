@@ -11,13 +11,13 @@ import {
 	TextInput,
 	Title,
 } from "@mantine/core";
+import { Explained } from "~/shared/ui/Explained";
 import type {
 	WorkbenchLinkedPath,
 	WorkbenchRemoteSource,
 	WorkbenchRemoteSourceMode,
 	WorkbenchRemoteSourceProvider,
-} from "~/shared/types";
-import { Explained } from "~/shared/ui/Explained";
+} from "~/shell/config/model/workbench";
 
 export function WorkbenchLinkedCloudPanel({
 	connectionAvailable,

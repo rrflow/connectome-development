@@ -1,7 +1,7 @@
 import { adapter, desktop } from "~/platform";
 import type { queryFiles } from "~/platform/desktop/query-files";
-import type { QueryTab } from "~/shared/types";
 import { showError } from "~/shared/ui/notices/notify";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** Runs one read or write of a query's file, and says what went wrong with it. */

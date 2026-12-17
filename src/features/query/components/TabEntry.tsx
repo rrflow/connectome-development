@@ -11,10 +11,10 @@ import {
 	iconText,
 } from "~/shared/assets/icons";
 import { uniqueName } from "~/shared/lib/text";
-import type { QueryTab } from "~/shared/types";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Entry } from "~/shared/ui/controls/Entry";
 import { Icon } from "~/shared/ui/icon/Icon";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { useSetting } from "~/shell/config/useSetting";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";

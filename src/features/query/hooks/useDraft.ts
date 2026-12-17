@@ -1,10 +1,10 @@
 import { historyField } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
 import { useEffect, useRef, useState } from "react";
-import type { QueryTab } from "~/shared/types";
+import { useEditorStore } from "~/features/query/state/editors";
 import type { StateSnapshot } from "~/shared/ui/editor/useEditorView";
 import { useStable } from "~/shared/ui/hooks/useStable";
-import { useQueryStore } from "~/stores/query";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { readQuery, writeQuery } from "../services/strategy";
 import { useQueryWorkspace } from "./useQueryWorkspace";
 
@@ -23,8 +23,8 @@ const BLANK = snapshot();
  */
 export function useDraft(tab: QueryTab) {
 	const { connection } = useQueryWorkspace();
-	const kept = useQueryStore((state) => state.queryState[tab.id]) as StateSnapshot | undefined;
-	const remember = useQueryStore((state) => state.updateQueryState);
+	const kept = useEditorStore((state) => state.queryState[tab.id]) as StateSnapshot | undefined;
+	const remember = useEditorStore((state) => state.updateQueryState);
 	const writes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 	const unread = kept === undefined;
 	/** The tab whose script could not be read. */

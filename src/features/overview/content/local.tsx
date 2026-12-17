@@ -4,12 +4,11 @@ import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { adapter } from "~/platform";
 import { Explained } from "~/shared/ui/Explained";
 import { dispatchIntent } from "~/shell/intents/intents";
-import { useDatabaseStore } from "~/stores/database";
+import { useIsServing, useServingStore } from "~/shell/stores/serving";
 
 export function LocalStart() {
-	const isServing = useDatabaseStore((s) => s.isServing);
-	const pending = useDatabaseStore((s) => s.servePending);
-	const instances = useDatabaseStore((s) => s.instances);
+	const isServing = useIsServing();
+	const instances = useServingStore((s) => s.instances);
 	const ready = Object.values(instances).filter((instance) => instance.state === "ready");
 	const running = ready.length;
 	const engines = new Set(ready.map((instance) => instance.engram?.endpoint)).size;
@@ -52,7 +51,6 @@ export function LocalStart() {
 					<Button
 						size="md"
 						disabled={!adapter.isServeSupported}
-						loading={pending}
 						onClick={open}
 					>
 						{isServing ? "Manage projects" : "Start local RRFlow"}

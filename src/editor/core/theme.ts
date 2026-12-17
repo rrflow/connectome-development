@@ -1,6 +1,7 @@
 import { HighlightStyle, syntaxHighlighting, type TagStyle } from "@codemirror/language";
 import { type Tag, tags as t, tagHighlighter } from "@lezer/highlight";
-import type { ColorScheme, SyntaxTheme } from "~/shared/types";
+import type { ColorScheme } from "~/shared/ui/theme/useColorScheme";
+import type { SyntaxTheme } from "~/shell/config/model/settings";
 
 /** The parts of code that are told apart by colour. */
 const PARTS = {

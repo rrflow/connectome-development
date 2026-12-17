@@ -9,7 +9,7 @@ import { slugify } from "~/shared/lib/text";
 import { useConnectionList } from "~/shell/connections/connections";
 import { usePreferences } from "~/shell/settings/preferences/usePreferences";
 import { useConfigStore } from "~/shell/stores/config";
-import { useDatabaseStore } from "~/stores/database";
+import { useIsServing } from "~/shell/stores/serving";
 import { projectCommands, referenceCommands } from "./catalogue/project";
 import { queryCommands } from "./catalogue/query";
 import {
@@ -115,7 +115,7 @@ export function useCatalogue(): CommandCategory[] {
 	const connections = useConnections();
 	const preferences = usePreferenceCommands();
 	const project = useProject();
-	const serving = useDatabaseStore((state) => state.isServing);
+	const serving = useIsServing();
 	return useMemo(() => {
 		const [inProject, reference, query] = project;
 		return [

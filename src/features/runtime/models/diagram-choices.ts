@@ -1,4 +1,4 @@
-import type { DiagramChoices, DiagramOptions } from "~/shared/types";
+import type { DiagramChoices, DiagramOptions } from "~/shell/config/model/diagram";
 
 export type { DiagramChoices, DiagramOptions };
 

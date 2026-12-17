@@ -553,13 +553,6 @@
 		"author": "Michel Weststrate"
 	},
 	{
-		"name": "valibot",
-		"licenseType": "MIT",
-		"link": "git+https://github.com/open-circle/valibot.git",
-		"installedVersion": "1.3.1",
-		"author": "Fabian Hiller"
-	},
-	{
 		"name": "wouter",
 		"licenseType": "Unlicense",
 		"link": "git+https://github.com/molefrog/wouter.git",

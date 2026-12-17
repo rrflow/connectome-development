@@ -33,12 +33,12 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
-import type { Connection } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";

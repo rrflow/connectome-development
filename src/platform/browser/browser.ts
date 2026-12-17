@@ -1,14 +1,9 @@
-import type {
-	ConnectomeConfig,
-	EngramPreview,
-	InstanceStatus,
-	Platform,
-	ServedEngram,
-	UrlTarget,
-} from "~/shared/types";
+import type { Platform, UrlTarget } from "~/platform/adapter";
+import type { EngramPreview, InstanceStatus, ServedEngram } from "~/rrflow/projects/served";
+import type { ConnectomeConfig } from "~/shell/config/model/config";
 import type { FileContent, FileFilter, PlatformAdapter } from "../adapter";
 import { fileOf, pickFiles, saveToPickedFile } from "../file-pickers";
-import { readBrowserConfig, writeBrowserConfig } from "./config";
+import { readBrowserConfig, setAsideBrowserConfig, writeBrowserConfig } from "./config";
 
 const NEEDS_DESKTOP = "A page cannot run an engine. Use the Connectome desktop app.";
 
@@ -60,6 +55,10 @@ export class BrowserAdapter implements PlatformAdapter {
 
 	async loadConfig() {
 		return ((await readBrowserConfig()) ?? {}) as Partial<ConnectomeConfig>;
+	}
+
+	setAsideConfig() {
+		return setAsideBrowserConfig();
 	}
 
 	saveConfig(config: ConnectomeConfig) {

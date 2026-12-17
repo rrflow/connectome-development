@@ -1,129 +1,21 @@
 import { newId } from "~/shared/lib/values";
-import type {
-	Connection,
-	ConnectomeConfig,
-	ConnectomeSettings,
-	QueryTab,
-	QueryType,
-} from "~/shared/types";
+import { Connection } from "./model/connection";
+import { QueryTab, type QueryType } from "./model/queries";
+import type { ConnectomeSettings } from "./model/settings";
 
-export const CONFIG_VERSION = 3;
-
-export function createBaseConfig(): ConnectomeConfig {
-	const settings = createBaseSettings();
-
-	return {
-		configVersion: CONFIG_VERSION,
-		previousVersion: import.meta.env.VERSION,
-		connections: [],
-		activeResource: "/overview",
-		savedQueries: [],
-		lastPromptedVersion: null,
-		featureFlags: {},
-		commandHistory: [],
-		lastViewedNewsAt: null,
-		openDesignerPanels: ["general", "fields"],
-		keybindings: {},
-		onboarding: [],
-		settings,
-	};
-}
-
-export function createBaseSettings(): ConnectomeSettings {
-	return {
-		behavior: {
-			// Enabled after Connectome owns a signed RRFlow release feed.
-			updateChecker: false,
-			tableSuggest: true,
-			variableSuggest: true,
-			queryErrorChecker: true,
-			enterConfirms: false,
-			querySelectionExecution: true,
-			querySelectionExecutionWarning: true,
-			windowPinned: false,
-			docsLanguage: "cli",
-			queryQuickClose: true,
-			sidekickPanel: false,
-			recordDiagnostics: false,
-			diagnosticsHistorySize: 300,
-		},
-		appearance: {
-			colorScheme: "dark",
-			accent: "teal",
-			syntaxTheme: "default",
-			windowScale: 100,
-			editorScale: 100,
-			queryLineNumbers: true,
-			inspectorLineNumbers: true,
-			autoCollapseDepth: 0,
-			defaultResultMode: "combined",
-			defaultEmptyResultMode: "show",
-			defaultDiagramLineStyle: "curved",
-			defaultDiagramLinkMode: "all",
-			defaultDiagramHoverFocus: "neighbours",
-			defaultDiagramNodeContent: "summary",
-			defaultDiagramLayout: "right",
-			sidebarMode: "wide",
-			hiddenSidebarAreas: [],
-			queryOrientation: "vertical",
-			disableAnimations: false,
-		},
-		templates: {
-			list: [],
-		},
-		serving: {
-			project: "",
-			executable: "",
-			historySize: 250,
-			instanceCheckSeconds: 5,
-			// The pace the serving console has always had: fifty lines at once,
-			// one more every half second. Settings > Database Serving changes both.
-			outputBurstLines: 50,
-			outputRefillMs: 500,
-		},
-	};
-}
-
-export function createBaseConnection(settings: ConnectomeSettings): Connection {
-	const baseTab = createBaseQuery(settings, "config");
-
-	return {
-		id: newId(),
-		name: "",
-		target: "runtime",
-		icon: 0,
-		queries: [
-			{
-				...baseTab,
-				name: "New query",
-			},
-		],
-		activeQuery: baseTab.id,
-		endpoint: { protocol: "http", host: "" },
-		pinnedTables: [],
-		queryHistory: [],
-		designerTableList: true,
-		explorerTableList: true,
-		queryTabList: true,
-		workbench: {
-			workbenches: [],
-			receipts: [],
-			templates: [],
-			linkedPaths: [],
-		},
-	};
-}
-
-export function createBaseQuery(settings: ConnectomeSettings, type: QueryType): QueryTab {
-	return {
+/** A new tab, which shows its results the way the settings say. */
+export function createBaseQuery({ appearance }: ConnectomeSettings, type: QueryType): QueryTab {
+	return QueryTab.assert({
 		id: newId(),
 		type,
-		query: "",
-		name: "",
-		variables: "{}",
-		valid: true,
-		resultMode: settings.appearance.defaultResultMode,
-		emptyResultMode: settings.appearance.defaultEmptyResultMode,
-		showVariables: false,
-	};
+		name: "New query",
+		resultMode: appearance.defaultResultMode,
+		emptyResultMode: appearance.defaultEmptyResultMode,
+	});
+}
+
+/** A new connection with one tab open. */
+export function createBaseConnection(settings: ConnectomeSettings): Connection {
+	const tab = createBaseQuery(settings, "config");
+	return Connection.assert({ id: newId(), queries: [tab], activeQuery: tab.id });
 }

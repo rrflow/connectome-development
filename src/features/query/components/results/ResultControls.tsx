@@ -1,5 +1,6 @@
 import { Button, Group, Tooltip } from "@mantine/core";
 import { useState } from "react";
+import { useEditorStore } from "~/features/query/state/editors";
 import { describeRrdError } from "~/rrflow/runtime";
 import {
 	iconBroadcastOff,
@@ -8,12 +9,11 @@ import {
 	iconList,
 	iconUpload,
 } from "~/shared/assets/icons";
-import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shared/config/constants";
-import type { QueryTab } from "~/shared/types";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { showError, showInfo } from "~/shared/ui/notices/notify";
-import { useQueryStore } from "~/stores/query";
+import type { QueryTab } from "~/shell/config/model/queries";
+import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shell/config/options";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { stopFollowing } from "../../services/execute";
 import { saveCsv, saveParquet } from "../../services/export";
@@ -78,7 +78,7 @@ function Exports({ tab, run }: { tab: QueryTab; run: QueryRun | undefined }) {
 function Run({ tab, selection, onRun }: { tab: string; selection: boolean; onRun: () => void }) {
 	const running = useQueryResults((state) => state.running[tab] ?? false);
 	// One the editor would underline still runs, and the engine says what is wrong.
-	const valid = useQueryStore((state) => state.isQueryValid);
+	const valid = useEditorStore((state) => state.isQueryValid);
 	const look = { variant: valid ? "gradient" : "light", loading: running, onClick: onRun };
 	const label = `Run ${selection ? "selection" : "query"}`;
 	return (

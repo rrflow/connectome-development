@@ -1,4 +1,5 @@
 import type { ProjectArea } from "~/app/router/project-menu";
+import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import {
 	iconBook,
 	iconDownload,
@@ -8,7 +9,6 @@ import {
 	iconTransfer,
 	iconUpload,
 } from "~/shared/assets/icons";
-import { EXAMPLE_LANGUAGES } from "~/shared/config/example-languages";
 import { useConfigStore } from "~/shell/stores/config";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 

@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { QueryTab } from "~/shared/types";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 
 /**

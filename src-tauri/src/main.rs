@@ -105,6 +105,7 @@ fn main() {
             config::load_config,
             config::save_config,
             config::backup_config,
+            config::set_aside_config,
             config::has_config_backup,
             config::restore_config_backup,
             rrd::engram::rrd_engram_preview,

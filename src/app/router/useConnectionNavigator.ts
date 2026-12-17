@@ -1,5 +1,5 @@
-import type { Connection } from "~/shared/types";
 import { useStable } from "~/shared/ui/hooks/useStable";
+import type { Connection } from "~/shell/config/model/connection";
 import { getConnectionById } from "~/shell/config/read";
 import { useAbsoluteLocation } from "./useLocation";
 

@@ -1,5 +1,5 @@
 import { plainRow } from "~/rrflow/client/query-values";
-import type { QueryTab } from "~/shared/types";
+import type { QueryTab } from "~/shell/config/model/queries";
 import type { QueryRun } from "../../state/results";
 
 export interface PreviewProps {

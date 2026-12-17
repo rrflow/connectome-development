@@ -20,7 +20,7 @@ import { useMutation } from "@tanstack/react-query";
 import { programText } from "~/rrflow/client/schema-program";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
-import type { DesignerPanel } from "~/shared/types";
+import type { DesignerPanel } from "~/shell/config/model/config";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	draftChanged,

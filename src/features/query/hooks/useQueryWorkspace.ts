@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { RrdDatabaseView, RrdSessionClient } from "~/rrflow/session";
-import type { Connection, QueryTab } from "~/shared/types";
+import type { Connection } from "~/shell/config/model/connection";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 
 /**

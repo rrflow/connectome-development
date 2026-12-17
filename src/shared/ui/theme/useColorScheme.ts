@@ -1,7 +1,9 @@
 import { useLayoutEffect, useState } from "react";
-import type { ColorScheme } from "~/shared/types";
 import { useSetting } from "~/shell/config/useSetting";
 import { useInterfaceStore } from "~/shell/stores/interface";
+
+/** The two looks; what the system is set to is one of them too. */
+export type ColorScheme = "light" | "dark";
 
 /** The look on screen now: light or dark. */
 export const useTheme = (): ColorScheme => useInterfaceStore((state) => state.colorScheme);

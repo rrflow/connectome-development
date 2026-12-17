@@ -11,6 +11,7 @@ import {
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
 } from "~/editor/rrflowql";
+import { useEditorStore } from "~/features/query/state/editors";
 import { parseParameters, sourceKinds, sourceProperties } from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
@@ -18,7 +19,6 @@ import type { RrdSchemaView } from "~/rrflow/session";
 import { useStable } from "~/shared/ui/hooks/useStable";
 import { useInspector } from "~/shared/ui/inspector/store";
 import { getSetting } from "~/shell/config/read";
-import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace } from "./useQueryWorkspace";
 import { useStoredParameterNames } from "./useStoredParameterNames";
 
@@ -34,7 +34,7 @@ function openRecord(link: string) {
 	if (reference) useInspector.getState().inspect(reference);
 }
 
-const markValid = (problem: string) => useQueryStore.getState().setQueryValid(problem === "");
+const markValid = (problem: string) => useEditorStore.getState().setQueryValid(problem === "");
 
 /** Selects the query the cursor is in. */
 function selectQuery(view: EditorView) {

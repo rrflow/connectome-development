@@ -1,9 +1,7 @@
-import type { MantineColorScheme } from "@mantine/core";
 import {
 	iconChevronUp,
 	iconCombined,
 	iconDataTable,
-	iconExplorer,
 	iconEye,
 	iconEyeOff,
 	iconLive,
@@ -11,49 +9,47 @@ import {
 	iconRelation,
 	iconRoutes,
 } from "~/shared/assets/icons";
-import type {
-	DiagramHoverFocus,
-	DiagramLayout,
-	DiagramLineStyle,
-	DiagramLinks,
-	DiagramNodeContent,
-	EmptyResultMode,
-	GlobalPage,
-	GlobalPageInfo,
-	Listable,
-	Orientation,
-	ResultMode,
-	ScaleStep,
-	Selectable,
-	SidebarMode,
-	SyntaxTheme,
-} from "../types";
+import type { Option } from "~/shared/ui/controls/option";
+import type { DiagramOptions } from "./model/diagram";
+import type { EmptyResultMode, ResultMode } from "./model/queries";
+import type { ConnectomeSettings, SidebarMode, SyntaxTheme } from "./model/settings";
 
-export const MAX_HISTORY_SIZE = 50;
-export const MAX_HISTORY_QUERY_LENGTH = 7500;
-export const MAX_LIVE_MESSAGES = 50;
-export const INSTANCE_CONFIG = "instance.json";
-export const SCALE_STEPS: Selectable<ScaleStep>[] = [
-	{ label: "150%", value: "150" },
-	{ label: "125%", value: "125" },
-	{ label: "110%", value: "110" },
-	{ label: "100%", value: "100" },
-	{ label: "90%", value: "90" },
-	{ label: "75%", value: "75" },
-];
+/*
+ * What a person can choose for the settings that are a choice, in the words
+ * the settings and the views offer them in.
+ */
 
-export const THEMES: Selectable<MantineColorScheme>[] = [
+type Appearance = ConnectomeSettings["appearance"];
+
+/** The zoom levels of the window and its editors, in percent. */
+export const SCALE_STEPS: Option[] = [150, 125, 110, 100, 90, 75].map((scale) => ({
+	label: `${scale}%`,
+	value: String(scale),
+}));
+
+export const THEMES: Option<Appearance["colorScheme"]>[] = [
 	{ label: "Automatic", value: "auto" },
 	{ label: "Light", value: "light" },
 	{ label: "Dark", value: "dark" },
 ];
 
-export const SYNTAX_THEMES: Selectable<SyntaxTheme>[] = [
+export const SYNTAX_THEMES: Option<SyntaxTheme>[] = [
 	{ label: "Default", value: "default" },
 	{ label: "Vivid", value: "vivid" },
 ];
 
-export const RESULT_MODES: Listable<ResultMode>[] = [
+export const SIDEBAR_MODES: Option<SidebarMode>[] = [
+	{ label: "Expandable", value: "expandable" },
+	{ label: "Compact", value: "compact" },
+	{ label: "Wide", value: "wide" },
+];
+
+export const ORIENTATIONS: Option<Appearance["queryOrientation"]>[] = [
+	{ label: "Horizontal", value: "horizontal" },
+	{ label: "Vertical", value: "vertical" },
+];
+
+export const RESULT_MODES: Option<ResultMode>[] = [
 	{
 		label: "Combined",
 		value: "combined",
@@ -92,7 +88,7 @@ export const RESULT_MODES: Listable<ResultMode>[] = [
 	},
 ];
 
-export const EMPTY_RESULT_MODES: Listable<EmptyResultMode>[] = [
+export const EMPTY_RESULT_MODES: Option<EmptyResultMode>[] = [
 	{
 		label: "Show",
 		value: "show",
@@ -113,59 +109,30 @@ export const EMPTY_RESULT_MODES: Listable<EmptyResultMode>[] = [
 	},
 ];
 
-export const SIDEBAR_MODES: Selectable<SidebarMode>[] = [
-	{ label: "Expandable", value: "expandable" },
-	{ label: "Compact", value: "compact" },
-	{ label: "Wide", value: "wide" },
-];
-
-export const GLOBAL_PAGES: Record<GlobalPage, GlobalPageInfo> = {
-	"/overview": {
-		id: "/overview",
-		name: "Overview",
-		icon: iconExplorer,
-	},
-};
-
-export const DESIGNER_LINKS: Selectable<DiagramLinks>[] = [
+export const DIAGRAM_LINKS: Option<DiagramOptions["linkMode"]>[] = [
 	{ label: "Relations and event subjects", value: "all" },
 	{ label: "Relations only", value: "relations" },
 ];
 
-export const JSON_FILTER = {
-	name: "JSON File",
-	extensions: ["json"],
-};
-
-export const CSV_FILTER = {
-	name: "CSV File",
-	extensions: ["csv"],
-};
-
-export const ORIENTATIONS: Selectable<Orientation>[] = [
-	{ label: "Horizontal", value: "horizontal" },
-	{ label: "Vertical", value: "vertical" },
-];
-
-export const DESIGNER_LINE_STYLES: Selectable<DiagramLineStyle>[] = [
+export const DIAGRAM_LINE_STYLES: Option<DiagramOptions["lineStyle"]>[] = [
 	{ label: "Curved", value: "curved" },
 	{ label: "Straight", value: "straight" },
 ];
 
-export const DESIGNER_NODE_CONTENT: Selectable<DiagramNodeContent>[] = [
+export const DIAGRAM_NODE_CONTENT: Option<DiagramOptions["nodeContent"]>[] = [
 	{ label: "Name", value: "name" },
 	{ label: "Name and counts", value: "summary" },
 	{ label: "Name and fields", value: "fields" },
 ];
 
-export const DESIGNER_LAYOUTS: Selectable<DiagramLayout>[] = [
+export const DIAGRAM_LAYOUTS: Option<DiagramOptions["layout"]>[] = [
 	{ label: "Layered, left to right", value: "right" },
 	{ label: "Layered, right to left", value: "left" },
 	{ label: "Layered, top to bottom", value: "down" },
 	{ label: "Spaced by links", value: "spaced" },
 ];
 
-export const DESIGNER_HOVER_FOCUS: Selectable<DiagramHoverFocus>[] = [
+export const DIAGRAM_HOVER_FOCUS: Option<DiagramOptions["hoverFocus"]>[] = [
 	{ label: "Nothing", value: "none" },
 	{ label: "Direct links", value: "neighbours" },
 	{ label: "Chain", value: "chain" },

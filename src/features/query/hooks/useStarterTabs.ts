@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { RrdDatabaseView } from "~/rrflow/session";
-import type { QueryTab } from "~/shared/types";
+import type { QueryTab } from "~/shell/config/model/queries";
 import { getConnectionById } from "~/shell/config/read";
 import { useConfigStore } from "~/shell/stores/config";
 import { starterTabs } from "../services/starters";

@@ -14,7 +14,7 @@ import {
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { Explained } from "~/shared/ui/Explained";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { useDatabaseStore } from "~/stores/database";
+import { useServingStore } from "~/shell/stores/serving";
 import { useProject } from "./context";
 import { useSessionAccess } from "./session-access";
 
@@ -26,7 +26,7 @@ import { useSessionAccess } from "./session-access";
 export function ViewGate({ path, children }: { path: string; children: ReactNode }) {
 	const { endpoint, connection, handshake } = useProject();
 	const project = connectionProject(connection);
-	const instance = useDatabaseStore((state) => (project ? state.instances[project] : undefined));
+	const instance = useServingStore((state) => (project ? state.instances[project] : undefined));
 	const lifecycle = lifecycleState(instance);
 	const access = useSessionAccess(path);
 	const needed = path in VIEW_NEEDS;

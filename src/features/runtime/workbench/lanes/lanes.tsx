@@ -24,7 +24,7 @@ import type {
 	WorkbenchRemoteSourceMode,
 	WorkbenchRemoteSourceProvider,
 	WorkbenchTemplateStep,
-} from "~/shared/types";
+} from "~/shell/config/model/workbench";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	benchmarkWorkloadProfiles,
@@ -54,7 +54,7 @@ import {
 	type WorkbenchLane,
 	watchLinkedPaths,
 } from "./lane-helpers";
-import { finishTemplateImport, manualTrigger, normalizeWorkbench } from "./workbench-state";
+import { finishTemplateImport, manualTrigger, workbenchOf } from "./workbench-state";
 
 /**
  * The Workbench lanes beside the prompt workbench: dataset authoring, MCPL
@@ -208,10 +208,7 @@ export function WorkbenchLanes({
 		state.connections.find((candidate) => candidate.id === connectionId),
 	);
 	const updateConnection = useConfigStore((state) => state.updateConnection);
-	const workbench = useMemo(
-		() => normalizeWorkbench(connection?.workbench, newId),
-		[connection?.workbench],
-	);
+	const workbench = useMemo(() => workbenchOf(connection?.workbench), [connection?.workbench]);
 	const remoteSources = workbench.remoteSources ?? [];
 	const activeWorkbenchId = workbench.activeWorkbenchId ?? workbench.workbenches[0]?.id;
 	const activeWorkbench =
@@ -298,7 +295,7 @@ export function WorkbenchLanes({
 				.getState()
 				.connections.find((candidate) => candidate.id === connectionId);
 			if (!latest) return;
-			const current = normalizeWorkbench(latest.workbench, newId);
+			const current = workbenchOf(latest.workbench);
 			updateConnection({ id: connectionId, workbench: { ...current, ...change } });
 		},
 		[connectionId, updateConnection],
@@ -518,7 +515,7 @@ export function WorkbenchLanes({
 		try {
 			const parsed = JSON.parse(await file.text()) as unknown;
 			const saved = useConfigStore.getState().connections.find((c) => c.id === connectionId);
-			const latest = saved ? normalizeWorkbench(saved.workbench, newId) : null;
+			const latest = saved ? workbenchOf(saved.workbench) : null;
 			const current = eventGeneration.current === generation;
 			const outcome = finishTemplateImport(parsed, latest, current, newId);
 			if ("error" in outcome) setTemplateImportError(outcome.error);
@@ -551,7 +548,7 @@ export function WorkbenchLanes({
 			.getState()
 			.connections.find((candidate) => candidate.id === connectionId);
 		if (!latest) return;
-		const current = normalizeWorkbench(latest.workbench, newId);
+		const current = workbenchOf(latest.workbench);
 		if (current.linkedPaths.length === 0) return;
 		const refreshed = await Promise.all(current.linkedPaths.map(probeLinkedPath));
 		const changed = refreshed.some((entry, index) => {

@@ -44,3 +44,54 @@ test("a preference is kept, a number stays in its range, and a search finds one"
 	await expect(kept).toBeVisible();
 	await expect(orientation).toHaveCount(0);
 });
+
+test("a saved configuration that is partly unreadable loses only that part, and is kept", async ({
+	page,
+}) => {
+	await page.goto("/overview");
+	await expect(page.getByText("RRFlow projects", { exact: true })).toBeVisible();
+	const store = <T>(act: string) =>
+		page.evaluate(
+			(source) =>
+				new Promise((resolve, reject) => {
+					const opening = indexedDB.open("Connectome", 1);
+					opening.onerror = () => reject(opening.error);
+					opening.onupgradeneeded = () => opening.result.createObjectStore("store");
+					opening.onsuccess = () => {
+						const entries = opening.result
+							.transaction("store", "readwrite")
+							.objectStore("store");
+						const asked = new Function("entries", `return ${source}`)(entries);
+						asked.onsuccess = () => {
+							opening.result.close();
+							resolve(asked.result);
+						};
+					};
+				}),
+			act,
+		) as Promise<T>;
+	const saved = {
+		configVersion: 3,
+		settings: { appearance: { windowScale: "big", colorScheme: "dark" } },
+		connections: [
+			{ id: "atlas", name: "Atlas", endpoint: { protocol: "http", host: "localhost:9" } },
+			{ name: "Without an id" },
+		],
+	};
+	// Once the window's own first save is done, so it does not come after this one.
+	await page.waitForTimeout(600);
+	await page.goto("about:blank");
+	await page.goto("/favicon.ico");
+	await store(`entries.put(${JSON.stringify(saved)}, "Connectome:config")`);
+
+	await page.goto("/overview");
+	await expect(page.getByText("Atlas", { exact: true })).toBeVisible();
+	await expect(page.getByText("Without an id", { exact: true })).toHaveCount(0);
+	await expect(page.getByText("Some of what was saved could not be read")).toBeVisible();
+	await page.getByText("Show what went wrong", { exact: true }).click();
+	await expect(page.getByText(/windowScale must be a number/).first()).toBeVisible();
+	const keys = await store<string[]>("entries.getAllKeys()");
+	const aside = keys.find((key) => key.startsWith("Connectome:config:unread-"));
+	expect(aside).toBeDefined();
+	expect(await store(`entries.get("${aside}")`)).toEqual(saved);
+});

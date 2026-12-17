@@ -1,4 +1,5 @@
-import type { ConnectomeSettings, Selectable } from "~/shared/types";
+import type { Option } from "~/shared/ui/controls/option";
+import type { ConnectomeSettings } from "~/shell/config/model/settings";
 
 /** The two groups of settings a person sets one by one. */
 type Group = "appearance" | "behavior";
@@ -16,9 +17,9 @@ export type SettingPath<V> = {
 export type PreferenceControl =
 	| { kind: "toggle"; setting: SettingPath<boolean> }
 	| { kind: "number"; setting: SettingPath<number>; min: number; max?: number }
-	| { kind: "choice"; setting: SettingPath<string>; options: Selectable[] }
+	| { kind: "choice"; setting: SettingPath<string>; options: Option[] }
 	/** A choice between numbers, such as zoom levels. */
-	| { kind: "step"; setting: SettingPath<number>; options: Selectable[] };
+	| { kind: "step"; setting: SettingPath<number>; options: Option[] };
 
 export interface Preference {
 	id: string;

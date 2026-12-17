@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { finishTemplateImport, normalizeWorkbench } = await import(
+const { finishTemplateImport, workbenchOf } = await import(
 	`file://${join(root, "src/features/runtime/workbench/lanes/workbench-state.ts").replaceAll("\\", "/")}`
 );
 
@@ -37,7 +37,7 @@ const counter = () => {
 };
 
 check("an absent profile is an empty one", () => {
-	assert.deepEqual(normalizeWorkbench(undefined, counter()), {
+	assert.deepEqual(workbenchOf(undefined), {
 		workbenches: [],
 		activeWorkbenchId: undefined,
 		receipts: [],
@@ -47,7 +47,7 @@ check("an absent profile is an empty one", () => {
 	});
 });
 
-check("normalising does not change what it was given and returns a new object", () => {
+check("reading a workbench does not change what it was given and returns a new object", () => {
 	const given = {
 		workbenches: [{ id: "local" }],
 		activeWorkbenchId: "local",
@@ -57,52 +57,10 @@ check("normalising does not change what it was given and returns a new object", 
 		remoteSources: [{ id: "source" }],
 	};
 	const before = structuredClone(given);
-	const result = normalizeWorkbench(given, counter());
+	const result = workbenchOf(given);
 	assert.deepEqual(given, before);
 	assert.deepEqual(result, before);
 	assert.notEqual(result, given);
-});
-
-check("a template saved without lists, and an event without a decision, are filled", () => {
-	const given = {
-		workbenches: [],
-		receipts: [],
-		templates: [
-			{
-				id: "old",
-				learningEvents: [
-					{ id: "interactive", mode: "interactive" },
-					{ id: "passive", mode: "passive" },
-					{
-						id: "set",
-						mode: "passive",
-						requiresOperatorSignoff: true,
-						triggers: [],
-						actions: [],
-					},
-				],
-			},
-			{ id: "older" },
-		],
-	};
-	const before = structuredClone(given);
-	const result = normalizeWorkbench(given, () => "manual-trigger");
-	assert.deepEqual(given, before);
-	const [old, older] = result.templates;
-	assert.deepEqual(old.skills, []);
-	assert.deepEqual(old.researchReferences, []);
-	assert.deepEqual(old.learningEvents[0], {
-		id: "interactive",
-		mode: "interactive",
-		requiresOperatorSignoff: true,
-		triggers: [
-			{ id: "manual-trigger", kind: "manual", description: "Run on operator command." },
-		],
-		actions: [],
-	});
-	assert.equal(old.learningEvents[1].requiresOperatorSignoff, false);
-	assert.deepEqual(old.learningEvents[2], before.templates[0].learningEvents[2]);
-	assert.deepEqual(older.learningEvents, []);
 });
 
 const template = {
@@ -132,7 +90,7 @@ check("an export names its version and time and carries every template", () => {
 
 check("an import goes in front of what the connection holds when the file has been read", () => {
 	// Reading the file takes time: one template was added and one removed meanwhile.
-	const latest = normalizeWorkbench(
+	const latest = workbenchOf(
 		{ templates: [{ ...template, id: "added-meanwhile", name: "Added meanwhile" }] },
 		counter(),
 	);
@@ -149,7 +107,7 @@ check("an import goes in front of what the connection holds when the file has be
 });
 
 check("an import whose workbench is gone writes nothing", () => {
-	const latest = normalizeWorkbench({ templates: [] }, counter());
+	const latest = workbenchOf({ templates: [] });
 	for (const outcome of [
 		finishTemplateImport(buildTemplateExport([template], 100), latest, false, counter()),
 		finishTemplateImport(buildTemplateExport([template], 100), null, true, counter()),
@@ -159,7 +117,7 @@ check("an import whose workbench is gone writes nothing", () => {
 });
 
 check("a rejected file changes no current templates", () => {
-	const latest = normalizeWorkbench({ templates: [template] }, counter());
+	const latest = workbenchOf({ templates: [template] });
 	const before = structuredClone(latest);
 	for (const templates of [[], [template, { name: "broken" }]]) {
 		const result = finishTemplateImport(
