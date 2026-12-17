@@ -26,7 +26,6 @@ Currently registered plugins:
 - `tauri-plugin-process` (process management)
 - `tauri-plugin-updater` (auto-update — will need endpoint change)
 - `tauri-plugin-deep-link` (URL scheme handling)
-- `tauri-plugin-localhost` (local server)
 - `tauri-plugin-single-instance` (prevent multiple instances)
 
 ## RRD commands

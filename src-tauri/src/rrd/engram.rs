@@ -30,7 +30,7 @@ use tauri::{AppHandle, Emitter};
 use super::engine::{resolve_engine, EngineBinding, EngineSource};
 use super::error::RrdError;
 use super::transport::{is_loopback_origin, rrd_origin};
-use crate::paths::get_data_directory;
+use crate::paths::data_directory;
 
 mod announcement;
 mod host;
@@ -252,7 +252,7 @@ fn endpoint_credentials_path(configured: Option<&str>) -> Result<Option<PathBuf>
 
 fn project_directory(request: &EngramServeRequest) -> Result<PathBuf, RrdError> {
     let project = match request.project.trim() {
-        "" => get_data_directory().join(DEFAULT_ENGRAM),
+        "" => data_directory().join(DEFAULT_ENGRAM),
         configured => PathBuf::from(configured),
     };
     if !project.is_absolute() {
@@ -693,7 +693,7 @@ fn install(
 
     // The plan is an input to apply; it lives outside the project because the
     // plan hashes the project's inventory and a new file there would change it.
-    let plans = get_data_directory().join("plans");
+    let plans = data_directory().join("plans");
     std::fs::create_dir_all(&plans)
         .map_err(|error| format!("cannot create the plan directory: {error}"))?;
     let plan_path = plans.join(format!("{digest}.json"));

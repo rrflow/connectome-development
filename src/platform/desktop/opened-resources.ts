@@ -6,31 +6,18 @@ import { NavigateViewEvent } from "~/shell/intents/events";
 import { handleIntentRequest } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 
-interface OpenedFile {
-	/** False when the file is larger than a query file may be. */
-	success: boolean;
-	name: string;
-	path: string;
-}
-
-interface OpenedLink {
-	host: string;
-	path: string;
-	params: string;
-}
-
 /** What the system asked Connectome to open: a query file, or a `connectome://` link. */
-interface OpenedResource {
-	File?: OpenedFile;
-	Link?: OpenedLink;
-}
+type Opened =
+	| { kind: "file"; name: string; path: string }
+	/** A file that cannot be opened, and why. */
+	| { kind: "refused"; name: string; reason: string }
+	| { kind: "link"; host: string; path: string; params: string };
+
+type OpenedFile = Extract<Opened, { kind: "file" }>;
+type OpenedLink = Extract<Opened, { kind: "link" }>;
 
 /** Opens a query file in a tab of the open project. False when no project is open. */
-function openFile({ success, name, path }: OpenedFile): boolean {
-	if (!success) {
-		showError({ title: `"${name}" was not opened`, content: "The file is too large." });
-		return true;
-	}
+function openFile({ name, path }: OpenedFile): boolean {
 	const project = projectOfPath(location.pathname);
 	const connection = project ? getConnectionById(project) : undefined;
 	if (!connection) return false;
@@ -50,20 +37,18 @@ function openLink({ host, path, params }: OpenedLink) {
 	if (intent) setTimeout(() => handleIntentRequest(intent));
 }
 
-/**
- * Opens everything the system asked for since the last time. Each is asked for
- * once, so a file that could not be opened is not reported again with the next.
- */
+/** Opens everything the system asked for since the last time, each once. */
 export async function openRequestedResources() {
-	const resources = await invoke<OpenedResource[]>("get_opened_resources");
-	if (resources.length === 0) return;
-	await invoke("clear_opened_resources");
-
-	const unopened = resources.filter(({ File: file, Link: link }) => {
-		if (link) openLink(link);
-		return file ? !openFile(file) : false;
-	});
-	if (unopened.length > 0) {
+	let withoutProject = false;
+	for (const opened of await invoke<Opened[]>("take_opened_resources")) {
+		if (opened.kind === "link") openLink(opened);
+		else if (opened.kind === "file") withoutProject = !openFile(opened) || withoutProject;
+		else {
+			const title = `"${opened.name}" was not opened`;
+			showError({ title, content: opened.reason });
+		}
+	}
+	if (withoutProject) {
 		showInfo({
 			title: "Open a project first",
 			subtitle: "A query file opens in a project. Open one, then open the file again.",

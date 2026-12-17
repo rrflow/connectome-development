@@ -26,7 +26,7 @@ use super::{
     EngineHost, EngramServeRequest, EngramStage, ServeObserver, ServedEngram, ServedEngramView,
     DEFAULT_ENGRAM, LOCATOR, OUTPUT_EVENT, SERVING_RECORD, STAGE_EVENT,
 };
-use crate::paths::get_data_directory;
+use crate::paths::data_directory;
 use crate::rrd::client::answers_as;
 use crate::rrd::engine::resolve_engine;
 use crate::rrd::error::RrdError;
@@ -850,7 +850,7 @@ fn attach_stage(
 /// empty name is Connectome's own default engram.
 fn known_directory(project: &str) -> Option<PathBuf> {
     let directory = match project.trim() {
-        "" => get_data_directory().join(DEFAULT_ENGRAM),
+        "" => data_directory().join(DEFAULT_ENGRAM),
         configured => PathBuf::from(configured),
     };
     if !directory.is_absolute() {
