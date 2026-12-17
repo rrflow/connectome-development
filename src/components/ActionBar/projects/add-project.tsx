@@ -12,6 +12,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useId, useState } from "react";
 import { DEFAULT_NAMESPACE, nameProblem } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
+import { Explained } from "~/shared/ui/Explained";
 import { useConfigStore } from "~/shell/stores/config";
 
 export interface AddProjectProps {
@@ -70,16 +71,9 @@ export function AddProject({ canServe, namespaces, onAdd }: AddProjectProps) {
 
 	return (
 		<Stack gap="sm">
-			<Text fw={700}>Add project</Text>
-			<Text size="sm">
-				Pick the project's folder. An empty or new folder gets a fresh RRFlow installation;
-				in any other folder RRFlow is added beside the files already there and leaves them
-				as they are. You review the exact installation before anything is written, then
-				Connectome installs it, adds it to the running engine and opens it. A folder that
-				already has RRFlow is started and opened. If you start another project or close this
-				window before it has started, it stays in the list as running, with its own Open
-				project button.
-			</Text>
+			<Explained help="Pick the project's folder. An empty or new folder gets a fresh RRFlow installation; in any other folder RRFlow is added beside the files already there and leaves them as they are. You review the exact installation before anything is written, then Connectome installs it, adds it to the running engine and opens it. A folder that already has RRFlow is started and opened. If you start another project or close this window before it has started, it stays in the list as running, with its own Open project button.">
+				<Text fw={700}>Add project</Text>
+			</Explained>
 			<Group align="end">
 				<TextInput
 					flex={1}

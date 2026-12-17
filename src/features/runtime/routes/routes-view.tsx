@@ -19,6 +19,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { shortDigest } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";
 import { busyRetry } from "../api/queries";
@@ -60,16 +61,9 @@ export function RoutesView() {
 		<Stack gap="xl">
 			<Group align="flex-start">
 				<Box flex={1}>
-					<PrimaryTitle fz={26}>Routes</PrimaryTitle>
-					<Text
-						fz="lg"
-						mt="xs"
-					>
-						When a task needs a model, the engine does not pick one at random. One
-						configured endpoint, the controller, chooses which of the other configured
-						endpoints should do the work. This page shows that setup as the engine
-						reports it. Nothing here calls a model.
-					</Text>
+					<Explained help="When a task needs a model, the engine does not pick one at random. One configured endpoint, the controller, chooses which of the other configured endpoints should do the work. This page shows that setup as the engine reports it. Nothing here calls a model.">
+						<PrimaryTitle fz={26}>Routes</PrimaryTitle>
+					</Explained>
 				</Box>
 				<Button
 					variant="light"

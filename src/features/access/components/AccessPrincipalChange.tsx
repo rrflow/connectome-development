@@ -1,5 +1,6 @@
 import { MultiSelect, Paper, Stack, Switch, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
+import { Explained } from "~/shared/ui/Explained";
 import { draftOf, principalChanges, principalDraftProblem } from "../services/changes";
 import {
 	type AccessPrincipal,
@@ -36,15 +37,9 @@ export function AccessPrincipalChange({ target, principal, roles }: AccessPrinci
 
 	return (
 		<Paper p="md">
-			<Text fw={700}>Change {principal.id}</Text>
-			<Text
-				fz="sm"
-				c="slate"
-				mt={4}
-			>
-				The engine shows what a change would leave before it stores anything, and refuses
-				one that would leave you unable to manage access.
-			</Text>
+			<Explained help="The engine shows what a change would leave before it stores anything, and refuses one that would leave you unable to manage access.">
+				<Text fw={700}>Change {principal.id}</Text>
+			</Explained>
 			<Stack
 				gap="sm"
 				mt="sm"

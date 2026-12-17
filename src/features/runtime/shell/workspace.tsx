@@ -1,4 +1,5 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Explained } from "~/shared/ui/Explained";
 
 export function ProjectOverview({
 	connected,
@@ -13,12 +14,9 @@ export function ProjectOverview({
 				withBorder
 				p="lg"
 			>
-				<Title order={3}>Your project's reasoning workspace</Title>
-				<Text mt="sm">
-					Inspect records in rrflowDB, follow their relationships through rrflowQL,
-					compare vectors, and inspect rrflowKV storage. These are views of one project
-					engram, not independent copies of its knowledge.
-				</Text>
+				<Explained help="Inspect records in rrflowDB, follow their relationships through rrflowQL, compare vectors, and inspect rrflowKV storage. These are views of one project engram, not independent copies of its knowledge.">
+					<Title order={3}>Your project's reasoning workspace</Title>
+				</Explained>
 				<Text mt="sm">
 					Running another project in parallel does not share its records, credentials, or
 					context. Context sharing needs an explicit engine contract and authorization.

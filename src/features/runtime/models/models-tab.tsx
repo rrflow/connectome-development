@@ -16,6 +16,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
+import { Explained } from "~/shared/ui/Explained";
 import { type RuntimeLens } from "../types";
 
 // Presentation examples for the engine's existing native query grammar.
@@ -90,12 +91,17 @@ export function ModelsTab({
 	return (
 		<Stack>
 			<Group justify="space-between">
-				<Text
-					size="xl"
-					fw={700}
+				<Explained
+					about="data models"
+					help="rrflowQL asks the questions. rrflowDB owns your typed data and transactions. rrflowKV persists the results. Every view here reads that same engine."
 				>
-					Explore native data models
-				</Text>
+					<Text
+						size="xl"
+						fw={700}
+					>
+						Explore native data models
+					</Text>
+				</Explained>
 				<Button
 					variant="light"
 					loading={schema.isFetching}
@@ -107,10 +113,6 @@ export function ModelsTab({
 					Refresh schema
 				</Button>
 			</Group>
-			<Text>
-				rrflowQL asks the questions. rrflowDB owns your typed data and transactions.
-				rrflowKV persists the results. Every view here reads that same engine.
-			</Text>
 			{schema.isError && (
 				<Alert
 					color="red"

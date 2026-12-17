@@ -18,6 +18,7 @@ import { type ReactNode, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { useProject } from "../project/context";
 
 /** Runs change while the engine works, so both lists follow it. */
@@ -74,12 +75,18 @@ export function RunsView() {
 	return (
 		<Stack gap="xl">
 			<Box>
-				<PrimaryTitle>Runs</PrimaryTitle>
-				<Text mt="xs">
-					The work the engine has kept a durable record of for this project. Learning jobs
-					are the engine studying the project step by step; tasks are units of work it
-					tracks. Both lists refresh every {RUNS_REFRESH_MS / 1000} seconds.
-				</Text>
+				<Explained
+					help={
+						<>
+							The work the engine has kept a durable record of for this project.
+							Learning jobs are the engine studying the project step by step; tasks
+							are units of work it tracks. Both lists refresh every{" "}
+							{RUNS_REFRESH_MS / 1000} seconds.
+						</>
+					}
+				>
+					<PrimaryTitle>Runs</PrimaryTitle>
+				</Explained>
 			</Box>
 			<RunList
 				title="Project learning jobs"

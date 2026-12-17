@@ -1,7 +1,12 @@
 import { Box, Divider, Menu, Stack, Text } from "@mantine/core";
 import { useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { type ProjectArea, type ProjectTab, projectAreas } from "~/app/router/project-menu";
+import {
+	PROJECT_ROUTE,
+	type ProjectArea,
+	type ProjectTab,
+	projectAreas,
+} from "~/app/router/project-menu";
 import { Icon } from "~/components/Icon";
 import { NavigationIcon } from "~/components/NavigationIcon";
 import { useSetting } from "~/hooks/app/config";
@@ -13,6 +18,7 @@ import { useConfigStore } from "~/shell/stores/config";
 import { ProjectChooser } from "./project-chooser";
 
 const WORKBENCH = "reasoning/workbench";
+const HOME = "overview";
 const anywhere = (path: string) => `/runtime/*/${path}`;
 
 /**
@@ -44,7 +50,11 @@ function Area(props: {
 					<NavigationIcon
 						name={area.label}
 						icon={area.icon}
-						match={area.tabs.map((tab) => anywhere(tab.path))}
+						match={[
+							...area.tabs.map((tab) => anywhere(tab.path)),
+							// A project's own address shows its Home.
+							...(area.id === HOME ? [PROJECT_ROUTE.replace("$id", ":id")] : []),
+						]}
 						onClick={() => onOpen(area.tabs[0])}
 					/>
 				</Box>

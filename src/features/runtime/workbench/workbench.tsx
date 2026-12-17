@@ -18,6 +18,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { formatTime } from "~/shared/lib/format";
 import type { WorkbenchRunKind } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 import { newId } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { WorkbenchGuidedRoutes } from "./guided/guided-routes";
@@ -273,12 +274,9 @@ export function WorkbenchPanel({
 			/>
 			{lane === "runtime-control" && (
 				<>
-					<Title order={3}>Prompt workbench</Title>
-					<Text>
-						The observe flight stores the submitted prompt in the engine and shows its
-						recorded events. It does not invoke an LFG classifier, SWAG router, or
-						language model.
-					</Text>
+					<Explained help="The observe flight stores the submitted prompt in the engine and shows its recorded events. It does not invoke an LFG classifier, SWAG router, or language model.">
+						<Title order={3}>Prompt workbench</Title>
+					</Explained>
 					{!connected && (
 						<Alert title="Native session required">
 							Connect this project to inspect or launch flights.

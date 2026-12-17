@@ -259,7 +259,6 @@ function Explorer() {
 									</Text>
 									<Group>
 										<Button
-											flex={1}
 											variant="gradient"
 											leftSection={<Icon path={iconPlus} />}
 											onClick={() => open("knowledge/models?tab=design")}
@@ -267,7 +266,6 @@ function Explorer() {
 											Create a table
 										</Button>
 										<Button
-											flex={1}
 											variant="light"
 											leftSection={<Icon path={iconTable} />}
 											onClick={() => open("knowledge/models")}
@@ -275,7 +273,6 @@ function Explorer() {
 											Open the schema
 										</Button>
 										<Button
-											flex={1}
 											color="obsidian"
 											variant="light"
 											rightSection={<Icon path={iconOpen} />}

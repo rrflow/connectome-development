@@ -11,7 +11,20 @@ async function openAccess(page: Page) {
 
 test("the Access view lists who may sign in and what each may do", async ({ page }) => {
 	await openAccess(page);
-	await expect(page.getByText("never sends a key or a password")).toBeVisible();
+	// What the page is about is one step away, for a pointer and for the keyboard.
+	const explanation = page.getByText("never sends a key or a password");
+	await expect(explanation).toHaveCount(0);
+	const about = page.getByRole("button", { name: "About Access", exact: true });
+	await about.hover();
+	await expect(explanation).toBeVisible();
+	await page.getByRole("tab", { name: "Principals", exact: true }).hover();
+	await expect(explanation).toBeHidden();
+	await page.getByRole("button", { name: "What do these words mean?" }).focus();
+	await page.keyboard.press("Tab");
+	await expect(about).toBeFocused();
+	await expect(explanation).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(explanation).toBeHidden();
 	await expect(page.getByText("2 of 2")).toBeVisible();
 
 	// Each principal says whether it can sign in and until when.

@@ -10,6 +10,7 @@ import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import type { InstanceState, ProjectInstance } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 
@@ -74,12 +75,18 @@ export function EnginesView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Engines</PrimaryTitle>
-				<Text mt={4}>
-					Each project is served by an engine: a program running on this computer that
-					keeps the project's data and answers questions about it. These are the engines
-					this desktop app is tracking, checked every {instanceCheckSeconds} seconds.
-				</Text>
+				<Explained
+					help={
+						<>
+							Each project is served by an engine: a program running on this computer
+							that keeps the project's data and answers questions about it. These are
+							the engines this desktop app is tracking, checked every{" "}
+							{instanceCheckSeconds} seconds.
+						</>
+					}
+				>
+					<PrimaryTitle>Engines</PrimaryTitle>
+				</Explained>
 			</Box>
 
 			{!desktop && (

@@ -2,6 +2,7 @@ import { Badge, Box, Group, Loader, Paper, SimpleGrid, Stack, Table, Text } from
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError, type RrdCapability } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
 import { useProject } from "../project/context";
 
@@ -38,11 +39,9 @@ export function CapabilitiesView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Capabilities</PrimaryTitle>
-				<Text mt={4}>
-					What this project's engine says it can do, and how it is set up. The engine
-					reports this about itself when the app first reaches it; no sign-in is needed.
-				</Text>
+				<Explained help="What this project's engine says it can do, and how it is set up. The engine reports this about itself when the app first reaches it; no sign-in is needed.">
+					<PrimaryTitle>Capabilities</PrimaryTitle>
+				</Explained>
 			</Box>
 
 			{!service && handshakeQuery.isError && (

@@ -32,6 +32,7 @@ import {
 	WorkerDraftCache,
 	type WorkerReview,
 } from "~/rrflow/tasks";
+import { Explained } from "~/shared/ui/Explained";
 
 import { ControllerReview } from "./controller-review";
 
@@ -228,11 +229,9 @@ export function TasksPanel({
 		);
 	return (
 		<Stack>
-			<Title order={3}>Tasks and model handoffs</Title>
-			<Text>
-				Record real work, review a controller's proposed handoff, then explicitly request a
-				draft from the selected worker. Each call uses the engine's task budget.
-			</Text>
+			<Explained help="Record real work, review a controller's proposed handoff, then explicitly request a draft from the selected worker. Each call uses the engine's task budget.">
+				<Title order={3}>Tasks and model handoffs</Title>
+			</Explained>
 			{error && (
 				<Alert
 					color="red"
@@ -1232,11 +1231,9 @@ function TaskDetail({
 					p="md"
 				>
 					<Stack>
-						<Title order={4}>Assess a source file</Title>
-						<Text size="sm">
-							Choose one assessment and a source file under the current task budget.
-							Results are advisory, not correctness verdicts.
-						</Text>
+						<Explained help="Choose one assessment and a source file under the current task budget. Results are advisory, not correctness verdicts.">
+							<Title order={4}>Assess a source file</Title>
+						</Explained>
 						<Button
 							variant="light"
 							loading={assessmentBusy && !assessmentPrepared}

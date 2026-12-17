@@ -1,9 +1,10 @@
-import { Box, Stack, Text } from "@mantine/core";
+import { Box, Stack } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useProject } from "~/features/runtime/project/context";
 import { ProjectVisuals } from "~/features/runtime/workbench/visuals";
 import { iconChart } from "~/shared/assets/icons";
+import { Explained } from "~/shared/ui/Explained";
 
 export const Route = createFileRoute("/runtime/$id/overview/visuals")({
 	staticData: {
@@ -23,12 +24,9 @@ function View() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Visuals</PrimaryTitle>
-				<Text mt="xs">
-					Pictures drawn from what the engine holds for this project right now: the files
-					it knows, how its records link to each other, and the path data takes into
-					storage. Click a record to open it in the graph.
-				</Text>
+				<Explained help="Pictures drawn from what the engine holds for this project right now: the files it knows, how its records link to each other, and the path data takes into storage. Click a record to open it in the graph.">
+					<PrimaryTitle>Visuals</PrimaryTitle>
+				</Explained>
 			</Box>
 			<ProjectVisuals
 				client={client}

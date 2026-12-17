@@ -20,6 +20,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { plural } from "~/shared/util/text/helpers";
@@ -90,16 +91,19 @@ export function ClaimsView() {
 	return (
 		<Stack gap="xl">
 			<Box>
-				<PrimaryTitle fz={26}>Claims</PrimaryTitle>
-				<Text
-					fz="lg"
-					mt="xs"
+				<Explained
+					help={
+						<>
+							A claim is one statement the engine holds about something: what it is
+							about, what it says, and the period it is true for. This list is what
+							the engine holds as true at this moment, read at its latest{" "}
+							<Term id="cursor">cursor</Term>. When a statement was replaced, only the
+							one in force now is listed.
+						</>
+					}
 				>
-					A claim is one statement the engine holds about something: what it is about,
-					what it says, and the period it is true for. This list is what the engine holds
-					as true at this moment, read at its latest <Term id="cursor">cursor</Term>. When
-					a statement was replaced, only the one in force now is listed.
-				</Text>
+					<PrimaryTitle fz={26}>Claims</PrimaryTitle>
+				</Explained>
 			</Box>
 
 			<Group align="flex-end">

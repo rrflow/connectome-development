@@ -20,6 +20,7 @@ import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
 import { databaseQueryKey } from "../types";
@@ -141,12 +142,6 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 
 	return (
 		<Stack>
-			<Text>
-				Save the whole database to one file, or restore one. The file holds the schema as
-				one rrflowQL program of TABLE statements and every current row of every record and
-				relation table, with each value as the engine typed it. It holds current rows, not
-				their history: restored rows hold from the time the restore runs.
-			</Text>
 			{schema.isError && <Alert color="red">{schema.error.message}</Alert>}
 
 			<Paper
@@ -154,7 +149,12 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 				p="md"
 			>
 				<Stack gap="sm">
-					<Text fw={600}>Save this database</Text>
+					<Explained
+						about="saving and restoring"
+						help="Save the whole database to one file, or restore one. The file holds the schema as one rrflowQL program of TABLE statements and every current row of every record and relation table, with each value as the engine typed it. It holds current rows, not their history: restored rows hold from the time the restore runs."
+					>
+						<Text fw={600}>Save this database</Text>
+					</Explained>
 					{planned && (
 						<Group gap="xs">
 							<Badge variant="light">{planned.tables.length} tables</Badge>

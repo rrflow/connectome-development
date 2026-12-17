@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState } from "react";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
+import { Explained } from "~/shared/ui/Explained";
 import { databaseQueryKey } from "../../types";
 
 type Action = "schema" | "database" | "storage" | "flights" | "note";
@@ -116,11 +117,9 @@ export function WorkbenchRuntimeActions({
 			p="md"
 		>
 			<Stack>
-				<Title order={4}>Runtime actions</Title>
-				<Text size="sm">
-					Explicit engine reads and local diagnostics. Elapsed time is measured in this
-					UI; engine hops and tool counts are not inferred.
-				</Text>
+				<Explained help="Explicit engine reads and local diagnostics. Elapsed time is measured in this UI; engine hops and tool counts are not inferred.">
+					<Title order={4}>Runtime actions</Title>
+				</Explained>
 				{!connected && (
 					<Alert title="Native session required">Connect to read the engine.</Alert>
 				)}

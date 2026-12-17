@@ -49,7 +49,7 @@ export function ReferenceIntroduction() {
 							<Text fw={600}>{entry.label}</Text>
 							<Text
 								size="xs"
-								c="slate"
+								c={entry.value === language ? "inherit" : "slate"}
 							>
 								{entry.title}
 							</Text>

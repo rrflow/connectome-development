@@ -23,6 +23,8 @@ function AreaTab(props: { tab: ProjectTab; count?: number; active: boolean; onOp
 	return (
 		<Tooltip
 			label={tab.hint}
+			// The open view speaks for itself; its tab would only cover it.
+			disabled={active}
 			openDelay={500}
 			multiline
 			w={240}

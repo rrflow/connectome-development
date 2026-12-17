@@ -17,6 +17,7 @@ import type {
 	WorkbenchRemoteSourceMode,
 	WorkbenchRemoteSourceProvider,
 } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 
 export function WorkbenchLinkedCloudPanel({
 	connectionAvailable,
@@ -105,11 +106,9 @@ export function WorkbenchLinkedCloudPanel({
 			p="lg"
 		>
 			<Stack>
-				<Title order={4}>Linked external files and folders</Title>
-				<Text size="sm">
-					Link external datasets once, then let Workbench auto-check availability and
-					reconnect paths when a drive disconnects.
-				</Text>
+				<Explained help="Link external datasets once, then let Workbench auto-check availability and reconnect paths when a drive disconnects.">
+					<Title order={4}>Linked external files and folders</Title>
+				</Explained>
 				<TextInput
 					label="Link label (optional)"
 					placeholder="USB benchmark pack"
@@ -220,11 +219,9 @@ export function WorkbenchLinkedCloudPanel({
 						</Stack>
 					</Paper>
 				))}
-				<Title order={5}>Cloud sources foundation</Title>
-				<Text size="sm">
-					Register Google Drive and Google Docs relay sources for import, RAG, and test
-					dataset generation with minimal setup.
-				</Text>
+				<Explained help="Register Google Drive and Google Docs relay sources for import, RAG, and test dataset generation with minimal setup.">
+					<Title order={5}>Cloud sources foundation</Title>
+				</Explained>
 				<Group grow>
 					<Select
 						label="Provider"
@@ -365,11 +362,9 @@ export function WorkbenchLinkedCloudPanel({
 					p="sm"
 				>
 					<Stack>
-						<Title order={6}>Doc workspace (pull/edit/copy/save)</Title>
-						<Text size="xs">
-							Use this to relay a Google Doc into Workbench, edit it for dataset prep,
-							then copy or save into a linked folder.
-						</Text>
+						<Explained help="Use this to relay a Google Doc into Workbench, edit it for dataset prep, then copy or save into a linked folder.">
+							<Title order={6}>Doc workspace (pull/edit/copy/save)</Title>
+						</Explained>
 						<TextInput
 							label="Title"
 							value={docWorkspaceTitle}
