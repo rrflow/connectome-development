@@ -223,7 +223,7 @@ impl RequestIds {
     fn next(&self, mutation: bool) -> Result<RequestOptions, RrdError> {
         let sequence = self
             .sequence
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
                 value.checked_add(1)
             })
             .map_err(|_| "Connectome RRD request sequence exhausted")?

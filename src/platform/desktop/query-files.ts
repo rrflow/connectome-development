@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { showError } from "~/shared/ui/notices/notify";
 import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 
@@ -13,7 +14,10 @@ export const queryFiles = {
 	write: (tab: QueryTab, content: string) =>
 		invoke<void>("write_query_file", { path: tab.query, content }),
 	/** Shows the file where it is kept. */
-	reveal: (tab: QueryTab) => invoke<void>("open_in_explorer", { path: tab.query }),
+	reveal: (tab: QueryTab) =>
+		invoke<void>("open_in_explorer", { path: tab.query }).catch((cause) =>
+			showError({ title: "The file cannot be shown", content: String(cause) }),
+		),
 	/** Takes back the permission for every file no tab holds any more. */
 	prune() {
 		const tabs = useConfigStore.getState().connections.flatMap(({ queries }) => queries);

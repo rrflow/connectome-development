@@ -26,6 +26,7 @@ import {
 	iconTune,
 	iconWrench,
 } from "~/shared/assets/icons";
+import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 
@@ -100,6 +101,11 @@ export const servingCommands = (serving: boolean): CommandCategory => ({
 	]),
 });
 
+const openWindow = () =>
+	invoke("new_window").catch((cause) =>
+		showError({ title: "A new window could not be opened", content: String(cause) }),
+	);
+
 export const WINDOW: CommandCategory = {
 	name: "Window",
 	commands: inWindow([
@@ -108,7 +114,7 @@ export const WINDOW: CommandCategory = {
 			name: "Open a new window",
 			icon: iconPlus,
 			binding: ["mod", "shift", "n"],
-			action: run(() => void invoke("new_window")),
+			action: run(openWindow),
 		},
 	]),
 };

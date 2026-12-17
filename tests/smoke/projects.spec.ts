@@ -153,7 +153,7 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 					keep();
 					return null;
 				},
-				get_opened_resources: () => [],
+				take_opened_resources: () => [],
 				rrd_engram_status: () => ({ revision, instances: Object.values(instances) }),
 				rrd_engram_preview: ({ request }) => {
 					const pending = uninstalled.includes(request.project);

@@ -1,103 +1,84 @@
-#![allow(deprecated)]
 #![cfg_attr(
     all(not(debug_assertions), target_os = "windows"),
     windows_subsystem = "windows"
 )]
 
-use std::{env, sync::OnceLock};
+use std::{env, path::Path};
 
 use log::info;
-use paths::get_logs_directory;
-use rrd::engram::EngramState;
-use rrd::ssh_forward::SshForwardState;
-use rrd::RrdClientState;
+use rrd::{engram::EngramState, ssh_forward::SshForwardState, RrdClientState};
 use tauri::{AppHandle, Manager, RunEvent};
-use tauri_plugin_log::{Target, TargetKind};
-use time::{format_description, OffsetDateTime};
+use tauri_plugin_log::{Target, TargetKind, TimezoneStrategy};
 
-mod appbar;
 mod config;
 mod diagnostics;
-mod open;
+#[cfg(target_os = "macos")]
+mod dock;
+mod linked_paths;
+mod opened;
 mod paths;
+mod query_files;
 mod rrd;
-mod whitelist;
-pub mod window;
+mod stored;
+mod window;
 
-static APP_HANDLE: OnceLock<AppHandle> = OnceLock::new();
-
-fn set_app_handle(app: AppHandle) {
-    APP_HANDLE.set(app).expect("App handle already set");
+/// Keeps a second Connectome from starting: the one that runs opens what the
+/// second was asked to, and comes to the front.
+fn started_again(app: &AppHandle, arguments: Vec<String>, folder: String) {
+    info!("Started again with {arguments:?}");
+    opened::request(app, opened::named_in(&arguments, Path::new(&folder)));
+    window::show_last(app);
 }
 
-pub fn get_app_handle() -> &'static AppHandle {
-    APP_HANDLE.get().expect("App handle not set")
+fn logging() -> tauri_plugin_log::Builder {
+    tauri_plugin_log::Builder::new()
+        // The file is small; libraries' own debugging would push out what matters.
+        .level(log::LevelFilter::Info)
+        .timezone_strategy(TimezoneStrategy::UseUtc)
+        .targets([
+            Target::new(TargetKind::Stdout),
+            Target::new(TargetKind::Webview),
+            Target::new(TargetKind::Folder {
+                path: paths::logs(),
+                file_name: Some("connectome".into()),
+            }),
+        ])
+}
+
+/// Stops every engine and SSH forward this process started.
+fn stop_everything(app: &AppHandle) {
+    rrd::engram::stop_on_exit(&app.state::<EngramState>());
+    let forwards = app.state::<SshForwardState>();
+    if let Err(error) = tauri::async_runtime::block_on(forwards.stop_all()) {
+        log::error!("Stopping the owned SSH forward failed: {error}");
+    }
 }
 
 fn main() {
+    // WebKitGTK draws nothing through this path on some Linux graphics drivers.
+    #[cfg(target_os = "linux")]
     env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
 
     let context = tauri::generate_context!();
-    let log_time_fmt =
-        format_description::parse("[year]-[month]-[day] [hour]:[minute]:[second]").unwrap();
-
-    // Pre-release builds declare no updater endpoint or signing key, and the
-    // updater plugin refuses to initialize without them. Register it only
-    // when the build configuration carries an updater section.
-    let updater_configured = context
-        .config()
-        .plugins
-        .0
-        .get("updater")
-        .is_some_and(|config| !config.is_null());
     let mut builder = tauri::Builder::default();
-    if updater_configured {
+    // A build that names no update server has no updater: the plugin refuses to
+    // start without one.
+    let updates = context.config().plugins.0.get("updater");
+    if updates.is_some_and(|section| !section.is_null()) {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
 
-    // Build the Tauri instance
-    let tauri = builder
+    let app = builder
+        .plugin(tauri_plugin_single_instance::init(started_again))
+        .plugin(logging().build())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_localhost::Builder::new(24454).build())
-        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
-            info!("Single instance intercept: {:?}", args);
-
-            let emit_event = args.len() > 1;
-
-            open::store_resources(app, args);
-
-            if emit_event {
-                window::emit_last(app, "open-resource", ());
-            }
-
-            if let Some((_, window)) = app.webview_windows().iter().next() {
-                window.set_focus().unwrap();
-            }
-        }))
-        .plugin(
-            tauri_plugin_log::Builder::new()
-                .format(move |out, message, record| {
-                    let now = OffsetDateTime::now_utc();
-                    let time = now.format(&log_time_fmt).expect("Failed to format time");
-
-                    out.finish(format_args!("{} [{}] {}", time, record.level(), message))
-                })
-                .targets([
-                    Target::new(TargetKind::Stdout),
-                    Target::new(TargetKind::Webview),
-                    Target::new(TargetKind::Folder {
-                        path: get_logs_directory(),
-                        file_name: Some("connectome".into()),
-                    }),
-                ])
-                .build(),
-        )
-        .manage(open::OpenResourceState(Default::default()))
+        .manage(opened::Requested::default())
+        .manage(window::LastUsed::default())
         .manage(EngramState::default())
         .manage(RrdClientState::default())
         .manage(SshForwardState::default())
@@ -175,52 +156,36 @@ fn main() {
             rrd::rrd_disconnect,
             window::toggle_devtools,
             window::new_window,
-            open::get_opened_resources,
-            open::clear_opened_resources,
-            open::read_query_file,
-            open::write_query_file,
-            open::prune_allowed_files,
-            open::open_query_file,
-            open::open_in_explorer,
-            open::probe_external_path,
-            open::write_external_text_file,
+            opened::take_opened_resources,
+            opened::open_query_file,
+            query_files::read_query_file,
+            query_files::write_query_file,
+            query_files::prune_allowed_files,
+            query_files::open_in_explorer,
+            linked_paths::probe_external_path,
+            linked_paths::write_external_text_file,
         ])
         .setup(|app| {
-            info!("Launch args: {:?}", env::args());
-            set_app_handle(app.handle().clone());
-
-            #[cfg(any(windows, target_os = "linux"))]
+            // macOS says what to open in an event of its own.
+            #[cfg(not(target_os = "macos"))]
             {
-                open::store_resources(get_app_handle(), env::args());
+                let arguments: Vec<String> = env::args().collect();
+                let folder = env::current_dir().unwrap_or_default();
+                app.state::<opened::Requested>()
+                    .add(opened::named_in(&arguments, &folder));
             }
-
-            tauri::async_runtime::block_on(window::open_new_window(app.handle()));
-
+            window::open(app.handle())?;
             Ok(())
         })
         .build(context)
-        .expect("Tauri failed to initialize");
+        .expect("Connectome could not start");
 
-    tauri.run(move |app, event| match event {
+    app.run(|app, event| match event {
         #[cfg(target_os = "macos")]
-        RunEvent::Ready => {
-            appbar::macos::setup_dock_menu();
-        }
-        #[cfg(any(target_os = "macos", target_os = "ios"))]
-        RunEvent::Opened { urls } => {
-            info!("Opened resources: {:?}", urls);
-
-            *app.state::<open::OpenResourceState>().0.lock().unwrap() = urls;
-            window::emit_last(app, "open-resource", ());
-        }
-        RunEvent::Exit => {
-            rrd::engram::stop_on_exit(&app.state::<EngramState>());
-            if let Err(error) =
-                tauri::async_runtime::block_on(app.state::<SshForwardState>().stop_all())
-            {
-                log::error!("Stopping the owned SSH forward failed: {error}");
-            }
-        }
+        RunEvent::Ready => dock::offer_new_window(app),
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => opened::request(app, urls),
+        RunEvent::Exit => stop_everything(app),
         _ => (),
     })
 }

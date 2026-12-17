@@ -1,70 +1,59 @@
+//! Where Connectome keeps what it saves on this computer.
+
 use std::path::PathBuf;
 
-use dirs::config_dir;
-
-/// Test builds never resolve a user's data directory: each test process gets
-/// its own scratch directory. A test build is not a preview build, so without
-/// this the real-engine process tests wrote installation plans into the
-/// developer's own `RRFlow/Connectome`.
+/// The folder everything is kept in.
+///
+/// Test builds never resolve a person's own folder: each test process has one
+/// to itself. A test build is not a preview build, so without this the
+/// real-engine tests would write into the developer's own `RRFlow/Connectome`.
 #[cfg(test)]
-pub fn get_data_directory() -> PathBuf {
+pub fn data_directory() -> PathBuf {
     std::env::temp_dir().join(format!("connectome-test-data-{}", std::process::id()))
 }
 
-/// The directory where the application data is stored.
+/// The folder everything is kept in. A preview build has one of its own.
 #[cfg(not(test))]
-pub fn get_data_directory() -> PathBuf {
-    let mut config_path = config_dir().expect("data directory should be resolvable");
-    let is_preview = env!("VITE_CONNECTOME_PREVIEW") == "true";
-
-    config_path.push("RRFlow");
-
-    if is_preview {
-        config_path.push("ConnectomePreview");
+pub fn data_directory() -> PathBuf {
+    let name = if env!("VITE_CONNECTOME_PREVIEW") == "true" {
+        "ConnectomePreview"
     } else {
-        config_path.push("Connectome");
-    }
-
-    config_path
+        "Connectome"
+    };
+    dirs::config_dir()
+        .expect("the system names a folder for settings")
+        .join("RRFlow")
+        .join(name)
 }
 
-/// The path to the configuration file
-pub fn get_config_path() -> PathBuf {
-    let mut config_path = get_data_directory();
-    config_path.push("config.json");
-    config_path
+pub fn config() -> PathBuf {
+    data_directory().join("config.json")
 }
 
-/// The path to a backup configuration file
-pub fn get_config_backup_path(version: u32) -> PathBuf {
-    let mut config_path = get_data_directory();
-    config_path.push("backups");
-    config_path.push(format!("config-version-{}.json", version));
-    config_path
+fn backup(name: String) -> PathBuf {
+    data_directory().join("backups").join(name)
 }
 
-/// A new path for a configuration file that could not be read in full
-pub fn get_unread_config_path() -> PathBuf {
+/// The copy of the configuration a Connectome of this configuration version can read.
+pub fn config_backup(version: u32) -> PathBuf {
+    backup(format!("config-version-{version}.json"))
+}
+
+/// A new path for a configuration that could not be read in full.
+pub fn unread_config() -> PathBuf {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_millis());
-    get_data_directory()
-        .join("backups")
-        .join(format!("config-unread-{now}.json"))
+    backup(format!("config-unread-{now}.json"))
 }
 
-/// The path to the file whitelist
-pub fn get_file_whitelist_path() -> PathBuf {
-    let mut config_path = get_data_directory();
-    config_path.push("allowed_files");
-    config_path
+/// The list of query files a person opened.
+pub fn allowed_files() -> PathBuf {
+    data_directory().join("allowed_files")
 }
 
-/// The path to the logs directory
-pub fn get_logs_directory() -> PathBuf {
-    let mut config_path = get_data_directory();
-    config_path.push("logs");
-    config_path
+pub fn logs() -> PathBuf {
+    data_directory().join("logs")
 }
 
 #[cfg(test)]
@@ -73,16 +62,12 @@ mod tests {
 
     #[test]
     fn test_builds_never_resolve_a_user_data_directory() {
-        let data = get_data_directory();
+        let data = data_directory();
         assert!(data.starts_with(std::env::temp_dir()));
-        let user = config_dir()
-            .expect("data directory should be resolvable")
+        let own = dirs::config_dir()
+            .expect("the system names a folder for settings")
             .join("RRFlow");
-        assert!(
-            !data.starts_with(&user),
-            "{} is a user directory",
-            data.display()
-        );
-        assert!(get_config_path().starts_with(&data));
+        assert!(!data.starts_with(own), "{} is a person's", data.display());
+        assert!(config().starts_with(&data));
     }
 }
