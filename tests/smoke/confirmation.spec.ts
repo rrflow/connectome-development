@@ -9,7 +9,7 @@ async function withTemplate(page: Page, name: string) {
 	await page.getByRole("button", { name: "Settings", exact: true }).click();
 	await settings(page).getByRole("button", { name: "Templates", exact: true }).click();
 	await page.getByRole("button", { name: "New template", exact: true }).click();
-	const editor = page.getByRole("dialog").filter({ hasText: "Specify an icon and name" });
+	const editor = page.getByRole("dialog").filter({ hasText: "Expected instance ID" });
 	await editor.getByRole("textbox").first().fill(name);
 	await editor.getByRole("button", { name: "Create", exact: true }).click();
 	await expect(editor).toBeHidden();
@@ -28,7 +28,7 @@ test("Enter on the button that keeps a thing keeps it, also when Enter confirms"
 	await page.getByRole("checkbox", { name: "Enter to confirm", exact: true }).click();
 	await settings(page).getByRole("button", { name: "Templates", exact: true }).click();
 	await askToRemove(page, "Kept");
-	const question = page.getByRole("dialog").last();
+	const question = asked(page);
 	const keep = question.getByRole("button").first();
 	await keep.focus();
 	await page.keyboard.press("Enter");

@@ -15,7 +15,6 @@ import {
 	duplicateConnection,
 	useConnectionRemoval,
 } from "~/components/ActionBar/connection-actions";
-import { openConnectionEditModal } from "~/modals/edit-connection";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
@@ -24,6 +23,7 @@ import type { Connection } from "~/shared/types";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
+import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
 import { useDatabaseStore } from "~/stores/database";
 
 /** What can be done with a saved project besides opening it. */
@@ -54,7 +54,7 @@ function CardMenu({ connection }: { connection: Connection }) {
 			<Menu.Dropdown onClick={keepInside}>
 				<Menu.Item
 					leftSection={<Icon path={iconEdit} />}
-					onClick={() => openConnectionEditModal(connection)}
+					onClick={() => openConnectionEditor(connection)}
 				>
 					Edit connection
 				</Menu.Item>

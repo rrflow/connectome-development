@@ -1,10 +1,6 @@
-import { ActionIcon, Box, Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
-import type { PropsWithChildren } from "react";
+import { ActionIcon, Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { useImmer } from "use-immer";
-import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
-import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
-import { RuntimeEndpointDetails } from "~/components/ConnectionDetails/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconPlus } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import { uniqueName } from "~/shared/lib/text";
@@ -18,6 +14,11 @@ import { keepInside } from "~/shared/ui/interaction";
 import { Spacer } from "~/shared/ui/layout/Spacer";
 import { createBaseConnection } from "~/shell/config/defaults";
 import { useSetting } from "~/shell/config/useSetting";
+import { ConnectionPart } from "~/shell/connections/ConnectionPart";
+import { ConnectionProblem } from "~/shell/connections/ConnectionProblem";
+import { EngineFields } from "~/shell/connections/EngineFields";
+import { LabelFields } from "~/shell/connections/LabelFields";
+import { NameFields } from "~/shell/connections/NameFields";
 import { applyTemplate, templateOf } from "~/shell/connections/templates";
 import { useConfigStore } from "~/shell/stores/config";
 import { SettingsPage } from "../layout";
@@ -107,22 +108,6 @@ export function TemplatesTab() {
 	);
 }
 
-const Part = ({ title, about, children }: PropsWithChildren<{ title: string; about: string }>) => (
-	<Stack gap="xl">
-		<Box>
-			<Text
-				fz="xl"
-				fw={600}
-				c="bright"
-			>
-				{title}
-			</Text>
-			<Text>{about}</Text>
-		</Box>
-		{children}
-	</Stack>
-);
-
 function TemplateEditor(props: {
 	draft: Connection;
 	created: boolean;
@@ -131,27 +116,28 @@ function TemplateEditor(props: {
 }) {
 	const [draft, setDraft] = useImmer(props.draft);
 	const fields = { value: draft, onChange: setDraft };
+	const problems = draft.name.trim() ? [] : ["Give the template a name."];
 	return (
 		<Form onSubmit={() => props.onSave(draft)}>
 			<Stack gap={40}>
-				<Part
+				<ConnectionPart
 					title="Connection"
 					about="Specify an icon and name for this template"
 				>
-					<ConnectionNameDetails {...fields} />
-				</Part>
-				<Part
+					<NameFields {...fields} />
+				</ConnectionPart>
+				<ConnectionPart
 					title="Engine"
 					about="The engine's address, and what a project opened from this template expects to find there"
 				>
-					<RuntimeEndpointDetails {...fields} />
-				</Part>
-				<Part
+					<EngineFields {...fields} />
+				</ConnectionPart>
+				<ConnectionPart
 					title="Labels"
 					about="Add default labels to this template"
 				>
-					<ConnectionLabelsDetails {...fields} />
-				</Part>
+					<LabelFields {...fields} />
+				</ConnectionPart>
 				<Group>
 					<Button
 						color="obsidian"
@@ -161,9 +147,11 @@ function TemplateEditor(props: {
 						Close
 					</Button>
 					<Spacer />
+					<ConnectionProblem problems={problems} />
 					<Button
 						type="submit"
 						variant="gradient"
+						disabled={problems.length > 0}
 					>
 						{props.created ? "Create" : "Save changes"}
 					</Button>

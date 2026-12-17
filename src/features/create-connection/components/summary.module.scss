@@ -1,8 +1,4 @@
-.scroll-area :global(.mantine-ScrollArea-viewport)>div {
-	display: block !important;
-}
-
-.instance-hero {
+.summary {
 	overflow: hidden;
 	position: relative;
 	border: 1px solid color-mix(in srgb, var(--mantine-color-violet-6) 32%, transparent);
@@ -11,14 +7,14 @@
 		linear-gradient(135deg, rgba(47, 158, 166, 0.09), rgba(8, 20, 23, 0.1));
 }
 
-.capability {
+.step {
 	padding: 10px 12px;
 	border-radius: var(--mantine-radius-md);
 	border: 1px solid color-mix(in srgb, var(--mantine-color-violet-6) 18%, transparent);
 	background: color-mix(in srgb, var(--mantine-color-body) 72%, transparent);
 }
 
-.runtime-pulse {
+.pulse {
 	display: none;
 	position: relative;
 	width: 96px;
@@ -35,7 +31,7 @@
 		margin: auto;
 		border-radius: 50%;
 		border: 1px solid rgba(236, 127, 58, 0.52);
-		animation: runtime-pulse 3.2s ease-out infinite;
+		animation: pulse 3.2s ease-out infinite;
 	}
 
 	span:nth-child(2) {
@@ -47,7 +43,7 @@
 	}
 }
 
-@keyframes runtime-pulse {
+@keyframes pulse {
 	0% {
 		transform: scale(0.12);
 		opacity: 0.95;

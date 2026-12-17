@@ -119,6 +119,21 @@ export function profileProblems(profile: Connection): string[] {
 	return problems;
 }
 
+/** Every reason this control-plane profile cannot be saved, in the order its fields appear. */
+function controlPlaneProblems(profile: Connection): string[] {
+	const problems: string[] = [];
+	if (!profile.name.trim()) problems.push("Give the control plane a name.");
+	if (!profile.endpoint.host.trim()) problems.push("Enter the control-plane host.");
+	if (!profile.controlToken) problems.push("Enter the enterprise access token.");
+	return problems;
+}
+
+/** Every reason this connection, of whichever kind, cannot be saved. */
+export const connectionProblems = (connection: Connection): string[] =>
+	connection.target === "control-plane"
+		? controlPlaneProblems(connection)
+		: profileProblems(connection);
+
 /** The engine a profile reaches: a change to any part means the open session belongs to the old one. */
 export function reachChanged(before: Connection, after: Connection): boolean {
 	return (

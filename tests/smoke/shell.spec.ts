@@ -72,7 +72,7 @@ test("a template is made, duplicated, edited and removed", async ({ page }) => {
 	const window = await settings(page, "Templates");
 	const row = (name: string) => window.getByRole("button", { name, exact: true });
 	await window.getByRole("button", { name: "New template", exact: true }).click();
-	const editor = page.getByRole("dialog").filter({ hasText: "Specify an icon and name" });
+	const editor = page.getByRole("dialog").filter({ hasText: "Expected instance ID" });
 	const name = editor.getByRole("textbox").first();
 	await name.fill("Local lab");
 	await editor.getByRole("button", { name: "Create", exact: true }).click();

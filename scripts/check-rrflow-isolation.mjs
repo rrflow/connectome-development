@@ -30,7 +30,7 @@ export const entries = [
 	"src/rrflow/diagnostics.ts",
 	"src/rrflow/control-plane.ts",
 	"src/features/control-plane/index.tsx",
-	"src/features/create-connection/index.tsx",
+	"src/features/create-connection/components/CreateConnectionPage.tsx",
 	"src/features/overview/index.tsx",
 	"src/features/runtime/project/layout.tsx",
 	"src/features/diagnostics/index.tsx",
