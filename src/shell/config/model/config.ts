@@ -12,7 +12,7 @@ import { Settings } from "./settings.ts";
 /** Raised when an earlier Connectome could not read what this one saves. */
 export const CONFIG_VERSION = 3;
 
-const DesignerPanel = type("'general' | 'fields' | 'statement'");
+const DesignerPanel = type("'general' | 'fields' | 'writes' | 'statement'");
 
 const Config = type({
 	configVersion: type("number").default(CONFIG_VERSION),

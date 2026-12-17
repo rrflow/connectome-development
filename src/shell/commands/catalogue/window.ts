@@ -16,7 +16,6 @@ import {
 	iconPlay,
 	iconPlus,
 	iconRefresh,
-	iconRoutes,
 	iconSearch,
 	iconServer,
 	iconStop,
@@ -27,7 +26,6 @@ import {
 	iconWrench,
 } from "~/shared/assets/icons";
 import { showError } from "~/shared/ui/notices/notify";
-import { useConfigStore } from "~/shell/stores/config";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 
 /** Commands only a window of its own has. */

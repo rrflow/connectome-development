@@ -227,6 +227,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 					{
 						id: "allow-claim",
 						revision: 1,
+						description: null as string | null,
 						runtime: "java_script_es2020",
 						source: "() => true",
 						artifact_sha256: "2".repeat(64),
@@ -235,7 +236,16 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						output_shape: { shape: "boolean" },
 						limits: functionLimits,
 						definition_sha256: "a".repeat(64),
-						bound_by: ["claim-policy"],
+					},
+				] as any[],
+				bindings: [
+					{
+						id: "claim-policy",
+						revision: 1,
+						function_id: "allow-claim",
+						mutation: "assert_claim",
+						kind: null,
+						event: null,
 					},
 				] as any[],
 				runtimes: [
@@ -248,6 +258,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 				max_functions: 64,
 				max_input_bytes: 262144,
 				max_output_bytes: 262144,
+				max_description_bytes: 1024,
 				new_function_limits: functionLimits,
 			};
 			const functionsView = () => JSON.parse(JSON.stringify(functionCatalogue));
@@ -871,6 +882,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							const written = {
 								id: request.id,
 								revision: (earlier?.revision ?? 0) + 1,
+								description: request.description || null,
 								runtime: "java_script_es2020",
 								source: request.source,
 								artifact_sha256: "3".repeat(64),
@@ -881,7 +893,6 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 								definition_sha256: String(functionCatalogue.revision + 1)
 									.repeat(64)
 									.slice(0, 64),
-								bound_by: [],
 							};
 							functionCatalogue.functions = [
 								...functionCatalogue.functions.filter(
@@ -889,6 +900,30 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 								),
 								written,
 							];
+							functionCatalogue.revision += 1;
+							return functionsView();
+						}
+						if (command === "rrd_function_bind" || command === "rrd_function_unbind") {
+							const { expected_revision, ...binding } = args.request as any;
+							functionRequests.push({ command, request: args.request as any });
+							atFunctionRevision(expected_revision);
+							if (binding.kind === "refuse-me") {
+								throw new Error(
+									"the engine contract refuses this function: no such table",
+								);
+							}
+							const earlier = functionCatalogue.bindings.find(
+								(entry) => entry.id === binding.id,
+							);
+							functionCatalogue.bindings = functionCatalogue.bindings.filter(
+								(entry) => entry !== earlier,
+							);
+							if (command === "rrd_function_bind") {
+								functionCatalogue.bindings.push({
+									...binding,
+									revision: (earlier?.revision ?? 0) + 1,
+								});
+							}
 							functionCatalogue.revision += 1;
 							return functionsView();
 						}

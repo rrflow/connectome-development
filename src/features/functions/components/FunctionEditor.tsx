@@ -1,18 +1,23 @@
-import { Alert, Badge, Group, NumberInput, SimpleGrid, Stack, Text } from "@mantine/core";
-import { useMemo } from "react";
+import {
+	Alert,
+	Badge,
+	Button,
+	Group,
+	NumberInput,
+	SimpleGrid,
+	Stack,
+	Text,
+	Textarea,
+} from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
+import type { FunctionDraft, FunctionLimits, RrdFunction } from "~/rrflow/functions/catalogue";
 import { formatSize, shortDigest } from "~/shared/lib/format";
 import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Section } from "~/shared/ui/Section";
-import {
-	type FunctionDraft,
-	type FunctionLimits,
-	type FunctionShape,
-	parseShape,
-	type RrdFunction,
-	RUNTIME_LABEL,
-	shapeText,
-} from "../services/drafts";
+import { parseShape, RUNTIME_LABEL, shapeText } from "../services/drafts";
+import { formatSource } from "../services/format";
+import { ShapeEditor } from "./ShapeEditor";
 
 export interface FunctionEditorProps {
 	draft: FunctionDraft;
@@ -24,7 +29,10 @@ export interface FunctionEditorProps {
 	onDraft: (draft: FunctionDraft) => void;
 	/** The largest source the engine accepts, in bytes. */
 	maxSourceBytes: number;
+	maxDescriptionBytes: number;
 }
+
+const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 const LIMITS: { field: keyof FunctionLimits; label: string; hint: string }[] = [
 	{ field: "max_input_bytes", label: "Input bytes", hint: "The largest input it accepts" },
@@ -34,45 +42,6 @@ const LIMITS: { field: keyof FunctionLimits; label: string; hint: string }[] = [
 	{ field: "max_interrupts", label: "Interrupts", hint: "JavaScript's step budget" },
 	{ field: "max_fuel", label: "Fuel", hint: "WebAssembly's step budget" },
 ];
-
-/** One side's shape: the JSON a person edits, and what is wrong with it. */
-function ShapeField(props: {
-	label: string;
-	text: string;
-	testId: string;
-	onText: (text: string, shape: FunctionShape | undefined) => void;
-}) {
-	const extensions = useLanguageExtension("json");
-	const parsed = useMemo(() => parseShape(props.text), [props.text]);
-	return (
-		<Stack gap={4}>
-			<Text
-				fz="sm"
-				fw={600}
-			>
-				{props.label}
-			</Text>
-			<CodeEditor
-				value={props.text}
-				extensions={extensions}
-				mih={96}
-				data-testid={props.testId}
-				onChange={(text) => {
-					const next = parseShape(text);
-					props.onText(text, next.ok ? next.value : undefined);
-				}}
-			/>
-			{!parsed.ok && (
-				<Text
-					fz="xs"
-					c="red"
-				>
-					{parsed.error}
-				</Text>
-			)}
-		</Stack>
-	);
-}
 
 /**
  * The source, the two shapes and the limits of one function. A WebAssembly
@@ -85,10 +54,15 @@ export function FunctionEditor({
 	onShapes,
 	onDraft,
 	maxSourceBytes,
+	maxDescriptionBytes,
 }: FunctionEditorProps) {
+	const layOut = useMutation({
+		mutationFn: formatSource,
+		onSuccess: (source) => onDraft({ ...draft, source }),
+	});
 	const extensions = useLanguageExtension("javascript");
-	const readOnly = Boolean(stored && (stored.source === null || stored.bound_by.length > 0));
-	const sourceBytes = new TextEncoder().encode(draft.source).length;
+	const readOnly = Boolean(stored && stored.source === null);
+	const sourceBytes = bytes(draft.source);
 
 	return (
 		<Stack gap="xl">
@@ -110,15 +84,21 @@ export function FunctionEditor({
 					</Text>
 				</Group>
 			)}
-			{stored && stored.bound_by.length > 0 && (
-				<Alert
-					color="yellow"
-					title="A transaction binding pins this function"
-				>
-					{stored.bound_by.join(", ")} names this function by its digest, so it cannot be
-					changed or removed here.
-				</Alert>
-			)}
+			<Textarea
+				label="What it is for"
+				placeholder="Doubles a score, for the ranking."
+				autosize
+				minRows={1}
+				maxRows={6}
+				disabled={readOnly}
+				value={draft.description}
+				error={
+					bytes(draft.description) > maxDescriptionBytes
+						? `At most ${formatSize(maxDescriptionBytes)}`
+						: undefined
+				}
+				onChange={(event) => onDraft({ ...draft, description: event.currentTarget.value })}
+			/>
 			{stored && stored.source === null ? (
 				<Alert title="A WebAssembly module">
 					This function is a compiled module of {formatSize(stored.artifact_bytes)}. It
@@ -129,6 +109,16 @@ export function FunctionEditor({
 				<Section
 					title="Source"
 					description="One JavaScript expression that evaluates to a function of the input. It runs in the engine's sandbox with no network, files or clock."
+					rightSection={
+						<Button
+							size="compact-sm"
+							variant="subtle"
+							loading={layOut.isPending}
+							onClick={() => layOut.mutate(draft.source)}
+						>
+							Format
+						</Button>
+					}
 				>
 					<CodeEditor
 						value={draft.source}
@@ -146,6 +136,14 @@ export function FunctionEditor({
 					>
 						{formatSize(sourceBytes)} of {formatSize(maxSourceBytes)}
 					</Text>
+					{layOut.isError && layOut.variables === draft.source && (
+						<Text
+							fz="xs"
+							c="red"
+						>
+							It was left as it is: {String(layOut.error.message).split("\n")[0]}
+						</Text>
+					)}
 				</Section>
 			)}
 			<Section
@@ -153,10 +151,11 @@ export function FunctionEditor({
 				description="The typed shape the engine holds each side to. A value outside its shape is refused before the function runs, or after."
 			>
 				<SimpleGrid cols={{ base: 1, md: 2 }}>
-					<ShapeField
+					<ShapeEditor
 						label="Input shape"
 						text={shapes.input}
 						testId="function-input-shape"
+						disabled={readOnly}
 						onText={(input, shape) => {
 							onShapes({ ...shapes, input });
 							if (shape && !readOnly) {
@@ -164,10 +163,11 @@ export function FunctionEditor({
 							}
 						}}
 					/>
-					<ShapeField
+					<ShapeEditor
 						label="Output shape"
 						text={shapes.output}
 						testId="function-output-shape"
+						disabled={readOnly}
 						onText={(output, shape) => {
 							onShapes({ ...shapes, output });
 							if (shape && !readOnly) {
@@ -215,12 +215,16 @@ export function draftProblem(
 	draft: FunctionDraft,
 	shapes: { input: string; output: string },
 	maxSourceBytes: number,
+	maxDescriptionBytes: number,
 ): string | undefined {
 	if (!draft.source.trim()) {
 		return "The source is empty";
 	}
-	if (new TextEncoder().encode(draft.source).length > maxSourceBytes) {
+	if (bytes(draft.source) > maxSourceBytes) {
 		return "The source is larger than the engine accepts";
+	}
+	if (bytes(draft.description) > maxDescriptionBytes) {
+		return "What it is for is longer than the engine accepts";
 	}
 	if (!parseShape(shapes.input).ok || !parseShape(shapes.output).ok) {
 		return "A shape cannot be read";

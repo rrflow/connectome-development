@@ -129,14 +129,38 @@ test("a table holding a setting TABLE cannot say is not offered for editing", ()
 	const withDelete = structuredClone(cites);
 	withDelete.properties.relation.on_delete_to = "cascade";
 	assert.deepEqual(draftFromTable(withDelete).unsupported, ["it has a delete rule for its ends"]);
-	const event = { ...note, model: "event", properties: { event: { properties: {} } } };
-	assert.ok(draftFromTable(event).unsupported.includes("event tables have no TABLE statement"));
+	const checked = structuredClone(note);
+	checked.properties.record.properties.score.checks = [{ check: "at_least", value: 0 }];
+	assert.deepEqual(draftFromTable(checked).unsupported, ["field score checks its values"]);
 	assert.deepEqual(draftFromTable({ ...note, name: "rrflow-memory" }).unsupported, [
 		"it belongs to the engine",
 	]);
 	assert.deepEqual(draftFromTable({ ...note, mode: "schemaless" }).unsupported, [
 		"its mode is schemaless",
 	]);
+});
+
+test("an event table is designed like any other, until it says what its events are about", () => {
+	const shape = {
+		subject_required: false,
+		subject_types: [],
+		properties: { title: { value_type: "string", required: true } },
+		allow_additional_properties: false,
+	};
+	const seen = {
+		...note,
+		name: "seen",
+		model: "event",
+		properties: { table: {}, record: null, relation: null, event: shape },
+	};
+	const { draft } = draftFromTable(seen);
+	assert.equal(tableStatement(draft), "TABLE seen event (title string REQUIRED)");
+	draft.fields[0].unique = true;
+	assert.equal(tableStatement(draft), "TABLE seen event (title string REQUIRED)");
+	assert.ok(draftProblems(draft)[0].includes("cannot be unique"));
+	const about = structuredClone(seen);
+	about.properties.event.subject_types = ["note"];
+	assert.deepEqual(draftFromTable(about).unsupported, ["it says what its events are about"]);
 });
 
 test("problems are found before anything is sent", () => {

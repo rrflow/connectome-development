@@ -10,6 +10,7 @@ import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import {
 	fieldsAt,
+	functionCompletions,
 	parameterCompletions,
 	sourceCompletions,
 } from "../src/editor/rrflowql/codemirror/complete.ts";
@@ -186,6 +187,10 @@ test("the Editors preferences turn kind and parameter suggestions off", () => {
 	assert.deepEqual(offered(sourceCompletions(kinds), "FROM record:d"), ["document", "note"]);
 	assert.ok(offered(sourceCompletions(kinds), "FROM rec").includes("record"));
 	assert.deepEqual(offered(parameterCompletions(names), "AT VALID $"), ["$at", "$cursor"]);
+	// A stored function is offered from `fn:` on, and nowhere else.
+	const own = functionCompletions(() => ["double", "slug-it"]);
+	assert.deepEqual(offered(own, "PROJECT fn:d"), ["fn:double", "fn:slug-it"]);
+	assert.equal(own({ matchBefore: () => null }), null);
 	assert.equal(
 		offered(
 			sourceCompletions(kinds, () => false),

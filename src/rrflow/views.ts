@@ -36,7 +36,7 @@ export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 	},
 	"query/functions": {
 		operations: ["function-catalogue-read", "function-runtime-read"],
-		changes: ["function-catalogue-replace", "function-execute"],
+		changes: ["function-catalogue-replace", "function-lineage-read", "function-execute"],
 		capabilities: [],
 	},
 	"query/parameters": {

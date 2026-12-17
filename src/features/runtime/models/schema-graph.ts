@@ -15,6 +15,8 @@ import type { RrdSchemaView } from "~/rrflow/session";
 export interface SchemaProperty {
 	value_type: string;
 	required: boolean;
+	/** What every value of it must pass (`ASSERT`). */
+	checks?: unknown[];
 }
 
 interface Shaped {

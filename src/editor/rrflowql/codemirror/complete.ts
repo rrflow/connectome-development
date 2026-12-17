@@ -91,6 +91,31 @@ export const rrflowqlParameterCompletion = (
 ): Extension => rrflowqlLanguage.data.of({ autocomplete: parameterCompletions(names, enabled) });
 
 /**
+ * Completes `fn:` with the project's own functions, ready for their argument.
+ *
+ * @param names The functions a query may call, read when asked.
+ */
+export function functionCompletions(names: () => string[]): CompletionSource {
+	return (context) => {
+		const match = context.matchBefore(/\bfn:[\w.-]*/);
+		if (!match) return null;
+		return {
+			from: match.from,
+			validFor: /^fn:[\w.-]*$/,
+			options: names().map((name) => ({
+				label: `fn:${name}`,
+				type: "function",
+				apply: `fn:${name}(`,
+			})),
+		};
+	};
+}
+
+/** The completion of the project's own functions as an editor extension. */
+export const rrflowqlFunctionCompletion = (names: () => string[]): Extension =>
+	rrflowqlLanguage.data.of({ autocomplete: functionCompletions(names) });
+
+/**
  * Where a field name can be typed: after WHERE, HAVING, AND, OR, NOT, PROJECT,
  * SELECT, BY or ON, a comma, `(`, a comparison, or an arithmetic operator.
  */

@@ -22,9 +22,16 @@ impl NativeRrdClient {
         let tables = tables
             .into_iter()
             .map(|mut row| {
+                // The engine's `properties` is every field the table declares,
+                // whichever definition holds it. They are the table's own only
+                // when no definition of a model does.
+                let declared = take(&mut row, "properties");
+                let own = ["record", "relation", "event"]
+                    .iter()
+                    .all(|definition| row.get(*definition).is_none_or(Value::is_null));
                 json!({"name": take(&mut row, "table"), "model": take(&mut row, "model"),
                 "mode": take(&mut row, "mode"),
-                "properties": {"table": take(&mut row, "properties"),
+                "properties": {"table": if own { declared } else { json!({}) },
                     "record": take(&mut row, "record"),
                     "relation": take(&mut row, "relation"),
                     "event": take(&mut row, "event")},

@@ -37,7 +37,9 @@ export const RECORD_MODELS = [
 	"lifecycle_record",
 ] as const;
 export const RELATION_MODEL = "graph_relation";
-export const TABLE_MODELS = [...RECORD_MODELS, RELATION_MODEL] as const;
+/** Tables that are only added to: what happened, when. */
+export const EVENT_MODELS = ["event", "reasoning_event", "lifecycle_event"] as const;
+export const TABLE_MODELS = [...RECORD_MODELS, RELATION_MODEL, ...EVENT_MODELS] as const;
 export type TableModel = (typeof TABLE_MODELS)[number];
 
 /** Engine-owned tables carry this prefix; the designer leaves them alone. */
@@ -93,6 +95,10 @@ export function isRelation(draft: Pick<TableDraft, "model">): boolean {
 	return draft.model === RELATION_MODEL;
 }
 
+/** Whether its fields can be unique: those of a record can. */
+export const takesUnique = ({ model }: Pick<TableDraft, "model">): boolean =>
+	(RECORD_MODELS as readonly string[]).includes(model);
+
 function kinds(names: string[]): string {
 	return [...new Set(names)].sort().join("|");
 }
@@ -106,7 +112,7 @@ export function tableStatement(draft: TableDraft): string {
 		const fields = draft.fields.map((field) => {
 			let item = `${field.name} ${field.type}`;
 			if (field.required) item += " REQUIRED";
-			if (field.unique && !relation) item += " UNIQUE";
+			if (field.unique && takesUnique(draft)) item += " UNIQUE";
 			return item;
 		});
 		text += ` (${fields.join(", ")})`;
@@ -151,6 +157,8 @@ export function draftProblems(draft: TableDraft, otherTables: string[] = []): st
 		}
 		if (relation && field.unique) {
 			problems.push(`${label}: a relation field cannot be unique; use "unique pair".`);
+		} else if (field.unique && !takesUnique(draft)) {
+			problems.push(`${label}: an event's field cannot be unique.`);
 		}
 	});
 	if (relation) {
@@ -192,13 +200,17 @@ export function draftFromTable(
 	if (Object.keys(shapes.table ?? {}).length > 0 || table.additional_properties) {
 		unsupported.push("it has table-level properties");
 	}
-	if (shapes.event) unsupported.push("event tables have no TABLE statement");
 	const relation = table.model === RELATION_MODEL;
+	const event = (EVENT_MODELS as readonly string[]).includes(table.model);
 	if (!(TABLE_MODELS as readonly string[]).includes(table.model)) {
-		unsupported.push(`model ${table.model} has no TABLE statement`);
+		unsupported.push(`model ${table.model} cannot be designed here`);
 	}
-	const shape = relation ? shapes.relation : shapes.record;
-	if (!shape) unsupported.push(`it has no ${relation ? "relation" : "record"} definition`);
+	const family = relation ? "relation" : event ? "event" : "record";
+	const shape = shapes[family];
+	if (!shape) unsupported.push(`it has no ${family} definition`);
+	if (shapes.event?.subject_required || shapes.event?.subject_types?.length) {
+		unsupported.push("it says what its events are about");
+	}
 	if (relation && (shapes.relation?.on_delete_from || shapes.relation?.on_delete_to)) {
 		unsupported.push("it has a delete rule for its ends");
 	}
@@ -207,6 +219,7 @@ export function draftFromTable(
 		if (!(FIELD_TYPES as readonly string[]).includes(property.value_type)) {
 			unsupported.push(`field ${name} has type ${property.value_type}`);
 		}
+		if (property.checks?.length) unsupported.push(`field ${name} checks its values`);
 	}
 	if (unsupported.length > 0) return { draft: null, unsupported };
 	const unique = new Set(shapes.record?.unique_properties ?? []);

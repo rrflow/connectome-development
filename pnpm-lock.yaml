@@ -111,8 +111,8 @@ importers:
         specifier: ^6.5.0
         version: 6.5.3(@codemirror/language@6.12.3)(@codemirror/state@6.6.0)(@codemirror/view@6.40.0)
       '@rrflow/rrd-client':
-        specifier: github:rrflow/rrflow-development#8596f134a06a25a4939d0ee504cdd3f45b63916f&path:sdks/typescript
-        version: https://codeload.github.com/rrflow/rrflow-development/tar.gz/8596f134a06a25a4939d0ee504cdd3f45b63916f#path:sdks/typescript
+        specifier: github:rrflow/rrflow-development#fb19b938ef909420913fa7fe2d12283a2acc7578&path:sdks/typescript
+        version: https://codeload.github.com/rrflow/rrflow-development/tar.gz/fb19b938ef909420913fa7fe2d12283a2acc7578#path:sdks/typescript
       '@sigma/edge-curve':
         specifier: ^3.1.0
         version: 3.1.0(sigma@3.0.2(graphology-types@0.24.8))
@@ -221,6 +221,9 @@ importers:
       papaparse:
         specifier: ^5.4.1
         version: 5.5.3
+      prettier:
+        specifier: 3.10.1
+        version: 3.10.1
       radash:
         specifier: ^11.0.0
         version: 11.0.0
@@ -1261,8 +1264,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/8596f134a06a25a4939d0ee504cdd3f45b63916f#path:sdks/typescript':
-    resolution: {gitHosted: true, integrity: sha512-zLvfaNa5ZUZKCmxqws63tEj6JTc/AG3oxUWHgY81b2KTwkrRnb7odompNYXRwAEUW1O7zK+J0YSZiJ/ZHBUk8Q==, path: sdks/typescript, tarball: https://codeload.github.com/rrflow/rrflow-development/tar.gz/8596f134a06a25a4939d0ee504cdd3f45b63916f}
+  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/fb19b938ef909420913fa7fe2d12283a2acc7578#path:sdks/typescript':
+    resolution: {gitHosted: true, integrity: sha512-CtMyltqhjjLdceTrb3v6XDeR0XXKT7JTVNSkWp1Rb6dfpBuClZf7CDFxSEXbcNXCmvd4IgHPQuhj/Gz5XVXbaw==, path: sdks/typescript, tarball: https://codeload.github.com/rrflow/rrflow-development/tar.gz/fb19b938ef909420913fa7fe2d12283a2acc7578}
     version: 1.0.0
     engines: {node: '>=24.22.0'}
 
@@ -3527,7 +3530,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.60.0':
     optional: true
 
-  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/8596f134a06a25a4939d0ee504cdd3f45b63916f#path:sdks/typescript':
+  '@rrflow/rrd-client@https://codeload.github.com/rrflow/rrflow-development/tar.gz/fb19b938ef909420913fa7fe2d12283a2acc7578#path:sdks/typescript':
     dependencies:
       arktype: 2.2.8
 
