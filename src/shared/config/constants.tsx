@@ -35,6 +35,7 @@ export const MAX_HISTORY_QUERY_LENGTH = 7500;
 export const MAX_LIVE_MESSAGES = 50;
 export const INSTANCE_CONFIG = "instance.json";
 export const SCALE_STEPS: Selectable<ScaleStep>[] = [
+	{ label: "150%", value: "150" },
 	{ label: "125%", value: "125" },
 	{ label: "110%", value: "110" },
 	{ label: "100%", value: "100" },

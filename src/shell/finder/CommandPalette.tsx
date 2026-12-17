@@ -3,16 +3,11 @@ import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Shortcut } from "~/components/Shortcut";
 import { Spacer } from "~/components/Spacer";
 import { useIntent } from "~/hooks/app/routing";
-import {
-	type Command,
-	type CommandCategory,
-	useCommandCategories,
-	useCommandDispatcher,
-	useCommandKeybinds,
-} from "~/providers/Commands";
 import { iconSearch } from "~/shared/assets/icons";
 import { matchesWords } from "~/shared/lib/text";
 import { keepInside } from "~/shared/ui/interaction";
+import { useCommands } from "~/shell/commands/CommandsProvider";
+import type { Command, CommandCategory } from "~/shell/commands/model";
 import { PreferenceInput } from "~/shell/settings/preferences/PreferenceInput";
 import { useConfigStore } from "~/shell/stores/config";
 import { Finder, FinderRow, NothingFound } from "./Finder";
@@ -20,17 +15,15 @@ import { findRow, useFinderSelection } from "./navigation";
 
 /**
  * The commands a search offers. A category may show only with a search or only
- * without one; a command that passes the search on is offered for any search;
- * a match on a category's name offers all of it.
+ * without one; a match on a category's name offers all of it.
  */
 export function findCommands(categories: CommandCategory[], search: string): CommandCategory[] {
 	return categories
 		.filter(({ visibility }) => visibility !== (search ? "unsearched" : "searched"))
 		.map((category) => {
 			const all = matchesWords(search, category.name);
-			const offered = ({ name, aliases = [], forward, unlisted }: Command) => {
+			const offered = ({ name, aliases = [], unlisted }: Command) => {
 				if (unlisted) return false;
-				if (forward) return search !== "";
 				return all || [name, ...aliases].some((text) => matchesWords(search, text));
 			};
 			return { ...category, commands: category.commands.filter(offered) };
@@ -42,9 +35,7 @@ export function CommandPalette() {
 	const field = useRef<HTMLInputElement>(null);
 	const [opened, setOpened] = useState(false);
 	const [search, setSearch] = useState("");
-	const dispatch = useCommandDispatcher();
-	const categories = useCommandCategories();
-	const keybinds = useCommandKeybinds();
+	const { categories, bindings, dispatch } = useCommands();
 	const found = useMemo(() => findCommands(categories, search), [categories, search]);
 
 	const choose = (command: Command) => {
@@ -60,7 +51,7 @@ export function CommandPalette() {
 			setSearch(command.action.content);
 			field.current?.focus();
 		} else {
-			dispatch(command.id, { search: query });
+			dispatch(command.id);
 			setOpened(false);
 		}
 		if (query) useConfigStore.getState().pushCommand(query);
@@ -115,8 +106,7 @@ export function CommandPalette() {
 									<CommandRow
 										key={command.id}
 										command={command}
-										search={search}
-										binding={keybinds.get(command.id)}
+										binding={bindings.get(command.id)}
 										selected={selected === command.id}
 										onChoose={choose}
 										onPreferenceKey={keepInPreference}
@@ -133,7 +123,6 @@ export function CommandPalette() {
 
 function CommandRow(props: {
 	command: Command;
-	search: string;
 	binding?: string[];
 	selected: boolean;
 	onChoose: (command: Command) => void;
@@ -150,14 +139,6 @@ function CommandRow(props: {
 			onClick={() => props.onChoose(command)}
 		>
 			<Text>{command.name}</Text>
-			{command.forward && (
-				<Text
-					fw={600}
-					ml={4}
-				>
-					{props.search}
-				</Text>
-			)}
 			{(binding || action.type === "preference") && <Spacer />}
 			{binding && <Shortcut value={binding} />}
 			{action.type === "preference" && (

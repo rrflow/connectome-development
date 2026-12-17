@@ -1,5 +1,5 @@
 import { Group, Kbd, KbdProps } from "@mantine/core";
-import { displayBinding } from "~/providers/Commands/keybindings";
+import { BindingKeys } from "~/shell/commands/BindingKeys";
 
 export interface ShortcutProps extends Omit<KbdProps, "children"> {
 	value: string[];
@@ -16,7 +16,7 @@ export function Shortcut({ value, ...rest }: ShortcutProps) {
 				gap="xs"
 				wrap="nowrap"
 			>
-				{displayBinding(value)}
+				<BindingKeys binding={value} />
 			</Group>
 		</Kbd>
 	);

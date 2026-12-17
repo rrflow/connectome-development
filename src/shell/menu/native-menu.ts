@@ -1,7 +1,7 @@
 import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
-import { useCommandDispatcher, useCommandKeybinds, useCommandRegistry } from "~/providers/Commands";
+import { useCommands } from "~/shell/commands/CommandsProvider";
 import { applicationMenus, type MenuEntry } from "./menus";
 
 /** A keybinding as Tauri writes an accelerator, such as `CmdOrCtrl+SHIFT+P`. */
@@ -18,9 +18,7 @@ export function accelerator(binding: string[] | undefined): string | undefined {
  * menu up again whenever it is focused.
  */
 export function useNativeMenuBar() {
-	const keybinds = useCommandKeybinds();
-	const commands = useCommandRegistry();
-	const dispatch = useCommandDispatcher();
+	const { registry, bindings, dispatch } = useCommands();
 
 	useEffect(() => {
 		const build = (entry: MenuEntry) => {
@@ -35,8 +33,8 @@ export function useNativeMenuBar() {
 					return MenuItem.new({
 						id: entry.id,
 						text: entry.name,
-						enabled: commands.has(entry.id),
-						accelerator: accelerator(keybinds.get(entry.id)),
+						enabled: registry.has(entry.id) && !registry.get(entry.id)?.disabled,
+						accelerator: accelerator(bindings.get(entry.id)),
 						action: () => dispatch(entry.id),
 					});
 			}
@@ -58,5 +56,5 @@ export function useNativeMenuBar() {
 			current = false;
 			void focused.then((stop) => stop());
 		};
-	}, [commands, keybinds, dispatch]);
+	}, [registry, bindings, dispatch]);
 }

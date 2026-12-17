@@ -1,12 +1,12 @@
 /**
  * The command palette's "Explore table" commands list the open project's
  * tables from the database read the project layout keeps
- * (src/providers/Commands/project-tables.ts).
+ * (src/shell/commands/project-tables.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { QueryClient } from "@tanstack/react-query";
-import { cachedTables } from "../src/providers/Commands/project-tables.ts";
+import { cachedTables } from "../src/shell/commands/project-tables.ts";
 
 const database = (...names) => ({
 	tables: names.map((name) => ({ name, model: "document", mode: "strict" })),
@@ -38,4 +38,10 @@ test("other reads of the project are ignored", () => {
 	const client = new QueryClient();
 	client.setQueryData(["rrd-schema", "alpha:inst:1"], database("schema-only"));
 	assert.equal(cachedTables(client, "alpha"), "");
+});
+
+test("a name two models use is offered once", () => {
+	const client = new QueryClient();
+	client.setQueryData(["rrd-database", "alpha:inst:1"], database("note", "cites", "note"));
+	assert.equal(cachedTables(client, "alpha"), "note\ncites");
 });

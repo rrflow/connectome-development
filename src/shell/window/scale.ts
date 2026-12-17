@@ -1,11 +1,13 @@
 import { useSetting } from "~/hooks/app/config";
 import { useIntent } from "~/hooks/app/routing";
-import { clamp } from "~/shared/lib/values";
+import { SCALE_STEPS } from "~/shared/config/constants";
 
-/** One zoom step, and how far each scale may go, in percent. */
-const STEP = 10;
-const WINDOW = [75, 150] as const;
-const EDITOR = [50, 150] as const;
+/** The zoom levels Settings offers, in percent, from the smallest. */
+const LEVELS = SCALE_STEPS.map(({ value }) => Number(value)).sort((a, b) => a - b);
+
+/** The next level above or below, or the same at either end. */
+export const larger = (scale: number) => LEVELS.find((level) => level > scale) ?? scale;
+export const smaller = (scale: number) => LEVELS.findLast((level) => level < scale) ?? scale;
 
 /** Zooms the window or its editors, and keeps the window above others. */
 export function useWindowControls() {
@@ -13,13 +15,9 @@ export function useWindowControls() {
 	const [editorScale, setEditorScale] = useSetting("appearance", "editorScale");
 	const [pinned, setPinned] = useSetting("behavior", "windowPinned");
 
-	const zoomWindow = (step: number) => () => setWindowScale(clamp(windowScale + step, ...WINDOW));
-	const zoomEditors = (step: number) => () =>
-		setEditorScale(clamp(editorScale + step, ...EDITOR));
-
-	useIntent("increase-window-scale", zoomWindow(STEP));
-	useIntent("decrease-window-scale", zoomWindow(-STEP));
-	useIntent("increase-editor-scale", zoomEditors(STEP));
-	useIntent("decrease-editor-scale", zoomEditors(-STEP));
+	useIntent("increase-window-scale", () => setWindowScale(larger(windowScale)));
+	useIntent("decrease-window-scale", () => setWindowScale(smaller(windowScale)));
+	useIntent("increase-editor-scale", () => setEditorScale(larger(editorScale)));
+	useIntent("decrease-editor-scale", () => setEditorScale(smaller(editorScale)));
 	useIntent("toggle-pinned", () => setPinned(!pinned));
 }

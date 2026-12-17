@@ -1,24 +1,32 @@
-import { type HotkeyItem, useHotkeys } from "@mantine/hooks";
 import { useEffect } from "react";
-import { useCommandDispatcher, useCommandKeybinds } from "~/providers/Commands";
-import { translateBinding } from "~/providers/Commands/keybindings";
+import { adapter } from "~/platform";
+import { useCommands } from "~/shell/commands/CommandsProvider";
+import { bindingOf, signatureOf } from "~/shell/commands/keys";
 import { isModKey } from "~/shell/window/mod-key";
 
-/** Runs the command a person bound to the keys they press, in fields as well. */
+/**
+ * Runs the command bound to the keys a person presses, in fields as well. Of
+ * two commands with the same keys, the one a person bound themselves runs.
+ */
 export function useCommandKeys() {
-	const bindings = useCommandKeybinds();
-	const dispatch = useCommandDispatcher();
-	useHotkeys(
-		[...bindings].map(
-			([command, binding]): HotkeyItem => [
-				translateBinding(binding),
-				() => dispatch(command),
-				{ preventDefault: true },
-			],
-		),
-		[],
-		true,
-	);
+	const { bindings, registry, dispatch } = useCommands();
+	useEffect(() => {
+		const { platform } = adapter;
+		const bySignature = new Map<string, string>();
+		for (const [id, binding] of bindings) {
+			const signature = signatureOf(binding, platform);
+			if (signature && !registry.get(id)?.disabled) bySignature.set(signature, id);
+		}
+		const pressed = (event: KeyboardEvent) => {
+			const binding = bindingOf(event, platform);
+			const id = binding && bySignature.get(signatureOf(binding, platform));
+			if (!id) return;
+			event.preventDefault();
+			dispatch(id);
+		};
+		document.documentElement.addEventListener("keydown", pressed);
+		return () => document.documentElement.removeEventListener("keydown", pressed);
+	}, [bindings, registry, dispatch]);
 }
 
 /**
