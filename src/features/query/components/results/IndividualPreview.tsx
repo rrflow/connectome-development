@@ -1,8 +1,8 @@
 import { json } from "@codemirror/lang-json";
 import { Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { useInspector } from "~/providers/Inspector";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { useInspector } from "~/shared/ui/inspector/store";
 import { referenceLinks } from "../../services/reference-links";
 import { type PreviewProps, runJson } from "./preview";
 import classes from "./ResultPane.module.scss";

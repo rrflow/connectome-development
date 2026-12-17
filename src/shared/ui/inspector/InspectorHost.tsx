@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import type { RecordReference } from "~/rrflow/client/references";
-import { referenceQuery } from "~/rrflow/client/references";
+import { type RecordReference, referenceKey, referenceQuery } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { useConfigStore } from "~/shell/stores/config";
@@ -54,7 +53,7 @@ export function InspectorHost({
 	const query = (reference: RecordReference) => {
 		useConfigStore.getState().addQueryTab(connection, {
 			type: "config",
-			name: `${reference.kind}:${reference.id}`,
+			name: referenceKey(reference),
 			query: `${referenceQuery(reference)};\n`,
 		});
 		onOpenView("query/editor");

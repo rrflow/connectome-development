@@ -1,7 +1,7 @@
 import { Button, Stack, Text } from "@mantine/core";
 import { format } from "date-fns";
 import { useState } from "react";
-import { adapter, desktop, isDesktop } from "~/platform";
+import { desktop, isDesktop } from "~/platform";
 import { RRD_PROTOCOL, RRD_PROTOCOL_VERSION } from "~/rrflow/runtime";
 import { iconCheck, iconReset, iconWrench } from "~/shared/assets/icons";
 import { Icon } from "~/shared/ui/icon/Icon";

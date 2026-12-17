@@ -1,4 +1,4 @@
-import { Code, Table, Text, TextInput } from "@mantine/core";
+import { Table, Text, TextInput } from "@mantine/core";
 import type { EffectivePolicy, Settings } from "~/rrflow/configuration";
 import { settingKeys, settingLabels, updateRule } from "~/rrflow/configuration";
 

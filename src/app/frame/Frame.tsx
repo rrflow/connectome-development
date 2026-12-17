@@ -6,12 +6,12 @@ import { ContextMenuProvider } from "mantine-contextmenu";
 import type { PropsWithChildren } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { bindQueryFocus } from "~/platform/visibility";
-import { FeatureFlagsProvider } from "~/providers/FeatureFlags";
 import { ConfirmationProvider } from "~/shared/ui/confirm/ConfirmationProvider";
 import { THEME } from "~/shared/ui/theme/theme";
 import { useChosenLook, useIsLight } from "~/shared/ui/theme/useColorScheme";
 import { CommandsProvider } from "~/shell/commands/CommandsProvider";
 import { CrashPage } from "./CrashPage";
+import { FeatureFlagsProvider } from "./FeatureFlagsProvider";
 
 // Every `refetchInterval` in the app stops while the window is hidden and
 // fetches at once when it is shown again; app visibility has one owner.

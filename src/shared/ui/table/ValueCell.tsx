@@ -3,7 +3,7 @@ import { plainValue, valueText } from "~/rrflow/client/query-values";
 import { parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryValue } from "~/rrflow/session";
 import { iconCheck, iconClose, iconCopy } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "../icon/Icon";
 
 /** A digest shows this many characters; the whole of it is on hover. */
 const DIGEST_SHOWN = 12;

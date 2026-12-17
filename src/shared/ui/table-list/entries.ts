@@ -38,7 +38,10 @@ const KINDS: Record<string, Kind> = {
 
 const OTHER: Kind = { icon: iconTable, order: 4 };
 
+/** A model or mode as it is read: `graph_relation` is "graph relation". */
 export const words = (value: string) => value.replaceAll("_", " ");
+
+export type TableEntry = ReturnType<typeof tableEntry>;
 
 export function tableEntry(table: { name: string; model: string; mode: string }) {
 	const kind = KINDS[table.model] ?? OTHER;

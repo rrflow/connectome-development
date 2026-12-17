@@ -17,60 +17,60 @@ export interface RecordTargetFieldsProps {
 	relation: boolean;
 	/** The record kinds the relation may start from and end at; empty means any. */
 	ends: { from: string[]; to: string[] };
+	/** Whether a record already has the id. */
+	taken: boolean;
 	/** An existing record keeps its table, id and ends. */
 	locked: boolean;
 }
 
+const ENDS = [
+	["from", "From record"],
+	["to", "To record"],
+] as const;
+
+function idProblem(id: string, taken: boolean): string | undefined {
+	if (id !== "" && !isCanonicalId(id)) return "Lowercase letters, digits, '.', '-' or '_'";
+	return taken ? "A record has this id. Edit that record, or choose another id." : undefined;
+}
+
 /** The table, id and, for a relation, the from and to records a write targets. */
-export function RecordTargetFields({
-	value,
-	onChange,
-	tables,
-	relation,
-	ends,
-	locked,
-}: RecordTargetFieldsProps) {
-	const idValid = value.id === "" || isCanonicalId(value.id);
+export function RecordTargetFields(props: RecordTargetFieldsProps) {
+	const { value, onChange, tables, relation, ends, taken, locked } = props;
 	return (
 		<>
 			<SimpleGrid cols={2}>
 				<Select
-					data={tables}
 					label="Table"
-					value={value.table}
+					data={tables}
+					allowDeselect={false}
 					disabled={locked}
-					onChange={(table) => onChange({ table: table ?? "" })}
+					value={value.table}
+					onChange={(table) => table && onChange({ table })}
 				/>
 				<TextInput
 					label="Id"
-					value={value.id}
+					placeholder="Leave empty to generate"
 					spellCheck={false}
 					disabled={locked}
+					value={value.id}
+					error={idProblem(value.id, taken)}
 					onChange={(event) => onChange({ id: event.currentTarget.value })}
-					placeholder="Leave empty to generate"
-					error={idValid ? undefined : "Lowercase letters, digits, '.', '-' or '_'"}
 				/>
 			</SimpleGrid>
-
 			{relation && (
 				<SimpleGrid cols={2}>
-					{(
-						[
-							["From record", "from", ends.from],
-							["To record", "to", ends.to],
-						] as const
-					).map(([label, end, kinds]) => (
+					{ENDS.map(([end, label]) => (
 						<TextInput
 							key={end}
 							label={label}
 							description={
-								kinds.length > 0 ? `Valid tables: ${kinds.join(", ")}` : undefined
+								ends[end].length > 0 && `Valid tables: ${ends[end].join(", ")}`
 							}
 							placeholder="table:id"
-							value={value[end]}
-							spellCheck={false}
 							ff="monospace"
+							spellCheck={false}
 							disabled={locked}
+							value={value[end]}
 							onChange={(event) => onChange({ [end]: event.currentTarget.value })}
 						/>
 					))}

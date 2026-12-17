@@ -5,8 +5,8 @@
  * ends, `subject` for what an event or a location belongs to, and `location`
  * for a geo row's point or box.
  */
-import { type PlainValue, plainValue } from "../../rrflow/client/query-values.ts";
-import type { RrdQueryRowView } from "../../rrflow/client/query-views.ts";
+import { type PlainValue, plainValue } from "../../../rrflow/client/query-values.ts";
+import type { RrdQueryRowView } from "../../../rrflow/client/query-views.ts";
 
 /** Columns the engine gives as parts, shown joined. */
 const PARTS: Record<string, string[]> = {
@@ -86,10 +86,7 @@ export function cellValue(row: RrdQueryRowView, column: string): PlainValue | un
 	return value === undefined ? undefined : plainValue(value);
 }
 
-function compare(a: PlainValue | undefined, b: PlainValue | undefined): number {
-	if (a === b) return 0;
-	if (a === undefined || a === null) return 1;
-	if (b === undefined || b === null) return -1;
+function compare(a: PlainValue, b: PlainValue): number {
 	if (typeof a === "number" && typeof b === "number") return a - b;
 	return String(typeof a === "object" ? JSON.stringify(a) : a).localeCompare(
 		String(typeof b === "object" ? JSON.stringify(b) : b),
@@ -104,6 +101,13 @@ export function sortRows(
 	column: string,
 	descending: boolean,
 ): RrdQueryRowView[] {
-	const sorted = [...rows].sort((a, b) => compare(cellValue(a, column), cellValue(b, column)));
-	return descending ? sorted.reverse() : sorted;
+	const missing: RrdQueryRowView[] = [];
+	const held: { row: RrdQueryRowView; key: PlainValue }[] = [];
+	for (const row of rows) {
+		const key = cellValue(row, column);
+		if (key === undefined || key === null) missing.push(row);
+		else held.push({ row, key });
+	}
+	held.sort((a, b) => (descending ? compare(b.key, a.key) : compare(a.key, b.key)));
+	return [...held.map(({ row }) => row), ...missing];
 }

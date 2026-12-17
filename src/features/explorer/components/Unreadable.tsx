@@ -1,5 +1,5 @@
 import { Button, Center, Stack, Text } from "@mantine/core";
-import { words } from "~/components/TablesPane/entries";
+import { words } from "~/shared/ui/table-list/entries";
 
 export interface UnreadableProps {
 	model: string;
