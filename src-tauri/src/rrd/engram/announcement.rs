@@ -1,9 +1,9 @@
 //! What the engine says about itself on its own output: the address and
-//! instance it announces, and the diagnostic it writes when a command fails.
+//! instance it announces.
 //!
-//! Both behaviours come from the native-client branch (pull request 10), whose
+//! The behaviour comes from the native-client branch (pull request 10), whose
 //! tests are carried here. `main` had accepted any address that began with
-//! `http://127.0.0.1:` and had kept only the last line of a failure.
+//! `http://127.0.0.1:`.
 
 use super::*;
 
@@ -48,19 +48,6 @@ pub(super) fn announced_identity(announced: &Value) -> Result<(String, String), 
     rrd_contract::CanonicalId::new(instance)
         .map_err(|error| format!("the engine's announcement has an invalid instance: {error}"))?;
     Ok((origin.origin().ascii_serialization(), instance.to_owned()))
-}
-
-/// Everything a failed engine command wrote to its error output. The engine's
-/// last line names the failure and the lines before it often say why, so none
-/// is dropped.
-pub(super) fn diagnostic(stderr: &[u8]) -> String {
-    let text = String::from_utf8_lossy(stderr);
-    let text = text.trim();
-    if text.is_empty() {
-        "no error output".to_owned()
-    } else {
-        text.to_owned()
-    }
 }
 
 #[cfg(test)]
@@ -115,37 +102,6 @@ mod tests {
         assert!(
             several.to_string().contains("lists 2 projects"),
             "{several}"
-        );
-    }
-
-    #[test]
-    fn command_failures_keep_the_native_diagnostic_in_full() {
-        #[cfg(windows)]
-        let (executable, arguments) = (
-            Path::new("powershell.exe"),
-            vec![
-                "-NoLogo",
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                "[Console]::Error.WriteLine('authentication diagnostic'); [Console]::Error.WriteLine('error: RRD API 401 Unauthorized: operator credential rejected'); exit 23",
-            ],
-        );
-        #[cfg(not(windows))]
-        let (executable, arguments) = (
-            Path::new("sh"),
-            vec![
-                "-c",
-                "printf 'authentication diagnostic\\nerror: RRD API 401 Unauthorized: operator credential rejected\\n' >&2; exit 23",
-            ],
-        );
-        let arguments: Vec<&std::ffi::OsStr> = arguments.iter().map(std::ffi::OsStr::new).collect();
-        let error = run(executable, &arguments).unwrap_err();
-        let message = error.to_string();
-        assert!(message.contains("authentication diagnostic"), "{message}");
-        assert!(
-            message.contains("RRD API 401 Unauthorized: operator credential rejected"),
-            "{message}"
         );
     }
 
@@ -210,12 +166,5 @@ mod tests {
         // Every error path out of the serve sequence drops the owned process.
         drop(server);
         assert!(!is_running(process), "a dropped engine is reaped");
-    }
-
-    #[test]
-    fn a_failure_that_wrote_nothing_says_so() {
-        assert_eq!(diagnostic(b""), "no error output");
-        assert_eq!(diagnostic(b"  \n"), "no error output");
-        assert_eq!(diagnostic(b"one\ntwo\n"), "one\ntwo");
     }
 }

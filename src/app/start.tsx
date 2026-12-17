@@ -20,6 +20,7 @@ import { createRoot } from "react-dom/client";
 import { router } from "~/app/router/router";
 import { defineCompletionIcons } from "~/editor/core/icons";
 import { adapter } from "~/platform";
+import { clearScratch } from "~/rrflow/projects/scratch";
 import { startConfigSync } from "~/shell/config/sync";
 
 /** Draws the window once what was saved is read, so nothing is drawn twice. */
@@ -27,6 +28,11 @@ async function start() {
 	dayjs.extend(relativeTime);
 	await startConfigSync();
 	await adapter.initialize();
+	// Before a saved view could open one that is about to go. Failing to leaves
+	// it listed, where it can be discarded by hand.
+	await clearScratch().catch((error) =>
+		console.error("Connectome could not clear its scratch projects", error),
+	);
 	defineCompletionIcons();
 
 	const root = document.querySelector("#root");

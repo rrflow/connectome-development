@@ -30,6 +30,8 @@ export interface EngramSelection {
 	servedAs?: string;
 	/** Serve it in an engine process of its own. */
 	ownEngine?: boolean;
+	/** Connectome's own, for trying something: it is deleted when it is closed. */
+	scratch?: boolean;
 }
 
 export interface EngramPreview {

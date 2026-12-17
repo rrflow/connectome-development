@@ -15,6 +15,8 @@ export interface ListedProject {
 	servedAs?: string;
 	/** Whether it runs in an engine process of its own. */
 	ownEngine?: boolean;
+	/** Whether it is deleted when it is discarded or Connectome closes. */
+	scratch?: boolean;
 }
 
 /** The namespace a project is in until a person puts it elsewhere. */
@@ -211,7 +213,7 @@ export function projectRows(
 }
 
 /** What one row is doing because of a click on that row. */
-export type RowAction = "placing" | "starting" | "stopping" | "removing" | "opening";
+export type RowAction = "placing" | "emptying" | "starting" | "stopping" | "removing" | "opening";
 
 export interface RowActivity {
 	action?: RowAction;
@@ -301,10 +303,16 @@ export function rowControls(
 
 /**
  * Exactly what removing a project does, one sentence per effect: its engine,
- * Connectome's own records, and the project's files.
+ * Connectome's own records, and the project's files. A scratch project is the
+ * one whose data goes with it.
  */
 export function removalStatement(row: ProjectRow, path: string): string[] {
 	const { instance, name } = row;
+	if (row.scratch) {
+		return [
+			`"${name}" is a scratch project. It is stopped, and everything in it is deleted for good, with its query tabs.`,
+		];
+	}
 	const running = instance.state === "ready" || instance.state === "starting";
 	const engine = !running
 		? "No engine is running for this project, so nothing is stopped."

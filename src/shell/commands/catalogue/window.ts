@@ -92,6 +92,13 @@ export const servingCommands = (serving: boolean): CommandCategory => ({
 			action: ask("toggle-serving"),
 		},
 		{
+			id: "open-scratch",
+			name: "Open a scratch project",
+			icon: iconPlay,
+			binding: true,
+			action: ask("open-scratch"),
+		},
+		{
 			id: "open-serving-console",
 			name: "Open serving console",
 			icon: iconConsole,

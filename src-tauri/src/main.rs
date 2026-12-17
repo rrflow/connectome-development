@@ -6,7 +6,11 @@
 use std::{env, path::Path};
 
 use log::info;
-use rrd::{engram::EngramState, ssh_forward::SshForwardState, RrdClientState};
+use rrd::{
+    engram::{scratch::ScratchState, EngramState},
+    ssh_forward::SshForwardState,
+    RrdClientState,
+};
 use tauri::{AppHandle, Manager, RunEvent};
 use tauri_plugin_log::{Target, TargetKind, TimezoneStrategy};
 
@@ -48,6 +52,7 @@ fn logging() -> tauri_plugin_log::Builder {
 /// Stops every engine and SSH forward this process started.
 fn stop_everything(app: &AppHandle) {
     rrd::engram::stop_on_exit(&app.state::<EngramState>());
+    app.state::<ScratchState>().end_all();
     let forwards = app.state::<SshForwardState>();
     if let Err(error) = tauri::async_runtime::block_on(forwards.stop_all()) {
         log::error!("Stopping the owned SSH forward failed: {error}");
@@ -80,6 +85,7 @@ fn main() {
         .manage(opened::Requested::default())
         .manage(window::LastUsed::default())
         .manage(EngramState::default())
+        .manage(ScratchState::default())
         .manage(RrdClientState::default())
         .manage(SshForwardState::default())
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +105,11 @@ fn main() {
             rrd::engram::namespaces::rrd_namespace_drop,
             rrd::engram::namespaces::rrd_namespace_place,
             rrd::engram::namespaces::rrd_namespace_release,
+            rrd::engram::deletion::rrd_project_deletion_plan,
+            rrd::engram::deletion::rrd_project_delete,
+            rrd::engram::scratch::rrd_scratch_open,
+            rrd::engram::scratch::rrd_scratch_discard,
+            rrd::engram::scratch::rrd_scratch_sweep,
             diagnostics::runtime_diagnostics_request,
             rrd::rrd_public_request,
             rrd::rrd_connect,

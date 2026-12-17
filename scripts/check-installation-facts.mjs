@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { displayPath, installationFacts } from "../src/shell/projects/installation-facts.ts";
+import {
+	displayPath,
+	installationFacts,
+} from "../src/shell/projects/installation/installation-facts.ts";
 
 // The shape of a real `rrflow install plan --mode existing` reply, trimmed to the
 // fields the summary reads.

@@ -50,6 +50,8 @@ export const Connection = Runtime.and({
 	"runtimeName?": "string",
 	/** Run the project in an engine process of its own, not the shared one. */
 	"runtimeOwnEngine?": "boolean",
+	/** A scratch project: its data is deleted when it is discarded or Connectome closes. */
+	"runtimeScratch?": "boolean",
 
 	queries: QueryTab.array().default(() => []),
 	"activeQuery?": "string",

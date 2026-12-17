@@ -33,12 +33,16 @@ use super::transport::{is_loopback_origin, rrd_origin};
 use crate::paths::data_directory;
 
 mod announcement;
+mod command;
+pub mod deletion;
 mod host;
 pub mod lifecycle;
 mod mode;
 pub mod namespaces;
+pub mod scratch;
 
-use announcement::{announced_identity, diagnostic};
+use announcement::announced_identity;
+use command::{answer, ask, diagnostic, engine_command, run};
 use host::{EngineHandle, EngineHost, Placed, Placement};
 
 pub use lifecycle::{stop_on_exit, EngramState, InstanceView, Origin};
@@ -292,29 +296,6 @@ fn installation_plan(
             identity.as_ref(),
         ],
     )
-}
-
-// Background engine helpers must not create a console window on Windows.
-fn engine_command(executable: &Path) -> Command {
-    let command = Command::new(executable);
-    // A test's projects and namespaces never enter this user's own registry.
-    #[cfg(test)]
-    let command = {
-        let mut command = command;
-        command.env(
-            "RRFLOW_INSTANCE_REGISTRY",
-            std::env::temp_dir().join(format!("connectome-registry-{}", std::process::id())),
-        );
-        command
-    };
-    #[cfg(windows)]
-    let command = {
-        let mut command = command;
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000000);
-        command
-    };
-    command
 }
 
 /// The served engram as the webview may see it: coordinates only.
@@ -728,30 +709,6 @@ fn install(
         format!("Installed {instance}: locator, storage root, token key, and operator credential are in place."),
     );
     Ok(())
-}
-
-/// Runs one `rrflow` command to completion and returns its standard output.
-fn run(executable: &Path, arguments: &[&std::ffi::OsStr]) -> Result<Vec<u8>, RrdError> {
-    let output = engine_command(executable)
-        .args(arguments)
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|error| format!("cannot run {}: {error}", executable.display()))?;
-    if !output.status.success() {
-        let detail = diagnostic(&output.stderr);
-        return Err(format!(
-            "rrflow {} failed ({}): {detail}",
-            arguments
-                .iter()
-                .take(2)
-                .map(|argument| argument.to_string_lossy())
-                .collect::<Vec<_>>()
-                .join(" "),
-            output.status
-        )
-        .into());
-    }
-    Ok(output.stdout)
 }
 
 /// The one-line JSON announcement `serve --json` prints once it is bound.

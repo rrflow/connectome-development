@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef } from "react";
+import { isSessionHeld } from "~/rrflow/connection/closed-sessions";
 import type { RrdHandshake } from "~/rrflow/runtime";
 import type { RrdConnectionView, RrdConnectRequest, RrdSessionClient } from "~/rrflow/session";
 import { sessionQueryKey } from "~/rrflow/session";
@@ -111,7 +112,8 @@ export function SessionPanel({
 		(!foreign || moved) &&
 		Boolean(handshake) &&
 		Boolean(credentialPath) &&
-		!closedByOperator.has(connection.id);
+		!closedByOperator.has(connection.id) &&
+		!isSessionHeld(connection.id, greeted);
 	useEffect(() => {
 		const reached = `${connection.id} ${endpoint} ${greeted}`;
 		if (!canAutoOpen || attempted.current === reached) return;

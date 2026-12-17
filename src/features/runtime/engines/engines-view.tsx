@@ -10,7 +10,7 @@ import { iconErrorCircle } from "~/shared/assets/icons";
 import { Explained } from "~/shared/ui/Explained";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { displayPath } from "~/shell/projects/installation-facts";
+import { displayPath } from "~/shell/projects/installation/installation-facts";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 

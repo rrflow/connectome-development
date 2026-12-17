@@ -3207,10 +3207,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Embedded in-browser database (Memory and IndexedDB) and sandbox bootstrap",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Connect with no server at all: an in-page WASM engine, either in memory or persisted in IndexedDB under a chosen name, with experimental, functions, guest access, live notifications and network targets enabled. The Sandbox connection defines namespace/database 'sandbox' (optionally STRICT via the strictSandbox setting), loads starter query tabs on first use (Basics, Graph, Vector; V2 or V3 by version), and 'Reset sandbox environment' reconnects and clears all tab results.",
-			"native": "crates/authority/rrd-engine/src/capabilities.rs: 'deployment-in-memory' and 'deployment-wasm-browser' are Planned rows with no implementation. Nearest native path: desktop 'Manage project engines' (src/shell/projects/ProjectsWindow.tsx Add project; rrd_engram_preview/serve, which install an empty folder fresh without asking for a mode) starts a real engine for a project folder.",
-			"gap": "Engine: no in-memory and no browser/WASM deployment, and no operation to wipe an instance. UI: a zero-setup scratch project (create a fresh project in a temporary folder, start it, open it, discard it) is not authored; no starter queries exist in rrflowQL. The user need (try queries without installing anything) is met today only by starting a fresh project engine from the desktop app.",
+			"native": "Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.",
+			"gap": "In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned).",
 			"dependsOn": "Sandbox area decision; rrd_engram_serve fresh mode; engine deployment-in-memory",
 			"inheritedPaths": [
 				"src/connection/rrflow.tsx",
@@ -3313,10 +3313,10 @@
 		{
 			"area": "connection-layer",
 			"name": "Delete namespace / delete database with typed confirmation",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Trash button on each row opens a confirmation that requires typing the exact name, warns the deletion cannot be undone, removes it, and deselects it if it was active.",
-			"native": "No engine operation removes an engram, instance or its data (lifecycle catalogue has engram-read, backup-create/list, restore-create only; retire_data ends single identities at valid time). Native UI can only remove the saved connection profile (overview card 'Remove connection') or stop the project (ProjectsWindow.tsx 'Stop this project').",
-			"gap": "Engine: no delete/uninstall-engram operation over the public surface. UI: no 'delete this project's data' action; if the owner wants the capability kept, it needs an engine lifecycle operation first, then a typed-name confirmation in the Projects dialog.",
+			"native": "Projects window (src/shell/projects): a namespace is dropped while it holds no project. A stopped project has 'Delete its data' (src/shell/projects/DeleteProject.tsx): it shows the engine's own plan, what goes with its size and what stays and why, with the backups as a choice, and deletes only once the whole name 'namespace::project' is typed. The native side (src-tauri/src/rrd/engram/deletion.rs) runs the engine's 'rrflow delete plan' and 'apply'; the engine refuses a running or changed project and any other name.",
+			"gap": "",
 			"dependsOn": "Engine lifecycle operation; owner decision on whether wiping an engram is wanted",
 			"inheritedPaths": [
 				"src/components/NamespaceList/index.tsx",
@@ -3486,10 +3486,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Sandbox: zero-setup in-browser engine",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Open 'Sandbox' (command 'Open the Sandbox', sandbox icon in connection status) and immediately run queries against an in-memory engine with no install, no project folder, no credential. Works in the browser build, Docker build and desktop. Data is cleared when the app closes.",
-			"native": "Engine: crates/authority/rrd-engine/src/capabilities.rs rows 'deployment-in-memory' (line 215) and 'deployment-wasm-browser' (line 221) are Planned with no implementation. Native UI: src/shell/projects/ProjectsWindow.tsx (rrd_engram_preview/serve/status/stop) starts a real engine for a project folder, desktop only; src/platform/browser/browser.ts previewEngram throws 'Use the native desktop to start RRFlow'.",
-			"gap": "Engine: no ephemeral/in-memory authority and no WASM build, so nothing can run in a browser tab or without a project folder. Smallest honest replacement on desktop: a 'scratch project' that serves a real engine in an app-owned temporary folder (rrd_engram_serve mode fresh) and deletes it on close; needs a native command to create/own/delete that folder and a UI entry ('Open scratch project'). Browser and Docker builds lose the sandbox entirely until deployment-in-memory/deployment-wasm-browser exist. UI: no native 'sandbox' entry point at all today.",
+			"native": "Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.",
+			"gap": "In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned).",
 			"dependsOn": "Engine deployment-in-memory (or desktop temp-folder engram lifecycle); RRD-only connection model; native query lab",
 			"inheritedPaths": [
 				"src/connection/rrflow.tsx",
@@ -3505,10 +3505,10 @@
 		{
 			"area": "sandbox-mini-importexport",
 			"name": "Sandbox: reset environment",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Toolbar button and command 'Reset sandbox environment' with a skippable confirmation; wipes all data and all query responses, keeps the saved query tabs, reconnects.",
-			"native": "No reset/wipe operation in the native surface; rrd_engram_stop only stops the engine. Engine has no hard delete (retire_data only) and no operation that removes an engram or instance.",
-			"gap": "Engine: no 'discard this instance's data' operation. With a scratch-folder sandbox the reset is stop engine + delete folder + fresh install + serve, which needs a native command (not present). UI: reset button, confirmation and clearing of native query results are not authored.",
+			"native": "'Start over' on a scratch project's row (src/shell/projects/useRowActions.ts), after a question, deletes its data and starts it empty under the same name; its saved query tabs stay and it is opened again.",
+			"gap": "",
 			"dependsOn": "Sandbox scratch project",
 			"inheritedPaths": [
 				"src/screens/toolbar.tsx",
@@ -4011,10 +4011,10 @@
 		{
 			"area": "config-model-constants",
 			"name": "Sandbox connection",
-			"status": "engine cannot do it",
+			"status": "partial",
 			"what": "Always-present 'Sandbox' connection (id sandbox, mem://, anonymous, ns/db sandbox), 'Open the Sandbox' command, sandbox onboarding and sample dataset, Strict mode preference, reset modal.",
-			"native": "Nearest native: the desktop's default engram (src/shell/settings/tabs/Serving.tsx:49-57, empty project = Connectome's own engram; rrd_engram_serve). Engine: deployment-in-memory and deployment-wasm-browser are Planned with no implementation.",
-			"gap": "Engine: no in-memory or browser deployment, so the web build has no scratch database at all. UI: a one-click 'scratch project' on desktop (serve the default engram and open it) and a seeded sample, so the zero-setup try-it path is not lost. Remove SANDBOX, sandbox store branch and strictSandbox with the sandbox modal.",
+			"native": "Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.",
+			"gap": "In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned). No sample dataset is offered with it.",
 			"dependsOn": "Sandbox/import-export modal audit; engine in-memory deployment if the web build must keep it.",
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (SANDBOX)",

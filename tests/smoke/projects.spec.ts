@@ -115,6 +115,7 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 				installed: false,
 				origin: "connectome",
 			});
+			const scratch = new Set<string>();
 			const bridge: Bridge = {
 				calls: [],
 				held: {},
@@ -215,6 +216,79 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 				},
 				rrd_namespace_place: ({ project, servedAs }) => placeIn(project, servedAs),
 				rrd_namespace_release: ({ project }) => release(project),
+				rrd_scratch_open: ({ name }) => {
+					const taken = (folder: string) => scratch.has(folder);
+					let folder = name ?? "scratch";
+					for (let count = 2; !name && taken(folder); count++)
+						folder = `scratch-${count}`;
+					scratch.add(folder);
+					return `C:\\Connectome\\scratch\\${folder}`;
+				},
+				rrd_scratch_discard: ({ project }) => {
+					stop(project);
+					release(project);
+					scratch.delete(name(project));
+				},
+				rrd_scratch_sweep: () => {
+					const placed = Object.values(namespaces).flat();
+					for (const [, root] of placed) {
+						if (!root.includes("\\scratch\\")) continue;
+						stop(root);
+						release(root);
+					}
+					return [];
+				},
+				// What `rrflow delete` answers: a plan, and a refusal of any other name.
+				rrd_project_deletion_plan: ({ project, withBackups }) => {
+					if (instances[project]?.state === "ready")
+						throw { message: "this project is running; stop it before it is deleted" };
+					const placed = Object.values(namespaces)
+						.flat()
+						.find(([, root]) => root === project);
+					const backups = { relative_path: ".rrflow/rrd/backups/instance-1" };
+					return {
+						name: placed?.[0] ?? "unplaced",
+						project_root: project,
+						with_backups: withBackups,
+						deleted: [
+							{
+								kind: "data",
+								relative_path: ".rrflow/rrd/roots/install-1",
+								files: 12,
+								bytes: 2048,
+							},
+							{
+								kind: "credentials",
+								relative_path: ".rrflow/credentials/local-operator.json",
+								files: 1,
+								bytes: 235,
+							},
+							...(withBackups
+								? [{ kind: "backups", ...backups, files: 3, bytes: 4096 }]
+								: []),
+						],
+						kept: [
+							{
+								relative_path: ".rrflow/project-map.md",
+								reason: "it holds notes you wrote",
+							},
+							...(withBackups
+								? []
+								: [
+										{
+											...backups,
+											reason: "backups stay unless they are asked for",
+										},
+									]),
+						],
+						plan_sha256: (withBackups ? "b" : "a").repeat(64),
+					};
+				},
+				rrd_project_delete: ({ project, plan, name }) => {
+					if (name !== plan.name) throw { message: "type the project's whole name" };
+					release(project);
+					return {};
+				},
 				rrd_connect: () => {
 					throw { message: "this smoke registry serves no data" };
 				},
@@ -709,4 +783,111 @@ test("projects are grouped by namespace in one engine, and one can be moved or r
 		["default::alpha", undefined],
 		["default::site", true],
 	]);
+});
+
+test("a stopped project's data is deleted only once its whole name is typed", async ({ page }) => {
+	const [alpha, beta] = ["D:\\work\\alpha", "D:\\home\\beta"];
+	await installDesktop(page);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	for (const project of [alpha, beta]) {
+		await openManager(page);
+		await addProject(page, project);
+		await expect(dialog(page)).toBeHidden();
+	}
+	await openManager(page);
+	// A running project offers no deletion.
+	await expect(button(page, "alpha", "Delete its data")).toHaveCount(0);
+	// The view open behind the window asks the engine again, so it cannot go on
+	// saying that a stopped project is connected.
+	const asked = async () => (await calls(page, "rrd_public_request")).length;
+	const before = await asked();
+	await button(page, "beta", "Stop this project").click();
+	await expect.poll(asked).toBeGreaterThan(before);
+
+	await button(page, "alpha", "Stop this project").click();
+	await button(page, "alpha", "Delete its data").click();
+
+	const question = page.getByRole("dialog", { name: "Delete this project's data?" });
+	await expect(question.getByText(/cannot be undone/)).toBeVisible();
+	await expect(question.getByText(/12 files/)).toBeVisible();
+	await expect(question.getByText("it holds notes you wrote")).toBeVisible();
+	const gone = question.getByRole("button", { name: "Delete for good", exact: true });
+	const name = question.getByRole("textbox", { name: "Type default::alpha to delete it" });
+	await expect(gone).toBeDisabled();
+	await name.fill("alpha");
+	await expect(gone).toBeDisabled();
+	await name.press("Enter");
+	expect(await calls(page, "rrd_project_delete")).toEqual([]);
+
+	// The backups are another plan, which says so.
+	await expect(question.getByText("Its backups", { exact: true })).toHaveCount(0);
+	await question.getByRole("checkbox").check();
+	await expect(question.getByText("Its backups", { exact: true })).toBeVisible();
+	await expect(question.getByText("backups stay unless they are asked for")).toHaveCount(0);
+
+	await name.fill("default::alpha");
+	await gone.click();
+	await expect(question).toBeHidden();
+	const [request] = await calls(page, "rrd_project_delete");
+	expect(request).toMatchObject({
+		project: alpha,
+		name: "default::alpha",
+		plan: { with_backups: true, plan_sha256: "b".repeat(64) },
+	});
+	await expect(row(page, "alpha")).toHaveCount(0);
+	await expect(row(page, "beta")).toBeVisible();
+	expect((await savedConnections(page)).map((entry) => entry.runtimeProject)).toEqual([beta]);
+});
+
+test("a scratch project needs nothing chosen, is emptied under its name, and goes when discarded", async ({
+	page,
+}) => {
+	const folder = "C:\\Connectome\\scratch\\scratch";
+	await installDesktop(page, [folder]);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await page.getByRole("button", { name: "Open a scratch project" }).first().click();
+	// It is installed and opened with no review.
+	await expect(dialog(page)).toBeHidden();
+	const saved = async () =>
+		(await savedConnections(page)).map(({ id, runtimeProject, runtimeName }) => [
+			id,
+			runtimeProject,
+			runtimeName,
+		]);
+	const [[id]] = await saved();
+	expect(await saved()).toEqual([[id, folder, "default::scratch"]]);
+	await expect(page).toHaveURL(new RegExp(id as string));
+
+	await openManager(page);
+	await expect(button(page, "scratch", "Delete its data")).toHaveCount(0);
+	await expect(button(page, "scratch", "Stop this project")).toHaveCount(0);
+	await button(page, "scratch", "Start over").click();
+	const empty = page.getByRole("dialog", { name: "Start over with an empty project?" });
+	await empty.getByRole("button", { name: "Start over", exact: true }).click();
+	await expect(dialog(page)).toBeHidden();
+	expect((await calls(page, "rrd_scratch_discard")).length).toBe(1);
+	expect((await calls(page, "rrd_engram_serve")).length).toBe(2);
+	// The same saved connection, so its query tabs are still there.
+	expect(await saved()).toEqual([[id, folder, "default::scratch"]]);
+
+	await openManager(page);
+	await button(page, "scratch", "Discard").click();
+	await expect(page.getByText(/everything in it is deleted for good/)).toBeVisible();
+	await page.getByRole("button", { name: "Discard it" }).click();
+	await expect(row(page, "scratch")).toHaveCount(0);
+	expect(await saved()).toEqual([]);
+	expect((await calls(page, "rrd_scratch_discard")).length).toBe(2);
+});
+
+test("a scratch project an earlier Connectome left is not listed again", async ({ page }) => {
+	await installDesktop(page);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await page.getByRole("button", { name: "Open a scratch project" }).first().click();
+	await expect(dialog(page)).toBeHidden();
+	await openManager(page);
+	await expect(row(page, "scratch")).toBeVisible();
+	await page.reload({ waitUntil: "domcontentloaded" });
+	await openManager(page);
+	await expect(page.getByText("No projects yet. Add one below.")).toBeVisible();
+	expect((await calls(page, "rrd_scratch_sweep")).length).toBe(1);
 });
