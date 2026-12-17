@@ -2,8 +2,8 @@ import { Alert, Button, Stack, Text } from "@mantine/core";
 import { openModal } from "@mantine/modals";
 import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { isDesktop } from "~/adapter";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { isDesktop } from "~/platform";
 import { CONFIG_VERSION } from "./defaults";
 
 const ours = { version: CONFIG_VERSION };

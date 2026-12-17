@@ -1,4 +1,4 @@
-import type { FileFilter } from "~/adapter/base";
+import type { FileFilter } from "./adapter";
 import { type SaveContent, type SaveContentProvider, writeSelectedFile } from "./selected-file";
 
 const accepted = (filters?: FileFilter[]): FilePickerAcceptType[] | undefined =>

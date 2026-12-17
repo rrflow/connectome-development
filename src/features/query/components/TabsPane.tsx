@@ -1,11 +1,10 @@
 import { Badge, Divider, ScrollArea, Stack } from "@mantine/core";
-import { adapter } from "~/adapter";
-import { DesktopAdapter } from "~/adapter/desktop";
 import { ActionButton } from "~/components/ActionButton";
 import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { useIntent } from "~/hooks/app/routing";
+import { desktop } from "~/platform";
 import {
 	iconChevronLeft,
 	iconChevronRight,
@@ -43,7 +42,7 @@ function useTabs() {
 			useQueryResults.getState().clear(id);
 			useQueryStore.getState().removeQueryState(id);
 		}
-		if (adapter instanceof DesktopAdapter) adapter.pruneQueryFiles();
+		desktop?.queryFiles.prune();
 		if (tabs.every(({ id }) => ids.includes(id))) add();
 	};
 

@@ -15,7 +15,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";

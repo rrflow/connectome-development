@@ -1,7 +1,7 @@
 import { Text, type TextProps } from "@mantine/core";
 import clsx from "clsx";
 import { forwardRef, type PropsWithChildren } from "react";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import classes from "./style.module.scss";
 
 export interface LinkProps extends TextProps {

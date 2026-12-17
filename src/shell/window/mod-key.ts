@@ -1,4 +1,4 @@
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 
 /**
  * Whether an event is the platform's command key being pressed, or a press of

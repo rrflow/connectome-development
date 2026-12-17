@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { isDesktop } from "~/adapter";
+import { isDesktop } from "~/platform";
 import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { DIAGRAM } from "./diagram";
 import { EDITORS } from "./editors";

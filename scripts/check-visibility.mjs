@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { mock } from "node:test";
 import { fileURLToPath } from "node:url";
-import { outputAllowance } from "../src/adapter/output-allowance.ts";
+import { outputAllowance } from "../src/platform/desktop/output-allowance.ts";
 import { bindQueryFocus, createVisibility, visibleInterval } from "../src/platform/visibility.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -120,7 +120,7 @@ mock.timers.reset();
 	now = 1100;
 	assert.equal(take(), true, "a faster refill is used");
 	assert.match(
-		readFileSync(join(root, "src/adapter/desktop.tsx"), "utf8"),
+		readFileSync(join(root, "src/platform/desktop/engine-events.ts"), "utf8"),
 		/outputAllowance\(\(\) => useConfigStore\.getState\(\)\.settings\.serving\)/,
 		"the serving console takes its pace from the Serving settings",
 	);

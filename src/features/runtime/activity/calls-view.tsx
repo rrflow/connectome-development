@@ -12,8 +12,8 @@ import {
 	Text,
 } from "@mantine/core";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { adapter } from "~/adapter";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { adapter } from "~/platform";
 import {
 	type CallRecord,
 	callLog,

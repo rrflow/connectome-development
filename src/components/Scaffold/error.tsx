@@ -1,9 +1,9 @@
 import { Box, Button, Divider, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import type { FallbackProps } from "react-error-boundary";
-import { adapter } from "~/adapter";
 import { CodeBlock } from "~/components/CodeBlock";
 import { Icon } from "~/components/Icon";
 import { useVersionCopy } from "~/hooks/app/debug";
+import { adapter } from "~/platform";
 import { iconBug, iconCheck, iconCopy, iconRefresh, iconWarning } from "~/shared/assets/icons";
 
 export function ScaffoldErrorHandler({ error, resetErrorBoundary }: FallbackProps) {

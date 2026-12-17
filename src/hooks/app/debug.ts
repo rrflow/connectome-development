@@ -1,5 +1,5 @@
 import { useClipboard } from "@mantine/hooks";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { useStable } from "../state/stable";
 

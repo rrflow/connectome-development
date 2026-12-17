@@ -5,7 +5,7 @@
  *
  * Two sources feed it. The page's own visibility (`document.visibilityState`)
  * covers a browser tab and any desktop webview that reports it. The desktop
- * window reports the rest (`src/adapter/desktop-visibility.ts`): gaining focus
+ * window reports the rest (`src/platform/desktop/window-visibility.ts`): gaining focus
  * proves the window is shown, and losing focus while minimized or hidden means
  * it is not. A window that only lost focus is still on screen, so it stays
  * visible and keeps refreshing.
@@ -94,18 +94,30 @@ export function visibleInterval(
  */
 export const FOCUS_RETRY_MS = 50;
 
+/** The field that has the focus, if a person could be typing in one. */
+const focusedField = (): Element | null => {
+	const focused = page?.activeElement;
+	return focused?.matches("input, textarea, select, [contenteditable=true]") ? focused : null;
+};
+
 /**
  * Asks `target` to take focus until it has it, trying again every
  * `intervalMs` while the app is visible; a hidden window never grants focus,
- * so nothing is tried behind one. Returns the function that gives up.
+ * so nothing is tried behind one. A person who has gone to another field since
+ * is left there: what they type must not land in `target`. Returns the
+ * function that gives up.
  */
 export function focusWhenVisible(
 	target: { focus(): void; readonly hasFocus: boolean },
 	intervalMs = FOCUS_RETRY_MS,
 	visibility: Visibility = appVisibility,
+	field: () => unknown = focusedField,
 ): () => void {
+	const before = field();
 	const stop = visibleInterval(
 		() => {
+			const now = field();
+			if (now !== null && now !== before) return stop();
 			target.focus();
 			if (target.hasFocus) stop();
 		},

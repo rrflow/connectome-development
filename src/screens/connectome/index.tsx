@@ -1,13 +1,13 @@
 import { Box, Drawer, Flex, Group, Stack } from "@mantine/core";
 import { Outlet } from "@tanstack/react-router";
 import { useLayoutEffect } from "react";
-import { adapter, isDesktop } from "~/adapter";
 import { ActionBar } from "~/components/ActionBar";
 import { SidebarToggle } from "~/components/SidebarToggle";
 import { Spacer } from "~/components/Spacer";
 import { TopGlow } from "~/components/TopGlow";
 import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { adapter, isDesktop } from "~/platform";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { TitleBar } from "~/shell/title-bar";
 import { Sidebar } from "./sidebar";

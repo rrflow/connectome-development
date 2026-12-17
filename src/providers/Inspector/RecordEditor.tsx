@@ -102,10 +102,9 @@ export function RecordEditor({ client, sessionKey, tables }: RecordEditorProps) 
 	const declaration = tables.find((entry) => entry.name === table);
 	const family = declaration ? writeFamily(declaration.model) : null;
 
-	// Fill the form each time the editor opens on something new. This runs
-	// before the browser paints: as a passive effect it ran after the form was
-	// already on screen, so anything typed in that gap (an id, on a slow
-	// machine) was wiped by the reset and the record got a generated id.
+	// Fill the form each time the editor opens on something new, before the
+	// browser paints: what was written last is never on screen, nor is anything
+	// typed into a form that is about to be filled.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: refills only when the editor opens on a new target
 	useLayoutEffect(() => {
 		change.discard();

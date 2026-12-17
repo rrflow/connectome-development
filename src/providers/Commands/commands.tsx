@@ -2,12 +2,11 @@ import { useRouter } from "@tanstack/react-router";
 import { invoke } from "@tauri-apps/api/core";
 import { dash } from "radash";
 import { useMemo } from "react";
-import { adapter, isDesktop } from "~/adapter";
-import type { DesktopAdapter } from "~/adapter/desktop";
 import { projectAreas } from "~/app/router/project-menu";
 import { projectOfPath } from "~/app/router/project-path";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useConnectionList } from "~/hooks/connection/connection";
+import { desktop, isDesktop } from "~/platform";
 import {
 	iconBalance,
 	iconCog,
@@ -315,7 +314,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 							name: "Check for updates",
 							icon: iconDownload,
 							action: launch(() => {
-								(adapter as DesktopAdapter).checkForUpdates(true);
+								desktop?.checkForUpdates(true);
 							}),
 						},
 					),
@@ -344,7 +343,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 							name: "Toggle developer tools",
 							icon: iconWrench,
 							action: launch(() => {
-								(adapter as DesktopAdapter).toggleDevTools();
+								desktop?.toggleDevTools();
 							}),
 						},
 					),

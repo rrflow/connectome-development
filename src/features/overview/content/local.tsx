@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { adapter } from "~/adapter";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { adapter } from "~/platform";
 import { Explained } from "~/shared/ui/Explained";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useDatabaseStore } from "~/stores/database";

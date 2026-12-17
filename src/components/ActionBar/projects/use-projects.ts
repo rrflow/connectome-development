@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { listNamespaces, NAMESPACES_QUERY_KEY } from "~/rrflow/projects/namespaces";
 import { byNamespace, type ListedProject, projectRows } from "~/rrflow/projects/project-manager";

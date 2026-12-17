@@ -14,15 +14,15 @@ import "~/shared/assets/styles/accent.scss";
 import "~/shared/assets/styles/theme.scss";
 import "~/shared/assets/styles/variants.scss";
 
-import "../adapter";
+import "~/platform";
 
 import { RouterProvider } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { createRoot } from "react-dom/client";
 import { router } from "~/app/router/router";
+import { adapter } from "~/platform";
 import { startConfigSync } from "~/shell/config/sync";
-import { adapter } from "../adapter";
 import { generateEditorIcons } from "../editor/core/icons";
 
 (async () => {

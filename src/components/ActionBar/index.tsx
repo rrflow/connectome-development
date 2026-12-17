@@ -1,4 +1,4 @@
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { DatabaseServing } from "./serving";
 
 export function ActionBar() {

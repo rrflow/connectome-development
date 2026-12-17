@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { type TableDeclaration, writeFamily } from "~/rrflow/client/mutations";
 import { countTable, readTable } from "~/rrflow/client/read-table";
 import { rowSource } from "~/rrflow/client/row-query";

@@ -1,8 +1,8 @@
 import { Menu } from "@mantine/core";
-import { adapter } from "~/adapter";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
+import { adapter } from "~/platform";
 import { iconImage } from "~/shared/assets/icons";
 import { showError } from "~/shared/ui/notices/notify";
 import { type Snapshot, svgToPng } from "./snapshot";
