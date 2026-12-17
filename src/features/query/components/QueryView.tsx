@@ -10,7 +10,7 @@ import { useEventSubscription } from "~/hooks/state/event";
 import { useFillHeight } from "~/hooks/ui/fill-height";
 import { usePanelMinSize } from "~/hooks/ui/panels";
 import type { QueryTab } from "~/shared/types";
-import { SetQueryEvent } from "~/shared/util/platform/global-events";
+import { SetQueryEvent } from "~/shell/intents/events";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	type QueryWorkspace,

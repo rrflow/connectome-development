@@ -6,9 +6,10 @@ import { connectionProject } from "~/rrflow/projects/instances";
 import { projectRows, rowControls } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
+import { newId } from "~/shared/lib/values";
 import type { Connection } from "~/shared/types";
-import { persistCurrentConfig } from "~/shared/util/config/config";
-import { newId, showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
+import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { removeProject } from "./project-actions";
@@ -93,7 +94,7 @@ export function useConnectionRemoval(connection: Connection) {
 				? removeProject(row.project, queryClient)
 				: removeProfile(connection, queryClient);
 			done.catch((cause) =>
-				showErrorNotification({
+				showError({
 					title: `${connection.name} was not removed`,
 					content: describeRrdError(cause),
 				}),

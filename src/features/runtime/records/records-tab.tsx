@@ -35,6 +35,7 @@ import {
 	iconTarget,
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
+import { plural } from "~/shared/lib/text";
 import { Term } from "~/shared/ui/glossary/Term";
 import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { colorOptions, degrees, grouping } from "~/shared/ui/graph/groups";
@@ -44,7 +45,6 @@ import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
 import { QueryEditor } from "~/shared/ui/QueryEditor";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { Section } from "~/shared/ui/Section";
-import { plural } from "~/shared/util/text/helpers";
 import { databaseQuery } from "../api/queries";
 import { clusterMembers, clusterOverview, groupAnchor, groupOfRecord } from "../graph/drill";
 import { type GraphDirection, type GraphScope, kinds, selectSubgraph } from "../graph/subgraph";

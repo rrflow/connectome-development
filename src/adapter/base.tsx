@@ -67,12 +67,10 @@ export interface ConnectomeAdapter {
 	loadConfig(): Promise<any>;
 
 	/**
-	 * Process the config after loading it. At this point the config
-	 * has been repaired and migrated to the latest version.
-	 *
-	 * @param config The config to process
+	 * Adds what this environment configures itself, such as the connections of
+	 * a container, to the configuration a person saved.
 	 */
-	processConfig(config: ConnectomeConfig): Result<ConnectomeConfig>;
+	processConfig?(config: ConnectomeConfig): Result<ConnectomeConfig>;
 
 	/**
 	 * Save the config to the adapter

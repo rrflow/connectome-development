@@ -37,9 +37,9 @@ import {
 	iconTable,
 } from "~/shared/assets/icons";
 import { formatCount } from "~/shared/lib/format";
+import { plural } from "~/shared/lib/text";
 import type { ColumnSort } from "~/shared/types";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { plural } from "~/shared/util/text/helpers";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace, useQueryIndexes } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";

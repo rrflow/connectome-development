@@ -4,8 +4,8 @@ import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { Spacer } from "~/components/Spacer";
 import { iconReset } from "~/shared/assets/icons";
-import { featureFlags, schema, useFeatureFlags } from "~/shared/util/config/feature-flags";
-import { fuzzyMatch } from "~/shared/util/text/helpers";
+import { matchesWords } from "~/shared/lib/text";
+import { featureFlags, schema, useFeatureFlags } from "~/shell/config/feature-flags";
 import { NoMatches, SettingsPage, SettingsSearch } from "../layout";
 
 type Flag = keyof typeof schema;
@@ -49,7 +49,7 @@ function FlagRow({ flag }: { flag: Flag }) {
 export function FeatureFlagsTab() {
 	const [flags] = useFeatureFlags();
 	const [search, setSearch] = useState("");
-	const found = (Object.keys(flags) as Flag[]).filter((flag) => fuzzyMatch(search, flag));
+	const found = (Object.keys(flags) as Flag[]).filter((flag) => matchesWords(search, flag));
 	return (
 		<SettingsPage>
 			<SettingsSearch

@@ -1,4 +1,4 @@
-import type { IntentPayload, IntentType } from "~/shared/util/platform/intents";
+import type { IntentPayload, IntentType } from "~/shell/intents/intents";
 
 /** Create a launch command */
 export const launch = (handler: () => void) => ({ type: "launch", handler }) as const;

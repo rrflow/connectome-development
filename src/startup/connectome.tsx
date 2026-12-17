@@ -21,8 +21,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { createRoot } from "react-dom/client";
 import { router } from "~/app/router/router";
-import { startConfigSync } from "~/shared/util/config/config";
-import { preloadImages } from "~/shared/util/ui/preloader";
+import { startConfigSync } from "~/shell/config/sync";
 import { adapter } from "../adapter";
 import { generateEditorIcons } from "../editor/core/icons";
 
@@ -46,7 +45,4 @@ import { generateEditorIcons } from "../editor/core/icons";
 	}
 
 	createRoot(root).render(<RouterProvider router={router} />);
-
-	// Preload images
-	preloadImages();
 })();

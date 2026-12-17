@@ -7,11 +7,11 @@ import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { useAvailablePages } from "~/hooks/connection/connection";
+import { isPhoneOrTablet } from "~/platform/device";
 import { iconChevronRight, iconCog, iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
 import type { SidebarMode } from "~/shared/types";
-import { dispatchIntent } from "~/shared/util/platform/intents";
-import { isMobile } from "~/shared/util/text/helpers";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { ProjectNavigation } from "./project-navigation";
 import classes from "./style.module.scss";
@@ -134,7 +134,7 @@ export function Sidebar({ mode }: SidebarProps) {
 						name={
 							<Group wrap="nowrap">
 								Search
-								{!isMobile() && <Shortcut value={["mod", "K"]} />}
+								{!isPhoneOrTablet() && <Shortcut value={["mod", "K"]} />}
 							</Group>
 						}
 						icon={iconSearch}

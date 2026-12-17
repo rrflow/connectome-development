@@ -2,7 +2,7 @@ import { type HotkeyItem, useHotkeys } from "@mantine/hooks";
 import { useEffect } from "react";
 import { useCommandDispatcher, useCommandKeybinds } from "~/providers/Commands";
 import { translateBinding } from "~/providers/Commands/keybindings";
-import { isModKey } from "~/shared/util/text/helpers";
+import { isModKey } from "~/shell/window/mod-key";
 
 /** Runs the command a person bound to the keys they press, in fields as well. */
 export function useCommandKeys() {

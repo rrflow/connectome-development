@@ -3,7 +3,7 @@ import clsx from "clsx";
 import type { KeyboardEvent, PropsWithChildren, Ref } from "react";
 import { Entry, type EntryProps } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
-import { Y_SLIDE_TRANSITION } from "~/shared/util/text/helpers";
+import { SLIDE_DOWN } from "~/shared/ui/interaction";
 import { ROW } from "./navigation";
 import classes from "./style.module.scss";
 
@@ -25,7 +25,7 @@ export function Finder(props: PropsWithChildren<FinderProps>) {
 		<Modal
 			opened={props.opened}
 			onClose={props.onClose}
-			transitionProps={{ transition: Y_SLIDE_TRANSITION }}
+			transitionProps={{ transition: SLIDE_DOWN }}
 			centered={false}
 			size="lg"
 			onKeyDown={props.onKeyDown}

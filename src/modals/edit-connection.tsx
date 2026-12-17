@@ -14,7 +14,7 @@ import { profileProblems, reachChanged } from "~/rrflow/client/runtime-profile";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import type { Connection } from "~/shared/types";
-import { persistCurrentConfig } from "~/shared/util/config/config";
+import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 
 const MODAL_ID = "connection-edit";

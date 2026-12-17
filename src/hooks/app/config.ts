@@ -1,4 +1,4 @@
-import type { Category, Settings } from "~/shared/util/config/config";
+import type { Category, Settings } from "~/shell/config/read";
 import { useConfigStore } from "~/shell/stores/config";
 import { useStable } from "../state/stable";
 

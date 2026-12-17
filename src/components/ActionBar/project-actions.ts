@@ -5,7 +5,7 @@ import { NAMESPACES_QUERY_KEY, releaseProject } from "~/rrflow/projects/namespac
 import { rowControls } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
-import { persistCurrentConfig } from "~/shared/util/config/config";
+import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 

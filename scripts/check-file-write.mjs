@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeSelectedFile } from "../src/shared/util/platform/write-selected-file.ts";
+import { writeSelectedFile } from "../src/platform/selected-file.ts";
 
 function stream({ writeError, closeError, abortError } = {}) {
 	const calls = { chunks: [], closes: 0, aborts: [] };

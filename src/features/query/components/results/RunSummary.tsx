@@ -1,6 +1,6 @@
 import { Badge, Group, Stack, Text } from "@mantine/core";
 import { formatCount } from "~/shared/lib/format";
-import { plural } from "~/shared/util/text/helpers";
+import { plural } from "~/shared/lib/text";
 import type { QueryRun } from "../../state/results";
 import { programDescription } from "./preview";
 

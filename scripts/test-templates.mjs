@@ -1,12 +1,12 @@
 /**
- * Connection templates over the RRD profile (src/shared/util/config/templates.ts):
+ * Connection templates over the RRD profile (src/shell/config/templates.ts):
  * a template keeps the address, labels and runtime fields of the details it
  * was made from, applying it fills them back, and the served engram's
  * template carries its instance, project and credential file.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyTemplate, servedTemplate, templateOf } from "../src/shared/util/config/templates.ts";
+import { applyTemplate, servedTemplate, templateOf } from "../src/shell/config/templates.ts";
 
 const details = {
 	id: "t1",

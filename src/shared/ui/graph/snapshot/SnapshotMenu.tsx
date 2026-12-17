@@ -4,7 +4,7 @@ import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
 import { iconImage } from "~/shared/assets/icons";
-import { showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
 import { type Snapshot, svgToPng } from "./snapshot";
 
 export interface SnapshotMenuProps {
@@ -31,7 +31,7 @@ export function SnapshotMenu({ name, take }: SnapshotMenuProps) {
 				},
 			);
 		} catch (failure) {
-			showErrorNotification({
+			showError({
 				title: "The picture was not saved",
 				content: failure instanceof Error ? failure.message : String(failure),
 			});

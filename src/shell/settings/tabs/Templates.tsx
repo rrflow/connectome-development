@@ -12,11 +12,13 @@ import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
 import { useConfirmation } from "~/providers/Confirmation";
 import { iconCopy, iconDelete, iconDotsVertical, iconPlus } from "~/shared/assets/icons";
+import { USER_ICONS } from "~/shared/assets/user-icons";
+import { uniqueName } from "~/shared/lib/text";
+import { newId } from "~/shared/lib/values";
 import type { Connection, Template } from "~/shared/types";
-import { createBaseConnection } from "~/shared/util/config/defaults";
-import { applyTemplate, templateOf } from "~/shared/util/config/templates";
-import { newId, ON_STOP_PROPAGATION, uniqueName } from "~/shared/util/text/helpers";
-import { USER_ICONS } from "~/shared/util/ui/user-icons";
+import { keepInside } from "~/shared/ui/interaction";
+import { createBaseConnection } from "~/shell/config/defaults";
+import { applyTemplate, templateOf } from "~/shell/config/templates";
 import { useConfigStore } from "~/shell/stores/config";
 import { SettingsPage } from "../layout";
 
@@ -187,12 +189,12 @@ const TemplateRow = (props: {
 						component="div"
 						variant="transparent"
 						aria-label={`Options for ${props.template.name}`}
-						onClick={ON_STOP_PROPAGATION}
+						onClick={keepInside}
 					>
 						<Icon path={iconDotsVertical} />
 					</ActionIcon>
 				</Menu.Target>
-				<Menu.Dropdown onClick={ON_STOP_PROPAGATION}>
+				<Menu.Dropdown onClick={keepInside}>
 					<Menu.Item
 						leftSection={<Icon path={iconCopy} />}
 						onClick={props.onDuplicate}

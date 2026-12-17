@@ -14,7 +14,7 @@ import {
 	useCommandRegistry,
 } from "~/providers/Commands";
 import { iconEdit, iconPlus } from "~/shared/assets/icons";
-import { fuzzyMatch } from "~/shared/util/text/helpers";
+import { matchesWords } from "~/shared/lib/text";
 import { useConfigStore } from "~/shell/stores/config";
 import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";
 
@@ -35,7 +35,8 @@ export function KeybindingsTab() {
 					...category,
 					commands: category.commands.filter(
 						({ binding, name, aliases = [] }) =>
-							binding && [name, ...aliases].some((text) => fuzzyMatch(search, text)),
+							binding &&
+							[name, ...aliases].some((text) => matchesWords(search, text)),
 					),
 				}))
 				.filter(({ commands }) => commands.length > 0),

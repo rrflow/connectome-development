@@ -20,12 +20,13 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
+import { plural } from "~/shared/lib/text";
 import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
 import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { plural, showInfo } from "~/shared/util/text/helpers";
+import { showInfo } from "~/shared/ui/notices/notify";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { RecordRelations } from "./RecordRelations";
 import { useInspector } from "./store";
 import classes from "./style.module.scss";

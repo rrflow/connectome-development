@@ -12,7 +12,7 @@ import { editorTheme } from "~/editor/core/theme";
 import { useSetting } from "~/hooks/app/config";
 import { useStable } from "~/hooks/state/stable";
 import { useTheme } from "~/hooks/ui/theme";
-import { focusWhenVisible } from "~/shared/util/platform/visibility";
+import { focusWhenVisible } from "~/platform/visibility";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "./style.module.scss";
 

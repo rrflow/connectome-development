@@ -17,7 +17,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
 import { DropTableModal } from "~/shared/ui/change/DropTableModal";
 import { Section } from "~/shared/ui/Section";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { draftChanged, draftFromTable, emptyDraft, type TableDraft } from "./program";
 import { TableEditor } from "./table-editor";
 

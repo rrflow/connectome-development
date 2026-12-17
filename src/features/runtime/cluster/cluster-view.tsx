@@ -5,12 +5,12 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatSpan, formatTime, shortDigest } from "~/shared/lib/format";
+import { plural } from "~/shared/lib/text";
 import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { Section } from "~/shared/ui/Section";
 import { Stat } from "~/shared/ui/Stat";
-import { plural } from "~/shared/util/text/helpers";
 import { busyRetry } from "../api/queries";
 import { useProject } from "../project/context";
 import { AuthorityReceipts, AuthorityResources } from "./authority";
@@ -88,6 +88,14 @@ export function ClusterView() {
 					icon={<Icon path={iconErrorCircle} />}
 				>
 					{describeRrdError(engram.error)}
+				</Alert>
+			)}
+
+			{view === null && (
+				<Alert title="This project has no cluster record">
+					The engine starts one when its cluster control deploys a project. This one is
+					started and stopped directly, by this desktop or the rrflow command. System &gt;
+					Engines shows whether it is running.
 				</Alert>
 			)}
 

@@ -8,8 +8,9 @@ import { Spacer } from "~/components/Spacer";
 import { rrflowql } from "~/editor/rrflowql";
 import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { iconCheck } from "~/shared/assets/icons";
+import { newId } from "~/shared/lib/values";
 import type { SavedQuery } from "~/shared/types";
-import { newId, ON_FOCUS_SELECT } from "~/shared/util/text/helpers";
+import { selectContents } from "~/shared/ui/interaction";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** A query to keep: a new one has no id yet. */
@@ -35,7 +36,7 @@ function SaveQueryForm({ draft, onClose }: { draft: SavedDraft; onClose: () => v
 					spellCheck={false}
 					value={entry.name}
 					onChange={(event) => change({ name: event.currentTarget.value })}
-					onFocus={ON_FOCUS_SELECT}
+					onFocus={selectContents}
 				/>
 				<TagsInput
 					label="Labels (optional)"

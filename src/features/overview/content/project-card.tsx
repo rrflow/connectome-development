@@ -20,9 +20,10 @@ import { openConnectionEditModal } from "~/modals/edit-connection";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
+import { USER_ICONS } from "~/shared/assets/user-icons";
 import type { Connection } from "~/shared/types";
-import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
-import { USER_ICONS } from "~/shared/util/ui/user-icons";
+import { keepInside } from "~/shared/ui/interaction";
+import { showError } from "~/shared/ui/notices/notify";
 import { useDatabaseStore } from "~/stores/database";
 
 /** What can be done with a saved project besides opening it. */
@@ -30,7 +31,7 @@ function CardMenu({ connection }: { connection: Connection }) {
 	const { remove, blocked, removesProject } = useConnectionRemoval(connection);
 	const duplicate = () =>
 		duplicateConnection(connection).catch((cause) =>
-			showErrorNotification({
+			showError({
 				title: `${connection.name} was not copied`,
 				content: describeRrdError(cause),
 			}),
@@ -45,12 +46,12 @@ function CardMenu({ connection }: { connection: Connection }) {
 					color="slate"
 					variant="subtle"
 					aria-label={`Options for ${connection.name}`}
-					onClick={ON_STOP_PROPAGATION}
+					onClick={keepInside}
 				>
 					<Icon path={iconDotsVertical} />
 				</ActionIcon>
 			</Menu.Target>
-			<Menu.Dropdown onClick={ON_STOP_PROPAGATION}>
+			<Menu.Dropdown onClick={keepInside}>
 				<Menu.Item
 					leftSection={<Icon path={iconEdit} />}
 					onClick={() => openConnectionEditModal(connection)}
@@ -160,7 +161,7 @@ export function ProjectCard(props: { connection: Connection; onOpen: () => void 
 							</Group>
 						</Stack>
 						{!managed && (
-							<Box onKeyDown={ON_STOP_PROPAGATION}>
+							<Box onKeyDown={keepInside}>
 								<CardMenu connection={connection} />
 							</Box>
 						)}

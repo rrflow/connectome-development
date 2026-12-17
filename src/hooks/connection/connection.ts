@@ -2,9 +2,9 @@ import { unique } from "radash";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { GLOBAL_PAGES } from "~/shared/config/constants";
+import { matchesWords } from "~/shared/lib/text";
 import { Connection, GlobalCondition, GlobalPage, GlobalPageInfo } from "~/shared/types";
-import { useFeatureFlags } from "~/shared/util/config/feature-flags";
-import { fuzzyMatch } from "~/shared/util/text/helpers";
+import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { useConfigStore } from "~/shell/stores/config";
 
 /**
@@ -126,7 +126,7 @@ function filterConnections(
 			const name = target.name.toLowerCase();
 			const hostname = target.endpoint.host.toLowerCase();
 
-			if (!fuzzyMatch(needle, name) && !fuzzyMatch(needle, hostname)) {
+			if (!matchesWords(needle, name) && !matchesWords(needle, hostname)) {
 				return false;
 			}
 		}

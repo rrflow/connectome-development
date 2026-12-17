@@ -1,6 +1,6 @@
 import { Text, TextInput } from "@mantine/core";
 import type { KeyboardEvent } from "react";
-import { ON_FOCUS_SELECT, ON_STOP_PROPAGATION } from "~/shared/util/text/helpers";
+import { keepInside, selectContents } from "~/shared/ui/interaction";
 import classes from "./EditableText.module.scss";
 
 export interface EditableTextProps {
@@ -42,8 +42,8 @@ export function EditableText({ value, editing, onEditing, onChange }: EditableTe
 			defaultValue={value}
 			classNames={{ input: classes.input }}
 			onKeyDownCapture={onKeyDownCapture}
-			onPointerDown={ON_STOP_PROPAGATION}
-			onFocus={ON_FOCUS_SELECT}
+			onPointerDown={keepInside}
+			onFocus={selectContents}
 			onBlur={(event) => {
 				if (event.currentTarget.value !== value) onChange(event.currentTarget.value);
 				onEditing(false);

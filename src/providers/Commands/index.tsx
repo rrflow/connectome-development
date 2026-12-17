@@ -5,7 +5,7 @@ import { createContext, type PropsWithChildren, useContext, useMemo } from "reac
 import { adapter } from "~/adapter";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInternalCommandBuilder } from "./commands";
 import type { Command, CommandCategory, CommandPayload } from "./types";

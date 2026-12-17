@@ -5,7 +5,7 @@ import { countTable, readTable } from "~/rrflow/client/read-table";
 import { rowSource } from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount } from "~/shared/lib/format";
-import { showErrorNotification, showInfo, showWarning } from "~/shared/util/text/helpers";
+import { showError, showInfo, showWarning } from "~/shared/ui/notices/notify";
 import { EXPORT_FORMATS, type ExportFormat, exportRow, exportText } from "../services/table-export";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
@@ -52,7 +52,7 @@ export function useTableExport() {
 						: `${formatCount(rows.length)} of the ${formatCount(counted.total)} rows the engine counted; the read stopped short of the count`,
 			});
 		} catch (failure) {
-			showErrorNotification({
+			showError({
 				title: `Export of ${table.name} failed`,
 				content: describeRrdError(failure),
 			});

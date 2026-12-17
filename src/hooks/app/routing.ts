@@ -1,8 +1,8 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { getConnectionById } from "~/shared/util/connection/connection";
-import { IntentEvent } from "~/shared/util/platform/global-events";
-import { consumeIntent, type IntentPayload, type IntentType } from "~/shared/util/platform/intents";
+import { getConnectionById } from "~/shell/config/read";
+import { IntentEvent } from "~/shell/intents/events";
+import { consumeIntent, type IntentPayload, type IntentType } from "~/shell/intents/intents";
 import { useEventSubscription } from "../state/event";
 import { useStable } from "../state/stable";
 

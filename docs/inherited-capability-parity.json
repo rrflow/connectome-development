@@ -421,7 +421,7 @@
 			"name": "Result mode switcher and defaults",
 			"status": "native",
 			"what": "A menu switches the result pane between Combined, Individual, Graph, Table and Live (icon + description each), stored per tab; 'Default result mode' preference applies to new tabs; mini embeds and URL messages can set the mode.",
-			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/shared/config/constants.tsx, with one config migration (src/shared/util/config/migrator.ts).",
+			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/shared/config/constants.tsx, with one config migration (src/shell/config/migrations.ts).",
 			"gap": "None.",
 			"dependsOn": "Result mode: Table/Individual/Graph/Live",
 			"inheritedPaths": [
@@ -467,7 +467,7 @@
 			"name": "Command palette, keybindings and menu actions",
 			"status": "native",
 			"what": "Commands 'Run query' (Mod-Enter), 'Save query', 'Format query', 'Toggle variables panel', 'Infer variables from query', 'View saved queries', 'View query history', 'Create new query' (Mod-T), 'Close current query' (Mod-W), 'Open query file…' (Mod-O, desktop, also an app-menu item); all rebindable.",
-			"native": "The Query commands (src/providers/Commands/query-commands.tsx) are offered while a project is open and act in its Query view; intents go to the open project's Query view (target 'project-query', src/shared/util/platform/intents.tsx, src/shell/window/location.ts).",
+			"native": "The Query commands (src/providers/Commands/query-commands.tsx) are offered while a project is open and act in its Query view; intents go to the open project's Query view (target 'project-query', src/shell/intents/intents.ts, src/shell/window/location.ts).",
 			"gap": "None.",
 			"dependsOn": "Import rewiring onto authored modules",
 			"inheritedPaths": [
@@ -1463,7 +1463,7 @@
 			"name": "Accordion sections remembered",
 			"status": "native",
 			"what": "Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).",
-			"native": "The table designer's editor (src/features/runtime/designer/table-editor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (migrator.ts, tested in scripts/test-config-migration.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.",
+			"native": "The table designer's editor (src/features/runtime/designer/table-editor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (migrations.ts, tested in scripts/test-config-migration.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "Native table-definition editor",
 			"inheritedPaths": [
@@ -1637,7 +1637,7 @@
 			"name": "App-wide designer defaults in Settings",
 			"status": "native",
 			"what": "Settings > 'Designer view' has seven preferences: default line style (metro), algorithm (aligned), table appearance (fields), layout direction (ltr), layout strategy (Network Simplex), record link visibility (visible), relational hover focus (none). Config migrator fills these for old configs.",
-			"native": "Settings > 'Schema diagram' (src/shared/util/config/preferences.tsx) holds the three settings the native diagram honours: Links (curved or straight, GraphCanvas curved prop), Links drawn (all or relations only), Hovering a table lights (none, direct links, chain, everything connected); suggested defaults curved, all, direct links (defaults.tsx). The four inherited options the force layout cannot draw (algorithm, direction, strategy, table appearance) and the seven per-connection diagram fields nothing read were removed, and the migrator drops their stored values and maps old line style and hover values to the kept ones.",
+			"native": "Settings > 'Schema diagram' (src/shell/settings/preferences/) holds the three settings the native diagram honours: Links (curved or straight, GraphCanvas curved prop), Links drawn (all or relations only), Hovering a table lights (none, direct links, chain, everything connected); suggested defaults curved, all, direct links (defaults.ts). The four inherited options the force layout cannot draw (algorithm, direction, strategy, table appearance) and the seven per-connection diagram fields nothing read were removed, and the migrator drops their stored values and maps old line style and hover values to the kept ones.",
 			"gap": "None for the kept settings. A layered layout (algorithm, direction, strategy) is row 112's gap.",
 			"dependsOn": "Native schema diagram; authored constants module",
 			"inheritedPaths": [
@@ -2089,7 +2089,7 @@
 			"name": "Credential handling in config backup and templates",
 			"status": "native",
 			"what": "Settings > Manage data: config backup with 'Include authentication credentials' unchecked by default; when unchecked, username, password, token and access fields are blanked for every connection and template. Connection templates carry default authentication values (mode, user, namespace, etc.) that 'Apply template' copies into a new connection.",
-			"native": "No RRD secret is ever in the configuration: a runtime profile stores the operator credential file's path only (Connection.runtimeCredential) and the native process reads the file per connect (client.rs read_credential). backupConfig removes a control plane's controlToken unless 'Include authentication credentials' is ticked. A template carries the engine address and runtime fields (src/shared/util/config/templates.ts) and no token.",
+			"native": "No RRD secret is ever in the configuration: a runtime profile stores the operator credential file's path only (Connection.runtimeCredential) and the native process reads the file per connect (client.rs read_credential). backupConfig removes a control plane's controlToken unless 'Include authentication credentials' is ticked. A template carries the engine address and runtime fields (src/shell/config/templates.ts) and no token.",
 			"gap": "The credential file's path stays in a backup by design: it is a location, not a secret. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -3880,7 +3880,7 @@
 			"name": "Connection record shape (the saved profile)",
 			"status": "native",
 			"what": "Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.",
-			"native": "A saved profile is RRD-only (src/shared/types.tsx Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). Pre-release keeps no compatibility: a profile saved before version 3 is not converted; it keeps its name, tabs and history and its address is entered again (src/shared/util/config/migrator.ts, scripts/test-config-migration.mjs). A served project's address is written again when it is next served.",
+			"native": "A saved profile is RRD-only (src/shared/types.tsx Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). Pre-release keeps no compatibility: a profile saved before version 3 is not converted; it keeps its name, tabs and history and its address is entered again (src/shell/config/migrations.ts, scripts/test-config-migration.mjs). A served project's address is written again when it is next served.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "Authored query-tab/history/saved-query store (below) must exist before queries/queryHistory leave the record; native connection editor.",
 			"inheritedPaths": [
@@ -3956,7 +3956,7 @@
 			"name": "Connection templates",
 			"status": "native",
 			"what": "Settings > Templates: list, New template, edit (name, icon, address, authentication, labels), Duplicate, Delete with confirmation; create page 'Apply template' fills name, icon, labels and authentication; built-in 'Served engram' template from the running local instance.",
-			"native": "Settings > Templates lists, creates, edits, duplicates and deletes templates over the RRD profile (src/shell/settings/tabs/Templates.tsx): name and icon, the engine address with the same live probe and native rules as a connection (src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails), expected instance, SSH host, project folder, credential file, and labels, which are now kept. The create page's Apply template fills all of them (src/shared/util/config/templates.ts applyTemplate); the built-in 'Served engram' template carries the served address, instance, project and credential file (servedTemplate). The inherited address editor is removed, so one address editor remains. scripts/test-templates.mjs (3).",
+			"native": "Settings > Templates lists, creates, edits, duplicates and deletes templates over the RRD profile (src/shell/settings/tabs/Templates.tsx): name and icon, the engine address with the same live probe and native rules as a connection (src/components/ConnectionDetails/runtime.tsx RuntimeEndpointDetails), expected instance, SSH host, project folder, credential file, and labels, which are now kept. The create page's Apply template fills all of them (src/shell/config/templates.ts applyTemplate); the built-in 'Served engram' template carries the served address, instance, project and credential file (servedTemplate). The inherited address editor is removed, so one address editor remains. scripts/test-templates.mjs (3).",
 			"gap": "Not exercised in a running window here (no browser for Playwright). Engine: none.",
 			"dependsOn": "RRD-only connection model; native connection editor.",
 			"inheritedPaths": [
@@ -4221,7 +4221,7 @@
 			"status": "engine cannot do it",
 			"what": "Saved GraphQL query text, variables JSON and variables-pane toggle; GQL_SUPPORTED protocol check; graphql_view flag.",
 			"native": "Engine has a GraphQL lowering library (compute/rrd-query/src/graphql/) not wired to any route; the graphql surface is Unavailable for every capability (capabilities.rs).",
-			"gap": "Engine: a catalogue operation that runs lowered GraphQL (one root field; no mutations, fragments, arguments). UI: native GraphQL lab after that. The inherited view is already off by default in every environment (feature-flags.tsx:71,86,100).",
+			"gap": "Engine: a catalogue operation that runs lowered GraphQL (one root field; no mutations, fragments, arguments). UI: native GraphQL lab after that. The inherited view is already off by default in every environment (feature-flags.ts:71,86,100).",
 			"dependsOn": "GraphQL view audit.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (graphqlQuery, graphqlVariables, graphqlShowVariables)",
@@ -4267,7 +4267,7 @@
 			"name": "Config migrations and version guard",
 			"status": "native",
 			"what": "configVersion 2; v1 to v2 converts the old connection block; fills missing accessFields, resultFormat, diagram options, query type, diagnostics settings; a config written by a newer app shows a blocking 'Incompatible configuration' modal with Restore backup (if a versioned backup exists) and relaunch.",
-			"native": "CONFIG_VERSION is 3 (src/shared/util/config/defaults.tsx), so an older build shows the Incompatible configuration guard (downgrade.tsx, src-tauri/src/config.rs) rather than misreading the file. migrator.ts converts nothing from the inherited shape (owner canon, pre-release: no backward compatibility): a pre-version-3 profile or template gets an empty endpoint and its inherited block is dropped unread, beside the normalisations the native Query view and schema diagram settings need; Settings > Manage data restore runs the same function. Tested by scripts/test-config-migration.mjs.",
+			"native": "CONFIG_VERSION is 3 (src/shell/config/defaults.ts), so an older build shows the Incompatible configuration guard (NewerVersion.tsx, src-tauri/src/config.rs) rather than misreading the file. migrations.ts converts nothing from the inherited shape (owner canon, pre-release: no backward compatibility): a pre-version-3 profile or template gets an empty endpoint and its inherited block is dropped unread, beside the normalisations the native Query view and schema diagram settings need; Settings > Manage data restore runs the same function. Tested by scripts/test-config-migration.mjs.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -4363,7 +4363,7 @@
 			"name": "Sidebar appearance and per-view hiding",
 			"status": "native",
 			"what": "Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).",
-			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/screens/connectome/project-navigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (migrator.ts). Tested in scripts/test-config-migration.mjs and tests/smoke/sidebar-areas.spec.ts.",
+			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/screens/connectome/index.tsx, sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/screens/connectome/project-navigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (migrations.ts). Tested in scripts/test-config-migration.mjs and tests/smoke/sidebar-areas.spec.ts.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "View catalogue replacement.",
 			"inheritedPaths": [
@@ -4409,7 +4409,7 @@
 			"name": "Connection diagnostics preferences",
 			"status": "native",
 			"what": "Record diagnostics on/off and history size (default 300) for client RPC events; 'View connection diagnostics' command with JSON export.",
-			"native": "Preferences > Connection: 'Record calls' and 'Calls kept' (default 300, bounded to 10 to 10,000) drive the window's call log (src/shared/util/config/preferences.tsx; applied by useCallLogSettings in the project layout). The palette command 'View the calls this window made' opens it, and Save as JSON exports it (src/features/runtime/activity/calls-view.tsx).",
+			"native": "Preferences > Connection: 'Record calls' and 'Calls kept' (default 300, bounded to 10 to 10,000) drive the window's call log (src/shell/settings/preferences/; applied by useCallLogSettings in the project layout). The palette command 'View the calls this window made' opens it, and Save as JSON exports it (src/features/runtime/activity/calls-view.tsx).",
 			"gap": "None. Engine: none.",
 			"dependsOn": "Connection layer removal.",
 			"inheritedPaths": [
@@ -4425,7 +4425,7 @@
 			"status": "native",
 			"what": "Sections with fuzzy search over name and description, empty-result message, five controller kinds (checkbox, number, text, select, flag set), every preference also reachable from the command palette, open-settings intent with tab and scroll-to-section, responsive settings sidebar, update entry with progress.",
 			"native": "Shared shell code with no client dependency; native code opens it (create-connection/index.tsx:155-157) and uses useSetting (features/documentation/components/OperationReference.tsx:70).",
-			"gap": "UI: preferences.tsx imports VIEW_PAGES and the DESIGNER_*/RESULT_*/NONE_* catalogues; when those go the sections Query view, Designer view, Sandbox, Line numbers and Connection must be re-authored for the native views or removed with them, never left pointing at nothing. Engine: none.",
+			"gap": "UI: usePreferences.ts imports VIEW_PAGES and the DESIGNER_*/RESULT_*/NONE_* catalogues; when those go the sections Query view, Designer view, Sandbox, Line numbers and Connection must be re-authored for the native views or removed with them, never left pointing at nothing. Engine: none.",
 			"dependsOn": "Authored constants catalogue.",
 			"inheritedPaths": [
 				"src/shared/util/config/preferences.tsx (useComputedPreferences, controllers)",

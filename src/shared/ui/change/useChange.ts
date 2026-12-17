@@ -6,7 +6,7 @@ import type {
 	RrdCommitReceiptView,
 	RrdSessionClient,
 } from "~/rrflow/session";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 
 export interface ChangeHandle {
 	/** The change the engine previewed and holds, waiting for a commit. */

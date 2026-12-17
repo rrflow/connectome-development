@@ -22,7 +22,7 @@ import {
 } from "~/rrflow/connection/call-log";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
-import { showInfo } from "~/shared/util/text/helpers";
+import { showInfo } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 
 const entries = () => callLog.entries();

@@ -1,3 +1,4 @@
+import { visibleInterval } from "~/platform/visibility";
 import type {
 	WorkbenchDatasetTemplate,
 	WorkbenchDefinition,
@@ -5,7 +6,6 @@ import type {
 	WorkbenchLinkedPath,
 	WorkbenchRemoteSource,
 } from "~/shared/types";
-import { visibleInterval } from "~/shared/util/platform/visibility";
 import {
 	type BenchmarkWorkloadProfile,
 	benchmarkWorkloadProfiles,

@@ -22,6 +22,7 @@ import { AppRedirect } from "~/components/AppLink";
 import { Icon } from "~/components/Icon";
 import { PageBreadcrumbs } from "~/components/PageBreadcrumbs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { visibleInterval } from "~/platform/visibility";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
 	type LaunchVyrmFlight,
@@ -30,7 +31,6 @@ import {
 	type VyrmFlight,
 } from "~/rrflow/diagnostics";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
-import { visibleInterval } from "~/shared/util/platform/visibility";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "./style.module.scss";
 

@@ -8,7 +8,7 @@ import { LearnMore } from "~/components/LearnMore";
 import { useVersionCopy } from "~/hooks/app/debug";
 import { RRD_PROTOCOL, RRD_PROTOCOL_VERSION } from "~/rrflow/runtime";
 import { iconCheck, iconReset, iconWrench } from "~/shared/assets/icons";
-import { isDevelopment, isPreview } from "~/shared/util/config/environment";
+import { isDevelopment, isPreview } from "~/shell/config/environment";
 import { SettingsPage } from "../layout";
 import classes from "../style.module.scss";
 

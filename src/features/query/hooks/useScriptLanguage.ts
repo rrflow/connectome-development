@@ -17,7 +17,7 @@ import { parseParameters, sourceKinds, sourceProperties } from "~/rrflow/client/
 import { parseReference } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSchemaView } from "~/rrflow/session";
-import { getSetting } from "~/shared/util/config/config";
+import { getSetting } from "~/shell/config/read";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace } from "./useQueryWorkspace";
 import { useStoredParameterNames } from "./useStoredParameterNames";

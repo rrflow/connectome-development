@@ -38,12 +38,12 @@ import {
 	iconQuery,
 	iconRelation,
 } from "~/shared/assets/icons";
+import { USER_ICONS } from "~/shared/assets/user-icons";
 import type { Template } from "~/shared/types";
-import { persistCurrentConfig } from "~/shared/util/config/config";
-import { createBaseConnection } from "~/shared/util/config/defaults";
-import { applyTemplate, servedTemplate } from "~/shared/util/config/templates";
-import { dispatchIntent } from "~/shared/util/platform/intents";
-import { USER_ICONS } from "~/shared/util/ui/user-icons";
+import { createBaseConnection } from "~/shell/config/defaults";
+import { persistCurrentConfig } from "~/shell/config/sync";
+import { applyTemplate, servedTemplate } from "~/shell/config/templates";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import classes from "./style.module.scss";

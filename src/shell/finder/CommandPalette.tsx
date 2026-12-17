@@ -1,6 +1,5 @@
 import { Box, Stack, Text } from "@mantine/core";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
-import { PreferenceInput } from "~/components/Inputs/preference";
 import { Shortcut } from "~/components/Shortcut";
 import { Spacer } from "~/components/Spacer";
 import { useIntent } from "~/hooks/app/routing";
@@ -12,7 +11,9 @@ import {
 	useCommandKeybinds,
 } from "~/providers/Commands";
 import { iconSearch } from "~/shared/assets/icons";
-import { fuzzyMatch, ON_STOP_PROPAGATION } from "~/shared/util/text/helpers";
+import { matchesWords } from "~/shared/lib/text";
+import { keepInside } from "~/shared/ui/interaction";
+import { PreferenceInput } from "~/shell/settings/preferences/PreferenceInput";
 import { useConfigStore } from "~/shell/stores/config";
 import { Finder, FinderRow, NothingFound } from "./Finder";
 import { findRow, useFinderSelection } from "./navigation";
@@ -26,11 +27,11 @@ export function findCommands(categories: CommandCategory[], search: string): Com
 	return categories
 		.filter(({ visibility }) => visibility !== (search ? "unsearched" : "searched"))
 		.map((category) => {
-			const all = fuzzyMatch(search, category.name);
+			const all = matchesWords(search, category.name);
 			const offered = ({ name, aliases = [], forward, unlisted }: Command) => {
 				if (unlisted) return false;
 				if (forward) return search !== "";
-				return all || [name, ...aliases].some((text) => fuzzyMatch(search, text));
+				return all || [name, ...aliases].some((text) => matchesWords(search, text));
 			};
 			return { ...category, commands: category.commands.filter(offered) };
 		})
@@ -161,11 +162,12 @@ function CommandRow(props: {
 			{binding && <Shortcut value={binding} />}
 			{action.type === "preference" && (
 				<Box
-					onClick={ON_STOP_PROPAGATION}
+					onClick={keepInside}
 					onKeyDown={props.onPreferenceKey}
 				>
 					<PreferenceInput
-						controller={action.controller}
+						label={props.command.name}
+						control={action.control}
 						compact
 					/>
 				</Box>

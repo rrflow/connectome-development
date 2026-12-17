@@ -21,7 +21,7 @@ import {
 	iconWarning,
 } from "~/shared/assets/icons";
 import type { QueryTab } from "~/shared/types";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { KEPT, useDraft } from "../hooks/useDraft";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";

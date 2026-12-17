@@ -1,6 +1,6 @@
 import { Checkbox, Group, ScrollArea, SimpleGrid, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
-import { fuzzyMatch } from "~/shared/util/text/helpers";
+import { matchesWords } from "~/shared/lib/text";
 
 /**
  * Which tables a save holds: a search over the table names, one checkbox per
@@ -16,7 +16,7 @@ export function TablePicker({
 	onChange: (next: Set<string>) => void;
 }) {
 	const [search, setSearch] = useState("");
-	const shown = tables.filter((name) => fuzzyMatch(search, name));
+	const shown = tables.filter((name) => matchesWords(search, name));
 	const every = chosen.size === tables.length && tables.length > 0;
 	return (
 		<>

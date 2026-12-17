@@ -8,7 +8,7 @@ import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { Spacer } from "~/components/Spacer";
 import { iconChevronLeft, iconPin, iconPinOff, iconPlus, iconSearch } from "~/shared/assets/icons";
-import { fuzzyMultiMatch } from "~/shared/util/text/helpers";
+import { matchesAny } from "~/shared/lib/text";
 import classes from "./style.module.scss";
 
 /** One table in the list. */
@@ -71,9 +71,7 @@ export function TablesPane({
 
 	const filtered = useMemo(() => {
 		const needle = search.toLowerCase();
-		const matching = search
-			? tables.filter((table) => fuzzyMultiMatch(needle, table.name))
-			: tables;
+		const matching = search ? tables.filter((table) => matchesAny(needle, table.name)) : tables;
 		const rank = (table: TableEntry) => table.order - (pinned.includes(table.name) ? 999 : 0);
 		return [...matching].sort((a, b) => rank(a) - rank(b));
 	}, [pinned, tables, search]);

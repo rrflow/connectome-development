@@ -28,7 +28,7 @@ import {
 	iconUpload,
 } from "~/shared/assets/icons";
 import { DropTableModal } from "~/shared/ui/change/DropTableModal";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	ExplorerContext,

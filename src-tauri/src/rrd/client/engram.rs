@@ -10,7 +10,7 @@
 
 use super::*;
 use crate::rrd::view::engram::{self, EngramView};
-use rrd_contract::ReadEngram;
+use rrd_contract::{ErrorCode, ReadEngram};
 
 /// The engram the engine installed, as its capability document named it.
 fn installed_engram(service: &ServiceView) -> Result<CanonicalId, RrdError> {
@@ -26,17 +26,28 @@ fn installed_engram(service: &ServiceView) -> Result<CanonicalId, RrdError> {
 
 impl NativeRrdClient {
     /// Reads the installed engram's snapshot. The SDK validates the response
-    /// against the contract before Connectome projects it.
-    pub async fn engram(&self) -> Result<EngramView, RrdError> {
+    /// against the contract before Connectome projects it. An engram has none
+    /// until the engine's cluster control creates it, which is no failure: a
+    /// project this desktop starts by itself never does.
+    pub async fn engram(&self) -> Result<Option<EngramView>, RrdError> {
         let id = installed_engram(&self.service)?;
         let snapshot = self
             .send(false, |session, options| async move {
-                self.client
+                let read = self
+                    .client
                     .read_engram(&session, id, ReadEngram {}, options)
-                    .await
+                    .await;
+                match read {
+                    Err(rrd_client::Error::Api { error, .. })
+                        if error.code == ErrorCode::NotFound =>
+                    {
+                        Ok(None)
+                    }
+                    read => read.map(Some),
+                }
             })
             .await?;
-        Ok(engram::engram(&snapshot))
+        Ok(snapshot.as_ref().map(engram::engram))
     }
 }
 

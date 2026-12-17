@@ -1,6 +1,6 @@
 import { linter } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
-import { getSetting } from "~/shared/util/config/config";
+import { getSetting } from "~/shell/config/read";
 import { readScript, refusalRange, scan } from "../engine/index.ts";
 
 /**

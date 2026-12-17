@@ -1,7 +1,7 @@
 import { Badge, Group, Paper, Stack, Table, Text } from "@mantine/core";
 import type { RrdChangePreviewView, RrdMutationView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
-import { plural } from "~/shared/util/text/helpers";
+import { plural } from "~/shared/lib/text";
 
 /** Properties listed per write before the rest are counted. */
 const SHOWN_PROPERTIES = 12;

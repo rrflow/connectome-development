@@ -10,6 +10,8 @@ import { arch, type } from "@tauri-apps/plugin-os";
 import { open as openURL } from "@tauri-apps/plugin-shell";
 import { check } from "@tauri-apps/plugin-updater";
 import { compareVersions } from "compare-versions";
+import { projectOfPath } from "~/app/router/project-path";
+import { pickFiles, saveToPickedFile } from "~/platform/file-pickers";
 import type {
 	ConnectomeConfig,
 	EngramPreview,
@@ -21,12 +23,10 @@ import type {
 	QueryTab,
 	ServedEngram,
 } from "~/shared/types";
-import { getSetting, overwriteConfig, watchStore } from "~/shared/util/config/config";
-import { getActiveProjectConnection } from "~/shared/util/connection/connection";
-import { openAndReadFiles, openAndWriteFile } from "~/shared/util/platform/file-system";
-import { NavigateViewEvent } from "~/shared/util/platform/global-events";
-import { dispatchIntent, handleIntentRequest } from "~/shared/util/platform/intents";
-import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
+import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { followConfig, getConnectionById, getSetting } from "~/shell/config/read";
+import { NavigateViewEvent } from "~/shell/intents/events";
+import { dispatchIntent, handleIntentRequest } from "~/shell/intents/intents";
 import { ConfigStore, useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import { useDatabaseStore } from "~/stores/database";
@@ -85,10 +85,6 @@ export class DesktopAdapter implements ConnectomeAdapter {
 			getHotkeyHandler([["mod+alt+i", () => invoke("toggle_devtools")]]),
 		);
 
-		getCurrentWindow().listen("config-updated", (event: Event<ConfigStore>) => {
-			overwriteConfig(event.payload);
-		});
-
 		getCurrentWindow().listen("open-resource", () => {
 			this.queryOpenRequest();
 		});
@@ -108,21 +104,14 @@ export class DesktopAdapter implements ConnectomeAdapter {
 			this.titlebarOffset = 32;
 		}
 
-		watchStore({
-			initial: true,
-			store: useConfigStore,
-			select: (s) => s.settings.appearance.windowScale,
-			then: (scale) => getCurrentWebview().setZoom(scale / 100),
-		});
-
-		watchStore({
-			initial: true,
-			store: useConfigStore,
-			select: (s) => s.settings.behavior.windowPinned,
-			then: (pinned) => {
-				getCurrentWindow().setAlwaysOnTop(pinned);
-			},
-		});
+		followConfig(
+			(config) => config.settings.appearance.windowScale,
+			(scale) => getCurrentWebview().setZoom(scale / 100),
+		);
+		followConfig(
+			(config) => config.settings.behavior.windowPinned,
+			(pinned) => getCurrentWindow().setAlwaysOnTop(pinned),
+		);
 	}
 
 	public dumpDebug = () => ({
@@ -155,10 +144,6 @@ export class DesktopAdapter implements ConnectomeAdapter {
 		const config = await invoke<string>("load_config");
 
 		return JSON.parse(config);
-	}
-
-	public async processConfig(config: ConnectomeConfig) {
-		return config;
 	}
 
 	public saveConfig(config: ConnectomeConfig) {
@@ -224,7 +209,7 @@ export class DesktopAdapter implements ConnectomeAdapter {
 		content: () => Result<string | Blob | null>,
 	): Promise<boolean> {
 		// Attempt saving using the file picker
-		if (await openAndWriteFile(content, defaultPath, filters)) {
+		if (await saveToPickedFile(content, defaultPath, filters)) {
 			return true;
 		}
 
@@ -255,7 +240,7 @@ export class DesktopAdapter implements ConnectomeAdapter {
 		filters: FileFilter[],
 		multiple: boolean,
 	): Promise<File[]> {
-		const files = await openAndReadFiles(filters, multiple);
+		const files = await pickFiles(filters, multiple);
 
 		if (Array.isArray(files)) {
 			return files;
@@ -406,7 +391,7 @@ export class DesktopAdapter implements ConnectomeAdapter {
 				const { success, name, path } = File;
 
 				if (!success) {
-					showErrorNotification({
+					showError({
 						title: `Failed to open "${name}"`,
 						content: `File exceeds maximum size limit`,
 					});
@@ -414,7 +399,8 @@ export class DesktopAdapter implements ConnectomeAdapter {
 					continue;
 				}
 
-				const connection = getActiveProjectConnection();
+				const project = projectOfPath(location.pathname);
+				const connection = project ? getConnectionById(project) : undefined;
 
 				if (!connection) {
 					showInfo({

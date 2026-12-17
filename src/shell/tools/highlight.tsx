@@ -13,7 +13,8 @@ import { useTheme } from "~/hooks/ui/theme";
 import { iconCopy } from "~/shared/assets/icons";
 import { SYNTAX_THEMES } from "~/shared/config/constants";
 import type { ColorScheme, SyntaxTheme } from "~/shared/types";
-import { showErrorNotification, showInfo, Y_SLIDE_TRANSITION } from "~/shared/util/text/helpers";
+import { SLIDE_DOWN } from "~/shared/ui/interaction";
+import { showError, showInfo } from "~/shared/ui/notices/notify";
 
 /** What the tool colours; each value is a name `useLanguageExtension` knows. */
 const LANGUAGES = [
@@ -103,7 +104,7 @@ export function HighlightModal() {
 					: "This window's clipboard takes plain text only, so the code was copied uncoloured",
 			});
 		} catch (error) {
-			showErrorNotification({ title: "Could not copy", content: error });
+			showError({ title: "Could not copy", content: error });
 		}
 	};
 
@@ -111,7 +112,7 @@ export function HighlightModal() {
 		<Modal
 			opened={isOpen}
 			onClose={openHandle.close}
-			transitionProps={{ transition: Y_SLIDE_TRANSITION }}
+			transitionProps={{ transition: SLIDE_DOWN }}
 			size="xl"
 			title={<PrimaryTitle>Copy highlighted code</PrimaryTitle>}
 		>
