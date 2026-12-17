@@ -35,7 +35,7 @@ export type Orientation = "horizontal" | "vertical";
 export type Platform = "darwin" | "windows" | "linux";
 export type Protocol = "http" | "https";
 export type ResultMode = "combined" | "single" | "table" | "graph" | "live" | "plan";
-export type ScaleStep = "75" | "90" | "100" | "110" | "125" | "150";
+export type ScaleStep = "150" | "75" | "90" | "100" | "110" | "125" | "150";
 
 export type SidebarMode = "expandable" | "compact" | "wide" | "fill";
 

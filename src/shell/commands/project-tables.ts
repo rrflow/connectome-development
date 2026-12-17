@@ -1,5 +1,5 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { RrdDatabaseView } from "~/rrflow/session";
 
 /** Table names of the open project's most recent database read, joined by newlines. */
@@ -15,7 +15,8 @@ export function cachedTables(
 		.filter((query) => query.state.data)
 		.sort((left, right) => right.state.dataUpdatedAt - left.state.dataUpdatedAt);
 	const database = reads[0]?.state.data as RrdDatabaseView | undefined;
-	return (database?.tables ?? []).map((table) => table.name).join("\n");
+	// A name can be used by tables of two models; the palette offers it once.
+	return [...new Set((database?.tables ?? []).map((table) => table.name))].join("\n");
 }
 
 /**
@@ -30,5 +31,5 @@ export function useProjectTables(project: string | undefined): string[] {
 		setNames(cachedTables(client, project));
 		return client.getQueryCache().subscribe(() => setNames(cachedTables(client, project)));
 	}, [project]);
-	return names ? names.split("\n") : [];
+	return useMemo(() => (names ? names.split("\n") : []), [names]);
 }

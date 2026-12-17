@@ -1,21 +1,18 @@
 import { Box, Button, Divider, Group, Modal, Paper, Stack, Text } from "@mantine/core";
-import equal from "fast-deep-equal";
 import { Fragment, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
-import { KeybindInput } from "~/components/Inputs/keybinding";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Shortcut } from "~/components/Shortcut";
 import { Spacer } from "~/components/Spacer";
-import {
-	type Command,
-	useCommandCategories,
-	useCommandKeybinds,
-	useCommandRegistry,
-} from "~/providers/Commands";
+import { adapter } from "~/platform";
 import { iconEdit, iconPlus } from "~/shared/assets/icons";
 import { matchesWords } from "~/shared/lib/text";
+import { useCommands } from "~/shell/commands/CommandsProvider";
+import { signatureOf } from "~/shell/commands/keys";
+import type { Command } from "~/shell/commands/model";
 import { useConfigStore } from "~/shell/stores/config";
+import { KeybindInput } from "../KeybindInput";
 import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";
 
 /** The binding a command has until a person gives it another. */
@@ -24,8 +21,7 @@ const defaultBinding = ({ binding }: Command) => (Array.isArray(binding) ? bindi
 export function KeybindingsTab() {
 	const [search, setSearch] = useState("");
 	const [editing, setEditing] = useState<Command>();
-	const categories = useCommandCategories();
-	const bindings = useCommandKeybinds();
+	const { categories, bindings } = useCommands();
 	const changed = useConfigStore((state) => state.keybindings);
 
 	const found = useMemo(
@@ -121,27 +117,24 @@ function BindingRow(props: {
 /** Records a new binding, and names any command that already has it. */
 function BindingEditor({ command, onClose }: { command: Command; onClose: () => void }) {
 	const { setKeybinding, removeKeybinding } = useConfigStore.getState();
-	const bindings = useCommandKeybinds();
-	const commands = useCommandRegistry();
+	const { bindings, registry } = useCommands();
 	const [recorded, setRecorded] = useState<string[]>([]);
 	const bound = bindings.get(command.id) ?? [];
 	const standard = defaultBinding(command);
 
-	const conflicts =
-		recorded.length === 0
-			? []
-			: [...bindings].flatMap(([id, binding]) =>
-					id !== command.id && equal(binding, recorded) ? (commands.get(id) ?? []) : [],
-				);
+	const keys = signatureOf(recorded, adapter.platform);
+	const isStandard = (binding: string[]) =>
+		signatureOf(binding, adapter.platform) === signatureOf(standard, adapter.platform);
+	const conflicts = [...bindings].flatMap(([id, binding]) =>
+		keys && id !== command.id && signatureOf(binding, adapter.platform) === keys
+			? (registry.get(id) ?? [])
+			: [],
+	);
 
-	const reset = () => {
-		removeKeybinding(command.id);
-		onClose();
-	};
-	const save = () => {
-		// The standard binding is kept as no change, so a later default applies.
-		if (equal(recorded, standard)) removeKeybinding(command.id);
-		else setKeybinding(command.id, recorded);
+	/** Keeps the standard keys as no change of the person's, so a later default applies. */
+	const keep = (binding: string[]) => {
+		if (isStandard(binding)) removeKeybinding(command.id);
+		else setKeybinding(command.id, binding);
 		onClose();
 	};
 
@@ -206,18 +199,28 @@ function BindingEditor({ command, onClose }: { command: Command; onClose: () => 
 				>
 					Cancel
 				</Button>
-				{!equal(bound, standard) && (
+				{!isStandard(bound) && (
 					<Button
 						color="obsidian"
 						variant="light"
-						onClick={reset}
+						onClick={() => keep(standard)}
 					>
 						Reset
 					</Button>
 				)}
+				{bound.length > 0 && (
+					<Button
+						color="obsidian"
+						variant="light"
+						onClick={() => keep([])}
+					>
+						Remove
+					</Button>
+				)}
 				<Button
 					variant="gradient"
-					onClick={save}
+					disabled={!keys}
+					onClick={() => keep(recorded)}
 				>
 					Save
 				</Button>

@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { Spacer } from "~/components/Spacer";
-import { useCommandDispatcher, useCommandKeybinds, useCommandRegistry } from "~/providers/Commands";
-import { displayBinding } from "~/providers/Commands/keybindings";
 import { iconClose, iconMaximize, iconMinimize, iconRestore } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
+import { BindingKeys } from "~/shell/commands/BindingKeys";
+import { useCommands } from "~/shell/commands/CommandsProvider";
 import { type ApplicationMenu, applicationMenus, type MenuEntry } from "~/shell/menu/menus";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import classes from "./style.module.scss";
@@ -26,9 +26,7 @@ function useMaximized() {
 }
 
 function Entry({ entry }: { entry: MenuEntry }) {
-	const commands = useCommandRegistry();
-	const keybinds = useCommandKeybinds();
-	const dispatch = useCommandDispatcher();
+	const { registry, bindings, dispatch } = useCommands();
 
 	switch (entry.kind) {
 		case "separator":
@@ -38,10 +36,10 @@ function Entry({ entry }: { entry: MenuEntry }) {
 		case "action":
 			return <Menu.Item onClick={entry.run}>{entry.name}</Menu.Item>;
 		case "command": {
-			const binding = keybinds.get(entry.id);
+			const binding = bindings.get(entry.id);
 			return (
 				<Menu.Item
-					disabled={!commands.has(entry.id)}
+					disabled={registry.get(entry.id)?.disabled ?? !registry.has(entry.id)}
 					onClick={() => dispatch(entry.id)}
 				>
 					<Group gap={8}>
@@ -54,7 +52,7 @@ function Entry({ entry }: { entry: MenuEntry }) {
 									gap={2}
 									wrap="nowrap"
 								>
-									{displayBinding(binding)}
+									<BindingKeys binding={binding} />
 								</Group>
 							</>
 						)}
