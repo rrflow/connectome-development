@@ -1,7 +1,7 @@
 import { Code, Modal, Stack, Text } from "@mantine/core";
-import { QueryIndexList } from "~/components/QueryIndexList";
 import type { RrdSchemaView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
+import { QueryIndexList } from "~/shared/ui/query-index/QueryIndexList";
 import { useQueryIndexes } from "../hooks/useExplorerWorkspace";
 
 export interface TableDefinitionProps {

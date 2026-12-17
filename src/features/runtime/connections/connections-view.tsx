@@ -14,10 +14,6 @@ import {
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useAbsoluteLocation } from "~/app/router/useLocation";
-import {
-	duplicateConnection,
-	useConnectionRemoval,
-} from "~/components/ActionBar/connection-actions";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
 	describeRrdError,
@@ -40,6 +36,7 @@ import { showError } from "~/shared/ui/notices/notify";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
+import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/profile-actions";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 

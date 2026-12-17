@@ -1,0 +1,12 @@
+.actions {
+	position: absolute;
+	top: 50%;
+	right: var(--mantine-spacing-xs);
+	translate: 0 -50%;
+
+	&[data-at-top] {
+		top: var(--mantine-spacing-lg);
+		right: var(--mantine-spacing-lg);
+		translate: none;
+	}
+}

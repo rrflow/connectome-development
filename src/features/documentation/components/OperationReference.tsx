@@ -13,7 +13,6 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CodeBlock } from "~/components/CodeBlock";
 import type { ExampleLanguage } from "~/rrflow/languages";
 import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import {
@@ -22,6 +21,7 @@ import {
 	type RrdOperationFamily,
 	RrdRuntimeClient,
 } from "~/rrflow/runtime";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
 import { Section } from "~/shared/ui/Section";
 import { useSetting } from "~/shell/config/useSetting";
 import { operationExamples } from "../services/operation-examples";

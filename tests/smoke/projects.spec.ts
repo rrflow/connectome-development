@@ -596,12 +596,7 @@ test("removing a project says what happens, stops its engine, forgets it and del
 	await expect(row(page, "gamma").getByText("Starting the engine")).toBeVisible();
 	await page.keyboard.press("Escape");
 	await page.goto("/", { waitUntil: "domcontentloaded" });
-	const menu = (name: string) =>
-		page
-			.getByRole("button")
-			.filter({ hasText: name })
-			.first()
-			.locator(".mantine-ActionIcon-root");
+	const menu = (name: string) => page.getByLabel(`Options for ${name}`, { exact: true });
 	await menu("gamma").click();
 	const blockedItem = page.getByRole("menuitem", { name: "Remove project" });
 	await expect(blockedItem).toBeDisabled();

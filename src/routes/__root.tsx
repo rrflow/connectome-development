@@ -1,4 +1,4 @@
 import { createRootRoute } from "@tanstack/react-router";
-import { App } from "~/shell/App";
+import { App } from "~/app/App";
 
 export const Route = createRootRoute({ component: App });

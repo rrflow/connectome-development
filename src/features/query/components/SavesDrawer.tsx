@@ -1,11 +1,12 @@
 import { Accordion, Badge, Button, Group, ScrollArea, Text } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
 import { useState } from "react";
-import { CodeBlock } from "~/components/CodeBlock";
 import { iconDelete, iconEdit, iconPlus, iconQuery, iconText } from "~/shared/assets/icons";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
+import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
+import { RowActions } from "~/shared/ui/controls/RowActions";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { Spacer } from "~/shared/ui/layout/Spacer";
 import type { SavedQuery } from "~/shell/config/model/queries";
 import { useSavedQueryTags } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
@@ -74,6 +75,15 @@ export function SavesDrawer(props: SavesDrawerProps) {
 		addQueryTab(connection, { type: "config", name, query });
 	};
 
+	const remove = useConfirmation<SavedQuery>({
+		title: "Delete this saved query?",
+		message: ({ name }) => `"${name}" cannot be brought back once it is deleted.`,
+		dismissText: "Keep it",
+		confirmText: "Delete query",
+		skippable: true,
+		onConfirm: ({ id }) => removeSavedQuery(id),
+	});
+
 	const menu = (entry: SavedQuery) =>
 		showContextMenu([
 			{
@@ -99,7 +109,7 @@ export function SavesDrawer(props: SavesDrawerProps) {
 				title: "Delete query",
 				color: "red",
 				icon: <Icon path={iconDelete} />,
-				onClick: () => removeSavedQuery(entry.id),
+				onClick: () => remove(entry),
 			},
 		]);
 
@@ -136,35 +146,30 @@ export function SavesDrawer(props: SavesDrawerProps) {
 						className={classes.query}
 						onContextMenu={menu(entry)}
 					>
-						<Accordion.Control pl="sm">
-							<Group
-								gap="sm"
-								mr="md"
-								h={46}
-								wrap="nowrap"
-							>
+						<RowActions
+							actions={
+								<ActionButton
+									variant="gradient"
+									className={classes.open}
+									label="Open in new tab"
+									onClick={() => open(entry)}
+								>
+									<Icon path={iconQuery} />
+								</ActionButton>
+							}
+						>
+							<Accordion.Control pl="sm">
 								<Text
 									c="rrflow.4"
 									fw={600}
+									lh="46px"
+									pr={72}
 									truncate
 								>
 									{entry.name}
 								</Text>
-								<Spacer />
-								<ActionButton
-									component="div"
-									variant="gradient"
-									className={classes.open}
-									label="Open in new tab"
-									onClick={(event: React.MouseEvent) => {
-										event.stopPropagation();
-										open(entry);
-									}}
-								>
-									<Icon path={iconQuery} />
-								</ActionButton>
-							</Group>
-						</Accordion.Control>
+							</Accordion.Control>
+						</RowActions>
 						<Accordion.Panel px={4}>
 							<CodeBlock
 								value={entry.query}

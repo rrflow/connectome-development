@@ -70,3 +70,17 @@ test("a saved connection is changed in its window, and the change is kept", asyn
 	await expect(page.getByText("Atlas two", { exact: true })).toBeVisible();
 	await expect(page.getByText("localhost:9500", { exact: true })).toBeVisible();
 });
+
+test("a project's menu is reached and opened from the keyboard", async ({ page }) => {
+	await name(page).fill("Atlas");
+	await runtime(page).click();
+	await expect(page).not.toHaveURL(/create/);
+	await page.goto("/overview");
+	const card = page.getByRole("button", { name: /^Atlas/ });
+	await card.focus();
+	await page.keyboard.press("Tab");
+	await expect(page.getByLabel("Options for Atlas")).toBeFocused();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("menuitem", { name: "Duplicate", exact: true })).toBeVisible();
+	await expect(page).toHaveURL(/overview/);
+});

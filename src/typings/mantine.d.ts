@@ -1,9 +1,8 @@
-import type { DefaultMantineColor, Tuple } from "@mantine/core";
-
-type ExtendedCustomColors = "rrflow" | "obsidian" | DefaultMantineColor;
+import type { DefaultMantineColor, MantineColorsTuple } from "@mantine/core";
 
 declare module "@mantine/core" {
+	/** The colours of `shared/ui/theme/palette.ts` beside the library's own. */
 	export interface MantineThemeColorsOverride {
-		colors: Record<ExtendedCustomColors, Tuple<string, 10>>;
+		colors: Record<"rrflow" | "obsidian" | DefaultMantineColor, MantineColorsTuple>;
 	}
 }

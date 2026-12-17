@@ -1,7 +1,8 @@
 import { ActionIcon, Box, Divider, Group, Menu, Text } from "@mantine/core";
 import { memo, useState } from "react";
-import { CodeBlock } from "~/components/CodeBlock";
 import { iconDelete, iconDotsVertical, iconQuery, iconText } from "~/shared/assets/icons";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
+import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { useStable } from "~/shared/ui/hooks/useStable";
 import { Icon } from "~/shared/ui/icon/Icon";
@@ -111,6 +112,15 @@ export function HistoryDrawer({ opened, onClose, onReplace }: HistoryDrawerProps
 	const [search, setSearch] = useState("");
 	const found = history.filter(({ query }) => holds(search, query)).toReversed();
 
+	const clear = useConfirmation({
+		title: "Clear this project's query history?",
+		message: "The queries that were run cannot be brought back. Saved queries stay.",
+		dismissText: "Keep it",
+		confirmText: "Clear history",
+		skippable: true,
+		onConfirm: () => updateConnection({ id: connection, queryHistory: [] }),
+	});
+
 	const open = useStable((query: string) => {
 		onClose();
 		addQueryTab(connection, { type: "config", query });
@@ -131,7 +141,8 @@ export function HistoryDrawer({ opened, onClose, onReplace }: HistoryDrawerProps
 				<ActionButton
 					label="Clear history"
 					color="red"
-					onClick={() => updateConnection({ id: connection, queryHistory: [] })}
+					disabled={history.length === 0}
+					onClick={() => clear()}
 				>
 					<Icon path={iconDelete} />
 				</ActionButton>

@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { OverviewPage } from "~/features/overview";
+import { OverviewPage } from "~/features/overview/components/OverviewPage";
 
 export const Route = createFileRoute("/overview")({ component: OverviewPage });

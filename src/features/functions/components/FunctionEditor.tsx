@@ -1,7 +1,7 @@
 import { Alert, Badge, Group, NumberInput, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { useLanguageExtension } from "~/components/CodeBlock";
 import { formatSize, shortDigest } from "~/shared/lib/format";
+import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Section } from "~/shared/ui/Section";
 import {

@@ -1,36 +1,37 @@
+// What every page stands on. A window is not a document: it does not bounce
+// when it is scrolled past its end, and only what can be typed in, or is there
+// to be copied, can be selected.
 html,
 body,
 #root {
 	height: 100%;
-	overscroll-behavior: none;
-	padding: 0;
 	margin: 0;
+	overscroll-behavior: none;
 }
 
 body {
 	font-weight: 500;
-	user-select: none;
-	-webkit-user-select: none;
 	-webkit-user-drag: none;
-}
-
-input::-ms-reveal,
-input::-ms-clear {
-	display: none;
+	-webkit-user-select: none;
+	user-select: none;
 }
 
 input,
 textarea,
-.selectable,
 .cm-tooltip,
-*[contenteditable] {
-	user-select: text;
+[contenteditable] {
 	-webkit-user-select: text;
+	user-select: text;
 }
 
 a {
 	text-decoration: none;
-	;
+}
+
+// The fields show and clear what is in them with buttons of their own.
+input::-ms-reveal,
+input::-ms-clear {
+	display: none;
 }
 
 .cm-focused {

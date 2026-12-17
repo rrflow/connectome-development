@@ -14,10 +14,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
  * The only code allowed to name a feature from outside `src/features`: the
- * route files, which are thin and compose features, and the embed screen.
+ * route files, which are thin and compose features.
  */
-const compositionRoots = new Set(["src/screens/mini-embed/index.tsx"]);
-const composes = (file) => file.startsWith("src/routes/") || compositionRoots.has(file);
+const composes = (file) => file.startsWith("src/routes/");
 
 /** A folder past this has stopped grouping anything; split it by what the code does. */
 const maxSourceFilesPerFolder = 12;

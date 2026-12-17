@@ -1,9 +1,9 @@
 import { Box, Button, Divider, Group, Stack, Text, Title } from "@mantine/core";
 import { openModal } from "@mantine/modals";
 import type { ReactNode } from "react";
-import { CodeBlock } from "~/components/CodeBlock";
 import { adapter } from "~/platform";
 import { iconBug, iconWarning } from "~/shared/assets/icons";
+import { CodeBlock } from "~/shared/ui/code/CodeBlock";
 import { Icon } from "~/shared/ui/icon/Icon";
 
 const ISSUES = "https://github.com/rrflow/connectome-development/issues";

@@ -212,3 +212,37 @@ test("a query is saved as it reads now, renamed, and duplicated with its script"
 	await expect(tabs.getByText("rrflowQL basics", { exact: true })).toHaveCount(0);
 	await expect(tabs.getByText(/^Titles of seven/)).toHaveCount(1);
 });
+
+test("clearing the history and deleting a saved query are asked about", async ({ page }) => {
+	await openQueryView(page);
+	const query = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT id LIMIT 3";
+	await writeScript(page, query);
+	await run(page);
+	await expect(page.locator(".cm-content").nth(1)).toContainText("-------- Query 1");
+	await page.getByRole("button", { name: "Save query", exact: true }).click();
+	await page.getByRole("textbox", { name: "Name", exact: true }).fill("Three documents");
+	await page.getByRole("button", { name: "Save", exact: true }).click();
+
+	await page.getByText("Query history", { exact: true }).click();
+	const history = page.locator(".mantine-Drawer-content").filter({ hasText: "Query history" });
+	await history.getByRole("button", { name: "Clear history", exact: true }).click();
+	await page.getByRole("button", { name: "Keep it", exact: true }).click();
+	await expect(history).toContainText(query);
+	await history.getByRole("button", { name: "Clear history", exact: true }).click();
+	const question = page.getByRole("dialog").filter({ hasText: "cannot be brought back" });
+	await question.getByRole("button", { name: "Clear history", exact: true }).click();
+	await expect(history).not.toContainText(query);
+	await page.keyboard.press("Escape");
+
+	await page.getByText("Saved queries", { exact: true }).click();
+	const saved = page.locator(".mantine-Drawer-content").filter({ hasText: "Saved queries" });
+	const entry = saved.getByText("Three documents", { exact: true });
+	await entry.click({ button: "right" });
+	await page.getByText("Delete query", { exact: true }).click();
+	await page.getByRole("button", { name: "Keep it", exact: true }).click();
+	await expect(entry).toBeVisible();
+	await entry.click({ button: "right" });
+	await page.getByText("Delete query", { exact: true }).click();
+	await question.getByRole("button", { name: "Delete query", exact: true }).click();
+	await expect(entry).toHaveCount(0);
+});
