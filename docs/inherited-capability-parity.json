@@ -1742,7 +1742,7 @@
 			"name": "Code inputs with query-language highlighting in the designer",
 			"status": "partial",
 			"what": "Permission, value, assertion, default, index and event editors are CodeMirror inputs with the query-language grammar, theme following app settings, placeholder text, Enter-to-submit on single-line inputs and Tab acceptance on multi-line ones.",
-			"native": "The native index editor (src/components/QueryIndexList/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/components/Inputs/index.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
+			"native": "The native index editor (src/components/QueryIndexList/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/shared/ui/editor/CodeInput.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
 			"gap": "UI: a refused definition is shown as the engine's sentence under the editor, not underlined at the refused token. Connectome can locate a parse refusal only by reading the byte offset out of the message text (src-tauri/src/rrd/error.rs in_query). The permission, value, assertion, default and event editors depend on the engine gaps above. Engine: give a parse refusal a structured offset in its error details (on the engine request list).",
 			"dependsOn": "",
 			"inheritedPaths": ["src/components/Inputs/index.tsx"],
@@ -4379,7 +4379,7 @@
 			"name": "Window and appearance preferences",
 			"status": "native",
 			"what": "Always on top (title shows '(Pinned)'), window scale 75-125 % (webview zoom; intents to step 75-150), theme Automatic/Light/Dark, syntax theme Default/Vivid, editor scale, disable animations.",
-			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/components/CodeEditor/index.tsx:52-61, 79-87; used by src/shared/ui/QueryEditor.tsx:51).",
+			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/shared/ui/editor/CodeEditor.tsx:52-61, 79-87; used by src/shared/ui/QueryEditor.tsx:51).",
 			"gap": "UI: 'Disable animations' is honoured only by the migration view's sparkles; the native graph, live layout and guides ignore it: wire it or it becomes a dead switch. SCALE_STEPS lacks 150 although the type and clamp allow it. Engine: none.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4395,7 +4395,7 @@
 			"name": "Editor preferences",
 			"status": "native",
 			"what": "Suggest table names, suggest param names, auto-collapse depth, line numbers for query editor / record inspector / function editor, query validation (lint), execute selection (+ warning), query panel orientation, enter-to-confirm in confirmation dialogs.",
-			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/shared/ui/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/components/CodeEditor/index.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/providers/Confirmation/index.tsx). The function-editor line-number preference was removed: there is no function editor.",
+			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/shared/ui/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/shared/ui/editor/CodeEditor.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/providers/Confirmation/index.tsx). The function-editor line-number preference was removed: there is no function editor.",
 			"gap": "None.",
 			"dependsOn": "Native query tabs; query variables.",
 			"inheritedPaths": [
@@ -4911,7 +4911,7 @@
 			"name": "Ctrl/Cmd-click a record id in editor text to inspect it",
 			"status": "native",
 			"what": "In result text, live messages and the inspector content editor, record ids are underlined (title 'Cmd/Ctrl + Click to open record') and a modifier-click opens that record in the Inspector.",
-			"native": "The Query view's editor marks kind:id addresses and a Ctrl/Cmd-click opens the record in the inspector (rrflowqlRecordLinks from src/editor/languages/records.tsx in QueryPane.tsx); the JSON results mark every string that names a record the same way (src/features/query/services/reference-links.ts in CombinedPreview.tsx and IndividualPreview.tsx); table cells link records too.",
+			"native": "The Query view's editor marks kind:id addresses and a Ctrl/Cmd-click opens the record in the inspector (rrflowqlRecordLinks from src/editor/core/record-links.ts in QueryPane.tsx); the JSON results mark every string that names a record the same way (src/features/query/services/reference-links.ts in CombinedPreview.tsx and IndividualPreview.tsx); table cells link records too.",
 			"gap": "None.",
 			"dependsOn": "Native RecordLink; inspector by identity.",
 			"inheritedPaths": [

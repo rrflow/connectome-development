@@ -1,11 +1,10 @@
 import { Box, Button, Group, Modal, SegmentedControl, Select, Stack, Text } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { useLanguageExtension } from "~/components/CodeBlock";
-import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { highlightHtml } from "~/editor/core/highlight-html";
-import { createStyleHighlighter } from "~/editor/core/theme";
+import { colorNames } from "~/editor/core/theme";
 import { useSetting } from "~/hooks/app/config";
 import { useIntent } from "~/hooks/app/routing";
 import { useBoolean } from "~/hooks/state/boolean";
@@ -13,6 +12,7 @@ import { useTheme } from "~/hooks/ui/theme";
 import { iconCopy } from "~/shared/assets/icons";
 import { SYNTAX_THEMES } from "~/shared/config/constants";
 import type { ColorScheme, SyntaxTheme } from "~/shared/types";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { SLIDE_DOWN } from "~/shared/ui/interaction";
 import { showError, showInfo } from "~/shared/ui/notices/notify";
 
@@ -79,14 +79,8 @@ export function HighlightModal() {
 	});
 
 	const html = useMemo(
-		() =>
-			highlightHtml(
-				code,
-				language.extensions,
-				createStyleHighlighter(scheme, syntax),
-				BLOCK[scheme],
-			),
-		[code, language.extensions, scheme, syntax],
+		() => highlightHtml(code, language, colorNames(scheme, syntax), BLOCK[scheme]),
+		[code, language, scheme, syntax],
 	);
 
 	const format = async () => {
@@ -166,10 +160,9 @@ export function HighlightModal() {
 					style={{ border: "1px solid var(--mantine-color-default-border)" }}
 				>
 					<CodeEditor
-						key={`${lang}:${language.ready}`}
 						h="100%"
 						value={code}
-						extensions={language.extensions}
+						extensions={language}
 						onChange={setCode}
 						autoFocus
 					/>

@@ -3,7 +3,6 @@ import type { EditorView } from "@codemirror/view";
 import { Alert, Button, Group, Paper, Text, Transition } from "@mantine/core";
 import { useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
-import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { Spacer } from "~/components/Spacer";
@@ -21,6 +20,7 @@ import {
 	iconWarning,
 } from "~/shared/assets/icons";
 import type { QueryTab } from "~/shared/types";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { KEPT, useDraft } from "../hooks/useDraft";
@@ -213,7 +213,7 @@ export function QueryPane(props: QueryPaneProps) {
 				}}
 				onMount={props.onEditorMounted}
 				lineNumbers={props.lineNumbers}
-				serialize={KEPT}
+				fields={KEPT}
 				extensions={language}
 				mb={-9}
 				autoCollapseDepth={0}

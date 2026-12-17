@@ -1,8 +1,8 @@
 import { Alert, Badge, Group, NumberInput, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
 import { useLanguageExtension } from "~/components/CodeBlock";
-import { CodeEditor } from "~/components/CodeEditor";
 import { formatSize, shortDigest } from "~/shared/lib/format";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Section } from "~/shared/ui/Section";
 import {
 	type FunctionDraft,
@@ -42,7 +42,7 @@ function ShapeField(props: {
 	testId: string;
 	onText: (text: string, shape: FunctionShape | undefined) => void;
 }) {
-	const { extensions } = useLanguageExtension("json");
+	const extensions = useLanguageExtension("json");
 	const parsed = useMemo(() => parseShape(props.text), [props.text]);
 	return (
 		<Stack gap={4}>
@@ -86,7 +86,7 @@ export function FunctionEditor({
 	onDraft,
 	maxSourceBytes,
 }: FunctionEditorProps) {
-	const { extensions } = useLanguageExtension("javascript");
+	const extensions = useLanguageExtension("javascript");
 	const readOnly = Boolean(stored && (stored.source === null || stored.bound_by.length > 0));
 	const sourceBytes = new TextEncoder().encode(draft.source).length;
 

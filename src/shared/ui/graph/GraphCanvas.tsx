@@ -8,7 +8,7 @@ import { Icon } from "~/components/Icon";
 import { useStable } from "~/hooks/state/stable";
 import { getIsLight, useIsLight } from "~/hooks/ui/theme";
 import { iconMaximize, iconMinimize } from "~/shared/assets/icons";
-import { bringIntoView, followDots } from "./camera";
+import { bringIntoView, followDots, followSize } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
 import { GraphHeader } from "./GraphHeader";
 import { GraphLegend } from "./GraphLegend";
@@ -404,11 +404,13 @@ export function GraphCanvas({
 
 		sigmaRef.current = instance;
 		const stopDots = followDots(instance, ref.current);
+		const stopSize = followSize(instance, ref.current);
 		// A neighbourhood subgraph is already framed by the initial camera.
 		const { selected: selection, dimUnselected: dimming, lit } = focusRef.current;
 		if (selection && dimming) bringIntoView(instance, lit ?? [selection]);
 		return () => {
 			stopDots();
+			stopSize();
 			instance.kill();
 			sigmaRef.current = null;
 		};

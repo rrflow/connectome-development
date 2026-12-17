@@ -2,7 +2,6 @@ import { Button, Group, Modal, Stack, TagsInput, TextInput } from "@mantine/core
 import { useState } from "react";
 import { Form } from "~/components/Form";
 import { Icon } from "~/components/Icon";
-import { CodeInput } from "~/components/Inputs";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
 import { rrflowql } from "~/editor/rrflowql";
@@ -10,11 +9,14 @@ import { useSavedQueryTags } from "~/hooks/connection/connection";
 import { iconCheck } from "~/shared/assets/icons";
 import { newId } from "~/shared/lib/values";
 import type { SavedQuery } from "~/shared/types";
+import { CodeInput } from "~/shared/ui/editor/CodeInput";
 import { selectContents } from "~/shared/ui/interaction";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** A query to keep: a new one has no id yet. */
 export type SavedDraft = Omit<SavedQuery, "id"> & { id?: string };
+
+const SCRIPT = rrflowql({ script: true });
 
 function SaveQueryForm({ draft, onClose }: { draft: SavedDraft; onClose: () => void }) {
 	const [entry, setEntry] = useState(draft);
@@ -51,7 +53,7 @@ function SaveQueryForm({ draft, onClose }: { draft: SavedDraft; onClose: () => v
 						placeholder="FROM record:document AT VALID 0 KNOWN HEAD PROJECT *"
 						value={entry.query}
 						onChange={(query) => change({ query })}
-						extensions={[rrflowql({ script: true })]}
+						extensions={SCRIPT}
 					/>
 				)}
 				<Group>

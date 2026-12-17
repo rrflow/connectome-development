@@ -2,9 +2,9 @@ import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { CodeBlock, useLanguageExtension } from "~/components/CodeBlock";
-import { CodeEditor } from "~/components/CodeEditor";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, shortDigest } from "~/shared/lib/format";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { parseJson } from "../services/drafts";
 import { runFunction } from "../services/functions";
 
@@ -22,7 +22,7 @@ export interface FunctionRunProps {
 export function FunctionRun({ profile, id, unsaved }: FunctionRunProps) {
 	const [input, setInput] = useState("null");
 	const parsed = useMemo(() => parseJson(input), [input]);
-	const { extensions } = useLanguageExtension("json");
+	const extensions = useLanguageExtension("json");
 	const run = useMutation({
 		mutationFn: (value: unknown) => runFunction(profile, id, value),
 	});

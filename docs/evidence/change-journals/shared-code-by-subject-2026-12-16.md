@@ -57,10 +57,7 @@ cluster control creates one. The page says that now, and no longer shows it as a
 
 ## Open
 
-- The desktop window crashed in three captures in a row and then in none of the next three, all
-  with the same build. In the two reports with a full record, every WebView2 process was made to
-  crash at one address by a thread started for that, its graphics process last, 235 and 237
-  seconds after launch and on different pages. That is how the browser dumps itself, and not a
-  fault of a page. A game was running at the time and was not afterwards. The cause is not
-  proven.
+- Corrected 2026-12-17: the desktop window did not crash by itself. The captures ran under a time
+  limit, which ends every program a run started; each crash came as its run's limit passed (249
+  of 250 seconds, 270 of 270, 118 of 118). The note that stood here suspected a game.
 - Two windows that change different settings at the same moment: the later message wins.

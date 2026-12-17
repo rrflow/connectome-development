@@ -2,7 +2,7 @@ import { Prec } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { rrflowqlRecordLinks } from "~/editor/languages/records";
+import { recordLinks } from "~/editor/core/record-links";
 import {
 	getScriptQueryRange,
 	rrflowql,
@@ -83,7 +83,7 @@ export function useScriptLanguage(variables: string) {
 		() => [
 			rrflowql(SCRIPT),
 			rrflowqlLinting(markValid, SCRIPT),
-			rrflowqlRecordLinks(openRecord),
+			recordLinks(openRecord),
 			rrflowqlSourceCompletion(kinds, suggestKinds),
 			rrflowqlParameterCompletion(parameters, suggestParameters),
 			rrflowqlFieldCompletion(readProperties),
