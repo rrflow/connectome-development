@@ -189,3 +189,48 @@ test("a page number left empty and a page length chosen again change nothing", a
 	await expect(page.getByText("of 1 pages", { exact: true })).toBeVisible();
 	await expect(page.getByRole("cell", { name: "Ada", exact: true })).toBeVisible();
 });
+
+test("a new record never takes an id another record has", async ({ page }) => {
+	await openExplorer(page);
+	await openTable(page, "document");
+	await page.getByRole("button", { name: "Create record" }).first().click();
+	const form = page.locator(".mantine-Drawer-body");
+	const id = form.getByLabel("Id", { exact: true });
+	const preview = page.getByRole("button", { name: "Preview record", exact: true });
+	await writeContents(page, '{ "title": "Grace", "group": "three" }');
+	await expect(preview).toBeEnabled();
+	await id.fill("ada");
+	await expect(form.getByText("A record has this id.", { exact: false })).toBeVisible();
+	await expect(preview).toBeDisabled();
+	// What cannot be pressed does not have the look of the main action.
+	await expect(preview).toHaveCSS("background-image", "none");
+	await id.fill("grace");
+	await expect(form.getByText("A record has this id.", { exact: false })).toBeHidden();
+	await expect(preview).toBeEnabled();
+});
+
+test("what is typed into a record stays when the engine's records change", async ({ page }) => {
+	await openExplorer(page);
+	await openTable(page, "document");
+	await page.getByRole("cell", { name: "Ada", exact: true }).click({ button: "right" });
+	await page.getByText("Edit record", { exact: true }).click();
+	await writeContents(page, '{ "title": "Ada L.", "group": "one" }');
+	await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+	await page.waitForTimeout(500);
+	await expect(page.locator(".mantine-Drawer-body .cm-content")).toContainText("Ada L.");
+	await page.getByRole("button", { name: "Revert changes", exact: true }).click();
+	await expect(page.locator(".mantine-Drawer-body .cm-content")).toContainText('"Ada"');
+});
+
+test("a column is ordered by from the keyboard, and says how it is ordered", async ({ page }) => {
+	await openExplorer(page);
+	await openTable(page, "document");
+	const header = page.getByRole("columnheader", { name: "title", exact: true });
+	await header.getByRole("button").focus();
+	await page.keyboard.press("Enter");
+	await expect(header).toHaveAttribute("aria-sort", "ascending");
+	await page.keyboard.press("Enter");
+	await expect(header).toHaveAttribute("aria-sort", "descending");
+	await page.keyboard.press("Enter");
+	await expect(header).not.toHaveAttribute("aria-sort");
+});

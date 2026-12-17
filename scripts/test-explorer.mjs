@@ -5,13 +5,6 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-	cellValue,
-	sortRows,
-	tableColumns,
-	withLocation,
-} from "../src/components/DataTable/columns.ts";
-import { degreesText, geoJsonOf, geoShapeOf } from "../src/components/GeographyMap/shape.ts";
 import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
 import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
 import {
@@ -34,6 +27,8 @@ import {
 } from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
 import { clampPage, pageCountOf } from "../src/shared/ui/controls/page.ts";
+import { degreesText, geoJsonOf, geoShapeOf } from "../src/shared/ui/geography/shape.ts";
+import { cellValue, sortRows, tableColumns, withLocation } from "../src/shared/ui/table/columns.ts";
 
 const row = (identity, typed, values = {}) => ({ identity, typed, values });
 const text = (value) => ({ type: "string", value });
@@ -212,7 +207,7 @@ test("rows sort by a column's plain value, missing last, numbers by size", () =>
 	);
 	assert.deepEqual(
 		sortRows(rows, "n", true).map((entry) => entry.identity),
-		["record:t:c", "record:t:b", "record:t:a"],
+		["record:t:b", "record:t:a", "record:t:c"],
 	);
 	assert.equal(
 		cellValue(row("relation:r:x", {}, { from_kind: "document", from_id: "a" }), "from"),

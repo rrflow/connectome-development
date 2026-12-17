@@ -57,8 +57,8 @@
 }
 
 /* Gradient surfaces */
-.mantine-Button-root[data-variant="gradient"],
-.mantine-ActionIcon-root[data-variant="gradient"],
+.mantine-Button-root[data-variant="gradient"]:not(:disabled, [data-disabled]),
+.mantine-ActionIcon-root[data-variant="gradient"]:not(:disabled, [data-disabled]),
 .mantine-Badge-root[data-variant="gradient"],
 .mantine-ThemeIcon-root[data-variant="gradient"] {
 	background: var(--connectome-gradient);

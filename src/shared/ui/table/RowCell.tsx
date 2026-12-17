@@ -1,13 +1,13 @@
 import { Text } from "@mantine/core";
 import dayjs from "dayjs";
-import { RecordLink } from "~/components/RecordLink";
 import { endOf, parseReference, type RecordReference } from "~/rrflow/client/references";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconExplorer } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { GeographyLink } from "../GeographyLink";
-import { geoShapeOf } from "../GeographyMap/shape";
+import { GeographyLink } from "../geography/GeographyLink";
+import { geoShapeOf } from "../geography/shape";
+import { Icon } from "../icon/Icon";
 import { TIME_COLUMNS } from "./columns";
+import { RecordLink } from "./RecordLink";
 import { ValueCell } from "./ValueCell";
 
 function TimeCell({ millis }: { millis: number }) {

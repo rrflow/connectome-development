@@ -22,7 +22,6 @@ import type {
 	GlobalPageInfo,
 	Listable,
 	Orientation,
-	Protocol,
 	ResultMode,
 	ScaleStep,
 	Selectable,

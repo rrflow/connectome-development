@@ -1,7 +1,6 @@
 import { json } from "@codemirror/lang-json";
 import { Accordion, Badge, Center, Group, ScrollArea, Stack, Text } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
-import { useInspector } from "~/providers/Inspector";
 import { plainRow } from "~/rrflow/client/query-values";
 import {
 	iconBroadcastOff,
@@ -14,6 +13,7 @@ import {
 } from "~/shared/assets/icons";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { Icon } from "~/shared/ui/icon/Icon";
+import { useInspector } from "~/shared/ui/inspector/store";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { referenceLinks } from "../../services/reference-links";
 import { type LiveAction, type LiveMessage, useQueryResults } from "../../state/results";

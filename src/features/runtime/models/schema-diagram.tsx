@@ -14,8 +14,6 @@ import {
 } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { TablesPane } from "~/components/TablesPane";
-import { tableEntry } from "~/components/TablesPane/entries";
 import { tableIndexes } from "~/rrflow/client/query-indexes";
 import { rowSource } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
@@ -24,6 +22,8 @@ import { iconModel } from "~/shared/assets/icons";
 import { DESIGNER_HOVER_FOCUS, DESIGNER_LAYOUTS } from "~/shared/config/constants";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import type { ColorGroup } from "~/shared/ui/graph/groups";
+import { tableEntry } from "~/shared/ui/table-list/entries";
+import { TablesPane } from "~/shared/ui/table-list/TablesPane";
 import { useConfigStore } from "~/shell/stores/config";
 import { DiagramOptionsMenu, useDiagramOptions } from "./diagram-options";
 import { DiagramPanels } from "./diagram-panels";

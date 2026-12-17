@@ -1,32 +1,17 @@
-import { Box, Button, Group, Text } from "@mantine/core";
+import { Box, Button } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { memo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Panel, PanelGroup } from "react-resizable-panels";
-import { TablesPane } from "~/components/TablesPane";
-import { tableEntry } from "~/components/TablesPane/entries";
-import { adapter } from "~/platform";
-import { useInspector } from "~/providers/Inspector";
 import { writeFamily } from "~/rrflow/client/mutations";
-import { rowSource, tableRowsQuery } from "~/rrflow/client/row-query";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
-import {
-	iconAPI,
-	iconDelete,
-	iconDownload,
-	iconExplorer,
-	iconModel,
-	iconOpen,
-	iconPlus,
-	iconQuery,
-	iconTable,
-	iconUpload,
-} from "~/shared/assets/icons";
+import { iconDownload, iconExplorer } from "~/shared/assets/icons";
 import { DropTableModal } from "~/shared/ui/change/DropTableModal";
 import { useFillHeight } from "~/shared/ui/hooks/useFillHeight";
 import { usePanelMinSize } from "~/shared/ui/hooks/usePanelMinSize";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { PanelDragger } from "~/shared/ui/layout/ContentPane";
-import { Introduction } from "~/shared/ui/text/Introduction";
+import { tableEntry } from "~/shared/ui/table-list/entries";
+import { TablesPane } from "~/shared/ui/table-list/TablesPane";
 import { RecordsChangedEvent } from "~/shell/intents/events";
 import { useIntent } from "~/shell/intents/useIntent";
 import { useConfigStore } from "~/shell/stores/config";
@@ -37,177 +22,102 @@ import {
 	useSchema,
 } from "../hooks/useExplorerWorkspace";
 import { useRecordActions } from "../hooks/useRecordActions";
-import { useTableExport } from "../hooks/useTableExport";
-import { EXPORT_FORMATS } from "../services/table-export";
+import { useTableMenu } from "../hooks/useTableMenu";
+import { ExplorerIntroduction } from "./ExplorerIntroduction";
 import { ExplorerPane } from "./ExplorerPane";
 import { TableDefinition } from "./TableDefinition";
 
-const TablesPaneLazy = memo(TablesPane);
+/** The narrowest the list of tables gets, in pixels, and the widest, in percent. */
+const LIST_WIDTH = 275;
+const LIST_SHARE = 35;
 
 /** The Explorer over one project's engine session: its tables, and the records of the one chosen. */
-export function ExplorerView({ workspace }: { workspace: ExplorerWorkspace }) {
-	return (
-		<ExplorerContext.Provider value={workspace}>
-			<Explorer />
-		</ExplorerContext.Provider>
-	);
-}
+export const ExplorerView = ({ workspace }: { workspace: ExplorerWorkspace }) => (
+	<ExplorerContext.Provider value={workspace}>
+		<Explorer />
+	</ExplorerContext.Provider>
+);
 
 function Explorer() {
 	const { connection, open, client, sessionKey } = useExplorerWorkspace();
-	const queries = useQueryClient();
-	const [dropping, setDropping] = useState<string | null>(null);
+	const cache = useQueryClient();
 	const schema = useSchema();
 	const actions = useRecordActions();
-	const exportTable = useTableExport();
-	const project = useConfigStore((state) =>
-		state.connections.find((entry) => entry.id === connection),
-	);
-	const showList = project?.explorerTableList !== false;
-	const pinned = project?.pinnedTables ?? [];
-	const [activeTable, setActiveTable] = useState<string>();
-	const [definition, setDefinition] = useState<string | null>(null);
-	const [fillRef, fillHeight] = useFillHeight<HTMLDivElement>();
-	const [minSize, ref] = usePanelMinSize(275);
+	const kept = useConfigStore((state) => state.connections.find(({ id }) => id === connection));
+	const [opened, setOpened] = useState<string>();
+	const [defined, setDefined] = useState<string | null>(null);
+	const [dropping, setDropping] = useState<string | null>(null);
+	const [filled, height] = useFillHeight<HTMLDivElement>();
+	const [narrowest, group] = usePanelMinSize(LIST_WIDTH);
 
-	const tables = schema.data?.tables ?? [];
-	const active = tables.find((table) => table.name === activeTable);
-	const firstRecords =
-		tables.find((table) => writeFamily(table.model) === "record")?.name ?? "document";
+	const tables = useMemo(() => schema.data?.tables ?? [], [schema.data]);
+	const entries = useMemo(() => tables.map(tableEntry), [tables]);
+	const table = tables.find(({ name }) => name === opened);
+	const example = tables.find(({ model }) => writeFamily(model) === "record");
+	const listed = kept?.explorerTableList !== false;
+	const menu = useTableMenu({
+		tables,
+		actions,
+		onOpen: setOpened,
+		onDefinition: setDefined,
+		onDrop: setDropping,
+	});
 
-	useIntent("explore-table", ({ table }) => setActiveTable(table));
+	useIntent("explore-table", ({ table }) => setOpened(table));
 
-	const setList = (shown: boolean) =>
-		useConfigStore.getState().updateConnection({ id: connection, explorerTableList: shown });
-
-	const tableMenu = (name: string) => {
-		const table = tables.find((entry) => entry.name === name);
-		const family = table ? writeFamily(table.model) : null;
-		const source = table ? rowSource(table.model) : undefined;
-		return [
-			{
-				key: "open",
-				title: "View records",
-				icon: <Icon path={iconTable} />,
-				onClick: () => setActiveTable(name),
-			},
-			{
-				key: "new",
-				title: "Create new record",
-				icon: <Icon path={iconPlus} />,
-				disabled: !family,
-				onClick: () => useInspector.getState().create(name),
-			},
-			{
-				key: "query",
-				title: "Query this table",
-				icon: <Icon path={iconQuery} />,
-				disabled: !source,
-				onClick: () =>
-					source && actions.queryInTab(name, tableRowsQuery(source, name, "", 50)),
-			},
-		];
+	const dropped = () => {
+		if (dropping === opened) setOpened(undefined);
+		setDropping(null);
+		void cache.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
+		RecordsChangedEvent.dispatch(null);
 	};
+	const { updateConnection, toggleTablePin } = useConfigStore.getState();
 
-	const tableActions = (name: string) => {
-		const table = tables.find((entry) => entry.name === name);
-		return [
-			{
-				key: "definition",
-				title: "Show definition",
-				icon: <Icon path={iconAPI} />,
-				onClick: () => setDefinition(name),
-			},
-			{
-				key: "design",
-				title: "Design table",
-				icon: <Icon path={iconModel} />,
-				onClick: () =>
-					open(`knowledge/models?tab=design&table=${encodeURIComponent(name)}`),
-			},
-			{
-				key: "export",
-				title: "Export table",
-				icon: <Icon path={iconDownload} />,
-				disabled: !table || !writeFamily(table.model),
-				items: EXPORT_FORMATS.map(({ format, label }) => ({
-					key: `export-${format}`,
-					title: `As ${label}`,
-					onClick: () => table && exportTable(table, format),
-				})),
-			},
-			{
-				key: "import",
-				title: "Import rows",
-				icon: <Icon path={iconUpload} />,
-				disabled: !table || !writeFamily(table.model),
-				onClick: () =>
-					open(`knowledge/models?tab=import&table=${encodeURIComponent(name)}`),
-			},
-			{ key: "divider-2" },
-			{
-				key: "clear",
-				title: "Clear table",
-				color: "pink.7",
-				icon: <Icon path={iconDelete} />,
-				disabled: !table || !writeFamily(table.model),
-				onClick: () => table && actions.clearTable(table),
-			},
-			{
-				key: "drop",
-				title: "Remove table",
-				color: "pink.7",
-				icon: <Icon path={iconDelete} />,
-				onClick: () => setDropping(name),
-			},
-		];
-	};
+	let emptyText = "No tables found";
+	if (schema.isPending) emptyText = "Reading the schema…";
+	if (schema.isError) emptyText = "The schema could not be read";
 
 	return (
 		<>
 			<Box
-				ref={fillRef}
-				h={fillHeight}
+				ref={filled}
+				h={height}
 			>
 				<Box
+					ref={group}
 					h="100%"
-					ref={ref}
 				>
 					<PanelGroup
 						direction="horizontal"
-						style={{ opacity: minSize === 0 ? 0 : 1 }}
+						// Until it is measured, the panels would be drawn at the wrong width.
+						style={{ opacity: narrowest === 0 ? 0 : 1 }}
 					>
-						{(showList || !active) && (
+						{(listed || !table) && (
 							<>
 								<Panel
-									defaultSize={minSize}
-									minSize={minSize}
-									maxSize={35}
 									id="tables"
 									order={1}
+									defaultSize={narrowest}
+									minSize={narrowest}
+									maxSize={LIST_SHARE}
 								>
-									<TablesPaneLazy
+									<TablesPane
 										icon={iconExplorer}
-										tables={tables.map(tableEntry)}
-										pinned={pinned}
-										onTogglePin={(table) =>
-											useConfigStore
-												.getState()
-												.toggleTablePin(connection, table)
+										tables={entries}
+										pinned={kept?.pinnedTables ?? []}
+										onTogglePin={(name) => toggleTablePin(connection, name)}
+										activeTable={opened}
+										emptyText={emptyText}
+										onTableSelect={setOpened}
+										onTableContextMenu={menu.reading}
+										onTableActions={menu.changing}
+										closeDisabled={!table}
+										onClose={() =>
+											updateConnection({
+												id: connection,
+												explorerTableList: false,
+											})
 										}
-										activeTable={activeTable}
-										emptyText={
-											schema.isPending
-												? "Reading the schema…"
-												: schema.isError
-													? "The schema could not be read"
-													: "No tables found"
-										}
-										closeDisabled={!active}
-										onTableSelect={setActiveTable}
-										onTableContextMenu={tableMenu}
-										onTableActions={tableActions}
-										onClose={() => setList(false)}
 										newTable={{
 											label: "Create a table",
 											onClick: () => open("knowledge/models?tab=design"),
@@ -230,83 +140,34 @@ function Explorer() {
 						<Panel
 							id="explorer"
 							order={2}
-							minSize={minSize}
+							minSize={narrowest}
 						>
-							{active ? (
+							{table ? (
 								<ExplorerPane
-									table={active}
+									key={table.name}
+									table={table}
 									schema={schema.data}
-									showList={showList}
+									showList={listed}
 									actions={actions}
 								/>
 							) : (
-								<Introduction
-									title="Explorer"
-									icon={iconExplorer}
-									snippet={{
-										language: "rrflowql",
-										title: "RRFlowQL",
-										code: `
-										-- Read a table's records as they are now
-										FROM record:${firstRecords} AT VALID ${Date.now()} KNOWN HEAD PROJECT * LIMIT 10
-									`,
-									}}
-								>
-									<Text>
-										The explorer view provides an easy way to browse your tables
-										and records without writing any queries. Choose a table on
-										the left.
-									</Text>
-									<Group>
-										<Button
-											variant="gradient"
-											leftSection={<Icon path={iconPlus} />}
-											onClick={() => open("knowledge/models?tab=design")}
-										>
-											Create a table
-										</Button>
-										<Button
-											variant="light"
-											leftSection={<Icon path={iconTable} />}
-											onClick={() => open("knowledge/models")}
-										>
-											Open the schema
-										</Button>
-										<Button
-											color="obsidian"
-											variant="light"
-											rightSection={<Icon path={iconOpen} />}
-											onClick={() =>
-												adapter.openUrl(
-													"https://github.com/rrflow/connectome-development",
-												)
-											}
-										>
-											Learn more
-										</Button>
-									</Group>
-								</Introduction>
+								<ExplorerIntroduction table={example?.name ?? "document"} />
 							)}
 						</Panel>
 					</PanelGroup>
 				</Box>
 			</Box>
 			<TableDefinition
-				table={definition}
+				table={defined}
 				schema={schema.data}
-				onClose={() => setDefinition(null)}
+				onClose={() => setDefined(null)}
 			/>
 			{actions.modal}
 			<DropTableModal
 				client={client}
 				table={dropping}
 				onClose={() => setDropping(null)}
-				onDropped={() => {
-					if (dropping === activeTable) setActiveTable(undefined);
-					setDropping(null);
-					void queries.invalidateQueries({ queryKey: schemaQueryKey(sessionKey) });
-					RecordsChangedEvent.dispatch(null);
-				}}
+				onDropped={dropped}
 			/>
 		</>
 	);

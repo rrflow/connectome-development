@@ -1,0 +1,10 @@
+.list {
+	position: absolute;
+	inset: 0 12px 12px;
+}
+
+// A long name is cut at the list's edge and does not make the list wider.
+.scroller > div {
+	width: 100%;
+	table-layout: fixed;
+}

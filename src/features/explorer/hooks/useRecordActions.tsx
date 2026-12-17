@@ -1,6 +1,5 @@
 import type { ContextMenuItemOptions } from "mantine-contextmenu";
 import { useState } from "react";
-import { useInspector } from "~/providers/Inspector";
 import {
 	editableProperties,
 	MAX_CHANGE_MUTATIONS,
@@ -10,14 +9,15 @@ import {
 } from "~/rrflow/client/mutations";
 import { plainRow } from "~/rrflow/client/query-values";
 import { countTable, readTable } from "~/rrflow/client/read-table";
-import { parseReference, referenceQuery } from "~/rrflow/client/references";
+import { parseReference, referenceKey, referenceQuery } from "~/rrflow/client/references";
 import { rowSource } from "~/rrflow/client/row-query";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCopy, iconDelete, iconEdit, iconQuery, iconSearch } from "~/shared/assets/icons";
 import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showInfo } from "~/shared/ui/notices/notify";
+import { useInspector } from "~/shared/ui/inspector/store";
+import { copyText } from "~/shared/ui/notices/copy";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
@@ -29,8 +29,12 @@ interface Pending {
 
 const keyOf = (row: RrdQueryRowView) => {
 	const reference = parseReference(row.identity);
-	return reference ? `${reference.kind}:${reference.id}` : row.identity;
+	return reference ? referenceKey(reference) : row.identity;
 };
+
+/** The rows in few words: the one, or how many. */
+const named = (rows: RrdQueryRowView[]) =>
+	rows.length === 1 ? keyOf(rows[0]) : `${rows.length} records`;
 
 /**
  * What the Explorer does with rows: open, copy, query, edit, duplicate and
@@ -51,23 +55,17 @@ export function useRecordActions() {
 		open("query/editor");
 	};
 
-	const copyIds = (rows: RrdQueryRowView[]) => {
-		navigator.clipboard.writeText(rows.map(keyOf).join("\n"));
-		showInfo({
-			title: rows.length === 1 ? "Record ID copied" : "Record IDs copied",
-			subtitle: rows.length === 1 ? keyOf(rows[0]) : `${rows.length} records`,
-		});
-	};
+	const copyIds = (rows: RrdQueryRowView[]) =>
+		copyText(
+			rows.map(keyOf).join("\n"),
+			rows.length === 1 ? "Record ID" : "Record IDs",
+			named(rows),
+		);
 
 	const copyJson = (rows: RrdQueryRowView[]) => {
 		const plain = rows.map(plainRow);
-		navigator.clipboard.writeText(
-			JSON.stringify(rows.length === 1 ? plain[0] : plain, null, 2),
-		);
-		showInfo({
-			title: "Record contents copied",
-			subtitle: rows.length === 1 ? keyOf(rows[0]) : `${rows.length} records`,
-		});
+		const text = JSON.stringify(rows.length === 1 ? plain[0] : plain, null, 2);
+		return copyText(text, "Record contents", named(rows));
 	};
 
 	const retireRows = (table: TableDeclaration, rows: RrdQueryRowView[], what: Pending) => {
@@ -161,8 +159,7 @@ export function useRecordActions() {
 				key: "query",
 				title: "Query this record",
 				icon: <Icon path={iconQuery} />,
-				onClick: () =>
-					queryInTab(`${reference.kind}:${reference.id}`, referenceQuery(reference)),
+				onClick: () => queryInTab(referenceKey(reference), referenceQuery(reference)),
 			},
 			{ key: "divider-2" },
 			{
@@ -173,7 +170,7 @@ export function useRecordActions() {
 				onClick: () =>
 					retireRows(table, [row], {
 						title: "Retire record",
-						description: `${reference.kind}:${reference.id} is retired from now. Its earlier versions stay in the engram's history.`,
+						description: `${referenceKey(reference)} is retired from now. Its earlier versions stay in the engram's history.`,
 						commitLabel: "Retire",
 					}),
 			},

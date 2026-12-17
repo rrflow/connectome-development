@@ -1,12 +1,12 @@
 import { Box, Center, Divider, Stack, Text } from "@mantine/core";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { DataTable } from "~/components/DataTable";
-import { sortRows, withLocation } from "~/components/DataTable/columns";
 import { iconTable } from "~/shared/assets/icons";
 import type { ColumnSort } from "~/shared/types";
 import { Pagination } from "~/shared/ui/controls/Pagination";
 import { usePagination } from "~/shared/ui/controls/usePagination";
 import { Icon } from "~/shared/ui/icon/Icon";
+import { sortRows, withLocation } from "~/shared/ui/table/columns";
+import { DataTable } from "~/shared/ui/table/DataTable";
 import { type PreviewProps, runNote } from "./preview";
 import { RunSummary } from "./RunSummary";
 
