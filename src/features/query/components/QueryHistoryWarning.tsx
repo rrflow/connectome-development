@@ -1,8 +1,8 @@
 import { HoverCard, ThemeIcon } from "@mantine/core";
 import { memo } from "react";
-import type { StateSnapshot } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { iconWarning } from "~/shared/assets/icons";
+import type { StateSnapshot } from "~/shared/ui/editor/useEditorView";
 import { historyText, queriesToRun } from "../services/script";
 
 interface Props {

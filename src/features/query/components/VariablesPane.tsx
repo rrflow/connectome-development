@@ -4,13 +4,13 @@ import { keymap } from "@codemirror/view";
 import { ActionIcon, Badge, Group, Text, Tooltip } from "@mantine/core";
 import { useMemo } from "react";
 import { ActionButton } from "~/components/ActionButton";
-import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { ContentPane } from "~/components/Pane";
 import { useDebouncedFunction } from "~/hooks/state/debounce";
 import { parseParameters } from "~/rrflow/client/query-parameters";
 import { iconClose, iconDollar, iconHelp, iconReset } from "~/shared/assets/icons";
 import type { QueryTab } from "~/shared/types";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 

@@ -28,7 +28,7 @@ const PARSE_TIMEOUT_MS = 500;
  * `code` as a self-contained `<pre>` whose spans carry their colour inline,
  * so it pastes coloured into a document, slide or mail. `language` is any
  * CodeMirror language extension; `highlighter` names each span by its colour,
- * as `createStyleHighlighter` in `./theme.tsx` does. Text the language does
+ * as `colorNames` in `./theme.ts` does. Text the language does
  * not colour takes the block's text colour.
  */
 export function highlightHtml(

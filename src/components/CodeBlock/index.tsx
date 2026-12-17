@@ -12,9 +12,9 @@ import {
 } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useEffect, useMemo, useState } from "react";
-import { CodeEditor } from "~/components/CodeEditor";
 import { Icon } from "~/components/Icon";
 import { iconCheck, iconCopy } from "~/shared/assets/icons";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import classes from "./style.module.scss";
 
 export interface CodeBlockProps extends Omit<PaperProps, "children" | "styles"> {
@@ -49,13 +49,11 @@ async function loadLanguage(lang: string): Promise<Extension | null> {
 }
 
 /**
- * The highlighting extensions for `lang`. `ready` is false only while a
- * language is loading for the first time; a name nothing colours is shown as
- * plain text.
+ * The highlighting extensions for `lang`: none while a language is loading for
+ * the first time, nor for a name nothing colours, which is shown as plain text.
  */
 export function useLanguageExtension(lang: string | undefined) {
 	const name = lang?.toLowerCase();
-	const immediate = name === undefined || name === "json" || loaded.has(name);
 	const [, setArrived] = useState(0);
 
 	useEffect(() => {
@@ -79,12 +77,10 @@ export function useLanguageExtension(lang: string | undefined) {
 
 	const language =
 		name === undefined ? null : name === "json" ? null : (loaded.get(name) ?? null);
-	const extensions = useMemo(
+	return useMemo(
 		() => (name === "json" ? [json()] : language ? [language] : []),
 		[name, language],
 	);
-
-	return { extensions, ready: immediate };
 }
 
 /**
@@ -104,8 +100,8 @@ export function CodeBlock({
 	const language = useLanguageExtension(lang);
 
 	const extensions = useMemo(
-		() => [...language.extensions, EditorView.lineWrapping, EditorView.editable.of(false)],
-		[language.extensions],
+		() => [...language, EditorView.lineWrapping, EditorView.editable.of(false)],
+		[language],
 	);
 
 	return (
@@ -131,10 +127,6 @@ export function CodeBlock({
 			)}
 			<Box className={classes.body}>
 				<CodeEditor
-					// CodeEditor rebuilds its state without the document when its
-					// extensions change, so the block remounts once the language
-					// arrives instead of changing them in place.
-					key={language.ready ? "ready" : "pending"}
 					className={classes.editor}
 					value={value}
 					extensions={extensions}

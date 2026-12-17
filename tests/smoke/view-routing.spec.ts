@@ -42,3 +42,25 @@ test("a graph's hint never runs under its buttons, however narrow the window", a
 		expect(words.x + words.width, `at ${width}`).toBeLessThanOrEqual(buttons.x);
 	}
 });
+
+test("a graph is drawn over all of its panel when only the panel changes", async ({ page }) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Knowledge", exact: true }).click();
+	await page.getByRole("tab", { name: "Graph", exact: true }).click();
+	const drawing = page.locator("canvas.sigma-nodes");
+	await expect(drawing).toBeVisible();
+	// As a panel that has not been given its room yet, then is.
+	const widths = (width: string) =>
+		drawing.evaluate(async (canvas, width) => {
+			const panel = canvas.parentElement as HTMLElement;
+			panel.style.width = width;
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			return { panel: panel.offsetWidth, drawn: (canvas as HTMLElement).offsetWidth };
+		}, width);
+	const narrow = await widths("40px");
+	expect(narrow.drawn).toBe(narrow.panel);
+	const whole = await widths("");
+	expect(whole.panel).toBeGreaterThan(300);
+	expect(whole.drawn).toBe(whole.panel);
+});

@@ -12,8 +12,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
-import { CodeInput } from "~/components/Inputs";
+import { useMemo, useState } from "react";
 import {
 	type DesignedIndexKind,
 	type IndexDraft,
@@ -27,6 +26,7 @@ import type {
 	RrdQueryIndexEnsureRequest,
 	RrdSchemaView,
 } from "~/rrflow/session";
+import { CodeInput } from "~/shared/ui/editor/CodeInput";
 
 const KINDS: { value: DesignedIndexKind; label: string }[] = [
 	{ value: "scalar", label: "Lookup" },
@@ -60,11 +60,6 @@ export function AddQueryIndex({ table, family, onAdd, onClose }: AddQueryIndexPr
 	const [written, setWritten] = useState<string | null>(null);
 	const generated = indexDefinitionText(family, table.name, draft, validAt);
 	const definition = written ?? generated;
-	// The editor keeps the handler it mounted with, so it reads the form's
-	// current definition through a ref: text equal to it is not an edit.
-	const current = useRef(generated);
-	current.current = generated;
-	const edit = useRef((text: string) => setWritten(text === current.current ? null : text));
 	const name = named ?? suggestedIndexName(table.name, draft);
 	const change = (next: Partial<IndexDraft>) => {
 		setDraft({ ...draft, ...next });
@@ -123,7 +118,7 @@ export function AddQueryIndex({ table, family, onAdd, onClose }: AddQueryIndexPr
 					</Text>
 					<CodeInput
 						value={definition}
-						onChange={edit.current}
+						onChange={(text) => setWritten(text === generated ? null : text)}
 					/>
 					{written !== null && (
 						<Group justify="flex-end">

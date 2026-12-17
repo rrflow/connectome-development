@@ -5,7 +5,6 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
-import { CodeEditor } from "~/components/CodeEditor";
 import { DrawerResizer } from "~/components/DrawerResizer";
 import { Icon } from "~/components/Icon";
 import { Label } from "~/components/Label";
@@ -31,6 +30,7 @@ import type { RrdSessionClient } from "~/rrflow/session";
 import { iconClose, iconEdit, iconPlus, iconWarning } from "~/shared/assets/icons";
 import { ChangePreview } from "~/shared/ui/change/ChangePreview";
 import { useChange } from "~/shared/ui/change/useChange";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { RecordTargetFields } from "./RecordTargetFields";
 import { useInspector } from "./store";
 

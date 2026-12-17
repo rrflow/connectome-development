@@ -59,3 +59,14 @@ export function followDots(instance: Sigma<NodeAttributes, EdgeAttributes>, elem
 		instance.removeListener("resize", place);
 	};
 }
+
+/**
+ * Draws again whenever the element's own size changes. Sigma hears only the
+ * window, so a drawing made before its panel had its room stayed as small as
+ * the panel was then. Returns the function that stops it.
+ */
+export function followSize(instance: Sigma<NodeAttributes, EdgeAttributes>, element: HTMLElement) {
+	const changed = new ResizeObserver(() => instance.scheduleRefresh());
+	changed.observe(element);
+	return () => changed.disconnect();
+}

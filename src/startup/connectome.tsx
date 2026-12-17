@@ -21,9 +21,9 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { createRoot } from "react-dom/client";
 import { router } from "~/app/router/router";
+import { defineCompletionIcons } from "~/editor/core/icons";
 import { adapter } from "~/platform";
 import { startConfigSync } from "~/shell/config/sync";
-import { generateEditorIcons } from "../editor/core/icons";
 
 (async () => {
 	dayjs.extend(relativeTime);
@@ -34,8 +34,8 @@ import { generateEditorIcons } from "../editor/core/icons";
 	// Initialize adapter
 	await adapter.initialize();
 
-	// Generate editor icons
-	generateEditorIcons();
+	// Pictures for the editors' completions
+	defineCompletionIcons();
 
 	// Render the app component
 	const root = document.querySelector("#root");

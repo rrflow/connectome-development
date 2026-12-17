@@ -1,7 +1,6 @@
 import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { useEffect, useMemo, useState } from "react";
-import { CodeEditor } from "~/components/CodeEditor";
 import {
 	getQueryRange,
 	layout,
@@ -14,6 +13,7 @@ import {
 import { useSetting } from "~/hooks/app/config";
 import { useStable } from "~/hooks/state/stable";
 import { queryRefusal } from "~/rrflow/session";
+import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { getSetting } from "~/shell/config/read";
 import classes from "./QueryEditor.module.scss";
 
