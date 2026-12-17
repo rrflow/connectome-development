@@ -1,7 +1,7 @@
 import { adapter } from "~/adapter";
 import { DesktopAdapter } from "~/adapter/desktop";
 import type { QueryTab } from "~/shared/types";
-import { showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** Runs one read or write of a query's file, and says what went wrong with it. */
@@ -16,7 +16,7 @@ async function withFile<T>(
 	} catch (error) {
 		const content = error instanceof Error ? error.message : String(error);
 		adapter.warn("Query", content);
-		showErrorNotification({ title: `Failed to ${doing} query file`, content });
+		showError({ title: `Failed to ${doing} query file`, content });
 		return undefined;
 	}
 }

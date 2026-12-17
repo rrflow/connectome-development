@@ -2,6 +2,8 @@ import type { FeatureFlag, FeatureFlagOption } from "@theopensource-company/feat
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { MAX_HISTORY_SIZE } from "~/shared/config/constants";
+import { uniqueName } from "~/shared/lib/text";
+import { newId } from "~/shared/lib/values";
 import type {
 	Connection,
 	ConnectomeConfig,
@@ -11,10 +13,9 @@ import type {
 	QueryType,
 	SavedQuery,
 } from "~/shared/types";
-import type { Category, Settings } from "~/shared/util/config/config";
-import { createBaseConfig, createBaseQuery } from "~/shared/util/config/defaults";
-import type { schema } from "~/shared/util/config/feature-flags";
-import { newId, uniqueName } from "~/shared/util/text/helpers";
+import { createBaseConfig, createBaseQuery } from "~/shell/config/defaults";
+import type { schema } from "~/shell/config/feature-flags";
+import type { Category, Settings } from "~/shell/config/read";
 
 /** How many earlier searches the command palette offers. */
 const REMEMBERED_COMMANDS = 3;

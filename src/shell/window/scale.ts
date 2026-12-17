@@ -1,6 +1,6 @@
 import { useSetting } from "~/hooks/app/config";
 import { useIntent } from "~/hooks/app/routing";
-import { clamp } from "~/shared/util/text/helpers";
+import { clamp } from "~/shared/lib/values";
 
 /** One zoom step, and how far each scale may go, in percent. */
 const STEP = 10;

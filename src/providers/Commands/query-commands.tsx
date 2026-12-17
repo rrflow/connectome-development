@@ -12,7 +12,7 @@ import {
 	iconStarPlus,
 	iconText,
 } from "~/shared/assets/icons";
-import { optional } from "~/shared/util/text/helpers";
+import { optional } from "~/shared/lib/values";
 import { intent, launch } from "./actions";
 import type { CommandCategory } from "./types";
 

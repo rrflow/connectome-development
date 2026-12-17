@@ -1,6 +1,6 @@
 import { useClipboard } from "@mantine/hooks";
 import { adapter } from "~/adapter";
-import { useFeatureFlags } from "~/shared/util/config/feature-flags";
+import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { useStable } from "../state/stable";
 
 export function useVersionCopy() {

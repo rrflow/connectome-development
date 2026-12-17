@@ -1,7 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import { type Extension, Prec, RangeSetBuilder } from "@codemirror/state";
 import { Decoration, EditorView } from "@codemirror/view";
-import { isModKey } from "~/shared/util/text/helpers";
+import { isModKey } from "~/shell/window/mod-key";
 
 type RecordLinkCallback = (link: string) => void;
 

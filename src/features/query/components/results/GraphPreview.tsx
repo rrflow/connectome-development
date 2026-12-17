@@ -9,7 +9,7 @@ import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconRelation } from "~/shared/assets/icons";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { grouping } from "~/shared/ui/graph/groups";
-import { showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace, useWorkspaceConnection } from "../../hooks/useQueryWorkspace";
 import { useToggleList } from "../../hooks/useToggleList";
@@ -131,7 +131,7 @@ export function GraphPreview({ runs, selected }: PreviewProps) {
 			);
 			setExtra((rows) => [...rows, ...reads.flatMap((read) => read.rows)]);
 		} catch (error) {
-			showErrorNotification({
+			showError({
 				title: "The engine refused the expansion",
 				content: describeRrdError(error),
 			});

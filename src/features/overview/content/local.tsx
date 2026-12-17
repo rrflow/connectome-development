@@ -3,7 +3,7 @@ import { useState } from "react";
 import { adapter } from "~/adapter";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { Explained } from "~/shared/ui/Explained";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useDatabaseStore } from "~/stores/database";
 
 export function LocalStart() {

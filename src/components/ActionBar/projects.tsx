@@ -23,7 +23,7 @@ import {
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconPlay } from "~/shared/assets/icons";
 import type { EngramSelection, ServedEngram } from "~/shared/types";
-import { persistCurrentConfig } from "~/shared/util/config/config";
+import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import {

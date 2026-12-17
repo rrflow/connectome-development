@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createConfigWriteQueue } from "../src/shared/util/config/config-write-queue.ts";
+import { createConfigWriteQueue } from "../src/shell/config/write-queue.ts";
 
 function deferred() {
 	let resolve;

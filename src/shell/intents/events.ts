@@ -1,22 +1,14 @@
 import { createEventBus } from "~/hooks/state/event";
 import type { IntentTarget } from "~/shared/types";
 
-/**
- * Invoked when records in the database have been altered
- */
+/** Records of the open project were changed. */
 export const RecordsChangedEvent = createEventBus();
 
-/**
- * Invoked when an interface intent is dispatched
- */
+/** Something was asked of the window; `consumeIntent` says what. */
 export const IntentEvent = createEventBus();
 
-/**
- * Invoked when the interface should navigate to a new view
- */
+/** The window should show another view of the open project. */
 export const NavigateViewEvent = createEventBus<IntentTarget>();
 
-/**
- * Set the query in the currently active query tab
- */
+/** The open query tab should hold this script. */
 export const SetQueryEvent = createEventBus<string>();

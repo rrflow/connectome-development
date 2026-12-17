@@ -1,12 +1,12 @@
-import type { PreferenceController } from "~/shared/util/config/preferences";
-import type { IntentPayload, IntentType } from "~/shared/util/platform/intents";
+import type { IntentPayload, IntentType } from "~/shell/intents/intents";
+import type { PreferenceControl } from "~/shell/settings/preferences/model";
 
 export type CommandPayload = Record<string, string>;
 
 type LaunchAction = { type: "launch"; handler: (payload?: CommandPayload) => void };
 type InsertAction = { type: "insert"; content: string };
 type NavigateAction = { type: "navigate"; path: string };
-type PreferenceAction = { type: "preference"; controller: PreferenceController };
+type PreferenceAction = { type: "preference"; control: PreferenceControl };
 type IntentAction = {
 	type: "intent";
 	intent: IntentType;

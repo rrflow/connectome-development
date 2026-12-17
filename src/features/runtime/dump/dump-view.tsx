@@ -21,8 +21,8 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
 import { Explained } from "~/shared/ui/Explained";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
-import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
+import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { databaseQueryKey } from "../types";
 import { dumpTables, type ReadDump, readDump, unchosenEnds } from "./database-dump";
 import { exportDatabase, type RestoreOutcome, restoreDatabase } from "./run-dump";
@@ -88,7 +88,7 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 				});
 			}
 		} catch (failure) {
-			showErrorNotification({
+			showError({
 				title: "Saving the database failed",
 				content: describeRrdError(failure),
 			});
@@ -134,7 +134,7 @@ export function DumpView({ client, sessionKey }: { client: RrdSessionClient; ses
 				RecordsChangedEvent.dispatch(null);
 			}
 		} catch (failure) {
-			showErrorNotification({ title: "Restore failed", content: describeRrdError(failure) });
+			showError({ title: "Restore failed", content: describeRrdError(failure) });
 		} finally {
 			setRunning(null);
 		}

@@ -1,4 +1,6 @@
 import { isFunction, shake } from "radash";
+import { readBrowserConfig, writeBrowserConfig } from "~/platform/browser-config";
+import { fileOf, pickFiles, saveToPickedFile } from "~/platform/file-pickers";
 import type {
 	ConnectomeConfig,
 	EngramPreview,
@@ -7,13 +9,6 @@ import type {
 	ServedEngram,
 	UrlTarget,
 } from "~/shared/types";
-import * as idxdb from "~/shared/util/config/idxdb";
-import { CONFIG_KEY } from "~/shared/util/config/storage";
-import {
-	createFileDefinition,
-	openAndReadFiles,
-	openAndWriteFile,
-} from "~/shared/util/platform/file-system";
 import type { ConnectomeAdapter, FileFilter } from "./base";
 
 /**
@@ -49,30 +44,11 @@ export class BrowserAdapter implements ConnectomeAdapter {
 	}
 
 	public async loadConfig() {
-		const localStorageValue = localStorage.getItem(CONFIG_KEY);
-
-		// NOTE legacy local storage config
-		if (localStorageValue) {
-			const config = localStorageValue || "{}";
-			const parsed = JSON.parse(config);
-
-			if (parsed.configVersion === undefined && Object.keys(parsed).length > 0) {
-				return {};
-			}
-
-			return parsed;
-		}
-
-		return (await idxdb.getConfig()) || {};
-	}
-
-	public async processConfig(config: ConnectomeConfig) {
-		return config;
+		return (await readBrowserConfig()) ?? {};
 	}
 
 	public async saveConfig(config: ConnectomeConfig) {
-		await idxdb.setConfig(shake(config, isFunction));
-		localStorage.removeItem(CONFIG_KEY);
+		await writeBrowserConfig(config);
 	}
 
 	public async previewEngram(): Promise<EngramPreview> {
@@ -106,7 +82,7 @@ export class BrowserAdapter implements ConnectomeAdapter {
 		content: () => Result<string | Blob | Response | null>,
 	): Promise<boolean> {
 		// Attempt saving using the file picker
-		if (await openAndWriteFile(content, defaultPath, filters)) {
+		if (await saveToPickedFile(content, defaultPath, filters)) {
 			return true;
 		}
 
@@ -117,7 +93,7 @@ export class BrowserAdapter implements ConnectomeAdapter {
 			throw new Error("File is empty");
 		}
 
-		const file = await createFileDefinition(result, defaultPath);
+		const file = await fileOf(result, defaultPath);
 		const url = window.URL.createObjectURL(file);
 		const el = document.createElement("a");
 
@@ -139,7 +115,7 @@ export class BrowserAdapter implements ConnectomeAdapter {
 		filters: FileFilter[],
 		multiple: boolean,
 	): Promise<File[]> {
-		const files = await openAndReadFiles(filters, multiple);
+		const files = await pickFiles(filters, multiple);
 
 		if (Array.isArray(files)) {
 			return files;

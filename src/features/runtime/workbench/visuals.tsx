@@ -19,7 +19,7 @@ import { formatCount, formatTime } from "~/shared/lib/format";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import { grouping } from "~/shared/ui/graph/groups";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { isDevelopment, isPreview } from "~/shared/util/config/environment";
+import { isDevelopment, isPreview } from "~/shell/config/environment";
 import { databaseQuery } from "../api/queries";
 import { FlightMeasurements } from "../flights/flight-measurements";
 import { InventoryNeighborhood } from "../graph/inventory-neighborhood-view";

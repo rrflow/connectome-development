@@ -13,7 +13,7 @@ import { formatMoment, formatSpan } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
 import { Hint } from "~/shared/ui/glossary/Hint";
 import { Term } from "~/shared/ui/glossary/Term";
-import { persistCurrentConfig } from "~/shared/util/config/config";
+import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import classes from "../style.module.scss";
 import { PasswordSignIn, type RrdPasswordSignIn } from "./PasswordSignIn";

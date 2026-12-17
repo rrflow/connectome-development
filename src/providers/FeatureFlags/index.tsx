@@ -1,12 +1,7 @@
 import { FeatureFlagProvider } from "@theopensource-company/feature-flags/react";
 import { type PropsWithChildren, useEffect } from "react";
-import { featureFlags } from "~/shared/util/config/feature-flags";
-import { createLock } from "~/shared/util/platform/lock";
+import { featureFlags } from "~/shell/config/feature-flags";
 import { useConfigStore } from "~/shell/stores/config";
-
-const { lock: featureFlagsLock, Resolve } = createLock();
-
-export { featureFlagsLock };
 
 export function FeatureFlagsProvider({ children }: PropsWithChildren) {
 	const fromConfig = useConfigStore((s) => s.featureFlags);
@@ -25,7 +20,6 @@ export function FeatureFlagsProvider({ children }: PropsWithChildren) {
 			featureFlags={featureFlags}
 			hydratedOverrides={(flag) => fromConfig[flag]}
 		>
-			<Resolve />
 			{children}
 		</FeatureFlagProvider>
 	);

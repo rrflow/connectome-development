@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { OVERVIEW_KEY } from "~/shared/util/config/storage";
+
+const OVERVIEW_KEY = "Connectome:overview";
 
 export const OVERVIEW: Savepoint = { path: "/overview", name: "Overview" };
 

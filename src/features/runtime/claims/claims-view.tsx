@@ -20,10 +20,10 @@ import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { plural } from "~/shared/lib/text";
 import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { plural } from "~/shared/util/text/helpers";
 import { busyRetry } from "../api/queries";
 import { useProject } from "../project/context";
 

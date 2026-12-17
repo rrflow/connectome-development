@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { appVisibility } from "~/shared/util/platform/visibility";
+import { appVisibility } from "~/platform/visibility";
 
 /**
  * Feeds the desktop window's side of app visibility. Gaining focus proves the

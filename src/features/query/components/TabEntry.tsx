@@ -15,8 +15,8 @@ import {
 	iconSearch,
 	iconText,
 } from "~/shared/assets/icons";
+import { uniqueName } from "~/shared/lib/text";
 import type { QueryTab } from "~/shared/types";
-import { uniqueName } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 import { readQuery } from "../services/strategy";

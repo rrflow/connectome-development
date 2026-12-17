@@ -6,11 +6,11 @@ import { ContextMenuProvider } from "mantine-contextmenu";
 import type { PropsWithChildren } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { useIsLight, useThemePreference } from "~/hooks/ui/theme";
+import { bindQueryFocus } from "~/platform/visibility";
 import { CommandsProvider } from "~/providers/Commands";
 import { ConfirmationProvider } from "~/providers/Confirmation";
 import { FeatureFlagsProvider } from "~/providers/FeatureFlags";
-import { bindQueryFocus } from "~/shared/util/platform/visibility";
-import { CONNECTOME_THEME } from "~/shared/util/ui/mantine";
+import { THEME } from "~/shared/ui/theme/theme";
 import { ScaffoldErrorHandler } from "./error";
 
 // Every `refetchInterval` in the app stops while the window is hidden and
@@ -30,7 +30,7 @@ export function Scaffold({ children }: PropsWithChildren) {
 			<QueryClientProvider client={QUERY_CLIENT}>
 				<MantineProvider
 					withCssVariables
-					theme={CONNECTOME_THEME}
+					theme={THEME}
 					forceColorScheme={colorScheme}
 				>
 					<Notifications containerWidth={400} />

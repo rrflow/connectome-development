@@ -22,7 +22,7 @@ import { acceptWithTab, editorTheme, inputBase } from "~/editor";
 import { rrflowql } from "~/editor/rrflowql";
 import { useStable } from "~/hooks/state/stable";
 import { useIsLight, useTheme } from "~/hooks/ui/theme";
-import { focusWhenVisible } from "~/shared/util/platform/visibility";
+import { focusWhenVisible } from "~/platform/visibility";
 import { useConfigStore } from "~/shell/stores/config";
 
 export interface CodeInputProps

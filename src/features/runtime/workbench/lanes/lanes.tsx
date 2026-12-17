@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { projectAreas } from "~/app/router/project-menu";
 import type { RrdSessionClient, RrdStorageView } from "~/rrflow/session";
 import { probeExternalPath, writeExternalTextFile } from "~/rrflow/session";
+import { newId } from "~/shared/lib/values";
 import type {
 	ConnectionWorkbenchState,
 	WorkbenchDatasetTemplate,
@@ -24,7 +25,6 @@ import type {
 	WorkbenchRemoteSourceProvider,
 	WorkbenchTemplateStep,
 } from "~/shared/types";
-import { newId } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import {
 	benchmarkWorkloadProfiles,

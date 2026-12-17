@@ -16,7 +16,7 @@ import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { GlossaryDrawer } from "~/shared/ui/glossary/GlossaryDrawer";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useCallLogSettings } from "../activity/calls-view";
 import { databaseQuery } from "../api/queries";

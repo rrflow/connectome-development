@@ -5,7 +5,7 @@ import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { connectionsByNamespace } from "~/rrflow/projects/project-manager";
 import { iconPlay, iconPlus } from "~/shared/assets/icons";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 
 /** Asks which project a view is wanted for, when none is open. */

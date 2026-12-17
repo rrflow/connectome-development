@@ -14,7 +14,7 @@ import {
 import { useSetting } from "~/hooks/app/config";
 import { useStable } from "~/hooks/state/stable";
 import { queryRefusal } from "~/rrflow/session";
-import { getSetting } from "~/shared/util/config/config";
+import { getSetting } from "~/shell/config/read";
 import classes from "./QueryEditor.module.scss";
 
 /** The Editors preferences, read each time a completion is asked for. */

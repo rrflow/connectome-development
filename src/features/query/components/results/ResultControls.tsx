@@ -12,7 +12,7 @@ import {
 } from "~/shared/assets/icons";
 import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shared/config/constants";
 import type { QueryTab } from "~/shared/types";
-import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
+import { showError, showInfo } from "~/shared/ui/notices/notify";
 import { useQueryStore } from "~/stores/query";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { stopFollowing } from "../../services/execute";
@@ -40,7 +40,7 @@ function Exports({ tab, run }: { tab: QueryTab; run: QueryRun | undefined }) {
 			const saved = await saveParquet(client, tab, run);
 			if (saved) showInfo({ title: "Export", subtitle: `Saved ${saved.path}` });
 		} catch (error) {
-			showErrorNotification({
+			showError({
 				title: "The engine did not export these rows",
 				content: describeRrdError(error),
 			});

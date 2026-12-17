@@ -6,9 +6,9 @@ import { Icon } from "~/components/Icon";
 import { useConnectionList } from "~/hooks/connection/connection";
 import { iconCheck, iconDownload, iconUpload } from "~/shared/assets/icons";
 import { JSON_FILTER } from "~/shared/config/constants";
-import { backupConfig } from "~/shared/util/config/config";
-import { applyMigrations } from "~/shared/util/config/migrator";
-import { showErrorNotification, showInfo } from "~/shared/util/text/helpers";
+import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { backupConfig } from "~/shell/config/backup";
+import { applyMigrations } from "~/shell/config/migrations";
 import { useConfigStore } from "~/shell/stores/config";
 import { SettingsPage, SettingsSection } from "../layout";
 
@@ -88,7 +88,7 @@ function Restore() {
 		const found = backedUpConfig(await file.text());
 		setConfig(found);
 		if (!found) {
-			showErrorNotification({
+			showError({
 				title: "Restore failed",
 				content: "Invalid backup file provided",
 			});

@@ -1,7 +1,7 @@
 import { Box, BoxProps } from "@mantine/core";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
-import { clamp } from "~/shared/util/text/helpers";
+import { clamp } from "~/shared/lib/values";
 import classes from "./style.module.scss";
 
 export interface DrawerResizerProps extends BoxProps {

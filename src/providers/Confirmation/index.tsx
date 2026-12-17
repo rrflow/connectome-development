@@ -13,7 +13,7 @@ import { Spacer } from "~/components/Spacer";
 import { useSetting } from "~/hooks/app/config";
 import { useActiveKeys } from "~/hooks/state/keys";
 import { useStable } from "~/hooks/state/stable";
-import { isSimilar } from "~/shared/util/text/helpers";
+import { sameWords } from "~/shared/lib/text";
 
 type DynamicNode<T> = ReactNode | ((value: T) => ReactNode);
 
@@ -94,7 +94,7 @@ export function ConfirmationProvider({ children }: PropsWithChildren) {
 		options?.onConfirm?.(value);
 	});
 
-	const isVerified = options?.verification ? isSimilar(confirm, options.verification) : true;
+	const isVerified = options?.verification ? sameWords(confirm, options.verification) : true;
 
 	return (
 		<ConfirmContext.Provider value={{ setConfirmation }}>

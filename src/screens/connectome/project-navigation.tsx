@@ -7,13 +7,13 @@ import {
 	type ProjectTab,
 	projectAreas,
 } from "~/app/router/project-menu";
+import { projectOfPath } from "~/app/router/project-path";
 import { Icon } from "~/components/Icon";
 import { NavigationIcon } from "~/components/NavigationIcon";
 import { useSetting } from "~/hooks/app/config";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { iconEye, iconEyeOff, iconHammer, iconPlay } from "~/shared/assets/icons";
-import { projectOfPath } from "~/shared/util/connection/connection";
-import { dispatchIntent } from "~/shared/util/platform/intents";
+import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { ProjectChooser } from "./project-chooser";
 

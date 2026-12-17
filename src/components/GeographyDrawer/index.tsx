@@ -7,7 +7,7 @@ import { LoadingContainer } from "~/components/LoadingContainer";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { Spacer } from "~/components/Spacer";
 import { iconClose, iconMarker } from "~/shared/assets/icons";
-import { ON_STOP_PROPAGATION } from "~/shared/util/text/helpers";
+import { keepInside } from "~/shared/ui/interaction";
 import { type GeoShape, geoJsonOf, geoLabel } from "../GeographyMap/shape";
 
 const GeographyMap = lazy(() => import("../GeographyMap"));
@@ -31,7 +31,7 @@ export function GeographyDrawer({ opened, data, title, onClose }: GeographyDrawe
 			onClose={onClose}
 			position="right"
 			trapFocus={false}
-			onClick={ON_STOP_PROPAGATION}
+			onClick={keepInside}
 			size={width}
 			styles={{
 				body: {

@@ -1,7 +1,7 @@
 import { Badge, Paper, Table, Text } from "@mantine/core";
 import type { RrdQueryView } from "~/rrflow/session";
 import { formatCount } from "~/shared/lib/format";
-import { plural } from "~/shared/util/text/helpers";
+import { plural } from "~/shared/lib/text";
 
 /** Every access path the engine considered, the chosen first, each with its reason. */
 export function PlanCandidates({ result }: { result: RrdQueryView }) {

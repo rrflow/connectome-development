@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { visibleInterval } from "~/shared/util/platform/visibility";
+import { visibleInterval } from "~/platform/visibility";
 import { useStable } from "./stable";
 
 /**

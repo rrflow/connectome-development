@@ -1,5 +1,5 @@
 import type { ServedEngram } from "~/shared/types";
-import { createBaseConnection } from "~/shared/util/config/defaults";
+import { createBaseConnection } from "~/shell/config/defaults";
 import { useConfigStore } from "~/shell/stores/config";
 
 /**

@@ -1,25 +1,19 @@
 import { Box, Divider, Flex, Stack, Text } from "@mantine/core";
 import { Fragment, useMemo, useState } from "react";
-import { PreferenceInput } from "~/components/Inputs/preference";
 import { Spacer } from "~/components/Spacer";
-import {
-	FlagSetController,
-	type Preference,
-	useComputedPreferences,
-} from "~/shared/util/config/preferences";
-import { fuzzyMatch } from "~/shared/util/text/helpers";
+import { matchesWords } from "~/shared/lib/text";
 import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";
+import type { Preference } from "../preferences/model";
+import { PreferenceInput } from "../preferences/PreferenceInput";
+import { usePreferences } from "../preferences/usePreferences";
 
 function PreferenceRow({ preference }: { preference: Preference }) {
-	const { id, name, description, controller } = preference;
-	// A set of flags is a grid, so it goes below its name and not beside it.
-	const below = controller instanceof FlagSetController;
+	const { id, name, description, control } = preference;
 	return (
 		<Flex
 			id={id}
 			w="100%"
-			align={below ? "stretch" : "center"}
-			direction={below ? "column" : "row"}
+			align="center"
 		>
 			<Box>
 				<Text
@@ -39,8 +33,8 @@ function PreferenceRow({ preference }: { preference: Preference }) {
 			</Box>
 			<Spacer />
 			<PreferenceInput
-				controller={controller}
-				mt={below ? "lg" : undefined}
+				label={name}
+				control={control}
 			/>
 		</Flex>
 	);
@@ -48,14 +42,14 @@ function PreferenceRow({ preference }: { preference: Preference }) {
 
 export function PreferencesTab() {
 	const [search, setSearch] = useState("");
-	const all = useComputedPreferences();
+	const all = usePreferences();
 	const sections = useMemo(
 		() =>
 			all
 				.map((section) => ({
 					...section,
 					preferences: section.preferences.filter(({ name, description }) =>
-						[name, description].some((text) => fuzzyMatch(search, text)),
+						[name, description].some((text) => matchesWords(search, text)),
 					),
 				}))
 				.filter(({ preferences }) => preferences.length > 0),

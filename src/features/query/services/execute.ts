@@ -10,8 +10,9 @@ import {
 } from "~/rrflow/client/query-parameters";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdLiveEventView, type RrdSessionClient } from "~/rrflow/session";
+import { newId } from "~/shared/lib/values";
 import type { QueryTab } from "~/shared/types";
-import { newId, showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import type { QueryWorkspace } from "../hooks/useQueryWorkspace";
 import { type QueryRun, useQueryResults } from "../state/results";
@@ -198,7 +199,7 @@ export async function executeTab(
 ) {
 	const { client, connection, unavailable } = workspace;
 	if (!client) {
-		showErrorNotification({
+		showError({
 			title: "Nothing can run here",
 			content: unavailable ?? "This window holds no session for the project's engine.",
 		});
@@ -206,7 +207,7 @@ export async function executeTab(
 	}
 	const parsed = parseParameters(tab.variables);
 	if (!parsed.ok) {
-		showErrorNotification({
+		showError({
 			title: "The variables cannot be read, so nothing was run",
 			content: parsed.error,
 		});

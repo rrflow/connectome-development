@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { adapter, isDesktop } from "~/adapter";
 import type { DesktopAdapter } from "~/adapter/desktop";
 import { projectAreas } from "~/app/router/project-menu";
+import { projectOfPath } from "~/app/router/project-path";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useConnectionList } from "~/hooks/connection/connection";
 import {
@@ -33,13 +34,9 @@ import {
 	iconTune,
 	iconWrench,
 } from "~/shared/assets/icons";
-import {
-	FlagSetController,
-	type PreferenceController,
-	useComputedPreferences,
-} from "~/shared/util/config/preferences";
-import { projectOfPath } from "~/shared/util/connection/connection";
-import { optional } from "~/shared/util/text/helpers";
+import { optional } from "~/shared/lib/values";
+import type { PreferenceControl } from "~/shell/settings/preferences/model";
+import { usePreferences } from "~/shell/settings/preferences/usePreferences";
 import { useConfigStore } from "~/shell/stores/config";
 import { useDatabaseStore } from "~/stores/database";
 import { intent, launch } from "./actions";
@@ -55,8 +52,7 @@ const insert = (content: string) => ({ type: "insert", content }) as const;
 const navigate = (path: string) => ({ type: "navigate", path }) as const;
 
 /** Create a new preference command */
-const preference = (controller: PreferenceController) =>
-	({ type: "preference", controller }) as const;
+const preference = (control: PreferenceControl) => ({ type: "preference", control }) as const;
 
 /**
  * Compute available commands based on the current state
@@ -75,7 +71,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 	const router = useRouter();
 	const areas = useMemo(() => projectAreas(Object.values(router.routesById)), [router]);
 
-	const original = useComputedPreferences();
+	const original = usePreferences();
 	const preferences = useMemo(() => {
 		return original.flatMap(({ name, preferences }) =>
 			preferences.map((pref) => ({ ...pref, name: `${name} > ${pref.name}` })),
@@ -278,8 +274,7 @@ export function useInternalCommandBuilder(): CommandCategory[] {
 					id: `pref-${dash(pref.name.toLowerCase())}`,
 					name: pref.name,
 					icon: iconWrench,
-					unlisted: pref.controller instanceof FlagSetController,
-					action: preference(pref.controller),
+					action: preference(pref.control),
 				})),
 			},
 			{

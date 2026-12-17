@@ -1,6 +1,6 @@
 import type { ElementProps, MantineColorScheme } from "@mantine/core";
 import { AboutMetadata } from "@tauri-apps/api/menu";
-import type { FeatureFlagMap } from "~/shared/util/config/feature-flags";
+import type { FeatureFlagMap } from "~/shell/config/feature-flags";
 
 export type Base = "ROOT" | "NAMESPACE" | "DATABASE";
 export type ColorScheme = "light" | "dark";

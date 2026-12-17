@@ -22,7 +22,7 @@ import type { QueryValueType } from "~/rrflow/model";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { Explained } from "~/shared/ui/Explained";
-import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
+import { RecordsChangedEvent } from "~/shell/intents/events";
 import { ColumnsTable } from "./columns-table";
 import {
 	type CsvOptions,

@@ -1,3 +1,4 @@
+import { newId } from "~/shared/lib/values";
 import type {
 	Connection,
 	ConnectomeConfig,
@@ -5,8 +6,6 @@ import type {
 	QueryTab,
 	QueryType,
 } from "~/shared/types";
-
-import { newId } from "../text/helpers";
 
 export const CONFIG_VERSION = 3;
 

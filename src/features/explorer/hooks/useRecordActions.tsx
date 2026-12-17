@@ -17,7 +17,7 @@ import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCopy, iconDelete, iconEdit, iconQuery, iconSearch } from "~/shared/assets/icons";
 import { ChangeModal } from "~/shared/ui/change/ChangeModal";
 import { useChange } from "~/shared/ui/change/useChange";
-import { showInfo } from "~/shared/util/text/helpers";
+import { showInfo } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 

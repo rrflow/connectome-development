@@ -38,7 +38,8 @@ import {
 import { formatTime } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
 import { Explained } from "~/shared/ui/Explained";
-import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
+import { keepInside } from "~/shared/ui/interaction";
+import { showError } from "~/shared/ui/notices/notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 
@@ -274,7 +275,7 @@ function ProfileMenu({ connection }: { connection: Connection }) {
 	const { remove, blocked, removesProject } = useConnectionRemoval(connection);
 	const copy = () =>
 		duplicateConnection(connection).catch((cause) =>
-			showErrorNotification({
+			showError({
 				title: `${connection.name} was not copied`,
 				content: describeRrdError(cause),
 			}),
@@ -283,8 +284,8 @@ function ProfileMenu({ connection }: { connection: Connection }) {
 	return (
 		// biome-ignore lint/a11y/noStaticElementInteractions: keeps a menu press from opening the row
 		<div
-			onClick={ON_STOP_PROPAGATION}
-			onKeyDown={ON_STOP_PROPAGATION}
+			onClick={keepInside}
+			onKeyDown={keepInside}
 		>
 			<Menu position="bottom-end">
 				<Menu.Target>

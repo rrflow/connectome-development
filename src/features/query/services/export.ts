@@ -5,8 +5,8 @@ import { parameterNames, parseParameters } from "~/rrflow/client/query-parameter
 import { type PlainValue, plainRow } from "~/rrflow/client/query-values";
 import type { RrdSavedArtifactView, RrdSessionClient } from "~/rrflow/session";
 import { CSV_FILTER } from "~/shared/config/constants";
+import { slugify } from "~/shared/lib/text";
 import type { QueryTab } from "~/shared/types";
-import { slugify } from "~/shared/util/text/helpers";
 import type { QueryRun } from "../state/results";
 
 /** A cell as CSV holds it: nested values as their JSON. */

@@ -21,7 +21,7 @@ import {
 	iconTransfer,
 	iconTune,
 } from "~/shared/assets/icons";
-import { useFeatureFlags } from "~/shared/util/config/feature-flags";
+import { useFeatureFlags } from "~/shell/config/feature-flags";
 import { UpdateProgress } from "~/shell/notices/UpdateNotice";
 import { useInterfaceStore } from "~/shell/stores/interface";
 import classes from "./style.module.scss";

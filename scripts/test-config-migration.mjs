@@ -1,5 +1,5 @@
 /**
- * The stored configuration without compatibility (src/shared/util/config/migrator.ts):
+ * The stored configuration without compatibility (src/shell/config/migrations.ts):
  * pre-release converts nothing. A profile or template saved before version 3
  * keeps its name and tabs, gets an empty address to be entered again, and
  * loses the inherited `authentication` block unread; a version 3 file is left
@@ -7,7 +7,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyMigrations } from "../src/shared/util/config/migrator.ts";
+import { applyMigrations } from "../src/shell/config/migrations.ts";
 
 const settings = () => ({ behavior: {}, appearance: {}, templates: { list: [] } });
 

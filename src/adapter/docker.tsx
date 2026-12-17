@@ -2,8 +2,8 @@ import * as v from "valibot";
 import { INSTANCE_CONFIG } from "~/shared/config/constants";
 import { type InstanceConfig, InstanceConfigSchema } from "~/shared/config/schemas";
 import type { ConnectomeConfig } from "~/shared/types";
-import { createBaseConnection } from "~/shared/util/config/defaults";
-import { showErrorNotification } from "~/shared/util/text/helpers";
+import { showError } from "~/shared/ui/notices/notify";
+import { createBaseConnection } from "~/shell/config/defaults";
 import { BrowserAdapter } from "./browser";
 
 /**
@@ -39,7 +39,7 @@ export class DockerAdapter extends BrowserAdapter {
 		} catch (err: any) {
 			console.warn(err);
 
-			showErrorNotification({
+			showError({
 				title: "Failed to parse instance config",
 				content: new Error(
 					`The file "${INSTANCE_CONFIG}" is incorrectly configured! Error: ${err.message ?? "Unknown"}`,

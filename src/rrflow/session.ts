@@ -1233,9 +1233,10 @@ export class RrdSessionClient {
 	}
 
 	/** The installed engram's record: its instances and their operations. */
-	async engram(): Promise<RrdEngramView> {
+	/** The engram's own record, or null while the engine's cluster control has made none. */
+	async engram(): Promise<RrdEngramView | null> {
 		this.requireNative();
-		return this.call<RrdEngramView>("rrd_engram_read");
+		return this.call<RrdEngramView | null>("rrd_engram_read");
 	}
 
 	async query(query: string, parameters: QueryParameters = {}): Promise<RrdQueryView> {

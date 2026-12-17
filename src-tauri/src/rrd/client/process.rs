@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex};
 
 mod access;
 mod attunement;
+mod cluster;
 mod configuration;
 mod designer;
 mod documentation;

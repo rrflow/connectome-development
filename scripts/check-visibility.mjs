@@ -4,11 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { mock } from "node:test";
 import { fileURLToPath } from "node:url";
 import { outputAllowance } from "../src/adapter/output-allowance.ts";
-import {
-	bindQueryFocus,
-	createVisibility,
-	visibleInterval,
-} from "../src/shared/util/platform/visibility.ts";
+import { bindQueryFocus, createVisibility, visibleInterval } from "../src/platform/visibility.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -133,7 +129,7 @@ mock.timers.reset();
 // Every repeating timer in the app goes through the owner. A bare
 // `setInterval` or a query that polls in the background would keep working
 // behind a hidden window.
-const OWNER = "src/shared/util/platform/visibility.ts";
+const OWNER = "src/platform/visibility.ts";
 const sources = (directory) =>
 	readdirSync(directory).flatMap((name) => {
 		const path = join(directory, name);

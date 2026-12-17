@@ -322,7 +322,7 @@ pub async fn rrd_physical_storage(
 pub async fn rrd_engram_read(
     profile: String,
     state: State<'_, RrdClientState>,
-) -> Result<EngramView, RrdError> {
+) -> Result<Option<EngramView>, RrdError> {
     state.client(&profile).await?.engram().await
 }
 
