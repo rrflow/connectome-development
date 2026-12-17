@@ -22,8 +22,10 @@ export function templateOf(details: Connection, id: string): Template {
 	};
 }
 
-/** Fills a connection being created or edited from a template. */
+/** Fills a connection being created or edited from a template, which is always of an engine. */
 export function applyTemplate(draft: Connection, template: Template): void {
+	draft.target = "runtime";
+	draft.controlToken = undefined;
 	draft.name = template.name;
 	draft.icon = template.icon;
 	draft.labels = template.labels ? [...template.labels] : undefined;

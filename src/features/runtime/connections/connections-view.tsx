@@ -18,7 +18,6 @@ import {
 	duplicateConnection,
 	useConnectionRemoval,
 } from "~/components/ActionBar/connection-actions";
-import { openConnectionEditModal } from "~/modals/edit-connection";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
 	describeRrdError,
@@ -40,6 +39,7 @@ import { Icon } from "~/shared/ui/icon/Icon";
 import { keepInside } from "~/shared/ui/interaction";
 import { showError } from "~/shared/ui/notices/notify";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
 
@@ -300,7 +300,7 @@ function ProfileMenu({ connection }: { connection: Connection }) {
 				<Menu.Dropdown>
 					<Menu.Item
 						leftSection={<Icon path={iconEdit} />}
-						onClick={() => openConnectionEditModal(connection)}
+						onClick={() => openConnectionEditor(connection)}
 					>
 						Edit
 					</Menu.Item>
