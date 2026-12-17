@@ -1,11 +1,10 @@
 import { useContextMenu } from "mantine-contextmenu";
 import { type MouseEvent, useState } from "react";
-import { adapter } from "~/adapter";
-import { DesktopAdapter } from "~/adapter/desktop";
 import { ActionButton } from "~/components/ActionButton";
 import { Entry } from "~/components/Entry";
 import { Icon } from "~/components/Icon";
 import { useSetting } from "~/hooks/app/config";
+import { adapter, desktop } from "~/platform";
 import {
 	iconArrowUpRight,
 	iconClose,
@@ -51,13 +50,16 @@ export function TabEntry({ tab, tabs, isActive, isLive, drag, onOpen, onClose }:
 	};
 
 	// Its script and not its path, which is what a file tab keeps.
-	const duplicate = async () =>
+	const duplicate = async () => {
+		const query = await readQuery(tab);
+		if (query === undefined) return;
 		addQueryTab(connection, {
 			type: "config",
 			name: tab.name?.replace(/ \d+$/, ""),
-			query: await readQuery(tab),
+			query,
 			variables: tab.variables,
 		});
+	};
 
 	const closing = (key: string, title: string, closed: QueryTab[]) => ({
 		key,
@@ -91,7 +93,7 @@ export function TabEntry({ tab, tabs, isActive, isLive, drag, onOpen, onClose }:
 			title: `Reveal in ${adapter.platform === "darwin" ? "Finder" : "Explorer"}`,
 			icon: <Icon path={iconSearch} />,
 			onClick: () => {
-				if (adapter instanceof DesktopAdapter) adapter.openInExplorer(tab);
+				desktop?.queryFiles.reveal(tab);
 			},
 		},
 		{ key: "closing" },

@@ -17,7 +17,6 @@ import {
 } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { useImmer } from "use-immer";
-import { adapter } from "~/adapter";
 import { AppLink } from "~/components/AppLink";
 import { ConnectionNameDetails } from "~/components/ConnectionDetails/connection";
 import { ConnectionLabelsDetails } from "~/components/ConnectionDetails/labels";
@@ -28,6 +27,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { useAbsoluteLocation, useConnectionNavigator } from "~/hooks/app/routing";
 import { useLastSavepoint } from "~/hooks/connection/overview";
 import { useStable } from "~/hooks/state/stable";
+import { adapter } from "~/platform";
 import { profileProblems } from "~/rrflow/client/runtime-profile";
 import {
 	iconChart,

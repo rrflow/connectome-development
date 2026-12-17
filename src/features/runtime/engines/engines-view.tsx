@@ -2,10 +2,10 @@ import { Alert, Badge, Box, Group, Loader, Paper, SimpleGrid, Stack, Text } from
 import { useQuery } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { useMemo } from "react";
-import { adapter } from "~/adapter";
 import { displayPath } from "~/components/ActionBar/installation-facts";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { adapter } from "~/platform";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";

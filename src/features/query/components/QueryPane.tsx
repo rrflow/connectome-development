@@ -1,6 +1,6 @@
 import type { SelectionRange } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { Button, Group, Paper, Text, Transition } from "@mantine/core";
+import { Alert, Button, Group, Paper, Text, Transition } from "@mantine/core";
 import { useState } from "react";
 import { ActionButton } from "~/components/ActionButton";
 import { CodeEditor } from "~/components/CodeEditor";
@@ -99,6 +99,8 @@ export function QueryPane(props: QueryPaneProps) {
 	const [runsSelection] = useSetting("behavior", "querySelectionExecution");
 	const [warnsOfSelection] = useSetting("behavior", "querySelectionExecutionWarning");
 	const draft = useDraft(activeTab);
+	/** A file tab keeps its file's path as its query, in the form Windows gives a long one. */
+	const filePath = activeTab.query.replace(/^\\\\\?\\/, "");
 	const language = useScriptLanguage(activeTab.variables);
 
 	// Whitespace only, so it never fails; a query with a note inside is left as written.
@@ -157,7 +159,7 @@ export function QueryPane(props: QueryPaneProps) {
 						c="slate"
 						truncate
 					>
-						{activeTab.query.replace(/^\\\\\?\\/, "")}
+						{filePath}
 					</Text>
 				)
 			}
@@ -184,8 +186,26 @@ export function QueryPane(props: QueryPaneProps) {
 				</Group>
 			}
 		>
+			{draft.retry && (
+				<Alert
+					color="red"
+					title="This file could not be read"
+					mb="sm"
+				>
+					<Group justify="space-between">
+						<Text size="sm">{filePath}</Text>
+						<Button
+							size="xs"
+							onClick={() => void draft.retry?.()}
+						>
+							Read again
+						</Button>
+					</Group>
+				</Alert>
+			)}
 			<CodeEditor
 				state={draft.state}
+				readOnly={draft.readOnly}
 				onChange={(text, snapshot, state) => {
 					const { main } = state.selection;
 					props.onSelectionChange(main.empty ? undefined : main);

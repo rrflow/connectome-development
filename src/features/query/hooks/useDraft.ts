@@ -1,6 +1,6 @@
 import { historyField } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StateSnapshot } from "~/components/CodeEditor";
 import { useStable } from "~/hooks/state/stable";
 import type { QueryTab } from "~/shared/types";
@@ -27,13 +27,23 @@ export function useDraft(tab: QueryTab) {
 	const remember = useQueryStore((state) => state.updateQueryState);
 	const writes = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 	const unread = kept === undefined;
+	/** The tab whose script could not be read. */
+	const [failed, setFailed] = useState<string>();
+
+	const read = useStable(async () => {
+		const text = await readQuery(tab);
+		setFailed(text === undefined ? tab.id : undefined);
+		if (text !== undefined) remember(tab.id, snapshot(text));
+	});
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a tab is read once, not at each change to it
 	useEffect(() => {
-		if (unread) void readQuery(tab).then((text) => remember(tab.id, snapshot(text)));
-	}, [tab.id, unread, remember]);
+		if (unread) void read();
+	}, [tab.id, unread]);
 
 	const change = useStable((text: string, state: StateSnapshot) => {
+		// What was never read is not written over.
+		if (unread) return;
 		remember(tab.id, state);
 		clearTimeout(writes.current.get(tab.id));
 		// The tab typed in is the one written, also when another is open by then.
@@ -44,5 +54,11 @@ export function useDraft(tab: QueryTab) {
 		writes.current.set(tab.id, setTimeout(write, WRITE_AFTER));
 	});
 
-	return { state: kept ?? BLANK, change };
+	return {
+		state: kept ?? BLANK,
+		change,
+		readOnly: unread,
+		/** Reads the script again, when it could not be read. */
+		retry: unread && failed === tab.id ? read : undefined,
+	};
 }

@@ -149,3 +149,27 @@ test("a record is created and another retired, each through the engine's preview
 	});
 	expect(await capture(page, (test) => test.commits())).toBe(2);
 });
+
+test("a field chosen as the record form opens keeps the typing", async ({ page }) => {
+	await openExplorer(page);
+	await openTable(page, "document");
+	// Chosen as soon as it is there, before the contents editor asks for the focus.
+	await page.evaluate(() => {
+		const chosen = new MutationObserver(() => {
+			const id = document.querySelector<HTMLInputElement>(
+				'input[placeholder="Leave empty to generate"]',
+			);
+			if (!id) return;
+			chosen.disconnect();
+			id.focus();
+		});
+		chosen.observe(document.body, { childList: true, subtree: true });
+	});
+	await page.getByRole("button", { name: "Create record" }).first().click();
+	const id = page.locator(".mantine-Drawer-body").getByLabel("Id", { exact: true });
+	await expect(id).toBeFocused();
+	// Longer than the editor goes on asking.
+	await page.waitForTimeout(500);
+	await page.keyboard.type("grace");
+	await expect(id).toHaveValue("grace");
+});

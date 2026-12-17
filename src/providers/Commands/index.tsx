@@ -2,9 +2,9 @@ export * from "./types";
 
 import { noop } from "@mantine/core";
 import { createContext, type PropsWithChildren, useContext, useMemo } from "react";
-import { adapter } from "~/adapter";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
 import { useStable } from "~/hooks/state/stable";
+import { adapter } from "~/platform";
 import { dispatchIntent } from "~/shell/intents/intents";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInternalCommandBuilder } from "./commands";

@@ -1,5 +1,5 @@
-import { adapter, isDesktop } from "~/adapter";
 import { Scaffold } from "~/components/Scaffold";
+import { adapter, isDesktop } from "~/platform";
 import { ConnectomeScreen } from "~/screens/connectome";
 import { CommandPalette } from "./finder/CommandPalette";
 import { ProjectFinder } from "./finder/ProjectFinder";

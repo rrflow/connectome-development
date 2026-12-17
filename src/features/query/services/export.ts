@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { unparse } from "papaparse";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { parameterNames, parseParameters } from "~/rrflow/client/query-parameters";
 import { type PlainValue, plainRow } from "~/rrflow/client/query-values";
 import type { RrdSavedArtifactView, RrdSessionClient } from "~/rrflow/session";

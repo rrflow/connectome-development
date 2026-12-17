@@ -1,11 +1,10 @@
 import { Button, Stack, Text } from "@mantine/core";
 import { format } from "date-fns";
 import { useState } from "react";
-import { adapter, isDesktop } from "~/adapter";
-import type { DesktopAdapter } from "~/adapter/desktop";
 import { Icon } from "~/components/Icon";
 import { LearnMore } from "~/components/LearnMore";
 import { useVersionCopy } from "~/hooks/app/debug";
+import { adapter, desktop, isDesktop } from "~/platform";
 import { RRD_PROTOCOL, RRD_PROTOCOL_VERSION } from "~/rrflow/runtime";
 import { iconCheck, iconReset, iconWrench } from "~/shared/assets/icons";
 import { isDevelopment, isPreview } from "~/shell/config/environment";
@@ -35,7 +34,7 @@ export function AboutTab() {
 	const checkForUpdates = async () => {
 		setChecking(true);
 		try {
-			await (adapter as DesktopAdapter).checkForUpdates(true);
+			await desktop?.checkForUpdates(true);
 		} finally {
 			setChecking(false);
 		}

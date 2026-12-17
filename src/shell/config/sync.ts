@@ -1,7 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { assign, debounce, isEmpty } from "radash";
-import { adapter } from "~/adapter";
-import { DesktopAdapter } from "~/adapter/desktop";
+import { adapter, desktop } from "~/platform";
 import type { ConnectomeConfig } from "~/shared/types";
 import { useConfigStore } from "~/shell/stores/config";
 import { CONFIG_VERSION, createBaseConfig } from "./defaults";
@@ -43,7 +42,7 @@ async function shareBetweenWindows() {
 /** Reads the saved configuration into the store, then saves every change made to it. */
 export async function startConfigSync() {
 	const loaded = await adapter.loadConfig();
-	const saved = isEmpty(loaded) ? createBaseConfig() : loaded;
+	const saved = { ...createBaseConfig(), ...(isEmpty(loaded) ? {} : loaded) };
 	if (saved.configVersion > CONFIG_VERSION) {
 		// Nothing is read or saved: an older Connectome would lose what it does not know.
 		setTimeout(openNewerVersionNotice, SAVE_AFTER_MS);
@@ -56,7 +55,7 @@ export async function startConfigSync() {
 	const save = debounce({ delay: SAVE_AFTER_MS }, () => {
 		persistCurrentConfig().catch(report("could not save its configuration"));
 	});
-	const windows = adapter instanceof DesktopAdapter ? await shareBetweenWindows() : undefined;
+	const windows = desktop ? await shareBetweenWindows() : undefined;
 	useConfigStore.subscribe(() => {
 		// The window that made the change saves it.
 		if (windows?.receiving) return;
@@ -64,5 +63,5 @@ export async function startConfigSync() {
 		windows?.announce();
 	});
 
-	if (adapter instanceof DesktopAdapter) adapter.pruneQueryFiles();
+	desktop?.queryFiles.prune();
 }

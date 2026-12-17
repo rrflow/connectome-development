@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { adapter } from "~/adapter";
+import { adapter } from "~/platform";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { NAMESPACES_QUERY_KEY, releaseProject } from "~/rrflow/projects/namespaces";
 import { rowControls } from "~/rrflow/projects/project-manager";

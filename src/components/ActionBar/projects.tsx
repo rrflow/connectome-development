@@ -1,10 +1,10 @@
 import { Alert, Modal, Stack, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { adapter } from "~/adapter";
 import { ActionButton } from "~/components/ActionButton";
 import { Icon } from "~/components/Icon";
 import { useAbsoluteLocation, useConnectionNavigator, useIntent } from "~/hooks/app/routing";
+import { adapter } from "~/platform";
 import { useConfirmation } from "~/providers/Confirmation";
 import { NAMESPACES_QUERY_KEY, placeProject } from "~/rrflow/projects/namespaces";
 import {

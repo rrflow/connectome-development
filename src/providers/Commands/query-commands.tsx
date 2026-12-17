@@ -1,5 +1,4 @@
-import { adapter } from "~/adapter";
-import type { DesktopAdapter } from "~/adapter/desktop";
+import { desktop } from "~/platform";
 import {
 	iconAutoFix,
 	iconBraces,
@@ -100,7 +99,7 @@ export function queryCommands(isQuery: boolean, isDesktop: boolean): CommandCate
 					icon: iconFile,
 					binding: ["mod", "o"],
 					action: launch(() => {
-						(adapter as DesktopAdapter).openQueryFile();
+						desktop?.queryFiles.choose();
 					}),
 				},
 			),

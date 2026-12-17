@@ -1,9 +1,9 @@
 import { Button, Checkbox, Group, MultiSelect, Stack, Text } from "@mantine/core";
 import { assign } from "radash";
 import { useState } from "react";
-import { adapter } from "~/adapter";
 import { Icon } from "~/components/Icon";
 import { useConnectionList } from "~/hooks/connection/connection";
+import { adapter } from "~/platform";
 import { iconCheck, iconDownload, iconUpload } from "~/shared/assets/icons";
 import { JSON_FILTER } from "~/shared/config/constants";
 import { showError, showInfo } from "~/shared/ui/notices/notify";

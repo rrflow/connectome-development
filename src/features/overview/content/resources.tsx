@@ -1,7 +1,7 @@
 import { Anchor, Box, Group, Image, Paper, SimpleGrid, Text, UnstyledButton } from "@mantine/core";
-import { adapter } from "~/adapter";
 import { Icon } from "~/components/Icon";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
+import { adapter } from "~/platform";
 import { iconChevronRight } from "~/shared/assets/icons";
 import { pictoBrain, pictoHandsOn, pictoUniversity } from "~/shared/assets/pictograms";
 

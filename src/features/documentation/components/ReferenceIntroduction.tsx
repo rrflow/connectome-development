@@ -1,7 +1,7 @@
 import { Button, Group, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
-import { adapter } from "~/adapter";
 import { Icon } from "~/components/Icon";
 import { useSetting } from "~/hooks/app/config";
+import { adapter } from "~/platform";
 import { iconOpen } from "~/shared/assets/icons";
 import {
 	ENGINE_DOCS,
