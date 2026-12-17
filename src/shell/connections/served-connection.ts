@@ -10,7 +10,7 @@ import { useConfigStore } from "~/shell/stores/config";
  */
 export function resolveServedConnection(
 	engram: ServedEngram,
-	placement: { servedAs?: string; ownEngine?: boolean } = {},
+	placement: { servedAs?: string; ownEngine?: boolean; scratch?: boolean } = {},
 ) {
 	const { settings, connections, addConnection, updateConnection } = useConfigStore.getState();
 
@@ -18,6 +18,7 @@ export function resolveServedConnection(
 	const placed = {
 		runtimeName: engram.served_as ?? placement.servedAs,
 		runtimeOwnEngine: placement.ownEngine || undefined,
+		runtimeScratch: placement.scratch || undefined,
 	};
 	const host = engram.endpoint.replace(/^https?:\/\//, "");
 	const existing = connections.find(

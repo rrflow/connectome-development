@@ -12,8 +12,8 @@ import type {
 	InstanceState,
 	ProjectInstance,
 } from "~/rrflow/projects/served";
-import { InstallationSummary } from "./InstallationSummary";
-import { displayPath } from "./installation-facts";
+import { InstallationSummary } from "./installation/InstallationSummary";
+import { displayPath } from "./installation/installation-facts";
 import { type Placement, ProjectPlacement } from "./ProjectPlacement";
 
 /** An installation the engine planned for one project, waiting for its review. */
@@ -74,6 +74,10 @@ export function RemovalStatement({ row }: { row: Row }) {
 	);
 }
 
+/** The question over `RemovalStatement`. */
+export const removalTitle = (row: Row) =>
+	row.scratch ? "Discard this scratch project?" : "Remove this project from Connectome?";
+
 export interface ProjectRowProps {
 	row: Row;
 	activity: RowActivity | undefined;
@@ -89,6 +93,10 @@ export interface ProjectRowProps {
 	namespaces: string[];
 	onPlace: (placement: Placement) => void;
 	onRemove: () => void;
+	/** Asks about deleting its data. */
+	onDelete: () => void;
+	/** Empties a scratch project. */
+	onStartOver: () => void;
 	onInstall: () => void;
 	onCancelReview: () => void;
 }
@@ -108,7 +116,8 @@ export function ProjectRow(props: ProjectRowProps) {
 	const nameId = useId();
 	const noteId = useId();
 	const [placing, setPlacing] = useState(false);
-	const placeable = !review && (instance.state === "stopped" || instance.state === "failed");
+	const placeable =
+		!review && !row.scratch && (instance.state === "stopped" || instance.state === "failed");
 	const note = [controls.limitation, controls.removeBlocked].filter(Boolean).join(" ");
 	const removeOff = controls.remove === "disabled" && act !== "removing";
 	return (
@@ -154,7 +163,9 @@ export function ProjectRow(props: ProjectRowProps) {
 				c="dimmed"
 				style={{ overflowWrap: "anywhere" }}
 			>
-				{displayPath(project)}
+				{row.scratch
+					? "A scratch project, to try something in. It is deleted when you discard it or close Connectome."
+					: displayPath(project)}
 			</Text>
 			<Text
 				size="sm"
@@ -239,7 +250,17 @@ export function ProjectRow(props: ProjectRowProps) {
 						Open project
 					</Button>
 				)}
-				{controls.stop !== "hidden" && (
+				{row.scratch && instance.state === "ready" && (
+					<Button
+						variant="subtle"
+						loading={act === "emptying"}
+						disabled={act !== undefined && act !== "emptying"}
+						onClick={props.onStartOver}
+					>
+						Start over
+					</Button>
+				)}
+				{controls.stop !== "hidden" && !row.scratch && (
 					<Button
 						variant="subtle"
 						color="red"
@@ -306,7 +327,17 @@ export function ProjectRow(props: ProjectRowProps) {
 						aria-describedby={controls.removeBlocked ? noteId : undefined}
 						onClick={removeOff ? undefined : props.onRemove}
 					>
-						Remove project
+						{row.scratch ? "Discard" : "Remove project"}
+					</Button>
+				)}
+				{placeable && (
+					<Button
+						variant="subtle"
+						color="red"
+						disabled={act !== undefined || !props.canServe}
+						onClick={props.onDelete}
+					>
+						Delete its data
 					</Button>
 				)}
 			</Group>

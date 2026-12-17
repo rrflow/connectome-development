@@ -12,7 +12,7 @@ import type { Connection } from "~/shell/config/model/connection";
 import { persistCurrentConfig } from "~/shell/config/sync";
 import { useConfigStore } from "~/shell/stores/config";
 import { useServingStore } from "~/shell/stores/serving";
-import { RemovalStatement } from "./ProjectRow";
+import { RemovalStatement, removalTitle } from "./ProjectRow";
 import { removeProject } from "./project-actions";
 
 /** Saves the configuration, or puts `connections` back and says what was not saved. */
@@ -73,13 +73,17 @@ export function useConnectionRemoval(connection: Connection) {
 		: [];
 	const [row] =
 		project && siblings.length === 0
-			? projectRows([{ project, name: connection.name }], [], instances)
+			? projectRows(
+					[{ project, name: connection.name, scratch: connection.runtimeScratch }],
+					[],
+					instances,
+				)
 			: [];
 	// The same rule the manager's row applies: not while it is starting or stopping.
 	const blocked = row ? rowControls(row.instance, undefined, false).removeBlocked : undefined;
 
 	const remove = useConfirmation({
-		title: row ? "Remove this project from Connectome?" : `Remove ${connection.name}?`,
+		title: row ? removalTitle(row) : `Remove ${connection.name}?`,
 		message: row ? (
 			<RemovalStatement row={row} />
 		) : siblings.length > 0 ? (
@@ -91,7 +95,7 @@ export function useConnectionRemoval(connection: Connection) {
 		confirmText: row ? "Remove project" : "Remove profile",
 		onConfirm() {
 			const done = row
-				? removeProject(row.project, queryClient)
+				? removeProject(row, queryClient)
 				: removeProfile(connection, queryClient);
 			done.catch((cause) =>
 				showError({

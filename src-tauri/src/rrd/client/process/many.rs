@@ -16,14 +16,14 @@ use crate::rrd::engram::EngramState;
 /// One more than the four engines the registry once refused to exceed.
 const ENGINES: usize = 5;
 
-fn project(label: &str) -> PathBuf {
+pub(super) fn project(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
         "connectome-many-{label}-{}",
         Uuid::new_v4().simple()
     ))
 }
 
-fn unstated(project: &std::path::Path) -> EngramServeRequest {
+pub(super) fn unstated(project: &std::path::Path) -> EngramServeRequest {
     EngramServeRequest {
         served_as: None,
         own_engine: false,
@@ -127,7 +127,7 @@ fn a_folder_that_holds_files_is_installed_as_existing_without_being_asked() {
 }
 
 /// Opens a native session on a served project, as the desktop does.
-fn session(view: &crate::rrd::engram::ServedEngramView) -> NativeRrdClient {
+pub(super) fn session(view: &crate::rrd::engram::ServedEngramView) -> NativeRrdClient {
     let connect = |served_as: Option<String>| {
         tauri::async_runtime::block_on(NativeRrdClient::connect(RrdConnectRequest {
             served_as,

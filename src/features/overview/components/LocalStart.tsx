@@ -1,4 +1,14 @@
-import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
+import {
+	Alert,
+	Badge,
+	Button,
+	Group,
+	Paper,
+	SimpleGrid,
+	Stack,
+	Text,
+	Tooltip,
+} from "@mantine/core";
 import { useState } from "react";
 import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { adapter } from "~/platform";
@@ -56,6 +66,19 @@ export function LocalStart() {
 					>
 						{isServing ? "Manage projects" : "Start local RRFlow"}
 					</Button>
+					<Tooltip
+						multiline
+						w={280}
+						label="An empty project to try something in, with nothing to set up. It is deleted when you discard it or close Connectome."
+					>
+						<Button
+							variant="light"
+							disabled={!adapter.isServeSupported}
+							onClick={() => dispatchIntent("open-scratch")}
+						>
+							Open a scratch project
+						</Button>
+					</Tooltip>
 					<Button
 						variant="light"
 						onClick={() => navigate("/connections/create")}

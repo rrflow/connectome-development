@@ -5,6 +5,7 @@
 //! and every change is the engine's own command, refused in its own words.
 
 use super::*;
+use std::ffi::OsStr;
 
 /// One namespace with its projects, exactly as `rrflow namespace list` says.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,16 +31,12 @@ struct Listing {
 }
 
 fn command(executable: &Path, arguments: &[&str]) -> Result<Vec<u8>, RrdError> {
-    let output = engine_command(executable)
-        .args(["--json", "namespace"])
-        .args(arguments)
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|error| format!("cannot run rrflow namespace: {error}"))?;
-    if output.status.success() {
-        return Ok(output.stdout);
-    }
-    Err(diagnostic(&output.stderr).into())
+    let arguments: Vec<&OsStr> = ["--json", "namespace"]
+        .iter()
+        .chain(arguments)
+        .map(OsStr::new)
+        .collect();
+    answer(executable, &arguments)
 }
 
 fn list(executable: &Path) -> Result<Vec<NamespaceView>, RrdError> {
@@ -67,16 +64,6 @@ pub(super) fn ensure(executable: &Path, name: &ServedProjectName) -> Result<(), 
         Err(_) if exists()? => Ok(()),
         Err(error) => Err(error),
     }
-}
-
-/// Runs one engine command away from the window's thread.
-async fn ask<T: Send + 'static>(
-    executable: String,
-    work: impl FnOnce(&Path) -> Result<T, RrdError> + Send + 'static,
-) -> Result<T, RrdError> {
-    tauri::async_runtime::spawn_blocking(move || work(&resolve_engine(&executable)?.path))
-        .await
-        .map_err(|error| RrdError::from(format!("namespace task failed: {error}")))?
 }
 
 #[tauri::command]

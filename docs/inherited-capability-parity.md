@@ -16,10 +16,10 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 | Status | Count | Meaning |
 |---|---|---|
-| native | 194 | the native client already does it, equal or better |
-| partial | 72 | part is native; the stated part is not |
+| native | 196 | the native client already does it, equal or better |
+| partial | 75 | part is native; the stated part is not |
 | engine has it, no native UI | 6 | an engine operation exists; no native screen uses it |
-| engine cannot do it | 54 | the engine has no operation or language support for it |
+| engine cannot do it | 49 | the engine has no operation or language support for it |
 | missing | 5 | neither side has it |
 | not applicable | 20 | an inherited-database concept with no meaning in RRFlow; the row says what meets the need |
 
@@ -33,9 +33,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 | Authentication and access | 9 | 4 | 2 | 7 | 1 | 1 |
 | Parameters, functions and GraphQL | 15 | 5 | 0 | 11 | 4 | 1 |
 | Migration and documentation | 11 | 9 | 0 | 2 | 0 | 9 |
-| Connection layer | 17 | 5 | 1 | 5 | 0 | 1 |
-| Sandbox, embed, import and export | 8 | 5 | 3 | 10 | 0 | 1 |
-| Configuration model and constants | 30 | 8 | 0 | 4 | 0 | 2 |
+| Connection layer | 18 | 6 | 1 | 3 | 0 | 1 |
+| Sandbox, embed, import and export | 9 | 6 | 3 | 8 | 0 | 1 |
+| Configuration model and constants | 30 | 9 | 0 | 3 | 0 | 2 |
 | Value model and query utilities | 22 | 10 | 0 | 3 | 0 | 0 |
 | Monitor | 0 | 1 | 0 | 2 | 0 | 0 |
 
@@ -806,7 +806,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Connection layer
 
-### Native (17)
+### Native (18)
 
 - **Open the connection automatically when a connection route is entered, close it when left.** Navigating to /c/<connection> opens the client connection without any click; leaving closes it. Also reopened when the active connection is saved in the edit modal and at mini-embed startup.
   - Native: src/features/runtime/project/layout.tsx ProjectLayout (useQuery 'rrd-runtime-handshake' -> RrdRuntimeClient.handshake on mount; nativeSession query client.current()); src/features/runtime/session/session.tsx SessionPanel (canAutoOpen effect opens the session once per visit from the saved credential, never after the operator disconnected: closedByOperator set). Engine: health-live, health-ready, capabilities-read, session-create.
@@ -845,6 +845,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src/shell/connections/EngineFields.tsx: loopbackTls (src/rrflow/client/runtime-profile.ts) shows an orange 'HTTPS on this machine' alert with a 'Switch to HTTP' button when HTTPS is chosen for localhost, 127.x or ::1; HTTP to any other host is refused inline with the native rule.
   - Gap: None.
   - Second reader: create-connection/index.tsx shows one unconditional sentence ('Plain HTTP is accepted only for loopback. Mesh and other remote endpoints require HTTPS.'). Nothing detects a local host with HTTPS selected and nothing offers a one-click switch beyond the ordinary toggle. The sentence also disagrees with the native client: client.rs loopback_candidates refuses every non-loopback or https endpoint for an authenticated session, so choosing Remote HTTPS leads to a session refusal the form does not warn about.
+- **Delete namespace / delete database with typed confirmation.** Trash button on each row opens a confirmation that requires typing the exact name, warns the deletion cannot be undone, removes it, and deselects it if it was active.
+  - Native: Projects window (src/shell/projects): a namespace is dropped while it holds no project. A stopped project has 'Delete its data' (src/shell/projects/DeleteProject.tsx): it shows the engine's own plan, what goes with its size and what stays and why, with the backups as a choice, and deletes only once the whole name 'namespace::project' is typed. The native side (src-tauri/src/rrd/engram/deletion.rs) runs the engine's 'rrflow delete plan' and 'apply'; the engine refuses a running or changed project and any other name.
+  - Gap: 
 - **Schema synchronisation into a shared store.** After connecting or switching database, and on 'Sync schema' (menu item and command), the app reads root/namespace/database structure and every table's fields, indexes and events into one store that all views share. Supports syncing only named tables, clearing one level, a syncing flag, skipping the store update when nothing changed, and a 'Some tables failed to sync' notification.
   - Native: Every view reads one cached schema per session under schemaQueryKey (src/rrflow/client/schema-views.ts): Explorer, inspector, Schema, designer, import, database file and Query. rrd_schema returns the whole registry with domains, categories, tags and migration (src-tauri/src/rrd.rs schema_view). src/features/runtime/live/use-live-changes.ts reads the schema again when a live batch holds a change whose target is 'schema'; the palette command 'Read the schema again' (intent refresh-schema) reads it on request. Live proof: process/designer.rs asserts a committed TABLE program reaches the change stream as one put_schema change with target 'schema' and the new revision.
   - Gap: None. Users, accesses, functions and params in the inherited store are separate rows. Engine: none.
@@ -865,8 +868,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Not proven live: the session close on Save needs the desktop app (Tauri), which this environment cannot build without installing webkit2gtk; the modal itself was type-checked and built, not clicked in a browser.
   - Second reader: The gap is real but two details are wrong. The status says the engine has it, while the evidence itself says no engine operation is involved; this is Connectome-only work. And runtimeInstance is written outside create-connection: src/components/ActionBar/served-connection.ts updateConnection sets runtimeInstance for a served project. Duplicate and remove today exist only on the inherited overview card (src/features/overview/content/project-card.tsx, which lists runtime profiles) and edit only through the inherited modals/edit-connection; connections-view.tsx has no edit, duplicate or remove. Removing the inherited code would leave no way to edit or delete a runtime connection.
 
-### Partial (5)
+### Partial (6)
 
+- **Embedded in-browser database (Memory and IndexedDB) and sandbox bootstrap.** Connect with no server at all: an in-page WASM engine, either in memory or persisted in IndexedDB under a chosen name, with experimental, functions, guest access, live notifications and network targets enabled. The Sandbox connection defines namespace/database 'sandbox' (optionally STRICT via the strictSandbox setting), loads starter query tabs on first use (Basics, Graph, Vector; V2 or V3 by version), and 'Reset sandbox environment' reconnects and clears all tab results.
+  - Native: Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.
+  - Gap: In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned).
 - **Sign-in composition for the connection (root, namespace, database, record access, token, anonymous) and sign-up.** The saved authentication mode is turned into credentials on connect and on every reconnect; sign-in failure 'No record was returned' opens the access sign-up modal; register() signs up a record-access user; authenticate() accepts a token, credentials, or clears the session.
   - Native: A connection signs in with the installed credential file or with a name and a password typed in the session panel (src/features/runtime/session/session.tsx, src/features/runtime/session/PasswordSignIn.tsx; native src-tauri/src/rrd/client.rs, SignIn). The native process reopens the session with whichever was used while the window lives.
   - Gap: Engine: no sign-up and no record users. UI: no sign-in with a pasted token (the engine accepts a signed token; no screen offers it); a password is not kept across an app restart, so it is typed again.
@@ -889,14 +895,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: src-tauri/src/rrd/client.rs loopback_candidates(): 'authenticated RRD connections currently require loopback HTTP; remote mode requires the mutual-TLS profile' (test asserts https://runtime.example.com is refused). Remote is reachable only through the configured SSH forward (runtimeSshHost; ssh_forward.rs) to a 127.0.0.1 listener. The public handshake does work over remote https (runtime.ts). Engine: session-create accepts an API key on any transport the server is bound to.
   - Gap: Native: an authenticated remote profile (the mutual-TLS profile the error message names) does not exist; without SSH a remote engine shows capabilities only. UI: none until the native profile exists. Engine: none identified in the catalogue; server TLS binding was not read.
 
-### Engine cannot do it (5)
+### Engine cannot do it (3)
 
-- **Embedded in-browser database (Memory and IndexedDB) and sandbox bootstrap.** Connect with no server at all: an in-page WASM engine, either in memory or persisted in IndexedDB under a chosen name, with experimental, functions, guest access, live notifications and network targets enabled. The Sandbox connection defines namespace/database 'sandbox' (optionally STRICT via the strictSandbox setting), loads starter query tabs on first use (Basics, Graph, Vector; V2 or V3 by version), and 'Reset sandbox environment' reconnects and clears all tab results.
-  - Native: crates/authority/rrd-engine/src/capabilities.rs: 'deployment-in-memory' and 'deployment-wasm-browser' are Planned rows with no implementation. Nearest native path: desktop 'Manage project engines' (src/shell/projects/ProjectsWindow.tsx Add project; rrd_engram_preview/serve, which install an empty folder fresh without asking for a mode) starts a real engine for a project folder.
-  - Gap: Engine: no in-memory and no browser/WASM deployment, and no operation to wipe an instance. UI: a zero-setup scratch project (create a fresh project in a temporary folder, start it, open it, discard it) is not authored; no starter queries exist in rrflowQL. The user need (try queries without installing anything) is met today only by starting a fresh project engine from the desktop app.
-- **Delete namespace / delete database with typed confirmation.** Trash button on each row opens a confirmation that requires typing the exact name, warns the deletion cannot be undone, removes it, and deselects it if it was active.
-  - Native: No engine operation removes an engram, instance or its data (lifecycle catalogue has engram-read, backup-create/list, restore-create only; retire_data ends single identities at valid time). Native UI can only remove the saved connection profile (overview card 'Remove connection') or stop the project (ProjectsWindow.tsx 'Stop this project').
-  - Gap: Engine: no delete/uninstall-engram operation over the public surface. UI: no 'delete this project's data' action; if the owner wants the capability kept, it needs an engine lifecycle operation first, then a typed-name confirmation in the Projects dialog.
 - **Schema helper builders and classifiers.** Builds DEFINE FUNCTION / DEFINE PARAM / DEFINE MODEL text with permissions and comments, classifies a table as normal / relation / view, extracts a relation's in and out tables, trims block braces, lists field kinds including record<table>, and decides whether the credentials have schema access.
   - Native: Tables are classified by the engine's model (document, relational, graph_node, graph_relation, …) in src/shared/ui/table-list/entries.ts. Schema writes are native: the designer builds TABLE and DROP TABLE statements in a transaction program (src/features/runtime/designer/program.ts tableStatement, src/rrflow/client/schema-program.ts dropStatement). Functions: engine contract and RrdEngine::execute_function exist but no catalogue operation. Params and ML models: no engine concept.
   - Gap: Engine: no public function catalogue operations, no stored parameters, no per-object permissions clause. Detailed ownership is with the functions, parameters and designer areas.
@@ -915,8 +915,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 
 ## Sandbox, embed, import and export
 
-### Native (8)
+### Native (9)
 
+- **Sandbox: reset environment.** Toolbar button and command 'Reset sandbox environment' with a skippable confirmation; wipes all data and all query responses, keeps the saved query tabs, reconnects.
+  - Native: 'Start over' on a scratch project's row (src/shell/projects/useRowActions.ts), after a question, deletes its data and starts it empty under the same name; its saved query tabs stay and it is opened again.
+  - Gap: 
 - **Sandbox: first-run starter queries.** On first sandbox open (desktop/browser, not Docker or mini) three query tabs are created automatically: 'RRFlowQL Basics', 'Graph Queries', and a vector tab, chosen by engine version (v2 vs v3 text); existing sample tabs and empty tabs are replaced, user tabs kept.
   - Native: An untouched console (no tab with text) gets three starter tabs, rrflowQL basics, Graph queries and Search queries, written from the engine's real schema and a sample row and saved like any tab (src/features/query/hooks/useStarterTabs.ts, src/features/query/services/starters.ts); user tabs are kept. When the schema cannot be read, the console keeps one empty tab.
   - Gap: None. The inherited sample text was not rrflowQL and is not carried; the starters read only, so an empty engine gets queries that return no rows rather than data written for it.
@@ -943,8 +946,11 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: The project bar's connection badge ('RRD connected') opens on hover or click (src/features/runtime/project/connection-menu.tsx) with 'Import rows from a file' and 'Save or restore the database', both disabled with 'Sign in to the project first' until a session is open, opening the Schema view's Import rows and Database file tabs. The palette has 'Import rows from a file' and 'Save or restore the database as a file' (src/shell/commands/catalogue/project.ts), and the Explorer has 'Import rows' per table and 'Save or restore the database' in its table list. System > Backups is in the generated menu.
   - Gap: Schema sync has no native counterpart because the schema is read from the engine on every view; nothing to sync. Not rendered in a window here: the Tauri shell needs webkit, which is not installed.
 
-### Partial (5)
+### Partial (6)
 
+- **Sandbox: zero-setup in-browser engine.** Open 'Sandbox' (command 'Open the Sandbox', sandbox icon in connection status) and immediately run queries against an in-memory engine with no install, no project folder, no credential. Works in the browser build, Docker build and desktop. Data is cleared when the app closes.
+  - Native: Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.
+  - Gap: In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned).
 - **Sandbox: strict mode preference.** Settings > Sandbox > 'Strict mode' checkbox makes the sandbox database refuse writes to undefined tables.
   - Native: Strictness is per table and is set natively: the table designer (src/features/runtime/designer/program.ts tableStatement) writes rrflowQL TABLE statements through the query program command, strict by default, with OPEN to accept undeclared fields. The schema view reads each table's mode and open flag from the engine's own description (FROM schema:table, src-tauri/src/rrd/client/schema.rs).
   - Gap: RRFlow has no database-wide strict flag, so there is no single preference to mirror. UI: the designer offers no SCHEMALESS choice and no default mode for new tables. Engine: none.
@@ -977,14 +983,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: Native saving is safer (digest-verified, atomic) but the size ceiling is far lower (512 KiB) and there is no streaming at all, so the 'large export' case the warnings exist for is not servable. UI must state the row/byte cap and truncation honestly when the export button is authored. Desktop only: session methods throw outside Tauri, so the browser build has no export.
   - Second reader: The cited native path is unreachable. rrd_artifact_save, MAX_HELD_ARTIFACTS = 4 and session.saveArtifact exist, but grep shows no caller of exportQuery or saveArtifact anywhere outside src/rrflow/session.ts, and no runtime route offers an export. The only export it could save is query-export, which the engine caps at 1024 rows, 64 fields and 524288 bytes with no streaming, and the UI shows no warning about that cap or about the browser build, where every session call fails requireNative(). Code that no route reaches cannot be classified as an enhancement.
 
-### Engine cannot do it (10)
+### Engine cannot do it (8)
 
-- **Sandbox: zero-setup in-browser engine.** Open 'Sandbox' (command 'Open the Sandbox', sandbox icon in connection status) and immediately run queries against an in-memory engine with no install, no project folder, no credential. Works in the browser build, Docker build and desktop. Data is cleared when the app closes.
-  - Native: Engine: crates/authority/rrd-engine/src/capabilities.rs rows 'deployment-in-memory' (line 215) and 'deployment-wasm-browser' (line 221) are Planned with no implementation. Native UI: src/shell/projects/ProjectsWindow.tsx (rrd_engram_preview/serve/status/stop) starts a real engine for a project folder, desktop only; src/platform/browser/browser.ts previewEngram throws 'Use the native desktop to start RRFlow'.
-  - Gap: Engine: no ephemeral/in-memory authority and no WASM build, so nothing can run in a browser tab or without a project folder. Smallest honest replacement on desktop: a 'scratch project' that serves a real engine in an app-owned temporary folder (rrd_engram_serve mode fresh) and deletes it on close; needs a native command to create/own/delete that folder and a UI entry ('Open scratch project'). Browser and Docker builds lose the sandbox entirely until deployment-in-memory/deployment-wasm-browser exist. UI: no native 'sandbox' entry point at all today.
-- **Sandbox: reset environment.** Toolbar button and command 'Reset sandbox environment' with a skippable confirmation; wipes all data and all query responses, keeps the saved query tabs, reconnects.
-  - Native: No reset/wipe operation in the native surface; rrd_engram_stop only stops the engine. Engine has no hard delete (retire_data only) and no operation that removes an engram or instance.
-  - Gap: Engine: no 'discard this instance's data' operation. With a scratch-folder sandbox the reset is stop engine + delete folder + fresh install + serve, which needs a native command (not present). UI: reset button, confirmation and clearing of native query results are not authored.
 - **Import sample dataset.** When the connected database is empty, toolbar shows 'Import sample data'; a modal offers 'RRFlow Deal Store (Mini)', Apply downloads and imports it, re-syncs schema, shows 'Dataset loaded'. Loading state on both buttons; requires a selected database.
   - Native: Engine: no import operation (query_export.rs line 1: 'Import and streaming are separate capabilities'); capability 'document-ingest' Planned. Native: src/features/runtime/workbench/datasets/dataset.ts + dataset-panel.tsx generate Workbench benchmark dataset FILES from templates (download or linked folder); they do not load records into the engine.
   - Gap: Engine: no bulk-load path. A sample dataset can only be applied as typed mutations (put_schema + put_record/put_relation, <=4096 per transaction) through transaction-preview/commit. UI: none. Needs (1) a sample dataset authored as RRFlow mutations shipped inside the app (no runtime fetch), (2) a native command or UI loop that previews and commits it in batches, (3) the empty-engine prompt. The inherited URL does not resolve to a dataset, so the inherited feature is itself broken at this revision.
@@ -1114,7 +1114,7 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Native: Client-neutral store actions; native plan/tasks keep their own recovery keys in localStorage (features/runtime/plan/plan.tsx:169-180, tasks/tasks.tsx:546).
   - Gap: UI: openDesignerPanels and the sandbox onboarding keys go with their views. Engine: none.
 
-### Partial (8)
+### Partial (9)
 
 - **Authentication levels and record access.** Choose Root / Namespace / Database / Record Access / Token / Anonymous; username + password; namespace and database fields per level; access method name; access fields editor (add/remove rows, password masking for password/pass/secret); auth level derived from mode or JWT NS/DB claims.
   - Native: The inherited levels, access methods and sign-in fields are gone from the code (no AUTH_MODES, getAuth*, AuthModeSchema or access fields; a template now holds only the address and runtime fields). Proving who you are is the operator credential file the native process reads (src/features/runtime/session/session.tsx).
@@ -1123,6 +1123,9 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 - **Token / password sign-in with expiry warning.** Paste a JWT: invalid-JWT alert, 'expires in …' warning inside 3 hours, 'has expired' notice; or type a username and password.
   - Native: Typing a name and a password signs in (src/features/runtime/session/PasswordSignIn.tsx); the engine's refusal of a wrong one is shown.
   - Gap: UI: no pasted-token sign-in and so no expiry warning for one. Engine: none for the password.
+- **Sandbox connection.** Always-present 'Sandbox' connection (id sandbox, mem://, anonymous, ns/db sandbox), 'Open the Sandbox' command, sandbox onboarding and sample dataset, Strict mode preference, reset modal.
+  - Native: Desktop: 'Open a scratch project' (overview, Projects window, command palette) installs, starts and opens an empty project with nothing to choose or review, in a folder Connectome owns (src-tauri/src/rrd/engram/scratch.rs); discarding it or closing Connectome deletes it through the engine, and the next start clears what a crash left.
+  - Gap: In a browser or container there is nothing to run one in: the engine has no in-memory and no WASM build (deployment-in-memory and deployment-wasm-browser in capabilities.rs are Planned). No sample dataset is offered with it.
 - **Diagram options and defaults.** Per connection and as defaults: layout algorithm (default/aligned/spaced), direction (ltr/rtl), strategy (Network Simplex/Brandes Koepf/Linear Segments), line style (metro/straight/smooth), record-link visibility, node mode (fields/summary/simple), hover focus (none/neighbours/chain/recursive); 'default' resolves to the preference.
   - Native: Settings > Schema diagram holds the app's defaults for layout (layered left to right, right to left or top to bottom, or spaced), what a table shows (name, counts, or a card of its fields), line style (curved or straight), links drawn and hover focus. Each project keeps its own choice for any of them, made on the diagram's toolbar or its Diagram options; a choice it has not made follows the default, and choosing the default forgets the choice (src/features/runtime/models/diagram-choices.ts, diagram-options.tsx; scripts/test-diagram-choices.mjs). The config migration keeps only known options with known values.
   - Gap: UI: no placement strategy choice and no Metro line style (see Diagram layout options). Engine: none for display.
@@ -1147,11 +1150,8 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
   - Gap: UI: author the language list from what RRFlow actually ships a client for and drop DRIVERS (all nine links point at the Connectome repo); docsLanguage values outside the native list fall back through exampleLanguage. Engine: none.
   - Second reader: The native reference is built from the live catalogue and reuses docsLanguage (features/documentation/components/OperationReference.tsx:63-80), but it offers six languages: cli, js, py, go, java, csharp (operation-examples.ts:13-21). The inherited DRIVERS list had nine. PHP and C have no RRFlow client, but Rust does: the engine ships crates/transport/rrd-client, and the SDK folder has dotnet, go, java, python, typescript. There is no Rust example, and a saved 'rust' choice silently falls back to curl (operation-examples.ts:25-28). The per-language icons and links are not carried, and the palette and highlight tool still read DRIVERS (providers/Commands/commands.tsx, shell/components/App/modals/highlight-tool.tsx).
 
-### Engine cannot do it (4)
+### Engine cannot do it (3)
 
-- **Sandbox connection.** Always-present 'Sandbox' connection (id sandbox, mem://, anonymous, ns/db sandbox), 'Open the Sandbox' command, sandbox onboarding and sample dataset, Strict mode preference, reset modal.
-  - Native: Nearest native: the desktop's default engram (src/shell/settings/tabs/Serving.tsx:49-57, empty project = Connectome's own engram; rrd_engram_serve). Engine: deployment-in-memory and deployment-wasm-browser are Planned with no implementation.
-  - Gap: Engine: no in-memory or browser deployment, so the web build has no scratch database at all. UI: a one-click 'scratch project' on desktop (serve the default engram and open it) and a seeded sample, so the zero-setup try-it path is not lost. Remove SANDBOX, sandbox store branch and strictSandbox with the sandbox modal.
 - **GraphQL fields on the connection.** Saved GraphQL query text, variables JSON and variables-pane toggle; GQL_SUPPORTED protocol check; graphql_view flag.
   - Native: Engine has a GraphQL lowering library (compute/rrd-query/src/graphql/) not wired to any route; the graphql surface is Unavailable for every capability (capabilities.rs).
   - Gap: Engine: a catalogue operation that runs lowered GraphQL (one root field; no mutations, fragments, arguments). UI: native GraphQL lab after that. The inherited view is already off by default in every environment (feature-flags.ts:71,86,100).

@@ -6,6 +6,7 @@ const INTENTS = {
 	"open-connections": null,
 	"open-settings": null,
 	"toggle-serving": null,
+	"open-scratch": null,
 	"reconnect-engine": null,
 	"refresh-schema": null,
 	"open-serving-console": null,

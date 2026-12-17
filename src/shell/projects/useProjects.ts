@@ -27,6 +27,7 @@ export function useProjects(added: ListedProject[]) {
 								name: connection.name,
 								servedAs: connection.runtimeName,
 								ownEngine: connection.runtimeOwnEngine,
+								scratch: connection.runtimeScratch,
 							},
 						]
 					: [];
