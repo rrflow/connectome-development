@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { useProject } from "../project/context";
 import { ChangeDetail } from "./change-detail";
@@ -83,13 +84,18 @@ export function StreamView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Temporal stream</PrimaryTitle>
-				<Text mt="xs">
-					Every change the engine has committed to this project, in the order it happened.
-					Each change has a <Term id="cursor">cursor</Term>, its place in that order. Drag
-					the scrubber to step back and forward in time; new changes are read every{" "}
-					{STREAM_REFRESH_MS / 1000} seconds.
-				</Text>
+				<Explained
+					help={
+						<>
+							Every change the engine has committed to this project, in the order it
+							happened. Each change has a <Term id="cursor">cursor</Term>, its place
+							in that order. Drag the scrubber to step back and forward in time; new
+							changes are read every {STREAM_REFRESH_MS / 1000} seconds.
+						</>
+					}
+				>
+					<PrimaryTitle>Temporal stream</PrimaryTitle>
+				</Explained>
 			</Box>
 			{failure && (
 				<Alert

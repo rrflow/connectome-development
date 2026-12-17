@@ -321,6 +321,8 @@ test("adding a project asks for a folder only, shows the plan, then installs, st
 	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.getByRole("button", { name: "Start local RRFlow", exact: true }).click();
 	await expect(dialog(page)).toBeVisible();
+	// The window opens on the projects and not on its own explanation.
+	await expect(page.getByText(/One RRFlow engine serves your projects/)).toHaveCount(0);
 	await expect(dialog(page).getByText(/Up to \d|authenticated connections/)).toHaveCount(0);
 	await expect(dialog(page).getByText("Project mode")).toHaveCount(0);
 	await expect(dialog(page).getByText("Endpoint credential mapping (optional)")).toBeHidden();

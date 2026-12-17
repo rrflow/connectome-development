@@ -5,6 +5,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatSpan, formatTime, shortDigest } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { ReadNotice } from "~/shared/ui/ReadNotice";
 import { Section } from "~/shared/ui/Section";
@@ -44,15 +45,18 @@ export function ClusterView() {
 		<Stack gap="xl">
 			<Group align="flex-start">
 				<Box flex={1}>
-					<PrimaryTitle fz={26}>Cluster history</PrimaryTitle>
-					<Text
-						fz="lg"
-						mt="xs"
+					<Explained
+						help={
+							<>
+								An <Term id="engram">engram</Term> is served by one or more engine
+								instances. This is the engram's own record of those instances and of
+								every start, stop, restart and upgrade recorded for them, newest
+								first.
+							</>
+						}
 					>
-						An <Term id="engram">engram</Term> is served by one or more engine
-						instances. This is the engram's own record of those instances and of every
-						start, stop, restart and upgrade recorded for them, newest first.
-					</Text>
+						<PrimaryTitle fz={26}>Cluster history</PrimaryTitle>
+					</Explained>
 				</Box>
 				<Button
 					variant="light"

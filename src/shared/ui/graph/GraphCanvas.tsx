@@ -1,4 +1,4 @@
-import { Box, type BoxProps, Group, Paper, Text, useMantineTheme } from "@mantine/core";
+import { Box, type BoxProps, Paper, useMantineTheme } from "@mantine/core";
 import { createEdgeCurveProgram } from "@sigma/edge-curve";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Sigma from "sigma";
@@ -10,6 +10,7 @@ import { getIsLight, useIsLight } from "~/hooks/ui/theme";
 import { iconMaximize, iconMinimize } from "~/shared/assets/icons";
 import { bringIntoView, followDots } from "./camera";
 import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
+import { GraphHeader } from "./GraphHeader";
 import { GraphLegend } from "./GraphLegend";
 import { GraphMenu, type MenuPoint, type ViewActions, ViewButtons } from "./GraphMenu";
 import type { ColorGroup } from "./groups";
@@ -23,8 +24,8 @@ import {
 	type NodeAttributes,
 	reconcileGraph,
 } from "./live-layout";
-import { SnapshotMenu } from "./SnapshotMenu";
-import { graphSvg, type Snapshot } from "./snapshot";
+import { SnapshotMenu } from "./snapshot/SnapshotMenu";
+import { graphSvg, type Snapshot } from "./snapshot/snapshot";
 
 /** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
 const MAX_FORCED_LABELS = 30;
@@ -445,30 +446,10 @@ export function GraphCanvas({
 				style={{ backgroundImage: `radial-gradient(${dotColor} 1px, transparent 1.5px)` }}
 			/>
 
-			<Paper
-				ref={hintRef}
-				pos="absolute"
-				top={8}
-				left={8}
-				px="sm"
-				py={4}
-				bg={isLight ? "obsidian.0" : "obsidian.8"}
-				style={{ pointerEvents: "none" }}
-			>
-				<Text
-					fz="xs"
-					c="slate"
-				>
-					{hint}
-				</Text>
-			</Paper>
-
-			<Group
-				ref={controlsRef}
-				gap={4}
-				pos="absolute"
-				top={8}
-				right={8}
+			<GraphHeader
+				hint={hint}
+				hintRef={hintRef}
+				controlsRef={controlsRef}
 			>
 				<ViewButtons {...view} />
 				<SnapshotMenu
@@ -482,7 +463,7 @@ export function GraphCanvas({
 				>
 					<Icon path={expanded ? iconMinimize : iconMaximize} />
 				</ActionButton>
-			</Group>
+			</GraphHeader>
 
 			{legend.length > 0 && (
 				<GraphLegend

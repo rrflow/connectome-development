@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import { isRetryable, type RrdSessionClient } from "~/rrflow/session";
+import { Explained } from "~/shared/ui/Explained";
 import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
 import {
 	INVENTORY_LIMITS,
@@ -103,15 +104,9 @@ export function InventoryNeighborhood({
 					align="flex-start"
 				>
 					<div>
-						<Title order={5}>Project inventory relationships</Title>
-						<Text
-							size="sm"
-							c="dimmed"
-						>
-							One stored Inventory checkpoint, read through RRFlow. This is a
-							historical view; it does not verify the current project or show parsed
-							code.
-						</Text>
+						<Explained help="One stored Inventory checkpoint, read through RRFlow. This is a historical view; it does not verify the current project or show parsed code.">
+							<Title order={5}>Project inventory relationships</Title>
+						</Explained>
 					</div>
 					<Button
 						variant="light"

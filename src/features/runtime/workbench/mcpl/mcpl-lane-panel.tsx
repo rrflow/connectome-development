@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Paper, Select, Stack, Text, Title } from "@mantine/core";
 import { useMemo, useState } from "react";
 import type { WorkbenchLearningEvent } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 
 interface WorkbenchLearningEventEntry {
 	templateId: string;
@@ -59,11 +60,9 @@ export function WorkbenchMcplLanePanel({
 			p="lg"
 		>
 			<Stack>
-				<Title order={4}>MCPL event lane</Title>
-				<Text size="sm">
-					Run and inspect scripted Did You Know, Knowledge Drop, and Factoid events
-					independently from dataset and cloud setup.
-				</Text>
+				<Explained help="Run and inspect scripted Did You Know, Knowledge Drop, and Factoid events independently from dataset and cloud setup.">
+					<Title order={4}>MCPL event lane</Title>
+				</Explained>
 				<Group grow>
 					<Select
 						label="Template scope"

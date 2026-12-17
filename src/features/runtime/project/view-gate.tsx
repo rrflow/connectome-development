@@ -1,4 +1,4 @@
-import { Alert, Button, Stack, Text } from "@mantine/core";
+import { Alert, Badge, Button, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Icon } from "~/components/Icon";
@@ -13,6 +13,7 @@ import {
 	viewState,
 } from "~/rrflow/views";
 import { iconErrorCircle } from "~/shared/assets/icons";
+import { Explained } from "~/shared/ui/Explained";
 import { useDatabaseStore } from "~/stores/database";
 import { useProject } from "./context";
 import { useSessionAccess } from "./session-access";
@@ -159,15 +160,23 @@ export function ViewGate({ path, children }: { path: string; children: ReactNode
 	}
 	return (
 		<Stack gap="xs">
-			{state.experimental.map((capability) => (
-				<Alert
-					key={capability.name}
-					color="blue"
-					title={`Experimental: ${capability.name}`}
+			{state.experimental.length > 0 && (
+				<Explained
+					about="what is experimental here"
+					help={state.experimental.map((capability) => (
+						<Text
+							key={capability.name}
+							size="sm"
+							mb="xs"
+						>
+							<b>{capability.name}</b>:{" "}
+							{capability.limitation ?? "the engine states no limit"}
+						</Text>
+					))}
 				>
-					<Text size="sm">{capability.limitation ?? "The engine states no limit."}</Text>
-				</Alert>
-			))}
+					<Badge color="blue">Experimental</Badge>
+				</Explained>
+			)}
 			{refused.length > 0 && (
 				<Alert
 					color="yellow"

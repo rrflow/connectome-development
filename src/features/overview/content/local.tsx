@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Group, Paper, SimpleGrid, Stack, Text } from "@ma
 import { useState } from "react";
 import { adapter } from "~/adapter";
 import { useAbsoluteLocation } from "~/hooks/app/routing";
+import { Explained } from "~/shared/ui/Explained";
 import { dispatchIntent } from "~/shared/util/platform/intents";
 import { useDatabaseStore } from "~/stores/database";
 
@@ -23,16 +24,14 @@ export function LocalStart() {
 			mb="xl"
 		>
 			<Stack>
-				<Text
-					size="xl"
-					fw={700}
-				>
-					Local RRFlow
-				</Text>
-				<Text>
-					Open a project to query its data, inspect relationships and vectors, or use the
-					workbench. The tools are always available in the sidebar.
-				</Text>
+				<Explained help="Open a project to query its data, inspect relationships and vectors, or use the workbench. The tools are always available in the sidebar.">
+					<Text
+						size="xl"
+						fw={700}
+					>
+						Local RRFlow
+					</Text>
+				</Explained>
 				<Group aria-label="Engine availability">
 					<Badge
 						variant="light"

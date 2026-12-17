@@ -1,51 +1,46 @@
 import { Box, Group, Stack, Text } from "@mantine/core";
 import type { PropsWithChildren, ReactNode } from "react";
-import { useIsLight } from "~/hooks/ui/theme";
+import { Explained } from "./Explained";
 
 export interface SectionProps {
 	title: ReactNode;
+	/** What the section is for: one step away beside content, in place of it when there is none. */
 	description?: ReactNode;
 	rightSection?: ReactNode;
-	withMaxWidth?: boolean;
 }
 
-export function Section({
-	title,
-	description,
-	rightSection,
-	withMaxWidth,
-	children,
-}: PropsWithChildren<SectionProps>) {
-	const isLight = useIsLight();
+const Heading = ({ children }: PropsWithChildren) => (
+	<Text
+		c="bright"
+		fw={700}
+		fz={17}
+	>
+		{children}
+	</Text>
+);
 
+/** A titled part of a page. */
+export const Section = (props: PropsWithChildren<SectionProps>) => {
+	const { title, description, rightSection, children } = props;
+	const explains = description !== undefined && children !== undefined;
 	return (
-		<Box>
-			<Group>
-				<Box flex={1}>
-					<Text
-						fw={700}
-						fz={17}
-						c={isLight ? "obsidian.9" : "obsidian.0"}
-					>
-						{title}
-					</Text>
-					{description && (
-						<Text
-							fz="lg"
-							mt="xs"
-						>
-							{description}
-						</Text>
-					)}
-				</Box>
+		<Box component="section">
+			<Group justify="space-between">
+				{explains ? (
+					<Explained help={description}>
+						<Heading>{title}</Heading>
+					</Explained>
+				) : (
+					<Heading>{title}</Heading>
+				)}
 				{rightSection}
 			</Group>
 			<Stack
-				py="xl"
-				maw={withMaxWidth ? 500 : undefined}
+				pt="md"
+				pb="xl"
 			>
-				{children}
+				{children ?? <Text>{description}</Text>}
 			</Stack>
 		</Box>
 	);
-}
+};

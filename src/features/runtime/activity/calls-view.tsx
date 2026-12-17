@@ -21,6 +21,7 @@ import {
 	summarizeCalls,
 } from "~/rrflow/connection/call-log";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { showInfo } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 
@@ -67,13 +68,19 @@ export function CallsView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Calls from this window</PrimaryTitle>
-				<Text mt={4}>
-					Every request this window sends to the engine, with how long the engine took to
-					answer and whether it failed. Only the request's name is kept, never what was
-					sent, and the log stays in this window. It keeps the last {formatCount(size)}{" "}
-					calls; Preferences, under Connection, changes that number.
-				</Text>
+				<Explained
+					help={
+						<>
+							Every request this window sends to the engine, with how long the engine
+							took to answer and whether it failed. Only the request's name is kept,
+							never what was sent, and the log stays in this window. It keeps the last{" "}
+							{formatCount(size)} calls; Preferences, under Connection, changes that
+							number.
+						</>
+					}
+				>
+					<PrimaryTitle>Calls from this window</PrimaryTitle>
+				</Explained>
 			</Box>
 			<Group justify="space-between">
 				<Switch

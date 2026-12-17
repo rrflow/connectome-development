@@ -6,6 +6,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconBook, iconMemory, iconRelation, iconTarget } from "~/shared/assets/icons";
 import { formatCount } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Term } from "~/shared/ui/glossary/Term";
 import { databaseQuery } from "../api/queries";
 import { graphTotals } from "../graph/totals";
@@ -97,13 +98,19 @@ export function ProjectHome() {
 					{describeRrdError(database.error ?? catalogue.error)}
 				</Alert>
 			)}
-			<PrimaryTitle fz={26}>{connection.name}</PrimaryTitle>
-			<Text>
-				One <Term id="engram">engram</Term>, one database: RRFlow keeps the records, the
-				relations between them, and their vectors together in rrflowDB, and stores all of it
-				with <Term id="rrflowKV">rrflowKV</Term>. The views below are different ways into
-				the same data.
-			</Text>
+			<Explained
+				about="this project"
+				help={
+					<>
+						One <Term id="engram">engram</Term>, one database: RRFlow keeps the records,
+						the relations between them, and their vectors together in rrflowDB, and
+						stores all of it with <Term id="rrflowKV">rrflowKV</Term>. The views below
+						are different ways into the same data.
+					</>
+				}
+			>
+				<PrimaryTitle fz={26}>{connection.name}</PrimaryTitle>
+			</Explained>
 			<SimpleGrid cols={{ base: 1, md: 2, lg: 4 }}>
 				<LensCard
 					icon={iconBook}

@@ -14,6 +14,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { FlightPager } from "../flights/flights-view";
 import { useFlightDetail, useFlightPage, useFlightSelection } from "../flights/use-flights";
 import { useProject } from "../project/context";
@@ -31,12 +32,9 @@ export function TracesView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Causal traces</PrimaryTitle>
-				<Text mt="xs">
-					This shows the recorded stages of each prompt flight: for one prompt, every step
-					the engine wrote down, in order, with when it happened and what the engine noted
-					about it. Pick a prompt to follow its chain from first step to last.
-				</Text>
+				<Explained help="This shows the recorded stages of each prompt flight: for one prompt, every step the engine wrote down, in order, with when it happened and what the engine noted about it. Pick a prompt to follow its chain from first step to last.">
+					<PrimaryTitle>Causal traces</PrimaryTitle>
+				</Explained>
 			</Box>
 			{snapshot.isPending && (
 				<Group>

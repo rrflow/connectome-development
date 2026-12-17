@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createDiagnosticProfiles } from "./support/diagnostic";
+import { createDiagnosticProfiles, openDiagnosticWorkbench } from "./support/diagnostic";
 
 test("the window title names the open view and project, and the palette opens any view", async ({
 	page,
@@ -13,4 +13,32 @@ test("the window title names the open view and project, and the palette opens an
 
 	await expect(page).toHaveURL(new RegExp(`${profileA}/knowledge/models`));
 	await expect(page).toHaveTitle("Schema - Diagnostic Profile A - Connectome");
+
+	// A project's own address is its Home, and the sidebar says so.
+	const areas = page.getByRole("navigation", { name: "Project areas" });
+	const home = areas.getByRole("button", { name: "Home", exact: true });
+	await expect(areas.getByRole("button", { name: "Knowledge", exact: true })).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
+	await expect(home).not.toHaveAttribute("aria-current", "page");
+	await page.goto(profileA);
+	await expect(home).toHaveAttribute("aria-current", "page");
+});
+
+test("a graph's hint never runs under its buttons, however narrow the window", async ({ page }) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Knowledge", exact: true }).click();
+	await page.getByRole("tab", { name: "Graph", exact: true }).click();
+	for (const width of [1440, 1100, 900]) {
+		await page.setViewportSize({ width, height: 900 });
+		const hint = page.getByTestId("graph-hint");
+		const zoom = page.getByRole("button", { name: "Zoom in", exact: true });
+		await expect(hint).toBeVisible();
+		const words = await hint.boundingBox();
+		const buttons = await zoom.boundingBox();
+		if (!words || !buttons) throw new Error("the graph's header is not drawn");
+		expect(words.x + words.width, `at ${width}`).toBeLessThanOrEqual(buttons.x);
+	}
 });

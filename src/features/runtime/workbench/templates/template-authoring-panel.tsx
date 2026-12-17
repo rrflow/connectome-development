@@ -21,6 +21,7 @@ import type {
 	WorkbenchLearningTriggerKind,
 	WorkbenchTemplateStep,
 } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 
 export function WorkbenchTemplateAuthoringPanel({
 	connectionAvailable,
@@ -175,11 +176,9 @@ export function WorkbenchTemplateAuthoringPanel({
 			p="lg"
 		>
 			<Stack>
-				<Title order={4}>Dataset templates (0–5 steps)</Title>
-				<Text size="sm">
-					Define reusable, configurable templates with schema and minimum requirements for
-					reasoning-engine tests and experiments.
-				</Text>
+				<Explained help="Define reusable, configurable templates with schema and minimum requirements for reasoning-engine tests and experiments.">
+					<Title order={4}>Dataset templates (0–5 steps)</Title>
+				</Explained>
 				<Group>
 					<Button
 						variant="light"
@@ -271,12 +270,9 @@ export function WorkbenchTemplateAuthoringPanel({
 					p="sm"
 				>
 					<Stack>
-						<Title order={5}>MCPL Learning scripted events</Title>
-						<Text size="xs">
-							Build Did You Know, Knowledge Drop, and Factoid events as A2UI
-							components for passive or interactive flows, then catamorphize back to
-							Clyffy.
-						</Text>
+						<Explained help="Build Did You Know, Knowledge Drop, and Factoid events as A2UI components for passive or interactive flows, then catamorphize back to Clyffy.">
+							<Title order={5}>MCPL Learning scripted events</Title>
+						</Explained>
 						<Group grow>
 							<Select
 								label="Event kind"

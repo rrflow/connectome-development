@@ -16,6 +16,7 @@ import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
 import { useProject } from "../project/context";
 import { FlightEventMap } from "../workbench/visuals";
@@ -78,12 +79,18 @@ export function FlightsView() {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Prompt flights</PrimaryTitle>
-				<Text mt="xs">
-					A prompt flight is one prompt the engine recorded as it passed through: what was
-					asked, how much context the engine gathered for it, and each step it took. The
-					list refreshes every {FLIGHTS_REFRESH_MS / 1000} seconds.
-				</Text>
+				<Explained
+					help={
+						<>
+							A prompt flight is one prompt the engine recorded as it passed through:
+							what was asked, how much context the engine gathered for it, and each
+							step it took. The list refreshes every {FLIGHTS_REFRESH_MS / 1000}{" "}
+							seconds.
+						</>
+					}
+				>
+					<PrimaryTitle>Prompt flights</PrimaryTitle>
+				</Explained>
 			</Box>
 			{snapshot.isPending && (
 				<Group>

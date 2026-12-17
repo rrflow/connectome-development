@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { PrimaryTitle } from "~/components/PrimaryTitle";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { Stat } from "~/shared/ui/Stat";
 import { readAccess } from "../services/access";
 import {
@@ -72,13 +73,9 @@ export function AccessView({ workspace }: { workspace: AccessWorkspace }) {
 	return (
 		<Stack gap="lg">
 			<Box>
-				<PrimaryTitle>Access</PrimaryTitle>
-				<Text mt={4}>
-					Who may sign in to this project's engine and what each may do. The engine
-					answers this from its own security record and never sends a key or a password.
-					Roles, the roles a principal holds and whether it may sign in can be changed
-					here, and a principal added, given a new key or removed.
-				</Text>
+				<Explained help="Who may sign in to this project's engine and what each may do. The engine answers this from its own security record and never sends a key or a password. Roles, the roles a principal holds and whether it may sign in can be changed here, and a principal added, given a new key or removed.">
+					<PrimaryTitle>Access</PrimaryTitle>
+				</Explained>
 			</Box>
 
 			{!hasSession && (
@@ -271,15 +268,9 @@ function Enforced({ data, canChange, target, search, onSearch, opened, onOpen }:
 			/>
 
 			<Paper p="md">
-				<Text fw={700}>Sign-in methods</Text>
-				<Text
-					fz="sm"
-					c="slate"
-					mt={4}
-				>
-					A token issuer is a service whose signed tokens the engine accepts. A bound
-					identity says which principal a person from that issuer signs in as.
-				</Text>
+				<Explained help="A token issuer is a service whose signed tokens the engine accepts. A bound identity says which principal a person from that issuer signs in as.">
+					<Text fw={700}>Sign-in methods</Text>
+				</Explained>
 				{data.issuers.length === 0 && data.bindings.length === 0 && (
 					<Text
 						c="slate"

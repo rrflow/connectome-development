@@ -267,7 +267,9 @@ const SETUP = new Set([
 	"workbench",
 ]);
 const step = async (name, fn) => {
-	if (args.only && !SETUP.has(name) && !name.startsWith(args.only)) return;
+	// The lens steps find each view's address, which the later groups open.
+	const setup = SETUP.has(name) || name.startsWith("lens ");
+	if (args.only && !setup && !name.startsWith(args.only)) return;
 	try {
 		await fn();
 		await note(name);
@@ -420,15 +422,17 @@ try {
 		await page.goto(workbench, { waitUntil: "domcontentloaded" });
 		await wait(4000);
 	};
-	// The one menu: every project view is an entry in it, built from the route tree.
-	const menu = () => page.getByRole("navigation", { name: "Project views" });
+	// A view is a tab of its area: the sidebar opens the area, its tabs the view.
 	const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	const open = async (label) => {
-		// An entry's name is its label, then its live count when the engine reported one.
-		await menu()
-			.getByRole("button", { name: new RegExp(`^${literal(label)}(\\s*\\d+)?$`) })
-			.first()
+	const open = async (area, tab) => {
+		await page
+			.getByRole("navigation", { name: "Project areas" })
+			.getByRole("button", { name: area, exact: true })
 			.click();
+		// A tab's name is its label, then its live count when the engine reported one.
+		await page.getByRole("tab", { name: new RegExp(`^${literal(tab)}(\\s*\\d+)?$`) }).click();
+		// The tab's hint would cover the page it opened.
+		await page.mouse.move(windowWidth - 4, windowHeight - 4);
 	};
 	// The Query view (Query > Query) in the states the inherited view was
 	// captured in (tests/visual/baseline/inherited/38142b7), over the seeded engram.
@@ -615,31 +619,42 @@ try {
 		await page.getByRole("button", { name: "Discard", exact: true }).click();
 		await wait(600);
 	});
-	for (const [name, label] of [
-		["knowledge", "Runtime graph"],
-		["tasks", "Tasks"],
-		["api-reference", "API reference"],
+	for (const [name, area, tab] of [
+		["knowledge", "Knowledge", "Graph"],
+		["tasks", "Reasoning", "Tasks"],
+		["api-reference", "System", "API reference"],
 	]) {
 		await step(`tab ${name}`, async () => {
 			await back();
-			await open(label);
+			await open(area, tab);
 			await wait(3000);
 			await shot(`workbench-${name}`);
 		});
 	}
-	// Every entry of the menu, opened and captured against the served engram.
-	await step("every menu view", async () => {
+	// Every view of every area, opened and captured against the served engram.
+	await step("every view", async () => {
 		await back();
-		const labels = (await menu().getByRole("button").allInnerTexts())
-			.map((text) => text.replace(/\s*\d+\s*$/, "").trim())
-			.filter(Boolean);
-		log.menu = labels;
-		for (const label of labels) {
-			await back();
-			await open(label);
-			await wait(5000);
-			await shot(`view-${slug(label)}`);
-			log.viewUrls = { ...(log.viewUrls ?? {}), [label]: page.url() };
+		const names = async (locator) =>
+			(await locator.allInnerTexts())
+				.map((text) => text.replace(/\s*\d+\s*$/, "").trim())
+				.filter(Boolean);
+		// The first two entries open the Projects window and a view of Reasoning.
+		const areas = (
+			await names(page.getByRole("navigation", { name: "Project areas" }).getByRole("button"))
+		).filter((name) => name !== "Projects" && name !== "Workbench");
+		log.views = {};
+		for (const area of areas) {
+			await page
+				.getByRole("navigation", { name: "Project areas" })
+				.getByRole("button", { name: area, exact: true })
+				.click();
+			await wait(1000);
+			for (const tab of await names(page.getByRole("tablist").first().getByRole("tab"))) {
+				await open(area, tab);
+				await wait(4000);
+				await shot(`view-${slug(area)}-${slug(tab)}`);
+				log.views[`${area} / ${tab}`] = page.url();
+			}
 		}
 	});
 	await step("functions-states", async () => {
@@ -709,17 +724,17 @@ try {
 		await shot("api-reference-query");
 		// Opening the language list scrolls back to the top, where the first
 		// operation is the one in view.
-		await page.getByLabel("Example language").last().click();
+		await page.locator('input[aria-label="Example language"]').last().click();
 		await wait(600);
-		await page.getByRole("option", { name: "Python", exact: true }).first().click();
+		await page.getByRole("option", { name: "Python", exact: true }).click();
 		await wait(1500);
-		const first = await topics.getByRole("button").first().innerText();
+		const first = await topics.locator("[data-topic]").first().innerText();
 		await expect("at the top", first);
 		await shot("api-reference-python");
 		// Leave the saved language as it was for later runs.
-		await page.getByLabel("Example language").last().click();
+		await page.locator('input[aria-label="Example language"]').last().click();
 		await wait(600);
-		await page.getByRole("option", { name: "CLI", exact: true }).first().click();
+		await page.getByRole("option", { name: "CLI", exact: true }).click();
 		await wait(800);
 		// Scrolling by hand moves the active topic to an article in view.
 		await page.mouse.move(windowWidth * 0.7, windowHeight * 0.7);
@@ -748,15 +763,15 @@ try {
 		}
 		log.apiReferenceScrolledTo = scrolledTo;
 	});
-	for (const [card, label] of [
-		["Data models", "Data models"],
-		["Records & relations", "Runtime graph"],
-		["Vectors", "Vectors"],
-		["Storage engine", "Storage"],
+	for (const [card, area, tab] of [
+		["Data models", "Knowledge", "Schema"],
+		["Records & relations", "Knowledge", "Graph"],
+		["Vectors", "Knowledge", "Vectors"],
+		["Storage engine", "Engine", "Storage"],
 	]) {
 		await step(`lens ${card}`, async () => {
 			await back();
-			await open(label);
+			await open(area, tab);
 			await wait(4000);
 			await shot(`lens-${slug(card)}`);
 			log.lensUrls = { ...(log.lensUrls ?? {}), [card]: page.url() };
@@ -840,7 +855,11 @@ try {
 		await wait(800);
 		await page.getByRole("option").first().click();
 		await wait(3000);
-		await page.getByRole("button", { name: "Query", exact: true }).first().click();
+		// Not the sidebar's Query: the one the selected record offers.
+		await page
+			.getByRole("complementary", { name: "Details" })
+			.getByRole("button", { name: "Query", exact: true })
+			.click();
 		await wait(3000);
 		await into(page.getByRole("button", { name: "Run query" }).first());
 		await shot("records-query");
@@ -892,6 +911,7 @@ try {
 	});
 	await step("models-table", async () => {
 		await lens("Data models");
+		await page.getByRole("tab", { name: "Browse tables", exact: true }).click();
 		await page.getByLabel("Choose a native table").first().click();
 		await wait(800);
 		const options = (await page.getByRole("option").allInnerTexts())
@@ -998,12 +1018,12 @@ try {
 	});
 	await step("guide-ahead-of-its-steps", async () => {
 		await back();
-		await open("Runtime graph");
+		await open("Knowledge", "Graph");
 		await wait(1500);
 		await recordRow("Document a1").click();
 		await wait(800);
 		// The rail keeps the selection, so the guide opens the tab with a record already picked.
-		await open("Overview");
+		await open("Home", "Home");
 		await wait(800);
 		await startGuide();
 		await atGuideStep(1);
@@ -1038,7 +1058,7 @@ try {
 		if ((await guideCallout.getByText("press Show details").count()) > 0) {
 			throw new Error("the guide still says its control is hidden");
 		}
-		await open("Data models");
+		await open("Knowledge", "Schema");
 		await wait(1000);
 		await shot("guide-on-another-tab");
 		await guideCallout.getByRole("button", { name: "Back to this step" }).click();
@@ -1069,7 +1089,7 @@ try {
 	});
 	await step("system-instance", async () => {
 		await back();
-		await open("Instance");
+		await open("System", "Instance");
 		await wait(3000);
 		await shot("panel-advanced-details");
 	});
@@ -1177,6 +1197,7 @@ try {
 			exact: true,
 		});
 		await graph.scrollIntoViewIfNeeded();
+		await page.getByRole("button", { name: "Read all-model graph", exact: true }).click();
 		await page.getByText(/returned records and .*returned relationships/).waitFor();
 		const keyboardRecords = page.getByText("Choose a record using the keyboard", {
 			exact: true,

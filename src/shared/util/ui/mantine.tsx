@@ -62,6 +62,23 @@ const OBSIDIAN = [
 	"#081417",
 ] as const;
 
+/**
+ * What Mantine paints its own surfaces with in the dark scheme: table stripes,
+ * switches, disabled buttons. From light text to the page, in the same tint.
+ */
+const DARK = [
+	"#D3DEDF",
+	"#B8C7C9",
+	"#7D9599",
+	"#5F777B",
+	"#2F464B",
+	"#23383D",
+	"#16292E",
+	"#0E1E22",
+	"#0B181B",
+	"#081417",
+] as const;
+
 /** Cool blue-tinted neutrals for secondary surfaces and text. */
 const SLATE = [
 	"#F5F6F7",
@@ -138,6 +155,7 @@ export const CONNECTOME_THEME: MantineThemeOverride = {
 	},
 	colors: {
 		obsidian: [...OBSIDIAN],
+		dark: [...DARK],
 		slate: [...SLATE],
 		rrflow: [...RRFLOW],
 		violet: [...RRFLOW],

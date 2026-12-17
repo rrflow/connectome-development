@@ -40,7 +40,10 @@
 	$accent: #f1edff, #e0d7ff, #c4b3ff, #a58bff, #8b6cff, #7c5cf6, #6e4ce8, #5b3cc9, #4a30a6,
 		#3a2683;
 
+	$dark: #dedce4, #c9c6d1, #888495, #6f6a7c, #3d3948, #2d2938, #201d29, #16141f, #12101a, #0e0c14;
+
 	@for $shade from 1 through 10 {
+		--mantine-color-dark-#{$shade - 1}: #{nth($dark, $shade)};
 		--mantine-color-obsidian-#{$shade - 1}: #{nth($obsidian, $shade)};
 		--mantine-color-rrflow-#{$shade - 1}: #{nth($accent, $shade)};
 		--mantine-color-violet-#{$shade - 1}: #{nth($accent, $shade)};

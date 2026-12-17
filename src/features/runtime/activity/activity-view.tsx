@@ -18,6 +18,7 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdAuditRecordView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
+import { Explained } from "~/shared/ui/Explained";
 import { useProject } from "../project/context";
 import { AUDIT_REFRESH_MS, useAuditTrail } from "./audit-trail";
 
@@ -70,13 +71,19 @@ export function ActivityView() {
 				align="flex-start"
 			>
 				<Box flex={1}>
-					<PrimaryTitle>Activity</PrimaryTitle>
-					<Text mt={4}>
-						The engine keeps a log of every request it receives: who asked, what they
-						asked for, and whether it was allowed. Newest entries are at the top, and
-						the list refreshes every {AUDIT_REFRESH_MS / 1000} seconds. Reading this log
-						is itself a request, so each refresh adds its own entries.
-					</Text>
+					<Explained
+						help={
+							<>
+								The engine keeps a log of every request it receives: who asked, what
+								they asked for, and whether it was allowed. Newest entries are at
+								the top, and the list refreshes every {AUDIT_REFRESH_MS / 1000}{" "}
+								seconds. Reading this log is itself a request, so each refresh adds
+								its own entries.
+							</>
+						}
+					>
+						<PrimaryTitle>Activity</PrimaryTitle>
+					</Explained>
 				</Box>
 				<Button
 					variant="light"

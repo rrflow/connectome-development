@@ -12,6 +12,7 @@ import {
 	Title,
 } from "@mantine/core";
 import type { WorkbenchDatasetTemplate } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 import type { BenchmarkWorkloadProfile, DatasetBuildResult, DatasetTelemetry } from "./dataset";
 
 interface DatasetLaneReadiness {
@@ -79,11 +80,9 @@ export function WorkbenchDatasetPanel({
 			p="lg"
 		>
 			<Stack>
-				<Title order={4}>Dataset build recipes and file generation</Title>
-				<Text size="sm">
-					Generate real Workbench dataset files from template schema, skills, and research
-					references. Write directly to a linked folder or download.
-				</Text>
+				<Explained help="Generate real Workbench dataset files from template schema, skills, and research references. Write directly to a linked folder or download.">
+					<Title order={4}>Dataset build recipes and file generation</Title>
+				</Explained>
 				<Group grow>
 					<Select
 						label="Template"
@@ -211,11 +210,9 @@ export function WorkbenchDatasetPanel({
 					p="sm"
 				>
 					<Stack gap="xs">
-						<Title order={5}>Run + inspect + compare</Title>
-						<Text size="xs">
-							Prepare a governed compare flight from the latest bundle, refresh the
-							engine snapshot, then record a comparison receipt.
-						</Text>
+						<Explained help="Prepare a governed compare flight from the latest bundle, refresh the engine snapshot, then record a comparison receipt.">
+							<Title order={5}>Run + inspect + compare</Title>
+						</Explained>
 						<Group gap="xs">
 							{datasetCompareReadiness.map((check) => (
 								<Badge

@@ -37,6 +37,7 @@ import {
 } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
 import type { Connection } from "~/shared/types";
+import { Explained } from "~/shared/ui/Explained";
 import { ON_STOP_PROPAGATION, showErrorNotification } from "~/shared/util/text/helpers";
 import { useConfigStore } from "~/shell/stores/config";
 import { useProject } from "../project/context";
@@ -101,12 +102,9 @@ export function ConnectionsView() {
 				align="flex-start"
 			>
 				<Box flex={1}>
-					<PrimaryTitle>Connections</PrimaryTitle>
-					<Text mt={4}>
-						Every RRFlow project saved in this app. Each one is asked, right now,
-						whether its engine is answering and what it says about itself. Choose a
-						project to open it.
-					</Text>
+					<Explained help="Every RRFlow project saved in this app. Each one is asked, right now, whether its engine is answering and what it says about itself. Choose a project to open it.">
+						<PrimaryTitle>Connections</PrimaryTitle>
+					</Explained>
 				</Box>
 				<Button
 					variant="light"

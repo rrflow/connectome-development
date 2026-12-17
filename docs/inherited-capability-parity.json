@@ -1682,7 +1682,7 @@
 			"name": "Export diagram as PNG or SVG",
 			"status": "native",
 			"what": "Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.",
-			"native": "Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).",
+			"native": "Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).",
 			"gap": "UI: the PNG path runs only in a browser and was not rasterized here (no SVG rasterizer is installed in this environment). Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -3649,7 +3649,7 @@
 			"name": "Save-file / open-file plumbing across builds",
 			"status": "partial",
 			"what": "Every export/import uses one adapter call that picks the File System Access picker when available, else a native Tauri dialog on desktop, else a browser download / hidden file input; file type filters (.rrflowql/.sql, .csv, .json, .ndjson); an empty result raises 'File is empty'; a failed write aborts the stream and reports both errors.",
-			"native": "adapter.saveFile and adapter.openFile (src/adapter/base.tsx, desktop.tsx, browser.tsx) serve every save and open: the result export (src/features/query/services/export.ts), the table export (src/features/explorer/hooks/useTableExport.ts), the database save and restore (src/features/runtime/dump/dump-view.tsx), graph snapshots (src/shared/ui/graph/SnapshotMenu.tsx) and settings data (src/shell/settings/tabs/ManageData.tsx).",
+			"native": "adapter.saveFile and adapter.openFile (src/adapter/base.tsx, desktop.tsx, browser.tsx) serve every save and open: the result export (src/features/query/services/export.ts), the table export (src/features/explorer/hooks/useTableExport.ts), the database save and restore (src/features/runtime/dump/dump-view.tsx), graph snapshots (src/shared/ui/graph/snapshot/SnapshotMenu.tsx) and settings data (src/shell/settings/tabs/ManageData.tsx).",
 			"gap": "Nothing to author. saveFile's desktop signature omits Response from the content type the base interface allows.",
 			"dependsOn": "",
 			"inheritedPaths": [

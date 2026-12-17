@@ -21,6 +21,7 @@ import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { QueryValueType } from "~/rrflow/model";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
+import { Explained } from "~/shared/ui/Explained";
 import { RecordsChangedEvent } from "~/shared/util/platform/global-events";
 import { ColumnsTable } from "./columns-table";
 import {
@@ -155,11 +156,12 @@ export function ImportView({
 
 	return (
 		<Stack>
-			<Text>
-				Write the rows of a CSV, JSON or NDJSON file into one table. Every change is
-				previewed by the engine and committed as previewed; rows it refuses are listed with
-				its reason.
-			</Text>
+			<Explained
+				about="importing rows"
+				help="Write the rows of a CSV, JSON or NDJSON file into one table. Every change is previewed by the engine and committed as previewed; rows it refuses are listed with its reason."
+			>
+				<Text fw={600}>Import rows from a file</Text>
+			</Explained>
 			{schema.isError && <Alert color="red">{schema.error.message}</Alert>}
 			<SimpleGrid cols={{ base: 1, md: 2 }}>
 				<Select
