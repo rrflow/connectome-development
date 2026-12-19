@@ -1,37 +1,28 @@
-import {
-	Alert,
-	Badge,
-	Box,
-	Button,
-	Group,
-	Loader,
-	NavLink,
-	ScrollArea,
-	Stack,
-	Text,
-	TextInput,
-} from "@mantine/core";
+import { Alert, Badge, Box, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import {
+	functionsQueryKey,
+	readFunctions,
+	removeFunction,
+	saveFunction,
+} from "~/rrflow/functions/calls";
+import type { FunctionDraft, RrdFunctions } from "~/rrflow/functions/catalogue";
 import { describeRrdError } from "~/rrflow/runtime";
-import { formatCount } from "~/shared/lib/format";
 import { Section } from "~/shared/ui/Section";
+import { WriteFunctions } from "~/shared/ui/writes/WriteFunctions";
 import {
 	copyName,
 	definitionFile,
 	draftChanged,
 	draftOf,
-	type FunctionDraft,
 	functionIdError,
-	matchingFunctions,
 	newDraft,
-	type RrdFunctions,
-	RUNTIME_LABEL,
 	shapeTextChanged,
 } from "../services/drafts";
-import { readFunctions, removeFunction, saveFunction } from "../services/functions";
 import { NameDialog, RemoveDialog } from "./FunctionDialogs";
 import { draftProblem, FunctionEditor, shapesOf } from "./FunctionEditor";
+import { FunctionList } from "./FunctionList";
 import { FunctionRun } from "./FunctionRun";
 
 export interface FunctionsWorkspace {
@@ -59,14 +50,13 @@ function download(name: string, text: string) {
 export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) {
 	const { profile, sessionKey, hasSession } = workspace;
 	const queries = useQueryClient();
-	const key = useMemo(() => ["rrd-functions", sessionKey], [sessionKey]);
+	const key = useMemo(() => functionsQueryKey(sessionKey), [sessionKey]);
 	const catalogue = useQuery({
 		queryKey: key,
 		queryFn: () => readFunctions(profile),
 		enabled: hasSession,
 		retry: false,
 	});
-	const [search, setSearch] = useState("");
 	const [draft, setDraft] = useState<FunctionDraft | null>(null);
 	const [openedFrom, setOpenedFrom] = useState<string | null>(null);
 	const [shapes, setShapes] = useState({ input: "", output: "" });
@@ -77,7 +67,6 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 	const functions = data?.functions ?? [];
 	const taken = functions.map((entry) => entry.id);
 	const stored = functions.find((entry) => entry.id === openedFrom);
-	const shown = matchingFunctions(functions, search);
 	const maxSourceBytes =
 		data?.runtimes.find((runtime) => runtime.runtime === "java_script_es2020")
 			?.max_artifact_bytes ?? 0;
@@ -134,13 +123,16 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 	}
 
 	const nameError = naming === null ? undefined : functionIdError(naming, taken);
-	const problem = draft ? draftProblem(draft, shapes, maxSourceBytes) : undefined;
+	const problem = draft
+		? draftProblem(draft, shapes, maxSourceBytes, data.max_description_bytes)
+		: undefined;
 	const changed = draft
 		? draftChanged(draft, stored) ||
 			shapeTextChanged(shapes.input, stored?.input_shape) ||
 			shapeTextChanged(shapes.output, stored?.output_shape)
 		: false;
-	const locked = Boolean(stored && (stored.source === null || stored.bound_by.length > 0));
+	const locked = Boolean(stored && stored.source === null);
+	const onWrites = data.bindings.some((binding) => binding.function_id === stored?.id);
 	const full = functions.length >= data.max_functions;
 
 	return (
@@ -149,71 +141,14 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 			wrap="nowrap"
 			gap="xl"
 		>
-			<Stack
-				w={280}
-				gap="sm"
-			>
-				<Group justify="space-between">
-					<Text fw={700}>
-						Functions{" "}
-						<Badge
-							variant="light"
-							data-testid="function-count"
-						>
-							{formatCount(functions.length)}
-						</Badge>
-					</Text>
-					<Button
-						variant="subtle"
-						size="compact-sm"
-						loading={catalogue.isFetching}
-						onClick={() => catalogue.refetch()}
-					>
-						Refresh
-					</Button>
-				</Group>
-				<TextInput
-					aria-label="Search functions"
-					placeholder="Search functions"
-					value={search}
-					onChange={(event) => setSearch(event.currentTarget.value)}
-				/>
-				<ScrollArea.Autosize mah={420}>
-					{shown.map((entry) => (
-						<NavLink
-							key={entry.id}
-							label={entry.id}
-							description={`${RUNTIME_LABEL[entry.runtime]}, revision ${entry.revision}`}
-							active={entry.id === openedFrom}
-							onClick={() => open(draftOf(entry), entry.id)}
-						/>
-					))}
-					{shown.length === 0 && (
-						<Text
-							fz="sm"
-							c="slate"
-							p="xs"
-						>
-							{functions.length === 0
-								? "This project has no functions yet."
-								: "No function has that name."}
-						</Text>
-					)}
-				</ScrollArea.Autosize>
-				<Button
-					disabled={full}
-					onClick={() => setNaming("")}
-				>
-					New function
-				</Button>
-				<Text
-					fz="xs"
-					c="slate"
-				>
-					Catalogue revision {data.revision}. The engine holds up to{" "}
-					{formatCount(data.max_functions)} functions.
-				</Text>
-			</Stack>
+			<FunctionList
+				data={data}
+				opened={openedFrom}
+				reading={catalogue.isFetching}
+				onRefresh={() => catalogue.refetch()}
+				onOpen={(entry) => open(draftOf(entry), entry.id)}
+				onNew={() => setNaming("")}
+			/>
 
 			<Box
 				flex={1}
@@ -280,7 +215,12 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 											variant="subtle"
 											size="compact-sm"
 											color="red"
-											disabled={stored.bound_by.length > 0}
+											disabled={onWrites}
+											title={
+												onWrites
+													? "It runs on writes. Stop that first."
+													: undefined
+											}
 											onClick={() => setRemoving(true)}
 										>
 											Remove
@@ -296,6 +236,7 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 							onShapes={setShapes}
 							onDraft={setDraft}
 							maxSourceBytes={maxSourceBytes}
+							maxDescriptionBytes={data.max_description_bytes}
 						/>
 						{!locked && (
 							<Group>
@@ -334,6 +275,19 @@ export function FunctionsView({ workspace }: { workspace: FunctionsWorkspace }) 
 							>
 								{describeRrdError(save.error)}
 							</Alert>
+						)}
+						{stored && (
+							<Section
+								title="Runs on writes"
+								description="The engine can run this function before it commits a kind of write: to decide whether that may happen, or to write an event with it. A change saved here is what runs from then on."
+							>
+								<WriteFunctions
+									key={stored.id}
+									profile={profile}
+									sessionKey={sessionKey}
+									of={{ function: stored.id }}
+								/>
+							</Section>
 						)}
 						{stored && (
 							<Section

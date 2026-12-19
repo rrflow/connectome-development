@@ -1,13 +1,13 @@
 import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { runFunction } from "~/rrflow/functions/calls";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, shortDigest } from "~/shared/lib/format";
 import { CodeBlock } from "~/shared/ui/code/CodeBlock";
 import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
 import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
 import { parseJson } from "../services/drafts";
-import { runFunction } from "../services/functions";
 
 export interface FunctionRunProps {
 	profile: string;

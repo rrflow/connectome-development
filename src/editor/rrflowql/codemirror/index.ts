@@ -1,6 +1,8 @@
 export {
 	fieldsAt,
+	functionCompletions,
 	rrflowqlFieldCompletion,
+	rrflowqlFunctionCompletion,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
 } from "./complete.ts";

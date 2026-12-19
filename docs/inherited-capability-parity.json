@@ -137,10 +137,10 @@
 		{
 			"area": "query-studio",
 			"name": "Custom function autocompletion (fn::)",
-			"status": "partial",
+			"status": "native",
 			"what": "Typing fn:: offers the database's custom functions as call snippets.",
-			"native": "The language's twelve functions are offered where a value is typed, with their opening parenthesis (src/editor/rrflowql/codemirror/complete.ts, FUNCTIONS in src/editor/rrflowql/engine/keywords.ts).",
-			"gap": "UI: the names of stored functions are not offered after fn:; the Query view does not read the function catalogue.",
+			"native": "Typing fn: in the Query view offers the project's own functions, ready for their argument, except those a query may not call (functionCompletions in src/editor/rrflowql/codemirror/complete.ts; callableFunctions in src/rrflow/functions/catalogue.ts). The language's twelve functions are offered where a value is typed.",
+			"gap": "",
 			"dependsOn": "Functions area / engine function catalogue operations",
 			"inheritedPaths": ["src/editor/languages/functions.tsx"],
 			"skeptic": "(2026-11-18) Not 'not-applicable'. The engine has a function contract: crates/transport/rrd-contract/src/function/catalogue.rs defines ListFunctionCatalogue, ReplaceFunctionCatalogue, ExecuteFunction {function_id, input: QueryValue} and FunctionArtifact, and rrd-engine imports ExecuteFunction (engine/mod.rs:29). The user need (discover the database's functions and call them from the query surface) is not met another way: src/rrflow/session.ts and src-tauri/src/rrd have no function call, and rrflowQL's grammar has no function-call expression. I did not confirm that the function operations are exposed in the public operation catalogue or server routes."
@@ -1445,10 +1445,10 @@
 		{
 			"area": "designer-schema",
 			"name": "Events (triggers) list: add, edit, remove",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Accordion section listing events by name; modal with event name (locked after create), 'Event condition' (WHEN, required) and multi-line 'Event handler' (THEN, required; only the first handler block is editable though several are preserved on save); X removes; empty text 'No schema events defined yet'.",
-			"native": "",
-			"gap": "Engine: no trigger objects in the public surface. The equivalent is a transaction function binding (function bound to a mutation kind with effect append_event {kind} or require_true, runtimes java_script_es2020 / web_assembly_v1) reachable only through RrdEngine::replace_function_catalogue; there is no catalogue operation for functions or bindings. Note DataEventSchema is a data model (event records), not a trigger. Required: public function-catalogue list/replace operations, native commands, then a binding editor per table/mutation kind. UI: nothing native today.",
+			"native": "A function runs before a kind of write is committed, to one table or any: its answer decides whether the write may happen, or is written with it as an event. It is set, changed and stopped from the table in the designer and from the function (src/shared/ui/writes), as the engine's transaction function bindings (src-tauri/src/rrd/client/functions/bindings.rs). The condition is part of the function.",
+			"gap": "Engine: a function cannot give an event only sometimes, and a removal cannot be narrowed to one table.",
 			"dependsOn": "Engine public function catalogue + binding operations (functions area)",
 			"inheritedPaths": [
 				"src/providers/Designer/elements/events.tsx",
@@ -2160,10 +2160,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: arguments editor",
-			"status": "partial",
+			"status": "native",
 			"what": "Add/remove/rename ordered arguments, each with a type chosen from an autocomplete of base kinds plus record<table> for every table; the new row is auto-focused.",
-			"native": "RRFlow gives a function one typed input shape instead of named arguments. It is edited as the contract's JSON, checked as it is typed, and the engine validates it.",
-			"gap": "The shape is edited as JSON; there is no row editor for an object's properties.",
+			"native": "The input and output are chosen from the engine contract's kinds, down through lists and objects with named, required or optional values (src/features/functions/components/ShapeEditor.tsx, services/shapes.ts); the same shape can be written as JSON. RRFlow gives a function one typed input; an object's named values are its arguments.",
+			"gap": "",
 			"dependsOn": "Functions: create",
 			"inheritedPaths": [
 				"src/features/functions/FunctionPropertiesPanel/index.tsx",
@@ -2175,10 +2175,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: return type",
-			"status": "partial",
+			"status": "native",
 			"what": "Choose the declared return type from the same kind autocomplete; disabled when the server is older than 2.0.0.",
-			"native": "The output shape is edited as the contract's JSON beside the input shape.",
-			"gap": "Edited as JSON; no picker of kinds.",
+			"native": "The input and output are chosen from the engine contract's kinds, down through lists and objects with named, required or optional values (src/features/functions/components/ShapeEditor.tsx, services/shapes.ts); the same shape can be written as JSON. ",
+			"gap": "",
 			"dependsOn": "Functions: arguments editor",
 			"inheritedPaths": ["src/features/functions/FunctionPropertiesPanel/index.tsx"],
 			"skeptic": ""
@@ -2200,10 +2200,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: comment",
-			"status": "engine cannot do it",
+			"status": "native",
 			"what": "Free-text description stored with the function.",
-			"native": "FunctionDefinition (definition.rs) has no description/comment field and is deny_unknown_fields.",
-			"gap": "Engine: add an optional description field to FunctionDefinition (contract change, affects definition sha256). UI: text area. Without it the description cannot be stored.",
+			"native": "'What it is for' is the engine's own description of the function (FunctionDefinition.description), up to 1,024 bytes, and is shown in the list (src/features/functions/components/FunctionEditor.tsx).",
+			"gap": "",
 			"dependsOn": "Functions: create",
 			"inheritedPaths": ["src/features/functions/FunctionPropertiesPanel/index.tsx"],
 			"skeptic": ""
@@ -2267,10 +2267,10 @@
 		{
 			"area": "params-functions-graphql",
 			"name": "Functions: format body",
-			"status": "missing",
+			"status": "native",
 			"what": "'Format function' pretty-prints the body; refuses with a 'Failed to format' notification if the body does not parse. The body is also auto-formatted when a function is opened (left untouched if invalid).",
-			"native": "",
-			"gap": "Not built. It needs only a JavaScript formatter in Connectome; the engine is not involved.",
+			"native": "Format lays out the source (src/features/functions/services/format.ts); a source that cannot be read is left as it is, with the reason.",
+			"gap": "A function is not laid out by itself when it is opened.",
 			"dependsOn": "Functions: source editor",
 			"inheritedPaths": [
 				"src/features/functions/FunctionEditorPanel/index.tsx",
@@ -2294,8 +2294,8 @@
 			"name": "Functions: call from queries",
 			"status": "partial",
 			"what": "A defined function can be invoked from any query (RETURN fn::greet(\"x\")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.",
-			"native": "The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/editor/rrflowql/engine/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence.",
-			"gap": "UI: no live run from Connectome of a query that calls a function which exists (the engine's own test does that: rrd-engine function::query_call); stored function names are not offered while typing. Engine: only a function with no capability is callable, and the caller needs the function-execute permission.",
+			"native": "The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/editor/rrflowql/engine/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence. Function names are offered after fn:.",
+			"gap": "UI: no live run from Connectome of a query that calls a function which exists (the engine's own test does that: rrd-engine function::query_call). Engine: only a function that gives no events is callable, and the caller needs the function-execute permission.",
 			"dependsOn": "function-execute operation; typed QueryValue reaching the webview (today cells are display text)",
 			"inheritedPaths": [
 				"src/editor/languages/functions.tsx",

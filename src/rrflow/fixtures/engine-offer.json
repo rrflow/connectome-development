@@ -101,7 +101,7 @@
 			"status": "experimental"
 		}
 	],
-	"engine": "8596f134a06a25a4939d0ee504cdd3f45b63916f",
+	"engine": "fb19b938ef909420913fa7fe2d12283a2acc7578",
 	"operations": [
 		"access-apply",
 		"access-preview",
@@ -144,6 +144,7 @@
 		"function-catalogue-read",
 		"function-catalogue-replace",
 		"function-execute",
+		"function-lineage-read",
 		"function-runtime-read",
 		"health-live",
 		"health-ready",

@@ -79,6 +79,12 @@ fn the_designer_creates_checks_and_drops_a_table_on_a_live_engine() {
             table["properties"]["record"]["properties"]["title"]["required"],
             Value::Bool(true)
         );
+        assert_eq!(
+            table["properties"]["table"],
+            json!({}),
+            "a field its record definition holds is not the table's own: the designer \
+             refuses to edit a table that has any"
+        );
         assert_ne!(after["schema_revision"], before["schema_revision"]);
         let reported = client
             .changes(RrdChangesRequest {

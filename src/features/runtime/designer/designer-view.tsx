@@ -168,6 +168,7 @@ export function TableDesigner({
 				<Section title={editing.original ? `Edit ${editing.original.name}` : "New table"}>
 					<TableEditor
 						client={client}
+						sessionKey={sessionKey}
 						original={editing.original}
 						draft={editing.draft}
 						tableNames={names}

@@ -10,17 +10,22 @@
 
 use super::*;
 use rrd_client::operations::{
-    FunctionCatalogueRead, FunctionCatalogueReplace, FunctionExecute, FunctionRuntimeRead,
+    FunctionCatalogueRead, FunctionCatalogueReplace, FunctionExecute, FunctionLineageRead,
+    FunctionRuntimeRead,
 };
 use rrd_contract::{
     ExecuteFunction, FunctionArtifact, FunctionArtifactMediaType, FunctionCatalogue,
-    FunctionDefinition, FunctionLimits, FunctionRuntime, FunctionRuntimeCatalogue,
-    FunctionRuntimeKind, FunctionValueSchema, FunctionValueShape, ListFunctionCatalogue,
-    ListFunctionRuntimes, ReplaceFunctionCatalogue,
+    FunctionDefinition, FunctionLimits, FunctionLineage, FunctionLineageHead, FunctionRuntime,
+    FunctionRuntimeCatalogue, FunctionRuntimeKind, FunctionValueSchema, FunctionValueShape,
+    ListFunctionCatalogue, ListFunctionRuntimes, ReadFunctionLineage, ReplaceFunctionCatalogue,
 };
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+
+pub(super) mod bindings;
+
+pub use bindings::{BindFunctionRequest, FunctionBindingView, UnbindFunctionRequest};
 
 /// The limits a new function starts with: the engine conformance fixture's own.
 const NEW_FUNCTION_LIMITS: FunctionLimits = FunctionLimits {
@@ -36,6 +41,8 @@ const NEW_FUNCTION_LIMITS: FunctionLimits = FunctionLimits {
 pub struct FunctionView {
     pub id: String,
     pub revision: u64,
+    /// What it is for, in a person's words.
+    pub description: Option<String>,
     /// `java_script_es2020` or `web_assembly_v1`.
     pub runtime: FunctionRuntimeKind,
     /// The source text of a JavaScript function. A WebAssembly module has none.
@@ -46,9 +53,6 @@ pub struct FunctionView {
     pub output_shape: FunctionValueShape,
     pub limits: FunctionLimits,
     pub definition_sha256: String,
-    /// Transaction bindings that name this function. A bound function is pinned by
-    /// its digest, so it cannot be changed or removed here.
-    pub bound_by: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -63,10 +67,13 @@ pub struct FunctionsView {
     /// The catalogue revision. A change is refused unless it names this one.
     pub revision: u64,
     pub functions: Vec<FunctionView>,
+    /// The kinds of write that run a function before they are committed.
+    pub bindings: Vec<FunctionBindingView>,
     pub runtimes: Vec<FunctionRuntimeView>,
     pub max_functions: u32,
     pub max_input_bytes: u32,
     pub max_output_bytes: u32,
+    pub max_description_bytes: usize,
     /// The limits a new function starts with.
     pub new_function_limits: FunctionLimits,
 }
@@ -77,6 +84,8 @@ pub struct SaveFunctionRequest {
     /// The catalogue revision the view last read.
     pub expected_revision: u64,
     pub id: String,
+    #[serde(default)]
+    pub description: Option<String>,
     /// JavaScript source: one expression that evaluates to a function of the input.
     pub source: String,
     pub input_shape: FunctionValueShape,
@@ -193,6 +202,7 @@ pub(super) fn functions_view(
             Ok(FunctionView {
                 id: definition.function_id.to_string(),
                 revision: definition.revision,
+                description: definition.description.clone(),
                 runtime: definition.runtime.kind(),
                 source,
                 artifact_sha256: artifact.content_sha256.clone(),
@@ -200,12 +210,6 @@ pub(super) fn functions_view(
                 input_shape: definition.input_schema.shape.clone(),
                 output_shape: definition.output_schema.shape.clone(),
                 limits: definition.limits.clone(),
-                bound_by: catalogue
-                    .transaction_bindings
-                    .values()
-                    .filter(|binding| binding.function_id == definition.function_id)
-                    .map(|binding| binding.binding_id.to_string())
-                    .collect(),
                 definition_sha256,
             })
         })
@@ -213,6 +217,7 @@ pub(super) fn functions_view(
     Ok(FunctionsView {
         revision: catalogue.revision,
         functions,
+        bindings: bindings::views(catalogue),
         runtimes: runtimes
             .runtimes
             .iter()
@@ -225,6 +230,7 @@ pub(super) fn functions_view(
         max_functions: runtimes.max_functions,
         max_input_bytes: runtimes.max_input_bytes,
         max_output_bytes: runtimes.max_output_bytes,
+        max_description_bytes: rrd_contract::MAX_FUNCTION_DESCRIPTION_BYTES,
         new_function_limits: NEW_FUNCTION_LIMITS,
     })
 }
@@ -260,6 +266,18 @@ fn bound(catalogue: &FunctionCatalogue, id: &CanonicalId) -> Option<String> {
         .map(|binding| binding.binding_id.to_string())
 }
 
+/// The revision that follows `head`, the last one a name had. A name that was
+/// removed has one too: the engine takes it up again where it ended.
+fn after(head: Option<&FunctionLineageHead>) -> Result<u64, RrdError> {
+    match head {
+        Some(head) => Ok(head
+            .revision
+            .checked_add(1)
+            .ok_or("the function's revision cannot grow")?),
+        None => Ok(1),
+    }
+}
+
 /// Artifacts no function names any more leave with the function that held them.
 fn drop_unreferenced_artifacts(catalogue: &mut FunctionCatalogue) {
     let referenced: std::collections::BTreeSet<String> = catalogue
@@ -285,20 +303,28 @@ fn next_revision(current: &FunctionCatalogue, expected: u64) -> Result<u64, RrdE
         .ok_or("the function catalogue revision cannot grow")?)
 }
 
+/// The replacement, once the contract's own validation has passed it.
+fn checked(
+    expected_revision: u64,
+    catalogue: FunctionCatalogue,
+) -> Result<ReplaceFunctionCatalogue, RrdError> {
+    let replace = ReplaceFunctionCatalogue {
+        expected_revision,
+        catalogue,
+    };
+    replace.validate().map_err(contract_error)?;
+    Ok(replace)
+}
+
 /// The catalogue with one JavaScript function written or replaced.
 pub(super) fn with_function(
     current: &FunctionCatalogue,
     runtimes: &FunctionRuntimeCatalogue,
+    lineage: &FunctionLineage,
     request: SaveFunctionRequest,
 ) -> Result<ReplaceFunctionCatalogue, RrdError> {
     let revision = next_revision(current, request.expected_revision)?;
     let id = canonical(&request.id, "function")?;
-    if let Some(binding) = bound(current, &id) {
-        return Err(format!(
-            "function {id} is bound by transaction binding {binding}, which pins its digest; it cannot be changed here"
-        )
-        .into());
-    }
     let runtime = runtimes
         .runtimes
         .iter()
@@ -321,6 +347,7 @@ pub(super) fn with_function(
         content_base64: base64(&content),
     };
     let earlier = current.functions.get(&id);
+    let head = lineage.functions.get(&id);
     let input_schema = schema(
         id.as_str(),
         "input",
@@ -335,14 +362,11 @@ pub(super) fn with_function(
     )?;
     let definition = FunctionDefinition {
         function_id: id.clone(),
-        revision: match earlier {
-            Some(earlier) => earlier
-                .revision
-                .checked_add(1)
-                .ok_or("the function revision cannot grow")?,
-            None => 1,
-        },
-        predecessor_sha256: earlier.map(FunctionDefinition::sha256),
+        revision: after(head)?,
+        predecessor_sha256: head.map(|head| head.sha256.clone()),
+        description: request
+            .description
+            .filter(|description| !description.trim().is_empty()),
         runtime: FunctionRuntime::JavaScriptEs2020 {
             artifact_sha256: artifact.content_sha256.clone(),
             runtime_profile: runtime.runtime_profile.clone(),
@@ -362,14 +386,11 @@ pub(super) fn with_function(
     catalogue
         .artifacts
         .insert(artifact.content_sha256.clone(), artifact);
-    catalogue.functions.insert(id, definition);
+    catalogue.functions.insert(id.clone(), definition);
     drop_unreferenced_artifacts(&mut catalogue);
-    let replace = ReplaceFunctionCatalogue {
-        expected_revision: request.expected_revision,
-        catalogue,
-    };
-    replace.validate().map_err(contract_error)?;
-    Ok(replace)
+    // What runs it names it by digest, so it follows in the same replacement.
+    bindings::follow(&mut catalogue, &id)?;
+    checked(request.expected_revision, catalogue)
 }
 
 /// The catalogue with one function removed.
@@ -381,7 +402,7 @@ pub(super) fn without_function(
     let id = canonical(&request.id, "function")?;
     if let Some(binding) = bound(current, &id) {
         return Err(format!(
-            "function {id} is bound by transaction binding {binding}; it cannot be removed here"
+            "function {id} runs on writes as {binding}; take that away before removing it"
         )
         .into());
     }
@@ -391,12 +412,7 @@ pub(super) fn without_function(
     }
     catalogue.revision = revision;
     drop_unreferenced_artifacts(&mut catalogue);
-    let replace = ReplaceFunctionCatalogue {
-        expected_revision: request.expected_revision,
-        catalogue,
-    };
-    replace.validate().map_err(contract_error)?;
-    Ok(replace)
+    checked(request.expected_revision, catalogue)
 }
 
 impl NativeRrdClient {
@@ -408,6 +424,19 @@ impl NativeRrdClient {
                     ListFunctionCatalogue {},
                     options,
                 )
+                .await
+        })
+        .await
+    }
+
+    /// The last revision of each name, removed ones too: what the next must follow.
+    async fn function_lineage(
+        &self,
+        request: ReadFunctionLineage,
+    ) -> Result<FunctionLineage, RrdError> {
+        self.send(false, |session, options| async move {
+            self.client
+                .call_operation::<FunctionLineageRead>(&session, request, options)
                 .await
         })
         .await
@@ -450,7 +479,13 @@ impl NativeRrdClient {
     ) -> Result<FunctionsView, RrdError> {
         let runtimes = self.function_runtimes().await?;
         let current = self.function_catalogue().await?;
-        let replace = with_function(&current, &runtimes, request)?;
+        let lineage = self
+            .function_lineage(ReadFunctionLineage {
+                functions: [canonical(&request.id, "function")?].into(),
+                transaction_bindings: Default::default(),
+            })
+            .await?;
+        let replace = with_function(&current, &runtimes, &lineage, request)?;
         self.replace_functions(replace, &runtimes).await
     }
 

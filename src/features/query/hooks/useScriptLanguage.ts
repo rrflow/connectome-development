@@ -7,6 +7,7 @@ import {
 	getScriptQueryRange,
 	rrflowql,
 	rrflowqlFieldCompletion,
+	rrflowqlFunctionCompletion,
 	rrflowqlLinting,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
@@ -15,6 +16,8 @@ import { useEditorStore } from "~/features/query/state/editors";
 import { parseParameters, sourceKinds, sourceProperties } from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
+import { functionsQueryKey, readFunctions } from "~/rrflow/functions/calls";
+import { callableFunctions } from "~/rrflow/functions/catalogue";
 import type { RrdSchemaView } from "~/rrflow/session";
 import { useStable } from "~/shared/ui/hooks/useStable";
 import { useInspector } from "~/shared/ui/inspector/store";
@@ -67,6 +70,15 @@ export function useScriptLanguage(variables: string) {
 		retry: false,
 	});
 
+	// The Functions view's read, under its key; without the permission there are none.
+	const functions = useQuery({
+		queryKey: functionsQueryKey(sessionKey),
+		queryFn: () => readFunctions(client?.profile ?? ""),
+		enabled: Boolean(client),
+		retry: false,
+	});
+	const callable = useStable(() => (functions.data ? callableFunctions(functions.data) : []));
+
 	const kinds = useStable(() => sourceKinds(schema?.tables ?? []));
 	const properties = useMemo(
 		() => sourceProperties(declared.data?.tables ?? []),
@@ -87,6 +99,7 @@ export function useScriptLanguage(variables: string) {
 			rrflowqlSourceCompletion(kinds, suggestKinds),
 			rrflowqlParameterCompletion(parameters, suggestParameters),
 			rrflowqlFieldCompletion(readProperties),
+			rrflowqlFunctionCompletion(callable),
 			KEYS,
 			scrollPastEnd(),
 		],

@@ -1,76 +1,23 @@
 /**
- * What the Functions view decides about text, with no engine in it: the shapes
- * of what the native layer answers, names, searching, and reading what a
- * person typed. It imports nothing, so it is tested on its own.
+ * What the Functions view decides about text, with no engine in it: names,
+ * searching, and reading what a person typed. It imports only types and the
+ * engine's rule for a name, so it is tested on its own.
  */
-export type FunctionRuntimeKind = "java_script_es2020" | "web_assembly_v1";
-
-/** The engine's typed shape of a function's input or output. */
-export type FunctionShape = { shape: string; [field: string]: unknown };
-
-export interface FunctionLimits {
-	max_input_bytes: number;
-	max_output_bytes: number;
-	memory_bytes: number;
-	stack_bytes: number;
-	max_interrupts: number;
-	max_fuel: number;
-}
-
-export interface RrdFunction {
-	id: string;
-	revision: number;
-	runtime: FunctionRuntimeKind;
-	/** The source of a JavaScript function; a WebAssembly module has none. */
-	source: string | null;
-	artifact_sha256: string;
-	artifact_bytes: number;
-	input_shape: FunctionShape;
-	output_shape: FunctionShape;
-	limits: FunctionLimits;
-	definition_sha256: string;
-	/** Transaction bindings that pin this function, so it cannot change here. */
-	bound_by: string[];
-}
-
-export interface RrdFunctions {
-	/** The catalogue revision; a change must name it. */
-	revision: number;
-	functions: RrdFunction[];
-	runtimes: { runtime: FunctionRuntimeKind; profile: string; max_artifact_bytes: number }[];
-	max_functions: number;
-	max_input_bytes: number;
-	max_output_bytes: number;
-	new_function_limits: FunctionLimits;
-}
-
-export interface RrdFunctionRun {
-	function_id: string;
-	output: unknown;
-	invocation_id: string;
-	catalogue_revision: number;
-	fuel_consumed: number;
-	interrupts_consumed: number;
-	receipt_sha256: string;
-}
-
-export interface FunctionDraft {
-	id: string;
-	source: string;
-	input_shape: FunctionShape;
-	output_shape: FunctionShape;
-	limits: FunctionLimits;
-}
-
-/** The engine's rule for an identifier: lowercase, and safe in a path. */
-const FUNCTION_ID = /^[a-z0-9][a-z0-9._-]{0,127}$/;
+import {
+	CANONICAL_ID,
+	type FunctionDraft,
+	type FunctionLimits,
+	type FunctionRuntimeKind,
+	type FunctionShape,
+	type RrdFunction,
+} from "../../../rrflow/functions/catalogue.ts";
 
 /** Why `id` cannot name a function, or nothing when it can. */
 export function functionIdError(id: string, taken: readonly string[]): string | undefined {
 	if (!id) {
 		return undefined;
 	}
-	if (!FUNCTION_ID.test(id)) {
+	if (!CANONICAL_ID.test(id)) {
 		return "Lowercase letters and digits, then '.', '-' or '_': for example double-score";
 	}
 	return taken.includes(id) ? "A function already has this name" : undefined;
@@ -135,6 +82,7 @@ export function parseJson(text: string): Parsed<unknown> {
 export function newDraft(id: string, limits: FunctionLimits): FunctionDraft {
 	return {
 		id,
+		description: "",
 		source: "(input) => input",
 		input_shape: { shape: "canonical_value_v1" },
 		output_shape: { shape: "canonical_value_v1" },
@@ -146,6 +94,7 @@ export function newDraft(id: string, limits: FunctionLimits): FunctionDraft {
 export function draftOf(entry: RrdFunction, id = entry.id): FunctionDraft {
 	return {
 		id,
+		description: entry.description ?? "",
 		source: entry.source ?? "",
 		input_shape: entry.input_shape,
 		output_shape: entry.output_shape,
@@ -176,6 +125,7 @@ export function definitionFile(entry: RrdFunction): { name: string; text: string
 			{
 				id: entry.id,
 				revision: entry.revision,
+				description: entry.description ?? undefined,
 				runtime: entry.runtime,
 				source: entry.source,
 				input_shape: entry.input_shape,

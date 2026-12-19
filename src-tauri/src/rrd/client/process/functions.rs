@@ -7,9 +7,10 @@
 
 use super::*;
 use crate::rrd::client::functions::{
-    RemoveFunctionRequest, RunFunctionRequest, SaveFunctionRequest,
+    BindFunctionRequest, RemoveFunctionRequest, RunFunctionRequest, SaveFunctionRequest,
+    UnbindFunctionRequest,
 };
-use rrd_contract::{FunctionRuntimeKind, FunctionValueShape};
+use rrd_contract::{FunctionRuntimeKind, FunctionValueShape, TransactionMutationKind};
 use serde_json::json;
 
 fn save(
@@ -21,6 +22,7 @@ fn save(
     SaveFunctionRequest {
         expected_revision,
         id: id.to_owned(),
+        description: None,
         source: source.to_owned(),
         input_shape: FunctionValueShape::CanonicalValueV1,
         output_shape: FunctionValueShape::CanonicalValueV1,
@@ -68,7 +70,6 @@ fn a_function_is_written_run_changed_and_removed_on_a_live_engine() {
             double.source.as_deref(),
             Some("(input) => ({ doubled: input.n * 2, seen: input.n })")
         );
-        assert!(double.bound_by.is_empty());
 
         // The engine's own read agrees with what the write answered.
         assert_eq!(client.functions().await.expect("read back"), written);
@@ -171,5 +172,114 @@ fn a_function_is_written_run_changed_and_removed_on_a_live_engine() {
             .await
             .expect_err("a function that throws is reported");
         assert!(!failed.to_string().is_empty());
+    });
+}
+
+async fn write_note(client: &NativeRrdClient, id: &str, title: &str) -> Result<(), String> {
+    let change = json!({ "mutations": [{
+        "mutation": "put_record",
+        "reference": { "kind": "note", "id": id },
+        "valid_from": 1,
+        "properties": { "title": { "type": "string", "value": title } },
+    }]});
+    let preview = client
+        .preview_change(serde_json::from_value(change).expect("a change"))
+        .await
+        .map_err(|error| error.to_string())?;
+    client
+        .commit_change(
+            serde_json::from_value(json!({
+                "handle": preview.handle,
+                "operation_sha256": preview.operation_sha256,
+            }))
+            .expect("a commit"),
+        )
+        .await
+        .map(drop)
+        .map_err(|error| error.to_string())
+}
+
+#[test]
+#[ignore = "requires RRFLOW_BIN pointing at a built rrflow executable"]
+fn a_function_decides_about_writes_and_tells_of_them_on_a_live_engine() {
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let client = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("connection");
+        client
+            .query_program(RrdQueryProgramRequest {
+                program: "BEGIN; TABLE note document (title string); \
+                          TABLE note_written event (title string); COMMIT;"
+                    .to_owned(),
+                mutation_bindings: BTreeMap::new(),
+            })
+            .await
+            .expect("the tables commit");
+        let limits = client.functions().await.expect("empty").new_function_limits;
+        let bind = |expected_revision, event: Option<&str>| BindFunctionRequest {
+            expected_revision,
+            id: "on-note".into(),
+            function_id: "rule".into(),
+            mutation: TransactionMutationKind::PutRecord,
+            kind: Some("note".into()),
+            event: event.map(Into::into),
+        };
+        const TITLED: &str = "(input) => input.mutation.properties.title.value.length > 0";
+
+        // It decides: the write happens whole or not at all.
+        let mut guard = save(0, "rule", TITLED, &limits);
+        guard.description = Some("A note has a title.".into());
+        let written = client.save_function(guard).await.expect("the rule");
+        assert_eq!(
+            written.functions[0].description.as_deref(),
+            Some("A note has a title.")
+        );
+        client.bind_function(bind(1, None)).await.expect("bound");
+        write_note(&client, "one", "First").await.expect("titled");
+        let refused = write_note(&client, "two", "").await.unwrap_err();
+        assert!(refused.contains("on-note"), "{refused}");
+
+        // It is changed while it runs, and the changed one runs.
+        client
+            .save_function(save(2, "rule", "() => true", &limits))
+            .await
+            .expect("changed while bound");
+        write_note(&client, "two", "").await.expect("now allowed");
+
+        // It tells: its answer is an event written with the note.
+        client
+            .save_function(save(
+                3,
+                "rule",
+                "(input) => ({ title: input.mutation.properties.title.value })",
+                &limits,
+            ))
+            .await
+            .expect("a function that gives an event");
+        let telling = client
+            .bind_function(bind(4, Some("note_written")))
+            .await
+            .expect("bound to tell");
+        assert_eq!(telling.bindings[0].event.as_deref(), Some("note_written"));
+        write_note(&client, "three", "Third").await.expect("told");
+
+        // Taken away and put back under the same names.
+        let unbind = UnbindFunctionRequest {
+            expected_revision: 5,
+            id: "on-note".into(),
+        };
+        client.unbind_function(unbind).await.expect("unbound");
+        let remove = RemoveFunctionRequest {
+            expected_revision: 6,
+            id: "rule".into(),
+        };
+        client.remove_function(remove).await.expect("removed");
+        client
+            .save_function(save(7, "rule", TITLED, &limits))
+            .await
+            .expect("the same name again");
+        client.bind_function(bind(8, None)).await.expect("again");
+        write_note(&client, "four", "").await.unwrap_err();
     });
 }

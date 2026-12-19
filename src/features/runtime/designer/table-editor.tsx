@@ -12,7 +12,6 @@ import {
 	NumberInput,
 	Select,
 	Stack,
-	Table,
 	Text,
 	TextInput,
 } from "@mantine/core";
@@ -20,15 +19,15 @@ import { useMutation } from "@tanstack/react-query";
 import { programText } from "~/rrflow/client/schema-program";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
+import { WriteFunctions } from "~/shared/ui/writes/WriteFunctions";
 import type { DesignerPanel } from "~/shell/config/model/config";
 import { useConfigStore } from "~/shell/stores/config";
+import { FieldsTable } from "./fields-table";
 import {
 	draftChanged,
 	draftProblems,
 	emptyDraft,
-	FIELD_TYPES,
 	type FieldDraft,
-	type FieldType,
 	isRelation,
 	liveRowChecks,
 	TABLE_MODELS,
@@ -39,6 +38,7 @@ import {
 
 export interface TableEditorProps {
 	client: RrdSessionClient;
+	sessionKey: string;
 	/** The table as the engine holds it, or null for a new table. */
 	original: TableDraft | null;
 	draft: TableDraft;
@@ -63,6 +63,7 @@ function count(value: string | number): number | null {
  */
 export function TableEditor({
 	client,
+	sessionKey,
 	original,
 	draft,
 	tableNames,
@@ -85,13 +86,6 @@ export function TableEditor({
 			if (result.state === "committed") onSaved(result);
 		},
 	});
-	const setField = (index: number, change: Partial<FieldDraft>) =>
-		onChange({
-			...draft,
-			fields: draft.fields.map((field, at) =>
-				at === index ? { ...field, ...change } : field,
-			),
-		});
 	const blocked = problems.length > 0 || check.isPending || save.isPending;
 	// A result speaks only for the statement it was sent for.
 	const checked = check.variables === statement;
@@ -206,86 +200,10 @@ export function TableEditor({
 				<Accordion.Item value="fields">
 					<Accordion.Control>Fields ({draft.fields.length})</Accordion.Control>
 					<Accordion.Panel>
-						<Table>
-							<Table.Thead>
-								<Table.Tr>
-									<Table.Th>Field</Table.Th>
-									<Table.Th>Type</Table.Th>
-									<Table.Th>Required</Table.Th>
-									<Table.Th>Unique</Table.Th>
-									<Table.Th />
-								</Table.Tr>
-							</Table.Thead>
-							<Table.Tbody>
-								{draft.fields.map((field, index) => (
-									<Table.Tr key={index}>
-										<Table.Td>
-											<TextInput
-												aria-label="Field name"
-												value={field.name}
-												onChange={(event) =>
-													setField(index, {
-														name: event.currentTarget.value,
-													})
-												}
-											/>
-										</Table.Td>
-										<Table.Td>
-											<Select
-												aria-label="Field type"
-												data={[...FIELD_TYPES]}
-												value={field.type}
-												allowDeselect={false}
-												onChange={(value) =>
-													value &&
-													setField(index, { type: value as FieldType })
-												}
-											/>
-										</Table.Td>
-										<Table.Td>
-											<Checkbox
-												aria-label="Required"
-												checked={field.required}
-												onChange={(event) =>
-													setField(index, {
-														required: event.currentTarget.checked,
-													})
-												}
-											/>
-										</Table.Td>
-										<Table.Td>
-											<Checkbox
-												aria-label="Unique"
-												disabled={relation}
-												checked={field.unique && !relation}
-												onChange={(event) =>
-													setField(index, {
-														unique: event.currentTarget.checked,
-													})
-												}
-											/>
-										</Table.Td>
-										<Table.Td>
-											<Button
-												variant="subtle"
-												color="red"
-												size="xs"
-												onClick={() =>
-													onChange({
-														...draft,
-														fields: draft.fields.filter(
-															(_, at) => at !== index,
-														),
-													})
-												}
-											>
-												Remove
-											</Button>
-										</Table.Td>
-									</Table.Tr>
-								))}
-							</Table.Tbody>
-						</Table>
+						<FieldsTable
+							draft={draft}
+							onFields={(fields) => onChange({ ...draft, fields })}
+						/>
 						<Group>
 							<Button
 								variant="light"
@@ -321,6 +239,20 @@ export function TableEditor({
 						</Group>
 					</Accordion.Panel>
 				</Accordion.Item>
+				{original && (
+					<Accordion.Item value="writes">
+						<Accordion.Control>
+							Functions that run when it is written to
+						</Accordion.Control>
+						<Accordion.Panel>
+							<WriteFunctions
+								profile={client.profile}
+								sessionKey={sessionKey}
+								of={{ table: { name: original.name, model: original.model } }}
+							/>
+						</Accordion.Panel>
+					</Accordion.Item>
+				)}
 				<Accordion.Item value="statement">
 					<Accordion.Control>The statement sent</Accordion.Control>
 					<Accordion.Panel>
