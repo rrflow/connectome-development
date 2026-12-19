@@ -2,7 +2,9 @@ name: merge-alarm
 
 # Opens one `merge-blocked` issue, comments on the pull request and mentions its
 # author when a candidate fails, the merge queue removes a pull request, or main
-# goes red. The issue closes when the pull request merges or closes.
+# goes red. The issue closes when the pull request merges or closes. A first
+# attempt that failed only because GitHub gave a job no machine is run again
+# once before any alarm.
 # scripts/ci/merge_alarm.py owns this behavior.
 
 on:
@@ -26,6 +28,8 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+      # To run a job again that GitHub gave no machine; see merge_alarm.py.
+      actions: write
     steps:
       # The default branch's script runs, never one proposed by the pull request.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
