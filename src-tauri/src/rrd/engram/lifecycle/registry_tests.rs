@@ -37,6 +37,7 @@ fn request(directory: &Path) -> EngramServeRequest {
     EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: directory.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: directory

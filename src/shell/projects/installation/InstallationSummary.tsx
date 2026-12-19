@@ -66,6 +66,15 @@ export function InstallationSummary({ preview }: { preview: unknown }) {
 						{plural(facts.permissions, "permission", "permissions")} in RRFlow.
 					</List.Item>
 				)}
+				{facts.followSeconds !== null ? (
+					<List.Item>
+						Reads this project's source files, on this computer only, and looks for
+						changed files every {plural(facts.followSeconds, "second", "seconds")} while
+						it runs.
+					</List.Item>
+				) : (
+					<List.Item>Does not read this project's source files.</List.Item>
+				)}
 				{facts.phases.length > 0 && (
 					<List.Item>
 						Available project setup steps, each requiring approval:{" "}

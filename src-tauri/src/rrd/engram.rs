@@ -20,6 +20,7 @@
 use rrd_contract::{ServedProjectName, ServiceCapabilities};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -117,7 +118,7 @@ impl ServeObserver for AppHandle {
 /// Where Connectome keeps its own engram when no project is configured.
 const DEFAULT_ENGRAM: &str = "engrams/local";
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct EngramServeRequest {
     /// The project directory that holds, or will hold, the engram; empty
     /// means Connectome's default engram inside its data directory.
@@ -148,6 +149,11 @@ pub struct EngramServeRequest {
     /// Serve this project in an engine process of its own.
     #[serde(default)]
     pub own_engine: bool,
+    /// Install it so that the engine reads the project's source and looks
+    /// for changed files this often. Absent, the source is not read. It is
+    /// part of the plan a person reviews; an installed project keeps its own.
+    #[serde(default)]
+    pub follow_seconds: Option<u64>,
 }
 
 fn served_name(served_as: Option<&str>) -> Result<Option<ServedProjectName>, RrdError> {
@@ -195,7 +201,13 @@ pub fn preview_engram(request: &EngramServeRequest) -> Result<EngramPreview, Rrd
             None => installation_identity(&engine.path)?,
         };
         let mode = install_mode(request, &project)?;
-        let plan = installation_plan(&engine.path, &project, mode, &identity)?;
+        let plan = installation_plan(
+            &engine.path,
+            &project,
+            mode,
+            &identity,
+            request.follow_seconds,
+        )?;
         (
             Some(
                 serde_json::from_slice(&plan)
@@ -282,20 +294,28 @@ fn installation_plan(
     project: &Path,
     mode: InstallMode,
     identity: &str,
+    follow_seconds: Option<u64>,
 ) -> Result<Vec<u8>, RrdError> {
-    run(
-        executable,
-        &[
-            "install".as_ref(),
-            "plan".as_ref(),
-            "--project".as_ref(),
-            project.as_os_str(),
-            "--mode".as_ref(),
-            mode.argument().as_ref(),
-            "--identity".as_ref(),
-            identity.as_ref(),
+    let interval = follow_seconds.map(|seconds| seconds.saturating_mul(1_000).to_string());
+    let follow: Vec<&OsStr> = match &interval {
+        Some(interval) => vec![
+            "--allow-project-source-read".as_ref(),
+            "--follow-interval-ms".as_ref(),
+            interval.as_ref(),
         ],
-    )
+        None => Vec::new(),
+    };
+    let plan: [&OsStr; 8] = [
+        "install".as_ref(),
+        "plan".as_ref(),
+        "--project".as_ref(),
+        project.as_os_str(),
+        "--mode".as_ref(),
+        mode.argument().as_ref(),
+        "--identity".as_ref(),
+        identity.as_ref(),
+    ];
+    run(executable, &[&plan[..], &follow[..]].concat())
 }
 
 /// The served engram as the webview may see it: coordinates only.
@@ -408,6 +428,7 @@ fn serve_with(
             install_mode(&request, &project)?,
             request.accepted_plan_sha256.as_deref(),
             request.installation_identity.as_deref(),
+            request.follow_seconds,
         )?;
         true
     };
@@ -643,6 +664,7 @@ fn install(
     mode: InstallMode,
     accepted_digest: Option<&str>,
     identity: Option<&str>,
+    follow_seconds: Option<u64>,
 ) -> Result<(), RrdError> {
     stage(
         app,
@@ -657,7 +679,7 @@ fn install(
     let identity = valid_identity(
         identity.ok_or("Review the installation preview again; its identity is missing")?,
     )?;
-    let preview = installation_plan(executable, project, mode, &identity)?;
+    let preview = installation_plan(executable, project, mode, &identity, follow_seconds)?;
     let plan: Value = serde_json::from_slice(&preview)
         .map_err(|error| format!("the installation plan is not JSON: {error}"))?;
     let digest = plan["installation"]["plan_sha256"]

@@ -27,6 +27,7 @@ pub(super) fn unstated(project: &std::path::Path) -> EngramServeRequest {
     EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: project.to_string_lossy().into_owned(),
         mode: None,
         executable: rrflow().to_string_lossy().into_owned(),
