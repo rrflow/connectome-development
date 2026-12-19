@@ -27,6 +27,13 @@ QUEUE_BRANCH = re.compile(r"^gh-readonly-queue/.+/pr-(\d+)-[0-9a-f]+$")
 STATE_CHECKS = 4
 STATE_CHECK_SECONDS = 15
 
+# GitHub sometimes has no hosted machine for a job (a Mac, most often). The job
+# is then cancelled without a step having run. That says nothing about the
+# change, so the failed jobs of such a run are run again, once, and the alarm
+# waits for that attempt. GitHub's own words on the job are the evidence.
+NO_RUNNER = "was not acquired by Runner"
+GATE_JOB = "ci-gate"
+
 Gh = Callable[..., str]
 
 
@@ -131,9 +138,40 @@ def candidate_pull(run_data: dict[str, Any], run: Gh) -> int | None:
     return None
 
 
+def only_lacked_a_runner(event: dict[str, Any], run: Gh) -> bool:
+    """True when a first attempt failed for no other reason than a job GitHub gave no machine."""
+    run_data = event["workflow_run"]
+    attempt = int(run_data.get("run_attempt") or 1)
+    if attempt != 1:
+        return False
+    repo = event["repository"]["full_name"]
+    jobs = json.loads(
+        run("api", f"repos/{repo}/actions/runs/{run_data['id']}/attempts/{attempt}/jobs?per_page=100")
+    )["jobs"]
+    starved = []
+    for job in jobs:
+        if job["conclusion"] in ("success", "skipped", "neutral"):
+            continue
+        if job["conclusion"] == "cancelled" and not job.get("runner_name"):
+            starved.append(job)
+        elif job["name"] != GATE_JOB:
+            # Some job ran and did not pass: that is a failure of the change.
+            return False
+    if not starved:
+        return False
+    for job in starved:
+        notes = json.loads(run("api", f"repos/{repo}/check-runs/{job['id']}/annotations"))
+        if not any(NO_RUNNER in (note.get("message") or "") for note in notes):
+            return False
+    return True
+
+
 def on_workflow_run(event: dict[str, Any], run: Gh) -> None:
     run_data = event["workflow_run"]
     conclusion, name, url = run_data["conclusion"], run_data["name"], run_data["html_url"]
+    if conclusion in FAILED_CONCLUSIONS and only_lacked_a_runner(event, run):
+        run("run", "rerun", str(run_data["id"]), "--failed")
+        return
     if run_data["event"] == "push" and run_data["head_branch"] == event["repository"]["default_branch"]:
         title = main_title(name)
         if conclusion == "success":

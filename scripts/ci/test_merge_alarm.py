@@ -10,7 +10,9 @@ import merge_alarm
 class FakeGitHub:
     """Answers `gh` the way GitHub would and records every write."""
 
-    def __init__(self, pull=None, issues=()):
+    def __init__(self, pull=None, issues=(), jobs=(), notes=None):
+        self.jobs = list(jobs)
+        self.notes = notes or {}
         self.pull = {
             "state": "OPEN",
             "isDraft": False,
@@ -29,6 +31,10 @@ class FakeGitHub:
             return json.dumps(self.pull)
         if args[:2] == ("pr", "list"):
             return json.dumps([{"number": 7}])
+        if args[0] == "api" and "/jobs" in args[1]:
+            return json.dumps({"jobs": self.jobs})
+        if args[0] == "api" and "/annotations" in args[1]:
+            return json.dumps(self.notes.get(int(args[1].split("/")[-2]), []))
         self.writes.append(args)
         return ""
 
@@ -49,9 +55,27 @@ def run_event(**overrides):
         "head_branch": "gh-readonly-queue/main/pr-7-abc123",
         "head_sha": "abc",
         "pull_requests": [],
+        "id": 501,
+        "run_attempt": 1,
         **overrides,
     }
-    return {"workflow_run": workflow_run, "repository": {"default_branch": "main"}}
+    return {
+        "workflow_run": workflow_run,
+        "repository": {"default_branch": "main", "full_name": "example/connectome"},
+    }
+
+
+def job(number, name, conclusion, runner="GitHub Actions 1"):
+    return {"id": number, "name": name, "conclusion": conclusion, "runner_name": runner}
+
+
+NO_MAC = [
+    {"message": "The job was not acquired by Runner of type hosted even after multiple attempts"},
+    {"message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."},
+]
+PASSED = [job(1, "Native ubuntu-22.04", "success"), job(2, "Native windows-2025", "success")]
+STARVED = job(3, "Native macos-15", "cancelled", runner="")
+GATE = job(4, "ci-gate", "failure")
 
 
 def dispatch(name, event, github):
@@ -148,6 +172,38 @@ class MergeAlarmTests(unittest.TestCase):
         dispatch("workflow_run", run_event(), github)
         created = github.wrote("issue", "create")[0]
         self.assertNotIn("@app/x", created[created.index("--body") + 1])
+
+    def test_a_run_github_gave_no_machine_is_run_again_once_without_an_alarm(self):
+        github = FakeGitHub(jobs=[*PASSED, STARVED, GATE], notes={3: NO_MAC})
+        dispatch("workflow_run", run_event(), github)
+        self.assertEqual(github.writes, [("run", "rerun", "501", "--failed")])
+        main = FakeGitHub(jobs=[*PASSED, STARVED, GATE], notes={3: NO_MAC})
+        dispatch("workflow_run", run_event(event="push", head_branch="main"), main)
+        self.assertEqual(main.writes, [("run", "rerun", "501", "--failed")])
+
+    def test_a_second_attempt_without_a_machine_sounds_the_alarm(self):
+        github = FakeGitHub(jobs=[*PASSED, STARVED, GATE], notes={3: NO_MAC})
+        dispatch("workflow_run", run_event(run_attempt=2), github)
+        self.assertEqual(github.wrote("run", "rerun"), [])
+        self.assertEqual(len(github.wrote("issue", "create")), 1)
+
+    def test_a_job_that_ran_and_failed_is_never_run_again(self):
+        failed = job(5, "Frontend build and render smoke", "failure")
+        for jobs, notes in (
+            # A real failure beside the missing machine.
+            ([*PASSED, STARVED, failed, GATE], {3: NO_MAC}),
+            # A job cancelled after it had a machine.
+            ([*PASSED, job(3, "Native macos-15", "cancelled"), GATE], {3: NO_MAC}),
+            # A job with no machine and no word from GitHub that this is why.
+            ([*PASSED, STARVED, GATE], {}),
+            # Only the gate failed.
+            ([*PASSED, GATE], {}),
+        ):
+            with self.subTest(jobs=[each["name"] for each in jobs], notes=bool(notes)):
+                github = FakeGitHub(jobs=jobs, notes=notes)
+                dispatch("workflow_run", run_event(), github)
+                self.assertEqual(github.wrote("run", "rerun"), [])
+                self.assertEqual(len(github.wrote("issue", "create")), 1)
 
 
 if __name__ == "__main__":
