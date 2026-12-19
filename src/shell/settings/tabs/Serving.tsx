@@ -26,12 +26,15 @@ function TextSetting({ setting, ...field }: SettingProps<Of<string>> & { placeho
 }
 
 /** A size or a pace: nothing below one means anything, so only that is kept. */
-function CountSetting({ setting, ...field }: SettingProps<Of<number>> & { max?: number }) {
+function CountSetting({
+	setting,
+	...field
+}: SettingProps<Of<number>> & { min?: number; max?: number }) {
 	const [value, setValue] = useSetting("serving", setting);
 	return (
 		<NumberInput
 			{...field}
-			min={1}
+			min={field.min ?? 1}
 			value={value}
 			onChange={(next) => {
 				if (typeof next === "number" && next > 0) setValue(next);
@@ -80,6 +83,13 @@ export const ServingTab = () => (
 					setting="instanceCheckSeconds"
 					label="Instance check interval (seconds)"
 					description="How often Connectome looks at every project's instance for one that stopped, or one that was started outside Connectome. Nothing is checked while the window is hidden; it is checked at once when the window is shown again."
+				/>
+				<CountSetting
+					setting="followSeconds"
+					label="Look for changed files every (seconds)"
+					description="A project you add is read by its engine, which keeps what it knows of your code current by looking for changed files this often. With 0 a project is added without its source being read. A project that is already installed keeps the choice it was installed with."
+					min={0}
+					max={3_600}
 				/>
 				<CountSetting
 					setting="outputBurstLines"

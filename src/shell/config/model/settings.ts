@@ -56,6 +56,11 @@ const Serving = type({
 	historySize: "number = 250",
 	/** Seconds between looks at every project's instance while the window is seen. */
 	instanceCheckSeconds: "number = 5",
+	/**
+	 * A project added from here is read by its engine, which looks for changed
+	 * files this many seconds apart. 0 installs it without reading its source.
+	 */
+	followSeconds: "number = 5",
 	/** Lines the serving console takes at once, and the milliseconds until it takes one more. */
 	outputBurstLines: "number = 50",
 	outputRefillMs: "number = 500",

@@ -83,6 +83,7 @@ fn an_instance_started_elsewhere_is_found_attached_and_left_running() {
     let open = || EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: project.clone(),
         mode: Some(InstallMode::Existing),
         executable: rrflow().to_string_lossy().into_owned(),

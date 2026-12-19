@@ -20,6 +20,8 @@ export interface InstallationFacts {
 	permissions: number | null;
 	/** Attunement phases that run after installation, in order. */
 	phases: string[];
+	/** Seconds between the engine's looks for changed files; null when it does not read the source. */
+	followSeconds: number | null;
 	productVersion: string | null;
 	planSha256: string | null;
 }
@@ -54,6 +56,9 @@ export function installationFacts(preview: unknown): InstallationFacts {
 		.sort((a, b) => Number(a.sequence ?? 0) - Number(b.sequence ?? 0))
 		.map((phase) => text(phase.phase))
 		.filter((phase): phase is string => Boolean(phase));
+	const follow = Number(
+		record(record(installation.configuration).attunement_follow).interval_ms ?? 0,
+	);
 	return {
 		createdPaths,
 		storageProfile: text(deployment.storage_profile),
@@ -67,6 +72,7 @@ export function installationFacts(preview: unknown): InstallationFacts {
 		aiProviders: count(bootstrap.activated_provider_bindings),
 		permissions: count(installation.initial_grants),
 		phases,
+		followSeconds: follow > 0 ? follow / 1000 : null,
 		productVersion: text(installation.product_version),
 		planSha256: text(installation.plan_sha256),
 	};

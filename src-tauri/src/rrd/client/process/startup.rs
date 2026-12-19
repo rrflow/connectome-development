@@ -34,6 +34,7 @@ fn development_binding_drives_install_serve_and_authenticated_read() {
     let request = accepted(EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: project.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: String::new(),
@@ -83,6 +84,7 @@ fn endpoint_mapping_is_engine_validated_and_requires_explicit_restart() {
     let request = accepted(EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: root.join("project").to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: rrflow().to_string_lossy().into_owned(),
@@ -202,6 +204,7 @@ fn native_preview_requires_exact_acceptance_and_reopens() {
     let mut request = EngramServeRequest {
         served_as: None,
         own_engine: false,
+        follow_seconds: None,
         project: project.to_string_lossy().into_owned(),
         mode: Some(InstallMode::Fresh),
         executable: rrflow().to_string_lossy().into_owned(),

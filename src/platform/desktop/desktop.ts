@@ -36,6 +36,8 @@ const selected = (selection?: EngramSelection) =>
 
 /** Only a pending choice carries these; saved settings never do. */
 const chosenOnly = (selection?: EngramSelection) => ({
+	// Only an installation uses it; a project that is installed keeps its own.
+	follow_seconds: useConfigStore.getState().settings.serving.followSeconds || undefined,
 	mode: selection?.mode,
 	installation_identity: selection?.installationIdentity,
 	endpoint_credentials: selection?.endpointCredentialMapping,

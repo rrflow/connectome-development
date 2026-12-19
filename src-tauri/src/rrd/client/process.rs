@@ -29,6 +29,7 @@ mod designer;
 mod documentation;
 mod effects;
 mod elsewhere;
+mod followed;
 mod functions;
 mod index;
 mod language;
@@ -137,14 +138,10 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         let served = serve_engram(
             accepted(EngramServeRequest {
-                served_as: None,
-                own_engine: false,
                 project: project.to_string_lossy().into_owned(),
                 mode: Some(InstallMode::Fresh),
                 executable: rrflow().to_string_lossy().into_owned(),
-                accepted_plan_sha256: None,
-                installation_identity: None,
-                endpoint_credentials: None,
+                ..Default::default()
             }),
             observer.clone(),
         )
@@ -296,14 +293,10 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         let served = serve_engram(
             EngramServeRequest {
-                served_as: None,
-                own_engine: false,
                 project: project_arg,
                 mode: Some(InstallMode::Existing),
                 executable: executable.to_string_lossy().into_owned(),
-                accepted_plan_sha256: None,
-                installation_identity: None,
-                endpoint_credentials: None,
+                ..Default::default()
             },
             observer.clone(),
         )
@@ -345,14 +338,10 @@ impl Engram {
         let observer = Arc::new(RecordingObserver::default());
         self.served = serve_engram(
             EngramServeRequest {
-                served_as: None,
-                own_engine: false,
                 project,
                 mode: Some(InstallMode::Existing),
                 executable: rrflow().to_string_lossy().into_owned(),
-                accepted_plan_sha256: None,
-                installation_identity: None,
-                endpoint_credentials: None,
+                ..Default::default()
             },
             observer.clone(),
         )
@@ -1008,14 +997,10 @@ fn the_bundled_engine_serves_as_the_verified_sidecar() {
     let observer = Arc::new(RecordingObserver::default());
     let served = serve_engram(
         accepted(EngramServeRequest {
-            served_as: None,
-            own_engine: false,
             project: project.to_string_lossy().into_owned(),
             mode: Some(InstallMode::Fresh),
             executable: String::new(),
-            accepted_plan_sha256: None,
-            installation_identity: None,
-            endpoint_credentials: None,
+            ..Default::default()
         }),
         observer.clone(),
     );
@@ -1070,6 +1055,7 @@ fn project_registry_keeps_parallel_engrams_and_sessions_isolated() {
             accepted(EngramServeRequest {
                 served_as: None,
                 own_engine: false,
+                follow_seconds: None,
                 project: std::env::temp_dir()
                     .join(format!("connectome-project-{}", Uuid::new_v4().simple()))
                     .to_string_lossy()

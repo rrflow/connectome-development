@@ -167,6 +167,14 @@ async function installDesktop(page: Page, uninstalled: string[] = []) {
 									installation: {
 										plan_sha256: planSha256,
 										managed_paths: [{ relative_path: ".rrflow" }],
+										// The engine seals what it was asked to into its plan.
+										configuration: request.follow_seconds
+											? {
+													attunement_follow: {
+														interval_ms: request.follow_seconds * 1000,
+													},
+												}
+											: {},
 										bootstrap: {
 											project_policy: "preserve_project_owned_state",
 										},
@@ -890,4 +898,23 @@ test("a scratch project an earlier Connectome left is not listed again", async (
 	await openManager(page);
 	await expect(page.getByText("No projects yet. Add one below.")).toBeVisible();
 	expect((await calls(page, "rrd_scratch_sweep")).length).toBe(1);
+});
+
+test("adding a project asks its engine to read its code, and the review says so", async ({
+	page,
+}) => {
+	const folder = "D:\\work\\read";
+	await installDesktop(page, [folder]);
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await openManager(page);
+	await addProject(page, folder);
+	await expect(
+		dialog(page).getByText(/Reads this project's source files.*changed files every 5 seconds/),
+	).toBeVisible();
+	await button(page, "read", "Install and open RRFlow").click();
+	await expect(dialog(page)).toBeHidden();
+	for (const command of ["rrd_engram_preview", "rrd_engram_serve"]) {
+		const [call] = await calls(page, command);
+		expect(call.request.follow_seconds, command).toBe(5);
+	}
 });
