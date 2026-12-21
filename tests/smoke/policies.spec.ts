@@ -36,6 +36,16 @@ test("policy editor previews before approval and recovers a lost reply by readin
 				user_rule: null,
 				project_rule: null,
 			},
+			host_session_recording: {
+				value: head ? "2" : "1",
+				unit: "level",
+				source: head ? "project_preference" : "installed_default",
+				minimum: "0",
+				maximum: "2",
+				installed_ceiling: "2",
+				user_rule: null,
+				project_rule: null,
+			},
 		});
 		bridge.invoke = async (command, args) => {
 			if (command !== "rrd_configuration") return invoke(command, args);
@@ -91,7 +101,10 @@ test("policy editor previews before approval and recovers a lost reply by readin
 			}
 			throw new Error(`Unexpected policy action ${request.action}`);
 		};
-		Object.assign(globalThis, { policyApplyCount: () => applies });
+		Object.assign(globalThis, {
+			policyApplyCount: () => applies,
+			policyPreparedSettings: () => prepared?.plan.change.settings,
+		});
 	});
 	await page.getByRole("button", { name: "Access", exact: true }).click();
 	await page.getByRole("tab", { name: "Policies and preferences", exact: true }).click();
@@ -99,6 +112,12 @@ test("policy editor previews before approval and recovers a lost reply by readin
 	await expect(page.getByText(/This project has no bound user policy source/)).toBeVisible();
 	await page.getByLabel("Rows returned per query maximum", { exact: true }).fill("2");
 	await page.getByLabel("Rows returned per query preference", { exact: true }).fill("2");
+	// What is kept from an AI client's session is a named choice, not a number.
+	await expect(
+		page.getByRole("cell", { name: "That a session and its events happened", exact: true }),
+	).toBeVisible();
+	await page.getByRole("textbox", { name: "What is kept from AI client sessions" }).click();
+	await page.getByRole("option", { name: "Prompts and replies too" }).click();
 	await page.getByRole("button", { name: "Preview project changes", exact: true }).click();
 	await expect(page.getByRole("heading", { name: "Review project changes" })).toBeVisible();
 	const count = () =>
@@ -106,6 +125,13 @@ test("policy editor previews before approval and recovers a lost reply by readin
 			(globalThis as unknown as { policyApplyCount: () => number }).policyApplyCount(),
 		);
 	expect(await count()).toBe(0);
+	expect(
+		await page.evaluate(() =>
+			(
+				globalThis as unknown as { policyPreparedSettings: () => Record<string, unknown> }
+			).policyPreparedSettings(),
+		),
+	).toMatchObject({ host_session_recording: { preference: "2" } });
 	await page.getByRole("button", { name: "Approve project changes", exact: true }).click();
 	await expect(page.getByText(/Approval outcome needs confirmation/)).toBeVisible();
 	await expect(page.getByRole("button", { name: "Discard preview", exact: true })).toBeDisabled();

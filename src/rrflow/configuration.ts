@@ -45,8 +45,22 @@ export const settingLabels = {
 	recall_items: ["Items recalled", "items"],
 	recall_output_bytes: ["Recalled context size", "bytes"],
 	recall_storage_keys: ["Storage examined for recall", "keys"],
+	host_session_recording: ["What is kept from AI client sessions", "choice"],
+	host_session_context_bytes: ["Context given back to an AI client per prompt", "bytes"],
 } satisfies Record<Setting, [string, string]>;
 export const settingKeys = Object.keys(settingLabels) as Setting[];
+
+/** Settings whose number is a named choice; the engine owns what each does. */
+export const settingChoices: Partial<Record<Setting, [string, string][]>> = {
+	host_session_recording: [
+		["0", "Nothing"],
+		["1", "That a session and its events happened"],
+		["2", "Prompts and replies too"],
+	],
+};
+export function choiceLabel(key: Setting, value: string): string | null {
+	return settingChoices[key]?.find(([number]) => number === value)?.[1] ?? null;
+}
 
 export function currentSettings(project: ProjectPolicy): Settings {
 	return project.head?.change.settings ?? project.installed_settings;
