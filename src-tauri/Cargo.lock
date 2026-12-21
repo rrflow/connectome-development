@@ -3960,7 +3960,7 @@ dependencies = [
 [[package]]
 name = "rrd-client"
 version = "1.0.0"
-source = "git+https://github.com/rrflow/rrflow-development?rev=dd811a34da332c351cc420284d3ecb64440e5a3d#dd811a34da332c351cc420284d3ecb64440e5a3d"
+source = "git+https://github.com/rrflow/rrflow-development?rev=3c1239486500785453c574e670af12a8b70fc867#3c1239486500785453c574e670af12a8b70fc867"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -3980,7 +3980,7 @@ dependencies = [
 [[package]]
 name = "rrd-contract"
 version = "1.0.0"
-source = "git+https://github.com/rrflow/rrflow-development?rev=dd811a34da332c351cc420284d3ecb64440e5a3d#dd811a34da332c351cc420284d3ecb64440e5a3d"
+source = "git+https://github.com/rrflow/rrflow-development?rev=3c1239486500785453c574e670af12a8b70fc867#3c1239486500785453c574e670af12a8b70fc867"
 dependencies = [
  "base64 0.22.1",
  "hmac",

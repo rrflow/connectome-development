@@ -1,6 +1,12 @@
-import { Table, Text, TextInput } from "@mantine/core";
+import { Select, Table, Text, TextInput } from "@mantine/core";
 import type { EffectivePolicy, Settings } from "~/rrflow/configuration";
-import { settingKeys, settingLabels, updateRule } from "~/rrflow/configuration";
+import {
+	choiceLabel,
+	settingChoices,
+	settingKeys,
+	settingLabels,
+	updateRule,
+} from "~/rrflow/configuration";
 
 export function PolicyRules({
 	settings,
@@ -39,22 +45,50 @@ export function PolicyRules({
 									{settingLabels[key][1]}
 								</Text>
 							</Table.Td>
-							{(["minimum", "maximum", "preference"] as const).map((field) => (
-								<Table.Td key={field}>
-									<TextInput
-										aria-label={`${settingLabels[key][0]} ${field}`}
-										inputMode="numeric"
+							{settingChoices[key] ? (
+								<Table.Td colSpan={3}>
+									<Select
+										aria-label={settingLabels[key][0]}
 										placeholder="Inherit"
+										clearable
 										disabled={disabled}
-										value={settings[key]?.[field] ?? ""}
-										onChange={(event) => {
-											const value = event.currentTarget.value;
-											if (/^\d*$/.test(value))
-												onChange(updateRule(settings, key, field, value));
-										}}
+										data={settingChoices[key]?.map(([value, label]) => ({
+											value,
+											label,
+										}))}
+										value={settings[key]?.preference ?? null}
+										onChange={(value) =>
+											onChange(
+												updateRule(
+													settings,
+													key,
+													"preference",
+													value ?? "",
+												),
+											)
+										}
 									/>
 								</Table.Td>
-							))}
+							) : (
+								(["minimum", "maximum", "preference"] as const).map((field) => (
+									<Table.Td key={field}>
+										<TextInput
+											aria-label={`${settingLabels[key][0]} ${field}`}
+											inputMode="numeric"
+											placeholder="Inherit"
+											disabled={disabled}
+											value={settings[key]?.[field] ?? ""}
+											onChange={(event) => {
+												const value = event.currentTarget.value;
+												if (/^\d*$/.test(value))
+													onChange(
+														updateRule(settings, key, field, value),
+													);
+											}}
+										/>
+									</Table.Td>
+								))
+							)}
 						</Table.Tr>
 					))}
 				</Table.Tbody>
@@ -85,7 +119,8 @@ export function EffectiveValues({ values }: { values: EffectivePolicy["values"] 
 							<Table.Tr key={key}>
 								<Table.Td>{settingLabels[key][0]}</Table.Td>
 								<Table.Td>
-									{value.value} {value.unit}
+									{choiceLabel(key, String(value.value)) ??
+										`${value.value} ${value.unit}`}
 								</Table.Td>
 								<Table.Td>
 									{value.minimum} – {value.maximum}
