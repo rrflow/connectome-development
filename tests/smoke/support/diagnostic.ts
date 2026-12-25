@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
+import { FINISHED_PASS } from "./reading-pass";
 
 /** What the pinned engine serves, from the golden offer the RRD process test checks. */
 const OFFER = JSON.parse(readFileSync("src/rrflow/fixtures/engine-offer.json", "utf8")) as {
@@ -126,7 +127,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 		page.getByText("testing · Manual note remains local", { exact: true }),
 	).toBeVisible();
 	await page.evaluate(
-		({ profileA, profileB, catalogue, capabilities, documented }) => {
+		({ profileA, profileB, catalogue, capabilities, documented, finishedPass }) => {
 			Object.assign(globalThis, { isTauri: true });
 			let connectedAt = 101;
 			let handshakeInstance = "diagnostic-profile-a";
@@ -786,7 +787,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 								return {
 									kind: "page",
 									page: {
-										jobs: [{ job_id: job, checkpoint_count: "1" }],
+										jobs: [{ job_id: job, ...finishedPass }],
 										next_after_job_id: null,
 									},
 								};
@@ -1480,6 +1481,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			catalogue: CATALOGUE,
 			capabilities: CAPABILITIES,
 			documented: DOCUMENTED,
+			finishedPass: FINISHED_PASS,
 		},
 	);
 	await page.getByRole("button", { name: "System", exact: true }).click();

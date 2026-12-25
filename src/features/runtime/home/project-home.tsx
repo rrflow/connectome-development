@@ -14,6 +14,7 @@ import { GuideCards } from "../guides/cards";
 import { useProject } from "../project/context";
 import { ProjectOverview } from "../shell/workspace";
 import classes from "../style.module.scss";
+import { ReadingPanel } from "./reading-panel";
 
 interface LensCardProps {
 	icon: string;
@@ -111,6 +112,7 @@ export function ProjectHome() {
 			>
 				<PrimaryTitle fz={26}>{connection.name}</PrimaryTitle>
 			</Explained>
+			<ReadingPanel />
 			<SimpleGrid cols={{ base: 1, md: 2, lg: 4 }}>
 				<LensCard
 					icon={iconBook}
