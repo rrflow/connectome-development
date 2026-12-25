@@ -79,7 +79,7 @@ export function ReadingPanel() {
 	const totals = useQuery({
 		// Asked again each time the pass moves on, not on a clock.
 		queryKey: ["rrd-reading-totals", sessionKey, job.data?.job_id, job.data?.revision],
-		enabled: signedIn && started && job.isSuccess,
+		enabled: signedIn && started && job.dataUpdatedAt > 0,
 		placeholderData: keepPreviousData,
 		...busyRetry,
 		queryFn: async () => {
@@ -89,6 +89,9 @@ export function ReadingPanel() {
 	});
 	if (!signedIn) return null;
 
+	// A refresh that fails keeps the last answer on screen: the engine refuses a
+	// read now and then while it works, and the next refresh asks again.
+	const answered = job.dataUpdatedAt > 0;
 	const line = describeJob(job.data ?? null);
 	const failure = job.error ?? schema.error ?? totals.error;
 	const counted = totals.data?.totals;
@@ -122,7 +125,7 @@ export function ReadingPanel() {
 								Reading this project
 							</Text>
 						</Explained>
-						{job.isSuccess && (
+						{answered && (
 							<Badge
 								color={line.color}
 								variant="light"
@@ -140,7 +143,7 @@ export function ReadingPanel() {
 						Open runs
 					</Button>
 				</Group>
-				{failure && (
+				{failure && !answered && (
 					<Alert
 						color="red"
 						title="The engine's reading could not be read"
@@ -149,11 +152,22 @@ export function ReadingPanel() {
 					</Alert>
 				)}
 				{job.isPending && <Text fz="sm">Asking the engine…</Text>}
-				{job.isSuccess && (
+				{answered && (
 					<Text fz="sm">
 						{line.headline}
 						{job.data &&
 							` Last change ${formatTime(Number(job.data.updated_at_unix_ms))}.`}
+					</Text>
+				)}
+				{failure && answered && (
+					<Text
+						fz="sm"
+						c="slate"
+					>
+						The last refresh failed, so this is the reading from{" "}
+						{formatTime(job.dataUpdatedAt)}. It is asked for again every{" "}
+						{READING_REFRESH_MS / 1000} seconds. The engine said:{" "}
+						{describeRrdError(failure)}
 					</Text>
 				)}
 				{counted ? (

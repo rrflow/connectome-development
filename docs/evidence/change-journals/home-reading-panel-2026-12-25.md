@@ -47,3 +47,25 @@ No engine change was needed and none was made.
 - Between the first pass (connect, list) and the second (which reads), Home says "Finished" with
   "No file has been read yet." for up to 30 seconds. Both are what the engine reports.
 - Not run: the release build; a run to the last file; the Rust tests (no Rust changed).
+
+## Later the same day: a refused refresh no longer hides the reading
+
+A run of 90 minutes on a fresh clone showed the panel replace its numbers with a red error for one
+look: "RRD API 409 Conflict: storage conflict: control state changed during attunement discovery;
+read a new page". The engine refuses a job list now and then while it writes; the next refresh
+succeeds.
+
+The panel now keeps the last answer on screen when a refresh fails, and says in one line that the
+refresh failed, when the reading on screen is from, and what the engine said. The red error is left
+for the case where the engine has never answered.
+
+| What | Result |
+|---|---|
+| New browser test: the mocked engine refuses the job list | the panel keeps "Finished" and shows the one-line note; no red error |
+| Browser suite | 106 pass |
+| `pnpm check` | pass |
+
+Not run on a real engine: the refusal could not be provoked on demand.
+
+In the same run the engine read the whole repository, 1,617 source files, in about 25 minutes and
+learned an edit made while it read (engine POAM-105).
