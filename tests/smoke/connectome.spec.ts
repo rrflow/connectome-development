@@ -70,6 +70,31 @@ test("the project's first screen says how far the engine's reading has come", as
 	await expect(page).toHaveURL(/\/reasoning\/runs$/);
 });
 
+test("a refresh the engine refuses keeps the last reading on screen and says so", async ({
+	page,
+}) => {
+	// The panel asks again every 10 seconds and retries twice before it reports.
+	test.setTimeout(60_000);
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Home", exact: true }).click();
+	const reading = page.getByRole("region", { name: "Reading this project", exact: true });
+	await expect(reading.getByText("Finished", { exact: true })).toBeVisible();
+	await page.evaluate(() =>
+		(
+			window as unknown as { __diagnosticCaptureTest: { failJobList: () => void } }
+		).__diagnosticCaptureTest.failJobList(),
+	);
+	await expect(
+		reading.getByText(/^The last refresh failed, so this is the reading from /),
+	).toBeVisible({
+		timeout: 40_000,
+	});
+	await expect(reading.getByText(/storage conflict: control state changed/)).toBeVisible();
+	await expect(reading.getByText("Finished", { exact: true })).toBeVisible();
+	await expect(reading.getByText("The engine's reading could not be read")).toHaveCount(0);
+});
+
 test("the storage tab shows the rrflowCLD cold tier the engine reports", async ({ page }) => {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);

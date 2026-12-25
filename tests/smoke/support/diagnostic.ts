@@ -141,6 +141,7 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 			let liveChannel: { onmessage: (event: unknown) => void } | null = null;
 			let callbackId = 1;
 			let failStorage = false;
+			let failJobList = false;
 			const queryRequests: unknown[] = [];
 			const liveRequests: unknown[] = [];
 			const changeRequests: { mutations: Record<string, unknown>[] }[] = [];
@@ -611,6 +612,9 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 						emptyGraph = true;
 						failStorage = true;
 					},
+					failJobList: () => {
+						failJobList = true;
+					},
 					setHandshakeInstance: (instance: string) => {
 						handshakeInstance = instance;
 					},
@@ -783,6 +787,8 @@ export async function openDiagnosticWorkbench(page: Page, profileA: string, prof
 							const profileB = profileInstances[profile] === "diagnostic-profile-b";
 							const snapshot = (profileB ? "d" : "a").repeat(64);
 							const job = profileB ? "job-b" : "job-a";
+							if (args.request?.action === "list" && failJobList)
+								throw new Error("storage conflict: control state changed");
 							if (args.request?.action === "list")
 								return {
 									kind: "page",
