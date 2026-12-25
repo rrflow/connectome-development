@@ -57,6 +57,19 @@ test("inventory neighborhood follows the selected project session", async ({ pag
 	).toHaveCount(0);
 });
 
+test("the project's first screen says how far the engine's reading has come", async ({ page }) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await page.getByRole("button", { name: "Home", exact: true }).click();
+	const reading = page.getByRole("region", { name: "Reading this project", exact: true });
+	await expect(reading.getByText("Finished", { exact: true })).toBeVisible();
+	await expect(reading.getByText(/^The last reading pass finished\./)).toBeVisible();
+	// The mocked registry holds no file table, so no count is asked for or shown.
+	await expect(reading.getByText("No file has been read yet.", { exact: true })).toBeVisible();
+	await reading.getByRole("button", { name: "Open runs", exact: true }).click();
+	await expect(page).toHaveURL(/\/reasoning\/runs$/);
+});
+
 test("the storage tab shows the rrflowCLD cold tier the engine reports", async ({ page }) => {
 	const { profileA, profileB } = await createDiagnosticProfiles(page);
 	await openDiagnosticWorkbench(page, profileA, profileB);
