@@ -54,6 +54,7 @@ mod artifact;
 pub mod attunement;
 mod backup;
 pub mod configuration;
+pub mod developer;
 pub(crate) mod documentation;
 mod engram;
 pub(crate) mod functions;

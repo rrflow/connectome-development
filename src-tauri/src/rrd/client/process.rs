@@ -26,6 +26,7 @@ mod cluster;
 mod configuration;
 mod deletion;
 mod designer;
+mod developer;
 mod documentation;
 mod effects;
 mod elsewhere;

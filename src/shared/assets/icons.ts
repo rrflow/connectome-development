@@ -105,6 +105,7 @@ import {
 	mdiSetMerge,
 	mdiShieldAccount,
 	mdiShieldKey,
+	mdiSourceBranch,
 	mdiStar,
 	mdiStarPlus,
 	mdiStop,
@@ -182,6 +183,7 @@ export const iconCircleFilled = mdiCircle;
 export const iconClock = mdiClockOutline;
 export const iconErrorCircle = mdiAlertCircle;
 export const iconFlag = mdiFlag;
+export const iconBranch = mdiSourceBranch;
 export const iconHelp = mdiHelpCircleOutline;
 export const iconHistory = mdiHistory;
 export const iconLive = mdiAccessPoint;

@@ -12,5 +12,7 @@
 	"reasoning/tasks": "ready",
 	"access/principals": "ready",
 	"query/functions": "ready",
-	"query/parameters": "ready"
+	"query/parameters": "ready",
+	"developer/features": "ready",
+	"developer/branches": "ready"
 }
