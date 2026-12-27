@@ -95,3 +95,55 @@ test("a view with no entry, and a view without change operations, refuse nothing
 	assert.equal(VIEW_NEEDS["activity/audit"].changes, undefined);
 	assert.deepEqual(refusedChanges("activity/audit", access), []);
 });
+
+test("the Developer area is for a sign-in that holds the staff permission", () => {
+	const developer = operationActions([
+		{
+			operation: "developer-feature-list",
+			action: { source: "fixed", action: "developer_feature_use" },
+		},
+		{
+			operation: "developer-feature-set",
+			action: { source: "fixed", action: "developer_feature_admin" },
+		},
+		{
+			operation: "project-branches-read",
+			action: { source: "fixed", action: "developer_feature_use" },
+		},
+	]);
+	const offers = {
+		operations: new Set([
+			"developer-feature-list",
+			"developer-feature-set",
+			"project-branches-read",
+		]),
+		capabilities: [],
+	};
+	for (const view of ["developer/features", "developer/branches"]) {
+		const refused = viewState(view, offers, {
+			actions: developer,
+			permissions: signedIn("audit_read"),
+		});
+		assert.notEqual(refused.kind, "ready", `${view} is held back without the permission`);
+		const staff = viewState(view, offers, {
+			actions: developer,
+			permissions: signedIn("developer_feature_use"),
+		});
+		assert.equal(staff.kind, "ready", `${view} opens for staff`);
+	}
+	// Staff who may look but not change are told so by the view, not refused.
+	assert.deepEqual(
+		refusedChanges("developer/features", {
+			actions: developer,
+			permissions: signedIn("developer_feature_use"),
+		}).map((entry) => entry.action),
+		["developer_feature_admin"],
+	);
+	assert.deepEqual(
+		refusedChanges("developer/features", {
+			actions: developer,
+			permissions: signedIn("developer_feature_use", "developer_feature_admin"),
+		}),
+		[],
+	);
+});

@@ -76,6 +76,15 @@ export const VIEW_NEEDS: Readonly<Record<string, ViewNeeds>> = {
 		capabilities: ["changefeed-follow"],
 	},
 	"activity/audit": { operations: ["audit-read"], capabilities: [] },
+	"developer/features": {
+		operations: ["developer-feature-list"],
+		changes: ["developer-feature-set"],
+		capabilities: [],
+	},
+	"developer/branches": {
+		operations: ["developer-feature-list", "project-branches-read"],
+		capabilities: [],
+	},
 	"reasoning/flights": { operations: ["flight-list", "flight-read"], capabilities: [] },
 	"reasoning/tasks": { operations: ["task-list", "task-read"], capabilities: [] },
 };

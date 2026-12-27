@@ -101,7 +101,7 @@
 			"status": "experimental"
 		}
 	],
-	"engine": "3c1239486500785453c574e670af12a8b70fc867",
+	"engine": "748fcff4ba7caf347f78cde256e1fcf669482f50",
 	"operations": [
 		"access-apply",
 		"access-preview",
@@ -129,6 +129,8 @@
 		"configuration-effective-read",
 		"context-assemble",
 		"data-schema-read",
+		"developer-feature-list",
+		"developer-feature-set",
 		"diagnostics-read",
 		"diagnostics-storage-cursor",
 		"diagnostics-storage-read",
@@ -151,10 +153,15 @@
 		"host-event-submit",
 		"knowledge-tree-list",
 		"knowledge-tree-replace",
+		"memory-close",
+		"memory-list",
+		"memory-read",
+		"memory-save",
 		"observation-deliver",
 		"observation-prepare",
 		"observation-read",
 		"openapi-read",
+		"project-branches-read",
 		"project-configuration-apply",
 		"project-configuration-preview",
 		"project-configuration-read",
