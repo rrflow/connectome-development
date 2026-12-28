@@ -1,26 +1,26 @@
 import { ActionIcon, Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { useImmer } from "use-immer";
+import { createBaseConnection } from "~/config/defaults";
+import type { Connection, Template } from "~/config/model/connection";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
 import { iconCopy, iconDelete, iconDotsVertical, iconPlus } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import { uniqueName } from "~/shared/lib/text";
 import { newId } from "~/shared/lib/values";
-import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
-import { Entry } from "~/shared/ui/controls/Entry";
-import { Form } from "~/shared/ui/controls/Form";
-import { RowActions } from "~/shared/ui/controls/RowActions";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Spacer } from "~/shared/ui/layout/Spacer";
-import { createBaseConnection } from "~/shell/config/defaults";
-import type { Connection, Template } from "~/shell/config/model/connection";
-import { useSetting } from "~/shell/config/useSetting";
 import { ConnectionPart } from "~/shell/connections/ConnectionPart";
 import { ConnectionProblem } from "~/shell/connections/ConnectionProblem";
 import { EngineFields } from "~/shell/connections/EngineFields";
 import { LabelFields } from "~/shell/connections/LabelFields";
 import { NameFields } from "~/shell/connections/NameFields";
 import { applyTemplate, templateOf } from "~/shell/connections/templates";
-import { useConfigStore } from "~/shell/stores/config";
+import { useConfirmation } from "~/ui/confirm/ConfirmationProvider";
+import { Entry } from "~/ui/controls/Entry";
+import { Form } from "~/ui/controls/Form";
+import { RowActions } from "~/ui/controls/RowActions";
+import { Icon } from "~/ui/icon/Icon";
+import { Spacer } from "~/ui/layout/Spacer";
 import { SettingsPage } from "../Layout";
 
 /** A template being edited has every field of a connection, to share its form. */

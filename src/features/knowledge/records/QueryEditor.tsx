@@ -1,21 +1,21 @@
 import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { useEffect, useMemo, useState } from "react";
+import { getSetting } from "~/config/read";
+import { useSetting } from "~/config/useSetting";
 import {
-	getQueryRange,
-	layout,
-	rrflowql,
-	rrflowqlLinting,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
-	showRefusal,
-} from "~/editor/rrflowql";
+} from "~/editor/rrflowql/codemirror/complete";
+import { showRefusal } from "~/editor/rrflowql/codemirror/diagnostics";
+import { rrflowql } from "~/editor/rrflowql/codemirror/language";
+import { rrflowqlLinting } from "~/editor/rrflowql/codemirror/lint";
+import { getQueryRange } from "~/editor/rrflowql/codemirror/range";
+import { layout } from "~/rrflow/ql/format";
 import { queryRefusal } from "~/rrflow/session";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { useStable } from "~/shared/ui/hooks/useStable";
-import classes from "~/shared/ui/QueryEditor.module.scss";
-import { getSetting } from "~/shell/config/read";
-import { useSetting } from "~/shell/config/useSetting";
+import { useStable } from "~/shared/hooks/useStable";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import classes from "~/ui/QueryEditor.module.scss";
 
 /** The Editors preferences, read each time a completion is asked for. */
 const suggestKinds = () => getSetting("behavior", "tableSuggest");

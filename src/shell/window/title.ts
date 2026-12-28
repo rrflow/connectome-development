@@ -1,11 +1,11 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-import { PROJECT_ROUTE, projectAreas, viewAt, windowTitle } from "~/app/router/project-menu";
-import { projectOfPath } from "~/app/router/project-path";
-import { adapter } from "~/platform";
-import { useSetting } from "~/shell/config/useSetting";
-import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { useConfigStore } from "~/config/stores/config";
+import { useInterfaceStore } from "~/config/stores/interface";
+import { useSetting } from "~/config/useSetting";
+import { PROJECT_ROUTE, projectAreas, viewAt, windowTitle } from "~/navigation/project-menu";
+import { adapter } from "~/platform/current-adapter";
+import { projectOfPath } from "~/shared/lib/project-path";
 
 const NAME =
 	import.meta.env.VITE_CONNECTOME_PREVIEW === "true" ? "Connectome Preview" : "Connectome";

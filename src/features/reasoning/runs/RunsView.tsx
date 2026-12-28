@@ -18,8 +18,8 @@ import { type ReactNode, useState } from "react";
 import { useProject } from "~/project/context";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** Runs change while the engine works, so both lists follow it. */
 const RUNS_REFRESH_MS = 10_000;

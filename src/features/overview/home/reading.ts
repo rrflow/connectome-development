@@ -1,5 +1,5 @@
-import type { PlanPage } from "~/rrflow/attunement";
-import type { RrdQueryRowView } from "~/rrflow/client/query-views";
+import type { PlanPage } from "../../../rrflow/attunement.ts";
+import type { RrdQueryRowView } from "../../../rrflow/client/query-views.ts";
 
 /**
  * What the engine has read of the project's source, in the words Home shows.

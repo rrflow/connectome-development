@@ -1,19 +1,19 @@
 import { Box, Divider, Menu, Stack, Text } from "@mantine/core";
 import { useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
 import {
 	PROJECT_ROUTE,
 	type ProjectArea,
 	type ProjectTab,
 	projectAreas,
-} from "~/app/router/project-menu";
-import { projectOfPath } from "~/app/router/project-path";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
+} from "~/navigation/project-menu";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
 import { iconEye, iconEyeOff, iconHammer, iconPlay } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useSetting } from "~/shell/config/useSetting";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+import { dispatchIntent } from "~/shared/intents/intents";
+import { projectOfPath } from "~/shared/lib/project-path";
+import { Icon } from "~/ui/icon/Icon";
 import { NavigationIcon } from "./NavigationIcon";
 import { ProjectChooser } from "./ProjectChooser";
 

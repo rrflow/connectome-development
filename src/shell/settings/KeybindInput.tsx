@@ -1,5 +1,5 @@
 import { TextInput, type TextInputProps } from "@mantine/core";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import { bindingOf, labelOf } from "~/shell/commands/keys";
 
 export interface KeybindInputProps extends Omit<TextInputProps, "value" | "onChange"> {

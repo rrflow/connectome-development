@@ -5,13 +5,13 @@ import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-
 import { ContextMenuProvider } from "mantine-contextmenu";
 import type { PropsWithChildren } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { THEME } from "~/app/frame/theme";
-import { bindQueryFocus } from "~/platform/visibility";
-import { ConfirmationProvider } from "~/shared/ui/confirm/ConfirmationProvider";
-import { useChosenLook, useIsLight } from "~/shared/ui/theme/useColorScheme";
-import { CommandsProvider } from "~/shell/commands/CommandsProvider";
+import { useChosenLook, useIsLight } from "../../config/useColorScheme.ts";
+import { bindQueryFocus } from "../../platform/visibility.ts";
+import { CommandsProvider } from "../../shell/commands/CommandsProvider.tsx";
+import { ConfirmationProvider } from "../../ui/confirm/ConfirmationProvider.tsx";
 import { CrashPage } from "./CrashPage";
 import { FeatureFlagsProvider } from "./FeatureFlagsProvider";
+import { THEME } from "./theme.ts";
 
 // Every `refetchInterval` in the app stops while the window is hidden and
 // fetches at once when it is shown again; app visibility has one owner.

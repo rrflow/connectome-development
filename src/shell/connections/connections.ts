@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { matchesWords } from "~/shared/lib/text";
-import type { Connection } from "~/shell/config/model/connection";
-import { useConfigStore } from "~/shell/stores/config";
+import type { Connection } from "../../config/model/connection.ts";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { matchesWords } from "../../shared/lib/text.ts";
 
 export const useConnectionList = () => useConfigStore((state) => state.connections);
 

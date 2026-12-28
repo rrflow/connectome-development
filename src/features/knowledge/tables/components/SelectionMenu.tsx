@@ -1,6 +1,6 @@
 import { Button, Menu } from "@mantine/core";
 import { iconChevronDown, iconDelete } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 import type { RowPage } from "../hooks/useRowPage";
 
 const RETIRE = "pink.7";

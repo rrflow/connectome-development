@@ -1,13 +1,13 @@
 import { Box, Button, Menu, Text, ThemeIcon } from "@mantine/core";
-import { adapter } from "~/platform";
+import type { Template } from "~/config/model/connection";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter } from "~/platform/current-adapter";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { iconChevronDown, iconChevronRight, iconHomePlus } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import type { Template } from "~/shell/config/model/connection";
+import { dispatchIntent } from "~/shared/intents/intents";
 import { servedTemplate } from "~/shell/connections/templates";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
-import { useServingStore } from "~/shell/stores/serving";
+import { Icon } from "~/ui/icon/Icon";
 
 const TemplateIcon = ({ path }: { path: string }) => (
 	<ThemeIcon

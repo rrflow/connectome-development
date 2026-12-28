@@ -18,8 +18,8 @@ import type { RuntimeLensProps } from "~/project/types";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdBackupView, RrdCoverageView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
 
 /** The native process accepts 1 to 96 ASCII letters, digits, '.', '-' or '_'. */
 const LABEL = /^[A-Za-z0-9._-]{1,96}$/;

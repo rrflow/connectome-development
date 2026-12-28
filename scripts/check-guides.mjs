@@ -24,7 +24,7 @@ function sources(directory) {
 }
 
 // The inspector and other shared controls carry anchors and signals too.
-const text = [...pages.flatMap(sources), ...sources(join(root, "src/shared/ui"))]
+const text = [...pages.flatMap(sources), ...sources(join(root, "src/ui"))]
 	.map((path) => readFileSync(path, "utf8"))
 	.join("\n");
 const anchors = new Set(

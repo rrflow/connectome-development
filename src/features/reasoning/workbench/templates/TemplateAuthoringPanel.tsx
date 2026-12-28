@@ -11,7 +11,6 @@ import {
 	Title,
 } from "@mantine/core";
 import type { ChangeEvent, Ref } from "react";
-import { Explained } from "~/shared/ui/Explained";
 import type {
 	WorkbenchLearningAction,
 	WorkbenchLearningActionName,
@@ -21,7 +20,8 @@ import type {
 	WorkbenchLearningTrigger,
 	WorkbenchLearningTriggerKind,
 	WorkbenchTemplateStep,
-} from "~/shell/config/model/workbench";
+} from "~/config/model/workbench";
+import { Explained } from "~/ui/Explained";
 
 export function WorkbenchTemplateAuthoringPanel({
 	connectionAvailable,

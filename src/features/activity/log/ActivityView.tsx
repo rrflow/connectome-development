@@ -17,9 +17,9 @@ import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdAuditRecordView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Icon } from "~/ui/icon/Icon";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { AUDIT_REFRESH_MS, useAuditTrail } from "./audit-trail";
 
 /** Entries added to the table each time more are asked for. */

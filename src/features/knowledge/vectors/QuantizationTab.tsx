@@ -47,13 +47,13 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
-import { CodeBlock } from "~/shared/ui/code/CodeBlock";
-import { Term } from "~/shared/ui/glossary/Term";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
-import { Label } from "~/shared/ui/text/Label";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { CodeBlock } from "~/ui/code/CodeBlock";
+import { Term } from "~/ui/glossary/Term";
+import { Icon } from "~/ui/icon/Icon";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
+import { Label } from "~/ui/text/Label";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** The bit widths TurboQuant offers, with the packed-vector ratio each gives. */
 const TURBOQUANT_BITS: { value: TurboQuantBits; label: string; ratio: number }[] = [

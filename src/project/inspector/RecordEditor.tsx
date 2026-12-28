@@ -1,19 +1,19 @@
 import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { linter } from "@codemirror/lint";
 import { Alert, Badge, Box, Button, Group, Stack, Text } from "@mantine/core";
+import { useSetting } from "~/config/useSetting";
 import { RecordTargetFields } from "~/project/inspector/RecordTargetFields";
 import { type RecordForm, useRecordForm } from "~/project/inspector/useRecordForm";
 import type { RecordSession } from "~/project/inspector/useRecordRead";
 import type { TableDeclaration } from "~/rrflow/client/mutations";
 import { iconEdit, iconPlus, iconWarning } from "~/shared/assets/icons";
-import { ChangePreview } from "~/shared/ui/change/ChangePreview";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { SideDrawer } from "~/shared/ui/layout/SideDrawer";
-import { Spacer } from "~/shared/ui/layout/Spacer";
-import { Label } from "~/shared/ui/text/Label";
-import { useSetting } from "~/shell/config/useSetting";
+import { ChangePreview } from "~/ui/change/ChangePreview";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Icon } from "~/ui/icon/Icon";
+import { useInspector } from "~/ui/inspector/store";
+import { SideDrawer } from "~/ui/layout/SideDrawer";
+import { Spacer } from "~/ui/layout/Spacer";
+import { Label } from "~/ui/text/Label";
 
 const JSON_EDITING = [json(), linter(jsonParseLinter())];
 

@@ -1,6 +1,6 @@
 import { Text, TextInput } from "@mantine/core";
 import type { KeyboardEvent } from "react";
-import { keepInside, selectContents } from "~/shared/ui/interaction";
+import { keepInside, selectContents } from "~/ui/interaction";
 import classes from "./EditableText.module.scss";
 
 export interface EditableTextProps {

@@ -11,8 +11,8 @@ import {
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCircle } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { RecordLink } from "~/shared/ui/table/RecordLink";
+import { Icon } from "~/ui/icon/Icon";
+import { RecordLink } from "~/ui/table/RecordLink";
 
 /** Relations of one kind listed for each direction; a list cut there says so. */
 const LISTED = 50;

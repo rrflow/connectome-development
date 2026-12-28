@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { databaseQueryKey } from "~/project/types";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 type Action = "schema" | "database" | "storage" | "flights" | "note";
 type Result = { action: string; elapsedMs: number; message: string; error: boolean };

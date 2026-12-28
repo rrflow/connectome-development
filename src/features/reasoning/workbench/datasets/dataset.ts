@@ -1,7 +1,7 @@
 import type {
 	WorkbenchDatasetTemplate,
 	WorkbenchRemoteSource,
-} from "~/shell/config/model/workbench";
+} from "../../../../config/model/workbench.ts";
 
 export interface DatasetBuildArtifact {
 	fileName: string;

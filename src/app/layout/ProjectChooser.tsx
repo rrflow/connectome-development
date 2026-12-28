@@ -1,12 +1,12 @@
 import { Button, Group, Modal, Select, Stack, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
-import type { ProjectTab } from "~/app/router/project-menu";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
+import { useConfigStore } from "~/config/stores/config";
+import type { ProjectTab } from "~/navigation/project-menu";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
 import { connectionsByNamespace } from "~/rrflow/projects/project-manager";
 import { iconPlay, iconPlus } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+import { dispatchIntent } from "~/shared/intents/intents";
+import { Icon } from "~/ui/icon/Icon";
 
 /** Asks which project a view is wanted for, when none is open. */
 export function ProjectChooser(props: {

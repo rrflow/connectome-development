@@ -11,9 +11,9 @@ import {
 	iconHammer,
 	iconPlus,
 } from "~/shared/assets/icons";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInspector } from "~/shared/ui/inspector/store";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Icon } from "~/ui/icon/Icon";
+import { useInspector } from "~/ui/inspector/store";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { referenceLinks } from "../../services/reference-links";
 import { type LiveAction, type LiveMessage, useQueryResults } from "../../state/results";

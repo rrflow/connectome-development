@@ -1,9 +1,9 @@
 import { Box, Indicator, Text, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
-import { useRouteMatcher } from "~/app/router/useLocation";
-import { Entry } from "~/shared/ui/controls/Entry";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { useInterfaceStore } from "~/config/stores/interface";
+import { useRouteMatcher } from "~/navigation/useLocation";
+import { Entry } from "~/ui/controls/Entry";
+import { Icon } from "~/ui/icon/Icon";
 import classes from "./navigation-icon.module.scss";
 
 export interface NavigationIconProps {

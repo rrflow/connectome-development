@@ -6,9 +6,9 @@ import { ColdTier, PhysicalStorage } from "~/project/storage/Physical";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Icon } from "~/ui/icon/Icon";
+import { ReadNotice } from "~/ui/ReadNotice";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** The engine layer follows the live engine while its view is open. */
 const REFRESH_MS = 5_000;

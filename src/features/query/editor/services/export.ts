@@ -1,11 +1,11 @@
 import dayjs from "dayjs";
 import { unparse } from "papaparse";
-import { adapter } from "~/platform";
+import type { QueryTab } from "~/config/model/queries";
+import { adapter } from "~/platform/current-adapter";
 import { parameterNames, parseParameters } from "~/rrflow/client/query-parameters";
 import { type PlainValue, plainRow } from "~/rrflow/client/query-values";
 import type { RrdSavedArtifactView, RrdSessionClient } from "~/rrflow/session";
 import { slugify } from "~/shared/lib/text";
-import type { QueryTab } from "~/shell/config/model/queries";
 import type { QueryRun } from "../state/results";
 
 const CSV = { name: "CSV File", extensions: ["csv"] };

@@ -2,7 +2,7 @@ import { Badge, Box, Group, Paper, SimpleGrid, Text } from "@mantine/core";
 import { useProject } from "~/project/context";
 import { SessionPanel } from "~/project/session/Session";
 import classes from "~/project/style.module.scss";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** How this window reached the project's engine, and the identity it verified. */
 export function InstanceView() {

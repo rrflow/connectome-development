@@ -31,14 +31,14 @@ import {
 	iconRelation,
 } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Term } from "~/shared/ui/glossary/Term";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
-import { type ColorGroup, colorOptions, grouping } from "~/shared/ui/graph/groups";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
-import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
-import { Section } from "~/shared/ui/Section";
-import { Label } from "~/shared/ui/text/Label";
+import { Term } from "~/ui/glossary/Term";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/ui/graph/GraphCanvas";
+import { type ColorGroup, colorOptions, grouping } from "~/ui/graph/groups";
+import { Icon } from "~/ui/icon/Icon";
+import { InspectorObject } from "~/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/ui/inspector/InspectorPanel";
+import { Section } from "~/ui/Section";
+import { Label } from "~/ui/text/Label";
 import { MapBuildProgress } from "./MapBuildProgress";
 import { advance, type MapBuild, percent } from "./map-build";
 import { activeGenerations, methodLabel, SearchGenerations } from "./QuantizationTab";

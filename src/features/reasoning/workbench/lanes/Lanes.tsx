@@ -5,10 +5,6 @@ import { isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { projectAreas } from "~/app/router/project-menu";
-import type { RrdSessionClient, RrdStorageView } from "~/rrflow/session";
-import { probeExternalPath, writeExternalTextFile } from "~/rrflow/session";
-import { newId } from "~/shared/lib/values";
 import type {
 	ConnectionWorkbenchState,
 	WorkbenchDatasetTemplate,
@@ -24,8 +20,12 @@ import type {
 	WorkbenchRemoteSourceMode,
 	WorkbenchRemoteSourceProvider,
 	WorkbenchTemplateStep,
-} from "~/shell/config/model/workbench";
-import { useConfigStore } from "~/shell/stores/config";
+} from "~/config/model/workbench";
+import { useConfigStore } from "~/config/stores/config";
+import { projectAreas } from "~/navigation/project-menu";
+import type { RrdSessionClient, RrdStorageView } from "~/rrflow/session";
+import { probeExternalPath, writeExternalTextFile } from "~/rrflow/session";
+import { newId } from "~/shared/lib/values";
 import { WorkbenchDatasetPanel } from "../datasets/DatasetPanel";
 import {
 	benchmarkWorkloadProfiles,

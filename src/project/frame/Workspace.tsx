@@ -1,5 +1,5 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 export function ProjectOverview({
 	connected,

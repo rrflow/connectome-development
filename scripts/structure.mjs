@@ -112,7 +112,7 @@ export function findViolations(declaration, files) {
 				}
 			}
 		}
-		if (toLayer === crossCutting.folder) {
+		if (crossCutting.folders.includes(toLayer)) {
 			const key = withoutExtension(to);
 			if (!users.has(key)) users.set(key, new Set());
 			users.get(key).add(boundaryOf(declaration, from));
@@ -123,10 +123,10 @@ export function findViolations(declaration, files) {
 	// What other cross-cutting code uses is that code's support: it can live
 	// nowhere higher, and it goes when the file that needs it goes.
 	for (const file of sources) {
-		if (layerOf(root, file) !== crossCutting.folder) continue;
+		if (!crossCutting.folders.includes(layerOf(root, file))) continue;
 		const by = users.get(withoutExtension(file)) ?? new Set();
-		const outside = [...by].filter((boundary) => boundary !== crossCutting.folder);
-		if (by.has(crossCutting.folder)) continue;
+		const outside = [...by].filter((boundary) => !crossCutting.folders.includes(boundary));
+		if (crossCutting.folders.some((folder) => by.has(folder))) continue;
 		if (outside.length < crossCutting.minimumBoundaries) {
 			found.add(
 				`cross-cutting|${file}|used by ${outside.length} of the ${crossCutting.minimumBoundaries} boundaries it needs${outside.length ? ` (${outside.sort().join(", ")})` : ""}`,

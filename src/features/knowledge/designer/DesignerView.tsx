@@ -16,8 +16,8 @@ import { DropTableModal } from "~/features/knowledge/change/DropTableModal";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
-import { Section } from "~/shared/ui/Section";
-import { RecordsChangedEvent } from "~/shell/intents/events";
+import { RecordsChangedEvent } from "~/shared/intents/events";
+import { Section } from "~/ui/Section";
 import { draftChanged, draftFromTable, emptyDraft, type TableDraft } from "./program";
 import { TableEditor } from "./TableEditor";
 

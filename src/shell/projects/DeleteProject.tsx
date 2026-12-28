@@ -21,7 +21,7 @@ import {
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatSize } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
-import { Form } from "~/shared/ui/controls/Form";
+import { Form } from "~/ui/controls/Form";
 import { displayPath } from "./installation/installation-facts";
 
 /** What each kind of deleted path is to a person, in the order they care. */

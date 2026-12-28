@@ -13,7 +13,9 @@ import {
 } from "@mantine/core";
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
+import type { Connection } from "~/config/model/connection";
+import { useConfigStore } from "~/config/stores/config";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
 import { useProject } from "~/project/context";
 import { endpointUrl } from "~/rrflow/client/runtime-profile";
 import {
@@ -30,15 +32,13 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { keepInside } from "~/shared/ui/interaction";
-import { showError } from "~/shared/ui/notices/Notify";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
 import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/ProfileActions";
-import { useConfigStore } from "~/shell/stores/config";
+import { Explained } from "~/ui/Explained";
+import { Icon } from "~/ui/icon/Icon";
+import { keepInside } from "~/ui/interaction";
+import { showError } from "~/ui/notices/Notify";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 const endpointOf = (connection: Connection) => endpointUrl(connection.endpoint);
 

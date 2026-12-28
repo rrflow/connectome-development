@@ -1,8 +1,8 @@
 import { type } from "arktype";
-import { showError } from "~/shared/ui/notices/Notify";
-import { createBaseConnection } from "~/shell/config/defaults";
-import type { ConnectomeConfig } from "~/shell/config/model/config";
-import { Endpoint } from "~/shell/config/model/connection";
+import { createBaseConnection } from "../../config/defaults.ts";
+import type { ConnectomeConfig } from "../../config/model/config.ts";
+import { Endpoint } from "../../config/model/connection.ts";
+import { raiseNotice } from "../../shared/notices.ts";
 import { BrowserAdapter } from "./browser";
 
 /** The file served beside a hosted Connectome. */
@@ -64,7 +64,8 @@ export class ContainerAdapter extends BrowserAdapter {
 			return offer ? withOffered(config, offer) : config;
 		} catch (cause) {
 			const reason = cause instanceof Error ? cause.message : String(cause);
-			showError({
+			raiseNotice({
+				kind: "error",
 				title: "This container's connections could not be read",
 				content: new Error(`${INSTANCE_CONFIG}: ${reason}`, { cause }),
 			});

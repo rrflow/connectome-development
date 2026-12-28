@@ -6,7 +6,7 @@
  * side would refuse only moves the refusal to the moment the project opens.
  */
 
-import type { Connection, Endpoint } from "~/shell/config/model/connection";
+import type { Connection, Endpoint } from "../../config/model/connection.ts";
 
 export type EndpointProtocol = "http" | "https";
 

@@ -17,9 +17,9 @@ import { useEffect, useState } from "react";
 import { useProject } from "~/project/context";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Term } from "~/shared/ui/glossary/Term";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Term } from "~/ui/glossary/Term";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { ChangeDetail } from "./ChangeDetail";
 
 /** The most changes the native client reads in one page. */

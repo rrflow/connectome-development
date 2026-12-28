@@ -2,7 +2,7 @@ import { Badge, Group, Paper, Stack, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import type { RrdGraphView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
-import { Term } from "~/shared/ui/glossary/Term";
+import { Term } from "~/ui/glossary/Term";
 import { PARTS } from "./CursorRail";
 import classes from "./engine.module.scss";
 import {

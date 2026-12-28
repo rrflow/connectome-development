@@ -1,8 +1,8 @@
 import { Badge, Group } from "@mantine/core";
 import { iconBook, iconPlay, iconRefresh } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { dispatchIntent } from "~/shell/intents/intents";
+import { dispatchIntent } from "~/shared/intents/intents";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
 import { ConnectionMenu } from "./ConnectionMenu";
 
 /** What a handshake with the project's engine came to. */

@@ -20,8 +20,8 @@ import { endOf, referenceKey } from "~/rrflow/client/references";
 import { isCanonicalId, parseReferenceKey, reference, ValueError } from "~/rrflow/model";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryRowView } from "~/rrflow/session";
-import { useChange } from "~/shared/ui/change/useChange";
-import type { EditorTarget } from "~/shared/ui/inspector/store";
+import { useChange } from "~/ui/change/useChange";
+import type { EditorTarget } from "~/ui/inspector/store";
 
 const EMPTY = "{\n    \n}";
 /** How long after the last keystroke what was typed is checked, in milliseconds. */

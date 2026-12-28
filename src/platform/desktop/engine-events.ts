@@ -1,9 +1,9 @@
 import { listen } from "@tauri-apps/api/event";
 import { info } from "@tauri-apps/plugin-log";
-import type { EngramStage, ProjectInstance } from "~/rrflow/projects/served";
-import { getSetting } from "~/shell/config/read";
-import { useConfigStore } from "~/shell/stores/config";
-import { useServingStore } from "~/shell/stores/serving";
+import { getSetting } from "../../config/read.ts";
+import { useConfigStore } from "../../config/stores/config.ts";
+import type { EngramStage, ProjectInstance } from "../../rrflow/projects/served.ts";
+import { useServingStore } from "../../rrflow/projects/serving.ts";
 import { outputAllowance } from "./output-allowance";
 
 /** Follows the engines of this computer: how far serving is, what each does, what they print. */

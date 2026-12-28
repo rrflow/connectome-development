@@ -4,7 +4,7 @@ import type {
 	WorkbenchLearningEvent,
 	WorkbenchLearningTrigger,
 	WorkbenchLinkedPath,
-} from "~/shell/config/model/workbench";
+} from "~/config/model/workbench";
 
 export function WorkbenchTemplateLibraryPanel({
 	eventExecutionError,

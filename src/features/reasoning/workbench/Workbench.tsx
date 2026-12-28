@@ -14,13 +14,13 @@ import {
 } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState } from "react";
+import type { WorkbenchRunKind } from "~/config/model/workbench";
+import { useConfigStore } from "~/config/stores/config";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSessionClient } from "~/rrflow/session";
 import { formatTime } from "~/shared/lib/format";
 import { newId } from "~/shared/lib/values";
-import { Explained } from "~/shared/ui/Explained";
-import type { WorkbenchRunKind } from "~/shell/config/model/workbench";
-import { useConfigStore } from "~/shell/stores/config";
+import { Explained } from "~/ui/Explained";
 import { WorkbenchGuidedRoutes } from "./guided/GuidedRoutes";
 import { WorkbenchLanes, workbenchLaneOptions } from "./lanes/Lanes";
 import type { WorkbenchLane } from "./lanes/lane-helpers";

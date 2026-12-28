@@ -1,12 +1,12 @@
 import { Alert, Button, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
+import type { Connection } from "~/config/model/connection";
 import {
 	endpointProblem,
 	loopbackTls,
 	splitEndpoint,
 	sshProblem,
 } from "~/rrflow/client/runtime-profile";
-import type { Connection } from "~/shell/config/model/connection";
 import { EngineAnswer } from "./EngineAnswer";
 import type { ConnectionFieldsProps } from "./fields";
 

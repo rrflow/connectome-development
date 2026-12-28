@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { useConfigStore } from "~/shell/stores/config";
+import { useConfigStore } from "~/config/stores/config";
 
 /**
  * Scratch projects: real projects in a folder of Connectome's own, deleted

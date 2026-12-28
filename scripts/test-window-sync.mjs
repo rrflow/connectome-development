@@ -1,10 +1,10 @@
 /**
  * The windows of one Connectome stay on the same configuration
- * (src/shell/config/window-sync.ts).
+ * (src/config/window-sync.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createWindowSync } from "../src/shell/config/window-sync.ts";
+import { createWindowSync } from "../src/config/window-sync.ts";
 
 const settled = () => new Promise((resolve) => setTimeout(resolve));
 

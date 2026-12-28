@@ -14,8 +14,8 @@ import { useProject } from "~/project/context";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { FlightPager } from "../flights/FlightsView";
 import { useFlightDetail, useFlightPage, useFlightSelection } from "../flights/use-flights";
 

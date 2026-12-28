@@ -10,12 +10,12 @@ import {
 	useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useStable } from "~/shared/hooks/useStable";
 import {
 	type GuideSignal,
 	GuideSignalContext,
 	type GuideSignals,
-} from "~/shared/ui/guides/useGuideSignals";
-import { useStable } from "~/shared/ui/hooks/useStable";
+} from "~/ui/guides/useGuideSignals";
 import classes from "../style.module.scss";
 import exploreGraph from "./explore-graph.v1.json";
 

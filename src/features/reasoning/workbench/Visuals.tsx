@@ -13,6 +13,7 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { isDevelopment, isPreview } from "~/config/environment";
 import { InventoryNeighborhood } from "~/project/graph/InventoryNeighborhoodView";
 import { databaseQuery } from "~/project/queries";
 import { StoragePipeline } from "~/project/storage/Pipeline";
@@ -20,10 +21,9 @@ import classes from "~/project/style.module.scss";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdPromptFlightDetailView, RrdSessionClient } from "~/rrflow/session";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
-import { grouping } from "~/shared/ui/graph/groups";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { isDevelopment, isPreview } from "~/shell/config/environment";
+import { GraphCanvas } from "~/ui/graph/GraphCanvas";
+import { grouping } from "~/ui/graph/groups";
+import { ReadNotice } from "~/ui/ReadNotice";
 import { FlightMeasurements } from "../flights/FlightMeasurements";
 
 /** The preview is bounded independently of the full graph lens. */

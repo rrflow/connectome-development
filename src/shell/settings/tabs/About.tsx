@@ -1,13 +1,13 @@
 import { Button, Stack, Text } from "@mantine/core";
 import { format } from "date-fns";
 import { useState } from "react";
-import { desktop, isDesktop } from "~/platform";
+import { isDevelopment, isPreview } from "~/config/environment";
+import { desktop, isDesktop } from "~/platform/current-adapter";
 import { RRD_PROTOCOL, RRD_PROTOCOL_VERSION } from "~/rrflow/runtime";
 import { iconCheck, iconReset, iconWrench } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { isDevelopment, isPreview } from "~/shell/config/environment";
 import { LearnMore } from "~/shell/settings/tabs/Link";
 import { useVersionCopy } from "~/shell/settings/useVersionCopy";
+import { Icon } from "~/ui/icon/Icon";
 import { SettingsPage } from "../Layout";
 import classes from "../style.module.scss";
 

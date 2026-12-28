@@ -1,9 +1,9 @@
 import { createContext, useContext } from "react";
 import { useShallow } from "zustand/react/shallow";
+import type { Connection } from "~/config/model/connection";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
 import type { RrdDatabaseView, RrdSessionClient } from "~/rrflow/session";
-import type { Connection } from "~/shell/config/model/connection";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useConfigStore } from "~/shell/stores/config";
 
 /**
  * What the Query view works on, given by whoever mounts it: the project's

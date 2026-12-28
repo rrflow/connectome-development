@@ -1,4 +1,4 @@
-import { desktop } from "~/platform";
+import { desktop } from "../../../platform/current-adapter.ts";
 import {
 	iconAutoFix,
 	iconBraces,
@@ -10,8 +10,8 @@ import {
 	iconStar,
 	iconStarPlus,
 	iconText,
-} from "~/shared/assets/icons";
-import { optional } from "~/shared/lib/values";
+} from "../../../shared/assets/icons.ts";
+import { optional } from "../../../shared/lib/values.ts";
 import { ask, type Command, type CommandCategory, run } from "../model";
 
 /**

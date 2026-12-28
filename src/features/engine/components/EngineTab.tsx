@@ -7,9 +7,9 @@ import type { RuntimeLensProps } from "~/project/types";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { formatTime } from "~/shared/lib/format";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { Section } from "~/shared/ui/Section";
+import { Icon } from "~/ui/icon/Icon";
+import { ReadNotice } from "~/ui/ReadNotice";
+import { Section } from "~/ui/Section";
 import { CursorRail } from "./CursorRail";
 import {
 	activity,

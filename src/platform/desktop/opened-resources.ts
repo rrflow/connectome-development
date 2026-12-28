@@ -1,10 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import { projectOfPath } from "~/app/router/project-path";
-import { showError, showInfo } from "~/shared/ui/notices/Notify";
-import { getConnectionById } from "~/shell/config/read";
-import { NavigateViewEvent } from "~/shell/intents/events";
-import { handleIntentRequest } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+import { getConnectionById } from "../../config/read.ts";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { NavigateViewEvent } from "../../shared/intents/events.ts";
+import { handleIntentRequest } from "../../shared/intents/intents.ts";
+import { projectOfPath } from "../../shared/lib/project-path.ts";
+import { raiseNotice } from "../../shared/notices.ts";
 
 /** What the system asked Connectome to open: a query file, or a `connectome://` link. */
 type Opened =
@@ -45,11 +45,12 @@ export async function openRequestedResources() {
 		else if (opened.kind === "file") withoutProject = !openFile(opened) || withoutProject;
 		else {
 			const title = `"${opened.name}" was not opened`;
-			showError({ title, content: opened.reason });
+			raiseNotice({ kind: "error", title, content: opened.reason });
 		}
 	}
 	if (withoutProject) {
-		showInfo({
+		raiseNotice({
+			kind: "info",
 			title: "Open a project first",
 			subtitle: "A query file opens in a project. Open one, then open the file again.",
 		});

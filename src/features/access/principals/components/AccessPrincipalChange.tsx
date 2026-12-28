@@ -1,6 +1,6 @@
 import { MultiSelect, Paper, Stack, Switch, Text } from "@mantine/core";
 import { useEffect, useState } from "react";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 import { draftOf, principalChanges, principalDraftProblem } from "../services/changes";
 import {
 	type AccessPrincipal,

@@ -21,11 +21,11 @@ import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
-import { Explained } from "~/shared/ui/Explained";
-import { Term } from "~/shared/ui/glossary/Term";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Term } from "~/ui/glossary/Term";
+import { Icon } from "~/ui/icon/Icon";
+import { ReadNotice } from "~/ui/ReadNotice";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** A predicate the query can spell after `claim:` without quoting. */
 const PLAIN_PREDICATE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;

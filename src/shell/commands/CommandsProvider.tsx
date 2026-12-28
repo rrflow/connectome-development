@@ -1,9 +1,9 @@
 import { createContext, type PropsWithChildren, useContext, useMemo } from "react";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
-import { adapter } from "~/platform";
-import { useStable } from "~/shared/ui/hooks/useStable";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { useAbsoluteLocation } from "../../navigation/useLocation.ts";
+import { adapter } from "../../platform/current-adapter.ts";
+import { useStable } from "../../shared/hooks/useStable.ts";
+import { dispatchIntent } from "../../shared/intents/intents.ts";
 import type { Command, CommandCategory } from "./model";
 import { useCatalogue } from "./useCatalogue";
 

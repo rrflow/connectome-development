@@ -19,9 +19,9 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { createRoot } from "react-dom/client";
 import { router } from "~/app/router/router";
 import { defineCompletionIcons } from "~/editor/core/icons";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import { clearScratch } from "~/rrflow/projects/scratch";
-import { startConfigSync } from "~/shell/config/sync";
+import { startConfigSync } from "~/shell/sync/sync";
 
 /** Draws the window once what was saved is read, so nothing is drawn twice. */
 async function start() {

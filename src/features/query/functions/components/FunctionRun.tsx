@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { runFunction } from "~/rrflow/functions/calls";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, shortDigest } from "~/shared/lib/format";
-import { CodeBlock } from "~/shared/ui/code/CodeBlock";
-import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { CodeBlock } from "~/ui/code/CodeBlock";
+import { useLanguageExtension } from "~/ui/code/useLanguageExtension";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
 import { parseJson } from "../services/drafts";
 
 export interface FunctionRunProps {

@@ -1,5 +1,6 @@
 import type { ContextMenuItemOptions } from "mantine-contextmenu";
 import { useState } from "react";
+import { useConfigStore } from "~/config/stores/config";
 import {
 	editableProperties,
 	MAX_CHANGE_MUTATIONS,
@@ -13,12 +14,11 @@ import { parseReference, referenceKey, referenceQuery } from "~/rrflow/client/re
 import { rowSource } from "~/rrflow/client/row-query";
 import type { RrdQueryRowView } from "~/rrflow/session";
 import { iconCopy, iconDelete, iconEdit, iconQuery, iconSearch } from "~/shared/assets/icons";
-import { ChangeModal } from "~/shared/ui/change/ChangeModal";
-import { useChange } from "~/shared/ui/change/useChange";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { copyText } from "~/shared/ui/notices/copy";
-import { useConfigStore } from "~/shell/stores/config";
+import { ChangeModal } from "~/ui/change/ChangeModal";
+import { useChange } from "~/ui/change/useChange";
+import { Icon } from "~/ui/icon/Icon";
+import { useInspector } from "~/ui/inspector/store";
+import { copyText } from "~/ui/notices/copy";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 
 interface Pending {

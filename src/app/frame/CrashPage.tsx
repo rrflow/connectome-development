@@ -1,10 +1,10 @@
 import { Button, Divider, Group, Paper, ScrollArea, Stack, Text } from "@mantine/core";
 import type { FallbackProps } from "react-error-boundary";
-import { iconCheck, iconCopy, iconRefresh, iconWarning } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ErrorParts, ReportButton } from "~/shared/ui/notices/ErrorDetails";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { useVersionCopy } from "~/shell/settings/useVersionCopy";
+import { iconCheck, iconCopy, iconRefresh, iconWarning } from "../../shared/assets/icons.ts";
+import { useVersionCopy } from "../../shell/settings/useVersionCopy.ts";
+import { Icon } from "../../ui/icon/Icon.tsx";
+import { ErrorParts, ReportButton } from "../../ui/notices/ErrorDetails.tsx";
+import { PrimaryTitle } from "../../ui/text/PrimaryTitle.tsx";
 
 /** What stands in for a window that could not be drawn. */
 export function CrashPage({ error, resetErrorBoundary }: FallbackProps) {

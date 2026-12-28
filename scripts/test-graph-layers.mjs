@@ -1,10 +1,10 @@
 /**
- * The layered layout (src/shared/ui/graph/layered.ts layerGraph).
+ * The layered layout (src/ui/graph/layered.ts layerGraph).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import Graph from "graphology";
-import { layerGraph } from "../src/shared/ui/graph/layered.ts";
+import { layerGraph } from "../src/ui/graph/layered.ts";
 
 function graph(edges, extra = [], type = "directed") {
 	const model = new Graph({ type, multi: true, allowSelfLoops: true });
@@ -92,7 +92,7 @@ test("an undirected graph is layered by its links too", () => {
 });
 
 test("layoutGraph lays out in layers when asked, top to bottom", async () => {
-	const { layoutGraph } = await import("../src/shared/ui/graph/live-layout.ts");
+	const { layoutGraph } = await import("../src/ui/graph/live-layout.ts");
 	const nodes = ["a", "b", "c"].map((id) => ({ id, label: id }));
 	const edges = [
 		{ id: "ab", from: "a", to: "b" },

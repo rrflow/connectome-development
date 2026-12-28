@@ -1,9 +1,9 @@
 import { Badge, Box, Button, ScrollArea, Stack, Tooltip, UnstyledButton } from "@mantine/core";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactNode, useMemo, useState } from "react";
-import { useMenuCounts } from "~/app/router/menu-counts";
-import { areaOf, type ProjectTab, projectAreas } from "~/app/router/project-menu";
-import { InspectorContext } from "~/shared/ui/inspector/inspector-context";
+import { useMenuCounts } from "~/navigation/menu-counts";
+import { areaOf, type ProjectTab, projectAreas } from "~/navigation/project-menu";
+import { InspectorContext } from "~/ui/inspector/inspector-context";
 import { GuideProvider } from "../guides/Engine";
 import classes from "../style.module.scss";
 

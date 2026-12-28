@@ -3,11 +3,11 @@ import { type ContextMenuItemOptions, useContextMenu } from "mantine-contextmenu
 import { type ReactNode, useMemo, useState } from "react";
 import { iconChevronLeft, iconPin, iconPinOff, iconPlus, iconSearch } from "~/shared/assets/icons";
 import { matchesAny } from "~/shared/lib/text";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Entry } from "~/shared/ui/controls/Entry";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ContentPane } from "~/shared/ui/layout/ContentPane";
-import classes from "~/shared/ui/table-list/table-list.module.scss";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Entry } from "~/ui/controls/Entry";
+import { Icon } from "~/ui/icon/Icon";
+import { ContentPane } from "~/ui/layout/ContentPane";
+import classes from "~/ui/table-list/table-list.module.scss";
 import type { TableEntry } from "./entries";
 
 export interface TablesPaneProps {

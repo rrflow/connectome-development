@@ -1,6 +1,6 @@
 import { useEffect } from "react";
+import { useConfigStore } from "~/config/stores/config";
 import { callLog } from "~/rrflow/connection/call-log";
-import { useConfigStore } from "~/shell/stores/config";
 
 /**
  * Applies the two connection settings (record calls, how many to keep) to the

@@ -12,17 +12,17 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useState } from "react";
-import { OVERVIEW, useSavepoint } from "~/app/router/savepoint";
-import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
+import { OVERVIEW, useSavepoint } from "~/navigation/savepoint";
+import { useConnectionNavigator } from "~/navigation/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
 import { projectGroups } from "~/rrflow/projects/project-manager";
 import { iconSearch } from "~/shared/assets/icons";
 import { pictoBrain } from "~/shared/assets/pictograms";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Spacer } from "~/shared/ui/layout/Spacer";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { Wordmark } from "~/shared/ui/text/Wordmark";
 import { useFoundConnections } from "~/shell/connections/connections";
+import { Icon } from "~/ui/icon/Icon";
+import { Spacer } from "~/ui/layout/Spacer";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
+import { Wordmark } from "~/ui/text/Wordmark";
 import { LabelFilter, type LabelSelection, NO_LABELS } from "./LabelFilter";
 import { LocalStart } from "./LocalStart";
 import classes from "./overview.module.scss";

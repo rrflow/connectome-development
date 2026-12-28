@@ -6,9 +6,9 @@ import { describeRrdError } from "~/rrflow/runtime";
 import { readTaskRecovery } from "~/rrflow/tasks";
 import { iconErrorCircle } from "~/shared/assets/icons";
 import { shortDigest } from "~/shared/lib/format";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
+import { Icon } from "~/ui/icon/Icon";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
 
 /**
  * The routing decision of the last attempt this window made, read back from

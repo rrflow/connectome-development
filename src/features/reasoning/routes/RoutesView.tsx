@@ -19,11 +19,11 @@ import { busyRetry } from "~/project/queries";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle, iconRefresh } from "~/shared/assets/icons";
 import { shortDigest } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Icon } from "~/ui/icon/Icon";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { LastProposal } from "./LastProposal";
 
 /** Where the engine would send model work, read from its endpoint configuration. */

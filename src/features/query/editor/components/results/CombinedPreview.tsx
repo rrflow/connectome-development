@@ -1,9 +1,9 @@
 import { Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { rrflowql } from "~/editor/rrflowql";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { useInspector } from "~/shared/ui/inspector/store";
-import type { EmptyResultMode } from "~/shell/config/model/queries";
+import type { EmptyResultMode } from "~/config/model/queries";
+import { rrflowql } from "~/editor/rrflowql/codemirror/language";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { useInspector } from "~/ui/inspector/store";
 import { referenceLinks } from "../../services/reference-links";
 import type { QueryRun } from "../../state/results";
 import { type PreviewProps, programDescription, rowCount, runJson } from "./preview";

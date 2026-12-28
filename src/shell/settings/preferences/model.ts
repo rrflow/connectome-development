@@ -1,5 +1,5 @@
-import type { Option } from "~/shared/ui/controls/option";
-import type { ConnectomeSettings } from "~/shell/config/model/settings";
+import type { ConnectomeSettings } from "~/config/model/settings";
+import type { Option } from "~/shared/lib/option";
 
 /** The two groups of settings a person sets one by one. */
 type Group = "appearance" | "behavior";

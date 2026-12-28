@@ -2,9 +2,9 @@ import { Badge, Box, Group, Loader, Paper, SimpleGrid, Stack, Table, Text } from
 import { useProject } from "~/project/context";
 import { describeRrdError, type RrdCapability } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Stat } from "~/shared/ui/Stat";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Stat } from "~/ui/Stat";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 type CapabilityStatus = RrdCapability["status"];
 

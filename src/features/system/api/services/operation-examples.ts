@@ -9,8 +9,8 @@
  * without a change in Connectome.
  */
 
-import type { ExampleLanguage } from "~/rrflow/languages";
-import type { RrdOperation } from "~/rrflow/runtime";
+import type { ExampleLanguage } from "../../../../rrflow/languages.ts";
+import type { RrdOperation } from "../../../../rrflow/runtime.ts";
 
 export interface ExampleTarget {
 	/** The engine's base URL, for example `http://127.0.0.1:9477`. */

@@ -1,14 +1,14 @@
 import { Alert, Box, Group, Loader, Paper, Select, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
 import type { ExampleLanguage } from "~/rrflow/languages";
 import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdSchemaView, RrdSessionClient } from "~/rrflow/session";
-import { CodeBlock } from "~/shared/ui/code/CodeBlock";
-import { Section } from "~/shared/ui/Section";
-import { useSetting } from "~/shell/config/useSetting";
-import { useConfigStore } from "~/shell/stores/config";
+import { CodeBlock } from "~/ui/code/CodeBlock";
+import { Section } from "~/ui/Section";
 import { documentedCalls } from "../services/documented-calls";
 import { documentedTables, guideEntries } from "../services/guide";
 import { requestExamples } from "../services/request-examples";

@@ -2,17 +2,17 @@ import { Alert, Badge, Box, Group, Loader, Paper, SimpleGrid, Stack, Text } from
 import { useQuery } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
 import { useMemo } from "react";
-import { adapter } from "~/platform";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter } from "~/platform/current-adapter";
 import { useProject } from "~/project/context";
 import { connectionProject } from "~/rrflow/projects/instances";
 import type { InstanceState, ProjectInstance } from "~/rrflow/projects/served";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconErrorCircle } from "~/shared/assets/icons";
-import { Explained } from "~/shared/ui/Explained";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
 import { displayPath } from "~/shell/projects/installation/installation-facts";
-import { useConfigStore } from "~/shell/stores/config";
+import { Explained } from "~/ui/Explained";
+import { Icon } from "~/ui/icon/Icon";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 const STATE_COLOR: Record<InstanceState, string> = {
 	starting: "blue",

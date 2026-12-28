@@ -25,11 +25,11 @@ import {
 	iconRefresh,
 } from "~/shared/assets/icons";
 import { formatCount, formatSize, formatTime, shortDigest } from "~/shared/lib/format";
-import { Term } from "~/shared/ui/glossary/Term";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
+import { Term } from "~/ui/glossary/Term";
+import { Icon } from "~/ui/icon/Icon";
+import { ReadNotice } from "~/ui/ReadNotice";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
 
 /** The Storage lens follows the live engine while it is open. */
 const STORAGE_REFRESH_MS = 5_000;

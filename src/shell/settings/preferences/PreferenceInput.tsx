@@ -1,6 +1,6 @@
 import { type BoxProps, Checkbox, NumberInput, Select } from "@mantine/core";
-import type { ConnectomeSettings } from "~/shell/config/model/settings";
-import { useConfigStore } from "~/shell/stores/config";
+import type { ConnectomeSettings } from "~/config/model/settings";
+import { useConfigStore } from "~/config/stores/config";
 import type { PreferenceControl } from "./model";
 
 export interface PreferenceInputProps extends BoxProps {

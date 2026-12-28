@@ -3,7 +3,7 @@ import { engineDrift } from "~/rrflow/connection/engine-drift";
 import offer from "~/rrflow/fixtures/engine-offer.json";
 import type { RrdServiceCapabilities } from "~/rrflow/runtime";
 import { iconWarning } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 
 /**
  * Says so when the connected engine's version or capabilities differ from the

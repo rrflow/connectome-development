@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useConfigStore } from "~/config/stores/config";
 import type { Namespace } from "~/rrflow/projects/served";
-import { useConfigStore } from "~/shell/stores/config";
 
 /**
  * The namespaces the engine keeps. Connectome holds no list of its own: every

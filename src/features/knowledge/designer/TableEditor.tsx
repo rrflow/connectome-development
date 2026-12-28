@@ -16,12 +16,12 @@ import {
 	TextInput,
 } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
+import type { DesignerPanel } from "~/config/model/config";
+import { useConfigStore } from "~/config/stores/config";
 import { programText } from "~/rrflow/client/schema-program";
 import { describeRrdError } from "~/rrflow/runtime";
 import type { RrdQueryProgramResult, RrdSessionClient } from "~/rrflow/session";
-import { WriteFunctions } from "~/shared/ui/writes/WriteFunctions";
-import type { DesignerPanel } from "~/shell/config/model/config";
-import { useConfigStore } from "~/shell/stores/config";
+import { WriteFunctions } from "~/ui/writes/WriteFunctions";
 import { FieldsTable } from "./FieldsTable";
 import {
 	draftChanged,

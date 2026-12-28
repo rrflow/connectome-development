@@ -32,7 +32,7 @@ import {
 	WorkerDraftCache,
 	type WorkerReview,
 } from "~/rrflow/tasks";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 import { ControllerReview } from "./ControllerReview";
 

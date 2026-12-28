@@ -2,18 +2,19 @@
  * Running a tab: its script, or the selected part of it, one query at a time.
  */
 import type { EditorView } from "@codemirror/view";
-import { type ScriptQuery, showRefusal } from "~/editor/rrflowql";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
+import { showRefusal } from "~/editor/rrflowql/codemirror/diagnostics";
 import {
 	parameterNames,
 	parseParameters,
 	type QueryParameters,
 } from "~/rrflow/client/query-parameters";
+import { type ScriptQuery } from "~/rrflow/ql/script";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdLiveEventView, type RrdSessionClient } from "~/rrflow/session";
 import { newId } from "~/shared/lib/values";
-import { showError } from "~/shared/ui/notices/Notify";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useConfigStore } from "~/shell/stores/config";
+import { showError } from "~/ui/notices/Notify";
 import type { QueryWorkspace } from "../hooks/useQueryWorkspace";
 import { type QueryRun, useQueryResults } from "../state/results";
 import { programBindings } from "./program";

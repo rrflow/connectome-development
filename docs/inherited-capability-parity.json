@@ -14,8 +14,8 @@
 			"inheritedPaths": [
 				"src/features/query/editor/components/QueryPane.tsx",
 				"src/editor/rrflowql/codemirror/language.ts",
-				"src/editor/rrflowql/engine/classify.ts",
-				"src/editor/rrflowql/engine/scan.ts"
+				"src/rrflow/ql/classify.ts",
+				"src/rrflow/ql/scan.ts"
 			],
 			"skeptic": ""
 		},
@@ -40,7 +40,7 @@
 			"name": "Multi-statement execution with per-statement results",
 			"status": "native",
 			"what": "Put several statements in one editor, run them together, get one response per statement; 'Query N' picker lists each with row count and duration; result pane title 'Result #N'; picker resets to 1 when the response count changes.",
-			"native": "The editor holds a script: ';' outside a string ends a query and '--' starts a note (src/editor/rrflowql/engine/script.ts readScript; scripts/test-rrflowql-script.mjs). runQueries (src/features/query/editor/services/execute.ts) sends each query on its own with only the parameters it names, keeps one result per query in order, and a refused query does not stop the rest. Smoke: 'a script runs query by query, its notes never sent'.",
+			"native": "The editor holds a script: ';' outside a string ends a query and '--' starts a note (src/rrflow/ql/script.ts readScript; scripts/test-rrflowql-script.mjs). runQueries (src/features/query/editor/services/execute.ts) sends each query on its own with only the parameters it names, keeps one result per query in order, and a refused query does not stop the rest. Smoke: 'a script runs query by query, its notes never sent'.",
 			"gap": "The queries run one after another, each at its own read; the engine has no batch that reads several at one cursor. Engine: none required.",
 			"dependsOn": "Query tabs (alternative way to keep several queries)",
 			"inheritedPaths": [
@@ -239,7 +239,7 @@
 				"src/features/query/editor/hooks/useSortable.ts",
 				"src/features/query/editor/components/controls/EditableText.tsx",
 				"src/features/query/editor/components/controls/LiveIndicator.tsx",
-				"src/shell/stores/config.ts"
+				"src/config/stores/config.ts"
 			],
 			"skeptic": ""
 		},
@@ -271,7 +271,7 @@
 			"inheritedPaths": [
 				"src/features/query/editor/components/SavesDrawer.tsx",
 				"src/features/query/editor/components/QueryView.tsx",
-				"src/shell/stores/config.ts"
+				"src/config/stores/config.ts"
 			],
 			"skeptic": ""
 		},
@@ -287,7 +287,7 @@
 				"src/features/query/editor/components/HistoryDrawer.tsx",
 				"src/connection/connection.tsx",
 				"src/features/query/editor/components/QueryPane.tsx",
-				"src/shell/stores/config.ts",
+				"src/config/stores/config.ts",
 				"src/shared/config/constants.tsx"
 			],
 			"skeptic": ""
@@ -297,7 +297,7 @@
 			"name": "Result mode: Table",
 			"status": "native",
 			"what": "Rows as a table: typed cells (null/none marker, boolean icons, localised numbers, datetime, duration, uuid, bytes, record link, nested array/object hover cards, geometry links that open a map), columns ordered id, in, out then alphabetical, sticky header, pagination control, click a row to inspect its record, 'This response cannot be displayed as a table' when the result is not an array of objects, 100-row render cap per page with a warning.",
-			"native": "src/features/query/editor/components/results/TablePreview.tsx over the shared DataTable (src/shared/ui/table/DataTable.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export. A result whose columns hold a geo row's point or box gains a 'location' column before them (src/shared/ui/table/columns.ts withLocation), whose cell opens the place in the Geography explorer, as in the Explorer.",
+			"native": "src/features/query/editor/components/results/TablePreview.tsx over the shared DataTable (src/ui/table/DataTable.tsx, RowCell.tsx, ValueCell.tsx): identity and linking columns first, typed cells (null, booleans, grouped figures, digests, record links, times, lists and maps on hover), sortable columns, pages, a row opens in the inspector, CSV and engine Parquet export. A result whose columns hold a geo row's point or box gains a 'location' column before them (src/ui/table/columns.ts withLocation), whose cell opens the place in the Geography explorer, as in the Explorer.",
 			"gap": "Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "Typed result cells",
 			"inheritedPaths": [
@@ -312,7 +312,7 @@
 			"name": "Typed result cells in the webview",
 			"status": "native",
 			"what": "Results keep their types (numbers, booleans, nested lists/maps, references) so views can render, copy and export them faithfully.",
-			"native": "The native client returns each row's values typed beside the display text (Connectome PR 125); ValueCell (src/shared/ui/table/ValueCell.tsx), the JSON results and exports read the typed values.",
+			"native": "The native client returns each row's values typed beside the display text (Connectome PR 125); ValueCell (src/ui/table/ValueCell.tsx), the JSON results and exports read the typed values.",
 			"gap": "None.",
 			"dependsOn": "Native RRD client",
 			"inheritedPaths": [
@@ -366,7 +366,7 @@
 				"src/features/query/editor/components/results/GraphPreview.tsx",
 				"src/features/query/editor/components/GraphLabelsModal.tsx",
 				"src/features/query/editor/hooks/useToggleList.ts",
-				"src/shared/ui/graph/GraphCanvas.tsx"
+				"src/ui/graph/GraphCanvas.tsx"
 			],
 			"skeptic": ""
 		},
@@ -384,7 +384,7 @@
 				"src/connection/connection.tsx",
 				"src/features/query/editor/components/controls/RelativeTime.tsx",
 				"src/features/query/editor/hooks/useRefreshTimer.ts",
-				"src/shell/stores/interface.ts"
+				"src/config/stores/interface.ts"
 			],
 			"skeptic": ""
 		},
@@ -421,7 +421,7 @@
 			"name": "Result mode switcher and defaults",
 			"status": "native",
 			"what": "A menu switches the result pane between Combined, Individual, Graph, Table and Live (icon + description each), stored per tab; 'Default result mode' preference applies to new tabs; mini embeds and URL messages can set the mode.",
-			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/shell/config/options.ts, with one config migration (src/shell/config/model/config.ts).",
+			"native": "Six modes (Combined, Individual, Table, Graph, Live, Plan), remembered per tab, the default from settings; RESULT_MODES and EMPTY_RESULT_MODES in src/config/options.ts, with one config migration (src/config/model/config.ts).",
 			"gap": "None.",
 			"dependsOn": "Result mode: Table/Individual/Graph/Live",
 			"inheritedPaths": [
@@ -467,7 +467,7 @@
 			"name": "Command palette, keybindings and menu actions",
 			"status": "native",
 			"what": "Commands 'Run query' (Mod-Enter), 'Save query', 'Format query', 'Toggle variables panel', 'Infer variables from query', 'View saved queries', 'View query history', 'Create new query' (Mod-T), 'Close current query' (Mod-W), 'Open query file…' (Mod-O, desktop, also an app-menu item); all rebindable.",
-			"native": "The Query commands (src/shell/commands/catalogue/query.ts) are offered while a project is open and act in its Query view; intents go to the open project's Query view (target 'project-query', src/shell/intents/intents.ts, src/shell/window/location.ts).",
+			"native": "The Query commands (src/shell/commands/catalogue/query.ts) are offered while a project is open and act in its Query view; intents go to the open project's Query view (target 'project-query', src/shared/intents/intents.ts, src/shell/window/location.ts).",
 			"gap": "None.",
 			"dependsOn": "Import rewiring onto authored modules",
 			"inheritedPaths": [
@@ -512,7 +512,7 @@
 			"name": "Writing data and schema from the query editor",
 			"status": "partial",
 			"what": "The inherited studio is a general console: CREATE, INSERT, UPDATE, UPSERT, DELETE, RELATE, DEFINE/REMOVE, LET, transactions run from the same editor as reads.",
-			"native": "A script may hold BEGIN; …; COMMIT; (or CANCEL;) programs between its queries. Each is sent whole as one transaction program (src/editor/rrflowql/engine/script.ts joins it; src/features/query/editor/services/execute.ts runs it): TABLE and DROP TABLE change the schema, and MUTATE $name applies the typed mutation that Variables holds under that name (services/program.ts). The result shows committed or aborted, the mutation count, the change-log cursors and the canonical program; a commit refreshes the schema the editor completes from. A live run defined a table and wrote two rows in one program, read them back in the next query, cancelled a third, and showed the engine's refusal of a statement a program cannot hold at its place (rrd-proof/query-programs).",
+			"native": "A script may hold BEGIN; …; COMMIT; (or CANCEL;) programs between its queries. Each is sent whole as one transaction program (src/rrflow/ql/script.ts joins it; src/features/query/editor/services/execute.ts runs it): TABLE and DROP TABLE change the schema, and MUTATE $name applies the typed mutation that Variables holds under that name (services/program.ts). The result shows committed or aborted, the mutation count, the change-log cursors and the canonical program; a commit refreshes the schema the editor completes from. A live run defined a table and wrote two rows in one program, read them back in the next query, cancelled a third, and showed the engine's refusal of a statement a program cannot hold at its place (rrd-proof/query-programs).",
 			"gap": "UI: a binding's mutation is typed as JSON in Variables; there is no form that builds one from a row. Engine: writes are typed bindings, not statements, so INSERT, UPDATE and DELETE text stays out; a refusal arrives wrapped as Query(\"…\") text.",
 			"dependsOn": "Explorer/designer areas (record and schema editing); engine catalogue operation for query transactions",
 			"inheritedPaths": [
@@ -526,7 +526,7 @@
 			"name": "Query language expressiveness available to the user",
 			"status": "partial",
 			"what": "In the inherited studio a user can sort, group, aggregate, call functions, use OR/NOT/IN, subqueries, graph arrows, multiple joins, comments, computed projections and aliases.",
-			"native": "Built in the engine on 2026-12-12 and usable in the Query view: a whole number against an integer field; HAVING; a subquery after IN or as a value; computed columns with arithmetic (qty * price AS gross) and twelve functions (upper, coalesce and others); a comparison of computed values; a true-or-false function alone as a condition; LEFT JOIN; comments; a stored function as fn:name(argument). src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: computed_columns, computed_comparison, computed_after_star, total_over_expression, having, left_join, subquery_in, subquery_value, comments and value_alone_as_a_condition are accepted and run. The editor reads the new words in place (src/editor/rrflowql/engine/classify.ts, checked by scripts/check-rrflowql.mjs against that fixture) and lays a query out with HAVING and LEFT JOIN on their own lines (src/editor/rrflowql/engine/format.ts). The earlier live run of 2026-12-08 (WHERE with OR, NOT and IN, GROUP BY with totals, ORDER BY, paging, joins) still stands.",
+			"native": "Built in the engine on 2026-12-12 and usable in the Query view: a whole number against an integer field; HAVING; a subquery after IN or as a value; computed columns with arithmetic (qty * price AS gross) and twelve functions (upper, coalesce and others); a comparison of computed values; a true-or-false function alone as a condition; LEFT JOIN; comments; a stored function as fn:name(argument). src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: computed_columns, computed_comparison, computed_after_star, total_over_expression, having, left_join, subquery_in, subquery_value, comments and value_alone_as_a_condition are accepted and run. The editor reads the new words in place (src/rrflow/ql/classify.ts, checked by scripts/check-rrflowql.mjs against that fixture) and lays a query out with HAVING and LEFT JOIN on their own lines (src/rrflow/ql/format.ts). The earlier live run of 2026-12-08 (WHERE with OR, NOT and IN, GROUP BY with totals, ORDER BY, paging, joins) still stands.",
 			"gap": "Engine (its POAM-104): arithmetic on decimals and a decimal literal; a subquery that reads the outer row; a query as a source; more than one join, RIGHT and FULL joins; date, time, math and list functions; an index used by a query that computes a value. Not tried: NEAREST, multiple joins.",
 			"dependsOn": "Engine query language roadmap",
 			"inheritedPaths": ["src/connection/connection.tsx"],
@@ -629,7 +629,7 @@
 			"name": "Show table definition",
 			"status": "native",
 			"what": "Context menu 'Show definition' opens a modal with the full DEFINE text of the table, its fields, indexes and events, in a highlighted code block; failure shows an error notification.",
-			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/knowledge/tables/components/TableDefinition.tsx, src/shared/ui/query-index, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).",
+			"native": "'Show definition' opens the table's schema registry entry, which is its whole definition, with the schema revision and read cursor, and lists the query indexes the engine holds over the table: what each covers (its projected properties and WHERE, or every row for a count index), its kind, build state, generation and rows, with the definition query on hover (src/features/knowledge/tables/components/TableDefinition.tsx, src/ui/query-index, tableIndexes in src/rrflow/client/query-indexes.ts). The Schema view's table detail shows the same list. Live proof: rrd-proof/schema-indexes (2026-12-09).",
 			"gap": "None for the user need. There is no DEFINE text: the registry entry is the definition, and the rrflowQL TABLE statement that restates it is shown in the Schema view.",
 			"dependsOn": "none",
 			"inheritedPaths": [
@@ -701,7 +701,7 @@
 			"name": "Record grid for a table",
 			"status": "native",
 			"what": "Shows a table's records as a grid: columns are the schema's top-level fields plus any keys found in the rows, with id, in, out first and the rest alphabetical; sticky header; striped rows; selectable text; horizontal and vertical scroll.",
-			"native": "src/shared/ui/table/DataTable.tsx over the table's read (src/features/knowledge/tables/hooks/useTableRows.ts, src/rrflow/client/row-query.ts: 'FROM <source>:<table> AT VALID <now> KNOWN HEAD [WHERE …] PROJECT * LIMIT 1000'): id first as a kind:id link, a relation's ends joined as from and to, a geo row's subject and location, the rest alphabetically, valid times last (src/shared/ui/table/columns.ts; scripts/test-explorer.mjs); sticky header, striped rows, selectable text, both scrolls. The Tables tab's read line (cursor, schema revision, keys examined, the query on hover) and model and mode badges are folded in (src/features/knowledge/tables/components/TableSummary.tsx).",
+			"native": "src/ui/table/DataTable.tsx over the table's read (src/features/knowledge/tables/hooks/useTableRows.ts, src/rrflow/client/row-query.ts: 'FROM <source>:<table> AT VALID <now> KNOWN HEAD [WHERE …] PROJECT * LIMIT 1000'): id first as a kind:id link, a relation's ends joined as from and to, a geo row's subject and location, the rest alphabetically, valid times last (src/ui/table/columns.ts; scripts/test-explorer.mjs); sticky header, striped rows, selectable text, both scrolls. The Tables tab's read line (cursor, schema revision, keys examined, the query on hover) and model and mode badges are folded in (src/features/knowledge/tables/components/TableSummary.tsx).",
 			"gap": "None. A table whose name is not a plain identifier, or whose schema does not register the source, shows why instead of rows, with a link to Vectors or Schema where they hold it ({E}/components/Unreadable.tsx).",
 			"dependsOn": "none",
 			"inheritedPaths": [
@@ -747,7 +747,7 @@
 			"name": "Column sorting",
 			"status": "partial",
 			"what": "Click a column header to sort ascending, again for descending, again to clear; an arrow shows the direction; id is added as a tiebreaker; with a filter and no sort the list orders by id.",
-			"native": "Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/rrflow/client/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/knowledge/tables/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/shared/ui/table/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').",
+			"native": "Header clicks sort ascending, descending, then off. A sort on a built-in field or a declared property is part of the engine read (src/rrflow/client/row-query.ts tableRowsQuery with ORDER BY, engineOrders; src/features/knowledge/tables/hooks/useTableRows.ts), so the rows read are the first in that order. Any other column sorts the rows read (sortRows, src/ui/table/columns.ts) and the read line says which. Proven on a live RRD (engine main a724c89) with the Explorer's own tableRowsQuery strings: ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source').",
 			"gap": "Engine: a schemaless table's undeclared properties cannot be ordered by, so a sort on one orders only the 1,000-row window on screen, and the row-count tooltip says which rows. Sorts the engine runs cover every page.",
 			"dependsOn": "Engine ORDER BY",
 			"inheritedPaths": [
@@ -776,7 +776,7 @@
 			"name": "Index marker on column headers",
 			"status": "native",
 			"what": "A column covered by an index shows an icon with the tooltip 'This column is indexed by <names>'.",
-			"native": "The Explorer's grid marks each column a query index covers with an index icon on its header; hovering it names each index, its kind and state, and the WHERE of an index over some rows (src/shared/ui/table/DataTable.tsx indexed prop). The covered columns are read from each index's definition query in the engine's index list (src/rrflow/client/query-indexes.ts indexedColumns, over the rrd_storage read the Storage view caches; useQueryIndexes in features/knowledge/tables/hooks/useExplorerWorkspace.ts). Proven on a live RRD (engine main a724c89): four indexes ensured through query-index-ensure, listed back through query-index-list, and Connectome's own indexedColumns marked note.title (two indexes), note.status (one, with its WHERE) and cites.weight, and nothing for the count index (rrd-proof/index-markers). scripts/test-query-indexes.mjs, 2 tests.",
+			"native": "The Explorer's grid marks each column a query index covers with an index icon on its header; hovering it names each index, its kind and state, and the WHERE of an index over some rows (src/ui/table/DataTable.tsx indexed prop). The covered columns are read from each index's definition query in the engine's index list (src/rrflow/client/query-indexes.ts indexedColumns, over the rrd_storage read the Storage view caches; useQueryIndexes in features/knowledge/tables/hooks/useExplorerWorkspace.ts). Proven on a live RRD (engine main a724c89): four indexes ensured through query-index-ensure, listed back through query-index-list, and Connectome's own indexedColumns marked note.title (two indexes), note.status (one, with its WHERE) and cites.weight, and nothing for the count index (rrd-proof/index-markers). scripts/test-query-indexes.mjs, 2 tests.",
 			"gap": "Not rendered in a window here: the Tauri shell needs webkit, which is not installed. Engine: none.",
 			"dependsOn": "none",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
@@ -928,7 +928,7 @@
 			"name": "Typed cell rendering for values RRFlow has",
 			"status": "native",
 			"what": "Cells render by type: null as 'null' and missing as a dash; booleans as check/cross icons; numbers and decimals with locale grouping; long strings ellipsised at 250px with the full text on hover; arrays as 'Array(n)' with a hover card listing the first 10 items and 'And N more'; objects as 'Object(n)' with a hover card of formatted source (10 lines).",
-			"native": "src/shared/ui/table/ValueCell.tsx: null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped without losing a digit, decimals in the engine's digits, a digest shortened with the whole on hover, strings with the full text on hover, lists and maps summarised with their JSON on hover.",
+			"native": "src/ui/table/ValueCell.tsx: null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped without losing a digit, decimals in the engine's digits, a digest shortened with the whole on hover, strings with the full text on hover, lists and maps summarised with their JSON on hover.",
 			"gap": "None.",
 			"dependsOn": "Typed query results in the native client",
 			"inheritedPaths": [
@@ -942,7 +942,7 @@
 			"name": "Cells for the inherited client-only value types",
 			"status": "not applicable",
 			"what": "Datetime cells with local time plus ISO and relative time on hover; duration cells; UUID cells; byte buffers as 'Bytes(n)'; file references.",
-			"native": "RRFlow has no datetime, duration, uuid, bytes, float or file value type. Built-in times (valid_from, valid_to) render as local time with ISO, relative time and the number on hover (src/shared/ui/table/RowCell.tsx).",
+			"native": "RRFlow has no datetime, duration, uuid, bytes, float or file value type. Built-in times (valid_from, valid_to) render as local time with ISO, relative time and the number on hover (src/ui/table/RowCell.tsx).",
 			"gap": "A user property holding a time is an unsigned number to the schema and shows as one.",
 			"dependsOn": "Typed query results; knowledge of which columns are time fields (built-in field catalogue)",
 			"inheritedPaths": ["src/components/DataTable/ValueCell.tsx"],
@@ -953,7 +953,7 @@
 			"name": "Geometry cells and the geography drawer",
 			"status": "partial",
 			"what": "Point cells show DMS coordinates (with a fallback and a 'Null Island' label), other geometries show their type name; clicking opens a resizable 'Geography explorer' drawer with a Leaflet map of the shape and either a longitude/latitude label or an editable GeoJSON text that redraws the map.",
-			"native": "A geo row's point or box shows in degrees with a marker (src/shared/ui/geography/shape.ts, GeographyLink); clicking opens the resizable 'Geography explorer' drawer with the map, the coordinates and the GeoJSON (GeographyLink, GeographyMap). Smoke: the location table.",
+			"native": "A geo row's point or box shows in degrees with a marker (src/ui/geography/shape.ts, GeographyLink); clicking opens the resizable 'Geography explorer' drawer with the map, the coordinates and the GeoJSON (GeographyLink, GeographyMap). Smoke: the location table.",
 			"gap": "Read-only: the inherited GeoJSON text could be edited and redrawn. Engine: points and boxes only. The map tiles come from openstreetmap.org, as before.",
 			"dependsOn": "Confirm DataGeoValue variants in crates/transport/rrd-contract/src/data.rs",
 			"inheritedPaths": [
@@ -1025,7 +1025,7 @@
 			"name": "Record inspector drawer: open, navigate, history",
 			"status": "native",
 			"what": "A right-hand resizable drawer opened from any record link, grid row, graph or Ctrl/Cmd-click on a record id in editors. The id box is editable: typing another id and pressing Enter or leaving the box jumps to it; the box turns red and 'Record not found in database' shows for a missing record; an 'Edge' badge marks relation records; a 'Go back' button walks a history of up to 30 records (no consecutive duplicates); refetch and close buttons.",
-			"native": "src/project/inspector/RecordInspector.tsx in the window's details column, opened from any view through useInspector (src/shared/ui/inspector/store.ts): the record read by identity; a kind:id box that jumps on Enter or blur and turns red when the record is not held; a Relation badge; Back through up to 30 records; read again; close. Hosted per project by src/project/inspector/InspectorHost.tsx, so the Query view's links open it too. Smoke: tests/smoke/explorer.spec.ts.",
+			"native": "src/project/inspector/RecordInspector.tsx in the window's details column, opened from any view through useInspector (src/ui/inspector/store.ts): the record read by identity; a kind:id box that jumps on Enter or blur and turns red when the record is not held; a Relation badge; Back through up to 30 records; read again; close. Hosted per project by src/project/inspector/InspectorHost.tsx, so the Query view's links open it too. Smoke: tests/smoke/explorer.spec.ts.",
 			"gap": "It shows in the 320 px details column rather than a resizable drawer; editing opens the 650 px resizable record editor.",
 			"dependsOn": "Native inspector by-identity read",
 			"inheritedPaths": [
@@ -1101,7 +1101,7 @@
 			"name": "Confirmation dialog behaviours",
 			"status": "native",
 			"what": "Shared confirm dialog used by every delete here: custom title/message, Shift held skips it when marked skippable, optional type-to-confirm text, Enter focuses the confirm button when the 'enter confirms' setting is on.",
-			"native": "Destructive writes are confirmed by the engine's preview (src/shared/ui/change/ChangeModal.tsx): what will be written, the change's digest and read cursor, Discard or Commit. Nothing skips it.",
+			"native": "Destructive writes are confirmed by the engine's preview (src/ui/change/ChangeModal.tsx): what will be written, the change's digest and read cursor, Discard or Commit. Nothing skips it.",
 			"gap": "No type-to-confirm text; the preview names each record instead.",
 			"dependsOn": "Change preview/commit UI",
 			"inheritedPaths": ["src/providers/Confirmation/index.tsx"],
@@ -1172,7 +1172,10 @@
 			"native": "TablesPane's Pin / Unpin, saved per project connection by the Explorer (toggleTablePin with the project's connection id).",
 			"gap": "None.",
 			"dependsOn": "RRD-only connection/project model to hold per-project UI preferences",
-			"inheritedPaths": ["src/components/TablesPane/index.tsx", "src/shell/stores/config.ts"],
+			"inheritedPaths": [
+				"src/components/TablesPane/index.tsx",
+				"src/config/stores/config.ts"
+			],
 			"skeptic": ""
 		},
 		{
@@ -1444,7 +1447,7 @@
 			"name": "Events (triggers) list: add, edit, remove",
 			"status": "native",
 			"what": "Accordion section listing events by name; modal with event name (locked after create), 'Event condition' (WHEN, required) and multi-line 'Event handler' (THEN, required; only the first handler block is editable though several are preserved on save); X removes; empty text 'No schema events defined yet'.",
-			"native": "A function runs before a kind of write is committed, to one table or any: its answer decides whether the write may happen, or is written with it as an event. It is set, changed and stopped from the table in the designer and from the function (src/shared/ui/writes), as the engine's transaction function bindings (src-tauri/src/rrd/client/functions/bindings.rs). The condition is part of the function.",
+			"native": "A function runs before a kind of write is committed, to one table or any: its answer decides whether the write may happen, or is written with it as an event. It is set, changed and stopped from the table in the designer and from the function (src/ui/writes), as the engine's transaction function bindings (src-tauri/src/rrd/client/functions/bindings.rs). The condition is part of the function.",
 			"gap": "Engine: a function cannot give an event only sometimes, and a removal cannot be narrowed to one table.",
 			"dependsOn": "Engine public function catalogue + binding operations (functions area)",
 			"inheritedPaths": [
@@ -1460,12 +1463,12 @@
 			"name": "Accordion sections remembered",
 			"status": "native",
 			"what": "Six sections (General, Permissions, Changefeed, Fields, Indexes, Events) open independently; the open set is persisted app-wide (openDesignerPanels, default ['general']).",
-			"native": "The table designer's editor (src/features/knowledge/designer/TableEditor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (readConfig in src/shell/config/model/config.ts, tested in scripts/test-config-model.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.",
+			"native": "The table designer's editor (src/features/knowledge/designer/TableEditor.tsx) is three sections that open independently: General (name, model, a relation's ends and limits), Fields (with the count) and The statement sent. The open set is remembered app-wide in openDesignerPanels, default General and Fields. The inherited drawer's other section names (Permissions, Changefeed, Indexes, Events) are dropped on load (readConfig in src/config/model/config.ts, tested in scripts/test-config-model.mjs), because the native designer has no such sections; query indexes are read beside the schema diagram.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "Native table-definition editor",
 			"inheritedPaths": [
 				"src/providers/Designer/drawer.tsx",
-				"src/shell/stores/config.ts",
+				"src/config/stores/config.ts",
 				"src/shared/util/config/defaults.tsx"
 			],
 			"skeptic": ""
@@ -1576,7 +1579,7 @@
 			"name": "Diagram node appearance modes (Fields / Summary / Simple)",
 			"status": "partial",
 			"what": "'Appearance' option: Fields shows every field with its type (scrollable inside the node, wheel and drag captured so the canvas does not move; 'No fields defined.' when empty; 'none' when untyped); Summary shows counts of Fields, Indexes, Events; Simple shows only icon and name. Relation nodes also show their in and out tables. Node border is solid for schemafull and dashed for schemaless; selected node is highlighted; tooltip 'Click to edit <table>'.",
-			"native": "The schema diagram's toolbar and Settings (Tables show: Names or Counts, defaultDiagramNodeContent) draw each node as its name or as its name with how many properties it declares and how many query indexes the engine holds over it (nodeLabel in src/features/knowledge/models/schema-graph.ts). Hovering a node lists its model and mode, a relation's from and to, and its properties with value type and required, up to eight (src/features/knowledge/models/SchemaHover.tsx). Live proof: rrd-proof/schema-indexes (2026-12-09). Tables show: Fields (2026-12-09) draws a card beside each table with its name, a relation's from and to, and each property with its value type and whether it is required, up to twelve then 'and N more properties', or 'No properties declared.' (nodeCard in schema-graph.ts; drawCard in src/shared/ui/graph/drawing.ts; placed by the label layer in labels.ts). A strict table's card has a solid border and any other mode a dashed one; the selected or hovered table's border is thicker. Tests: scripts/test-schema-graph.mjs, scripts/test-config-model.mjs.",
+			"native": "The schema diagram's toolbar and Settings (Tables show: Names or Counts, defaultDiagramNodeContent) draw each node as its name or as its name with how many properties it declares and how many query indexes the engine holds over it (nodeLabel in src/features/knowledge/models/schema-graph.ts). Hovering a node lists its model and mode, a relation's from and to, and its properties with value type and required, up to eight (src/features/knowledge/models/SchemaHover.tsx). Live proof: rrd-proof/schema-indexes (2026-12-09). Tables show: Fields (2026-12-09) draws a card beside each table with its name, a relation's from and to, and each property with its value type and whether it is required, up to twelve then 'and N more properties', or 'No properties declared.' (nodeCard in schema-graph.ts; drawCard in src/ui/graph/drawing.ts; placed by the label layer in labels.ts). A strict table's card has a solid border and any other mode a dashed one; the selected or hovered table's border is thicker. Tests: scripts/test-schema-graph.mjs, scripts/test-config-model.mjs.",
 			"gap": "UI: a card that fits on neither side of its node falls back to the one-line name; a card lists twelve properties, not a scrolling list of all; the saved picture (SVG) draws names, not cards; constraints and events are not counted in Counts. The cards were not seen in a browser here (no Playwright browsers); no smoke test draws the diagram. Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -1602,7 +1605,7 @@
 			"name": "Diagram layout options (algorithm, direction, strategy, line style)",
 			"status": "partial",
 			"what": "Graph options popover ('Local to this connection'): Line style Metro (ELK orthogonal routing with rounded bends) / Straight / Smooth; Algorithm Aligned (layered) / Spaced (force); Direction left-to-right / right-to-left; Strategy Network Simplex / Brandes Koepf / Linear Segments; each also has 'Default' which falls back to the app-wide setting. Unlinked tables are laid out separately to the right of the linked graph. Dragging a node switches its edges to smooth-step routing.",
-			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Algorithm and direction are native: the diagram's Layout control and Settings > Schema diagram > Layout pick layered left to right (the default), right to left or top to bottom, or spaced by links (ForceAtlas2). The layered drawing is Connectome's own code (src/shared/ui/graph/layered.ts): back links are reversed to break cycles, layers by longest path, order within a layer by barycenter sweeps, and unlinked tables stand in columns after the last layer. Tested in scripts/test-graph-layers.mjs. Each choice is kept per project: a change made on the diagram (Layout, Tables show, hover, and Diagram options for line style and links drawn) is that project's own and holds when the Settings default changes; choosing the default again, or Diagram options > Use the app's defaults, makes the project follow Settings (src/features/knowledge/models/diagram-choices.ts, DiagramOptions.tsx; tested in scripts/test-diagram-choices.mjs, unknown saved values dropped by the config migration).",
+			"native": "Line style is native: curved or straight from Settings > Schema diagram > Links. Algorithm and direction are native: the diagram's Layout control and Settings > Schema diagram > Layout pick layered left to right (the default), right to left or top to bottom, or spaced by links (ForceAtlas2). The layered drawing is Connectome's own code (src/ui/graph/layered.ts): back links are reversed to break cycles, layers by longest path, order within a layer by barycenter sweeps, and unlinked tables stand in columns after the last layer. Tested in scripts/test-graph-layers.mjs. Each choice is kept per project: a change made on the diagram (Layout, Tables show, hover, and Diagram options for line style and links drawn) is that project's own and holds when the Settings default changes; choosing the default again, or Diagram options > Use the app's defaults, makes the project follow Settings (src/features/knowledge/models/diagram-choices.ts, DiagramOptions.tsx; tested in scripts/test-diagram-choices.mjs, unknown saved values dropped by the config migration).",
 			"gap": "UI: one placement strategy only (barycenter ordering) where the inherited view offered three ELK strategies; no orthogonal (Metro) link routing; nodes cannot be dragged. Engine: none.",
 			"dependsOn": "Native schema diagram; authored constants module; per-project preference storage",
 			"inheritedPaths": [
@@ -1619,7 +1622,7 @@
 			"name": "Record-link visibility and hover focus options",
 			"status": "native",
 			"what": "'Record links' Hide / Show; 'Hover focus' None / Neighbours / Chain (follow edges forward and backward separately) / Recursive (whole connected component): hovering a node dims unrelated nodes and edges to 20% opacity with a 0.15s transition; dimming is suspended while dragging.",
-			"native": "src/shared/ui/graph/focus.ts hoverSet lights, on hover, nothing (none), the node and its direct links (neighbours), everything reached forward and, separately, backward (chain), or the whole connected component (recursive); GraphCanvas takes it as the hoverFocus prop and draws only links with both ends lit. The schema diagram (src/features/knowledge/models/SchemaDiagram.tsx) reads the setting and offers it in its toolbar ('Hover lights: ...'). Record links do not exist in RRFlow (every link is a relation with declared ends, schema-graph.ts), so 'Links drawn' chooses between relations plus event subjects and relations only. scripts/test-graph-focus.mjs, 9 tests.",
+			"native": "src/ui/graph/focus.ts hoverSet lights, on hover, nothing (none), the node and its direct links (neighbours), everything reached forward and, separately, backward (chain), or the whole connected component (recursive); GraphCanvas takes it as the hoverFocus prop and draws only links with both ends lit. The schema diagram (src/features/knowledge/models/SchemaDiagram.tsx) reads the setting and offers it in its toolbar ('Hover lights: ...'). Record links do not exist in RRFlow (every link is a relation with declared ends, schema-graph.ts), so 'Links drawn' chooses between relations plus event subjects and relations only. scripts/test-graph-focus.mjs, 9 tests.",
 			"gap": "None. Not checked by a click in a browser: no browser is installed in this environment.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -1650,7 +1653,7 @@
 			"name": "Diagram navigation: zoom, fit, reset, tiny mode",
 			"status": "native",
 			"what": "Floating buttons and a right-click menu: Zoom in, Zoom out, Fit viewport, Reset graph (re-layout); min zoom 0.01; at zoom <= 0.1 nodes switch to a compact icon+name rendering; only visible elements are rendered; dotted background.",
-			"native": "Every graph on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has floating Zoom in, Zoom out, Fit to view and, where the drawing updates in place (layoutKey), Lay out again buttons. Right-clicking the canvas opens its own menu (src/shared/ui/graph/GraphMenu.tsx, sigma's rightClickNode and rightClickStage): select the node under the pointer, zoom, fit, lay out again. Lay out again discards the in-place drawing and runs the ForceAtlas2 layout afresh. The dotted background pans and scales with the camera and is hidden when zoomed far out (camera.ts followDots, scripts/test-graph-camera.mjs). Compact rendering: sigma draws every node as a dot at every zoom and drops labels as nodes shrink below 9 pixels (labelRenderedSizeThreshold), and it draws only what is on screen. The inherited tiny mode existed because its nodes were field cards; the field list is row 110's gap. tests/smoke/connectome.spec.ts opens the menu and lays a graph out again.",
+			"native": "Every graph on the shared canvas (src/ui/graph/GraphCanvas.tsx), the schema diagram included, has floating Zoom in, Zoom out, Fit to view and, where the drawing updates in place (layoutKey), Lay out again buttons. Right-clicking the canvas opens its own menu (src/ui/graph/GraphMenu.tsx, sigma's rightClickNode and rightClickStage): select the node under the pointer, zoom, fit, lay out again. Lay out again discards the in-place drawing and runs the ForceAtlas2 layout afresh. The dotted background pans and scales with the camera and is hidden when zoomed far out (camera.ts followDots, scripts/test-graph-camera.mjs). Compact rendering: sigma draws every node as a dot at every zoom and drops labels as nodes shrink below 9 pixels (labelRenderedSizeThreshold), and it draws only what is on screen. The inherited tiny mode existed because its nodes were field cards; the field list is row 110's gap. tests/smoke/connectome.spec.ts opens the menu and lays a graph out again.",
 			"gap": "None. No engine gap.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -1664,7 +1667,7 @@
 			"name": "Focus table in diagram",
 			"status": "native",
 			"what": "List context menu 'Focus table' (and the `focus-table` intent) animates the viewport to that table's node (300 ms).",
-			"native": "'Find a table' in src/features/knowledge/models/SchemaDiagram.tsx selects the node, and GraphCanvas brings the selection into view (src/shared/ui/graph/camera.ts bringIntoView).",
+			"native": "'Find a table' in src/features/knowledge/models/SchemaDiagram.tsx selects the node, and GraphCanvas brings the selection into view (src/ui/graph/camera.ts bringIntoView).",
 			"gap": "None.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -1679,7 +1682,7 @@
 			"name": "Export diagram as PNG or SVG",
 			"status": "native",
 			"what": "Right-click 'Export as PNG' / 'Export as SVG': a save dialog (snapshot.png / snapshot.svg), an 'Exporting graph...' overlay, the whole graph (not just the viewport) rendered at scale 1 with 24px padding and inlined resources, the previous viewport restored, and a 'Snapshot saved to disk' notice.",
-			"native": "Every graph drawn on the shared canvas (src/shared/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/shared/ui/graph/snapshot/snapshot.ts draws the canvas's own layout (src/shared/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).",
+			"native": "Every graph drawn on the shared canvas (src/ui/graph/GraphCanvas.tsx), the schema diagram included, has a 'Save as image' menu with Save as PNG and Save as SVG. src/ui/graph/snapshot/snapshot.ts draws the canvas's own layout (src/ui/graph/live-layout.ts layoutGraph) as an SVG with title, legend, edges, arrows and the labels of the 150 largest nodes; svgToPng rasterizes it at twice the size in the browser; the file is written with adapter.saveFile. scripts/test-graph-snapshot.mjs (8 tests, 200,000 nodes included) and a live RRD schema of 17 tables (rrd-proof/graph-picture: 17 of 17 nodes, 16 of 16 edges, valid XML).",
 			"gap": "UI: the PNG path runs only in a browser and was not rasterized here (no SVG rasterizer is installed in this environment). Engine: none.",
 			"dependsOn": "Native schema diagram",
 			"inheritedPaths": [
@@ -1724,12 +1727,12 @@
 			"name": "Record relation graph component (query result graph)",
 			"status": "partial",
 			"what": "Sigma graph of records used by the query result 'graph' preview: zoom in/out, fit, reset, pause/resume layout, hover highlights neighbours and hides other edges, Cmd-click inspects a record, double-click focuses it, 'Finding relationships' indicator, empty state 'Waiting for records to visualise'. Right-click a node: Inspect, Hide record, Focus record, Copy record id, Expand all relationships, Expand incoming <table>, Expand outgoing <table> (edge tables discovered by query). PNG/SVG export items are present but disabled.",
-			"native": "The inherited RelationGraph is removed; its label drawing lives in src/shared/ui/graph/drawing.ts for the shared canvas (src/shared/ui/graph/GraphCanvas.tsx). The Query view's Graph mode (src/features/query/editor/components/results/GraphPreview.tsx) and the Graph view draw on that canvas; the engine traverse source supports OUTGOING, INCOMING and BOTH.",
+			"native": "The inherited RelationGraph is removed; its label drawing lives in src/ui/graph/drawing.ts for the shared canvas (src/ui/graph/GraphCanvas.tsx). The Query view's Graph mode (src/features/query/editor/components/results/GraphPreview.tsx) and the Graph view draw on that canvas; the engine traverse source supports OUTGOING, INCOMING and BOTH.",
 			"gap": "UI: no per-node context menu (hide, focus, copy id, expand per relation kind) and no pause, since the layout is computed once. Engine: one read per relation kind finds a record's relations; there is no single 'all edges of this record' query.",
 			"dependsOn": "Query-studio / explorer areas; inspector replacement; authored graph drawing module",
 			"inheritedPaths": [
-				"src/shared/ui/graph/GraphCanvas.tsx",
-				"src/shared/ui/graph/drawing.ts",
+				"src/ui/graph/GraphCanvas.tsx",
+				"src/ui/graph/drawing.ts",
 				"src/features/query/editor/components/results/GraphPreview.tsx"
 			],
 			"skeptic": "A native record graph exists and is routed: GraphCanvas (src/project/graph/graph.tsx) used by knowledge/records (RecordsTab.tsx:626), knowledge/vectors, workbench/visuals and the inventory neighbourhood view, with zoom in/out, fit, expand, hover neighbourhood, click select, legend; the engine traverse source accepts OUTGOING/INCOMING/BOTH (rrd-query syntax/ast.rs:224-226). Confirmed missing: no right-click menu, hide record, focus on double-click, copy id, expand incoming/outgoing per relation, pause/resume layout (graph.tsx handles only enterNode/leaveNode/clickNode); records-tab hardcodes DIRECTION OUTGOING; and the native query lab (src/features/runtime/query-lab/*) has no graph preview of a query result at all. Removal blocker: src/project/graph/labels.ts:3 imports drawHover/drawLabel from the inherited ~/components/RelationGraph/drawing, so deleting RelationGraph breaks every native graph."
@@ -1739,7 +1742,7 @@
 			"name": "Code inputs with query-language highlighting in the designer",
 			"status": "partial",
 			"what": "Permission, value, assertion, default, index and event editors are CodeMirror inputs with the query-language grammar, theme following app settings, placeholder text, Enter-to-submit on single-line inputs and Tab acceptance on multi-line ones.",
-			"native": "The native index editor (src/features/knowledge/query-index/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/shared/ui/editor/CodeInput.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
+			"native": "The native index editor (src/features/knowledge/query-index/AddQueryIndex.tsx, opened from a table in the schema diagram) writes the index definition in a CodeInput with the rrflowQL grammar (src/ui/editor/CodeInput.tsx defaults to rrflowql()); the form fills it in the engine's canonical spelling, the text stays editable, and a refusal is shown in the engine's own words through describeRrdError. Proved against a live RRD in src-tauri/src/rrd/client/process/index.rs. The permission, value, assertion, default and event expression editors have no native form yet.",
 			"gap": "UI: a refused definition is shown as the engine's sentence under the editor, not underlined at the refused token. Connectome can locate a parse refusal only by reading the byte offset out of the message text (src-tauri/src/rrd/error.rs in_query). The permission, value, assertion, default and event editors depend on the engine gaps above. Engine: give a parse refusal a structured offset in its error details (on the engine request list).",
 			"dependsOn": "",
 			"inheritedPaths": ["src/components/Inputs/index.tsx"],
@@ -1952,7 +1955,7 @@
 				"src/shell/components/App/modals/signup.tsx",
 				"src/connection/connection.tsx (authenticate)",
 				"src/connection/helpers.tsx",
-				"src/shell/stores/interface.ts"
+				"src/config/stores/interface.ts"
 			],
 			"skeptic": ""
 		},
@@ -2291,7 +2294,7 @@
 			"name": "Functions: call from queries",
 			"status": "partial",
 			"what": "A defined function can be invoked from any query (RETURN fn::greet(\"x\")); the editors offer fn:: completions inserting name(…). The intro panel teaches this.",
-			"native": "The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/editor/rrflowql/engine/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence. Function names are offered after fn:.",
+			"native": "The engine runs a stored function on each row when a query writes fn:name(argument); the Query view sends such a query as it sends any other, and the editor reads fn, the name and its arguments in place (src/rrflow/ql/classify.ts). The Functions view still runs one function on one typed input. src-tauri/src/rrd/client/process/language.rs runs each on a served engine at 3311b9a0 and src/rrflow/fixtures/engine-queries.json holds what it answered: stored_function_not_in_the_catalogue is refused with the engine's sentence. Function names are offered after fn:.",
 			"gap": "UI: no live run from Connectome of a query that calls a function which exists (the engine's own test does that: rrd-engine function::query_call). Engine: only a function that gives no events is callable, and the caller needs the function-execute permission.",
 			"dependsOn": "function-execute operation; typed QueryValue reaching the webview (today cells are display text)",
 			"inheritedPaths": [
@@ -2458,7 +2461,7 @@
 				"src/features/parameters/ParametersView/index.tsx",
 				"src/editor/languages/variables.tsx"
 			],
-			"skeptic": "Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/editor/rrflowql/engine/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing."
+			"skeptic": "Half confirmed, half wrong. Confirmed: ExecuteQuery.parameters is a BTreeMap<String, QueryValue> (crates/transport/rrd-contract/src/query.rs:100-107); the parser accepts $name as TimeExpr, CursorExpr and ValueExpr parameters (crates/compute/rrd-query/src/syntax/parser.rs:216,229,283; plan/binding.rs:26,68); the native client drops them (src-tauri/src/rrd/client.rs:116-118 RrdQueryRequest is {query} only, :476 parameters: Default::default(); src/rrflow/session.ts:1274-1276; query-lab.tsx:73). Wrong: the inherited capability is a parameter defined once in the database and available in every query without re-supplying it. The engine has only per-request bindings; a search of crates and docs/reference finds no stored or defined parameter (no DEFINE PARAM equivalent), so 'engine-has' does not cover the persistence half. Bare RETURN $hello has no rrflowQL equivalent (parameters bind only in filter values and AT VALID/KNOWN). The editor only classifies a parameter role for highlighting (src/rrflow/ql/classify.ts:120, codemirror/language.ts:27); there is no completion source anywhere under src/editor/rrflowql, so $variable completion is also missing."
 		},
 		{
 			"area": "params-functions-graphql",
@@ -2659,7 +2662,7 @@
 			"name": "Migration: resource detail panel and resolve tracking",
 			"status": "not applicable",
 			"what": "Per-resource page: back button, resource name, unresolved badge; one numbered card per finding with kind label (17 kinds, e.g. 'Stored closure', 'Mtree index removal'), severity badge (Note / Potential issue / Breaking issue, colour-coded), 'Learn more' button opening the kind's documentation URL in the browser, 'Mark as resolved' / 'Mark as unresolved' toggle (resolved cards dim to 50%), affected-record link that opens the record inspector, error text, details text and the offending source shown as a highlighted read-only code block. For table-record resources findings are grouped by kind with the worst severity, a record count badge and 'Mark all as resolved/unresolved'. When everything in the resource is resolved a transition shows 'Back to overview' or 'Complete migration'. Resolved marks are held in memory only (lost on reload).",
-			"native": "None for the findings. Shared pieces that survive: src/shared/ui/code/CodeBlock.tsx (opened; used by the native API reference too).",
+			"native": "None for the findings. Shared pieces that survive: src/ui/code/CodeBlock.tsx (opened; used by the native API reference too).",
 			"gap": "Every kind and severity is a the inherited client 3.0 breaking-change category. Not portable. Note for the removal work: RecordLink and the inspector it opens are inherited and are used here; removing this view removes one caller.",
 			"dependsOn": "Migration: diagnostics organiser",
 			"inheritedPaths": [
@@ -2799,7 +2802,7 @@
 			"status": "native",
 			"what": "Each article shows a titled, read-only code block with a copy button; text is dedented; when the chosen language has no snippet it shows 'No example available for this language'; topics and whole sections are hidden for languages listed in excludeLanguages (for example Java and C see only the introduction).",
 			"native": "src/features/system/api/components/OperationReference.tsx lines 355-371 uses the same CodeBlock with a per-language title; src/features/system/api/services/operation-examples.ts operationExamples() generates all six languages for every operation from the catalogue entry, so no operation is ever missing an example and nothing needs excluding.",
-			"gap": "None. The block colours rrflowQL, JSON and 22 more language names (src/shared/ui/code/languages.ts); the inherited one coloured rrflowQL only.",
+			"gap": "None. The block colours rrflowQL, JSON and 22 more language names (src/ui/code/languages.ts); the inherited one coloured rrflowQL only.",
 			"dependsOn": "",
 			"inheritedPaths": [
 				"src/features/system/api/components/CodeSnippet/index.tsx",
@@ -2938,13 +2941,13 @@
 			"name": "Docs: Tables section — table picker",
 			"status": "native",
 			"what": "Section header with a blue 'Preview a table' alert containing a clearable dropdown of the connection's table names (placeholder example_table). The chosen table is remembered in the interface store and drives every table article; with no choice a built-in example_table with one field is used; with zero tables a warning 'The current schema has no tables defined' is shown instead of the dropdown.",
-			"native": "TableGuide.tsx has a searchable table picker fed by RrdSessionClient.schema(), offering the tables the engine reads by rows. The choice is kept on the saved connection (Connection.docsTable in src/shell/config/model/connection.ts, written with updateConnection), so a later visit opens on it; a table that is gone falls back to the first. tests/smoke/documentation.spec.ts leaves the view and comes back to check it.",
+			"native": "TableGuide.tsx has a searchable table picker fed by RrdSessionClient.schema(), offering the tables the engine reads by rows. The choice is kept on the saved connection (Connection.docsTable in src/config/model/connection.ts, written with updateConnection), so a later visit opens on it; a table that is gone falls back to the first. tests/smoke/documentation.spec.ts leaves the view and comes back to check it.",
 			"gap": "None. No engine gap.",
 			"dependsOn": "Docs: Tables section — per-table CRUD examples",
 			"inheritedPaths": [
 				"src/features/system/api/content/topics/tables/selector.tsx",
 				"src/features/system/api/content/hooks/table.tsx",
-				"src/shell/stores/interface.ts"
+				"src/config/stores/interface.ts"
 			],
 			"skeptic": ""
 		},
@@ -3492,7 +3495,7 @@
 				"src/shared/util/config/defaults.tsx",
 				"src/shared/util/connection/connection.tsx",
 				"src/hooks/app/routing.ts",
-				"src/shell/stores/config.ts",
+				"src/config/stores/config.ts",
 				"src/providers/Commands/commands.tsx"
 			],
 			"skeptic": ""
@@ -3644,7 +3647,7 @@
 			"name": "Save-file / open-file plumbing across builds",
 			"status": "partial",
 			"what": "Every export/import uses one adapter call that picks the File System Access picker when available, else a native Tauri dialog on desktop, else a browser download / hidden file input; file type filters (.rrflowql/.sql, .csv, .json, .ndjson); an empty result raises 'File is empty'; a failed write aborts the stream and reports both errors.",
-			"native": "adapter.saveFile and adapter.openFile (src/platform/adapter.ts, desktop.ts, browser.ts) serve every save and open: the result export (src/features/query/editor/services/export.ts), the table export (src/features/knowledge/tables/hooks/useTableExport.ts), the database save and restore (src/features/knowledge/dump/DumpView.tsx), graph snapshots (src/shared/ui/graph/snapshot/SnapshotMenu.tsx) and settings data (src/shell/settings/tabs/ManageData.tsx).",
+			"native": "adapter.saveFile and adapter.openFile (src/platform/adapter.ts, desktop.ts, browser.ts) serve every save and open: the result export (src/features/query/editor/services/export.ts), the table export (src/features/knowledge/tables/hooks/useTableExport.ts), the database save and restore (src/features/knowledge/dump/DumpView.tsx), graph snapshots (src/ui/graph/snapshot/SnapshotMenu.tsx) and settings data (src/shell/settings/tabs/ManageData.tsx).",
 			"gap": "Nothing to author. saveFile's desktop signature omits Response from the content type the base interface allows.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -3848,7 +3851,7 @@
 			"name": "Highlight Tool modal",
 			"status": "native",
 			"what": "Hidden developer tool (intent 'highlight-tool', sets a feature flag): paste code, pick a language from the DRIVERS list, pick dark/light theme, 'Format' the query, 'Copy to clipboard' as highlighted HTML plus plain text.",
-			"native": "Command palette > Tools > Copy highlighted code (intent open-highlight-tool, src/shell/tools/Highlight.tsx): paste code, pick rrflowQL, JSON or one of fourteen other languages, dark or light colours and the Default or Vivid syntax theme, Format rrflowQL (layoutScript in src/editor/rrflowql/engine/format.ts, the same layout as the Query view), preview exactly what is copied, and Copy puts highlighted HTML with inline colours and plain text on the clipboard (highlightHtml in src/editor/core/highlight-html.ts). Where the window's clipboard takes text only it copies plain text and says so. It is listed in the palette, not hidden behind a flag. Tested in scripts/test-highlight-html.mjs and tests/smoke/highlight-tool.spec.ts.",
+			"native": "Command palette > Tools > Copy highlighted code (intent open-highlight-tool, src/shell/tools/Highlight.tsx): paste code, pick rrflowQL, JSON or one of fourteen other languages, dark or light colours and the Default or Vivid syntax theme, Format rrflowQL (layoutScript in src/rrflow/ql/format.ts, the same layout as the Query view), preview exactly what is copied, and Copy puts highlighted HTML with inline colours and plain text on the clipboard (highlightHtml in src/editor/core/highlight-html.ts). Where the window's clipboard takes text only it copies plain text and says so. It is listed in the palette, not hidden behind a flag. Tested in scripts/test-highlight-html.mjs and tests/smoke/highlight-tool.spec.ts.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "rrflowQL formatter (engine or SDK); constants catalogue split",
 			"inheritedPaths": ["src/shell/components/App/modals/highlight-tool.tsx"],
@@ -3875,13 +3878,13 @@
 			"name": "Connection record shape (the saved profile)",
 			"status": "native",
 			"what": "Each saved connection holds id, name, icon, labels, target (runtime | diagnostics | control-plane), runtimeInstance, runtimeCredential (path), runtimeProject, runtimeSshHost, workbench state, plus the inherited block: authentication{mode,protocol,hostname,username,password,namespace,database,token,access,accessFields}, lastNamespace/lastDatabase, queries[], activeQuery, queryHistory[], pinnedTables[], 7 diagram options, 3 panel toggles, graphql query/variables, graph label options.",
-			"native": "A saved profile is RRD-only (src/shell/config/model/connection.ts Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). Pre-release keeps no compatibility: a profile saved before version 3 is not converted; it keeps its name, tabs and history and its address is entered again (src/shell/config/model/config.ts, scripts/test-config-model.mjs). A served project's address is written again when it is next served.",
+			"native": "A saved profile is RRD-only (src/config/model/connection.ts Connection): endpoint {protocol, host}, controlToken for a control plane, target, runtimeInstance, runtimeCredential (a path), runtimeProject, runtimeSshHost, name, icon, labels, workbench, its query tabs and history, pinned tables, panel toggles and graph label options. The inherited authentication block, lastNamespace and lastDatabase are gone; every reader uses endpoint (endpointUrl in src/rrflow/client/runtime-profile.ts). Pre-release keeps no compatibility: a profile saved before version 3 is not converted; it keeps its name, tabs and history and its address is entered again (src/config/model/config.ts, scripts/test-config-model.mjs). A served project's address is written again when it is next served.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "Authored query-tab/history/saved-query store (below) must exist before queries/queryHistory leave the record; native connection editor.",
 			"inheritedPaths": [
 				"src/shared/types.tsx (Connection, Authentication, Template)",
 				"src/shared/util/config/defaults.tsx (createBaseConnection, createBaseAuthentication)",
-				"src/shell/stores/config.ts"
+				"src/config/stores/config.ts"
 			],
 			"skeptic": ""
 		},
@@ -3926,7 +3929,7 @@
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
 				"src/features/workspace/overview/content/connection.tsx",
-				"src/shell/stores/config.ts (addConnection, removeConnection)"
+				"src/config/stores/config.ts (addConnection, removeConnection)"
 			],
 			"skeptic": ""
 		},
@@ -4014,7 +4017,7 @@
 			"inheritedPaths": [
 				"src/shared/config/constants.tsx (SANDBOX)",
 				"src/shared/util/config/defaults.tsx (createSandboxConnection)",
-				"src/shell/stores/config.ts (modifyConnection sandbox branch)",
+				"src/config/stores/config.ts (modifyConnection sandbox branch)",
 				"src/shared/util/config/preferences.tsx (strict-sandbox)",
 				"src/hooks/connection/connection.ts"
 			],
@@ -4060,7 +4063,7 @@
 			"inheritedPaths": [
 				"src/shared/types.tsx (QueryTab, QueryType)",
 				"src/shared/util/config/defaults.tsx (createBaseQuery)",
-				"src/shell/stores/config.ts (addQueryTab, removeQueryTab, updateQueryTab, setActiveQueryTab)"
+				"src/config/stores/config.ts (addQueryTab, removeQueryTab, updateQueryTab, setActiveQueryTab)"
 			],
 			"skeptic": ""
 		},
@@ -4147,7 +4150,7 @@
 			"gap": "None. The engine's audit log could back a fuller history later.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
-				"src/shell/stores/config.ts (addHistoryEntry)",
+				"src/config/stores/config.ts (addHistoryEntry)",
 				"src/shared/config/constants.tsx (MAX_HISTORY_SIZE, MAX_HISTORY_QUERY_LENGTH)",
 				"src/shared/types.tsx (HistoryQuery)"
 			],
@@ -4162,7 +4165,7 @@
 			"gap": "None found. Reordering saved entries was not checked here.",
 			"dependsOn": "Native query tabs.",
 			"inheritedPaths": [
-				"src/shell/stores/config.ts (saveQuery, removeSavedQuery, setSavedQueries)",
+				"src/config/stores/config.ts (saveQuery, removeSavedQuery, setSavedQueries)",
 				"src/hooks/connection/connection.ts (useSavedQueryTags)",
 				"src/shared/types.tsx (SavedQuery)"
 			],
@@ -4177,7 +4180,7 @@
 			"gap": "None.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
-				"src/shell/stores/config.ts (toggleTablePin)",
+				"src/config/stores/config.ts (toggleTablePin)",
 				"src/shared/types.tsx (pinnedTables, designerTableList, explorerTableList, queryTabList)"
 			],
 			"skeptic": ""
@@ -4262,7 +4265,7 @@
 			"name": "Config migrations and version guard",
 			"status": "native",
 			"what": "configVersion 2; v1 to v2 converts the old connection block; fills missing accessFields, resultFormat, diagram options, query type, diagnostics settings; a config written by a newer app shows a blocking 'Incompatible configuration' modal with Restore backup (if a versioned backup exists) and relaunch.",
-			"native": "CONFIG_VERSION is 3 (src/shell/config/model/config.ts), so an older build shows the Incompatible configuration guard (NewerVersion.tsx, src-tauri/src/config.rs) rather than misreading the file. readConfig (src/shell/config/model/config.ts) converts nothing from the inherited shape (owner canon, pre-release: no backward compatibility): a pre-version-3 profile or template gets an empty endpoint and its inherited block is dropped unread, and a value that cannot be read gives way to its default, is named on screen, and the file is kept as it was; Settings > Manage data restore runs the same function. Tested by scripts/test-config-model.mjs.",
+			"native": "CONFIG_VERSION is 3 (src/config/model/config.ts), so an older build shows the Incompatible configuration guard (NewerVersion.tsx, src-tauri/src/config.rs) rather than misreading the file. readConfig (src/config/model/config.ts) converts nothing from the inherited shape (owner canon, pre-release: no backward compatibility): a pre-version-3 profile or template gets an empty endpoint and its inherited block is dropped unread, and a value that cannot be read gives way to its default, is named on screen, and the file is kept as it was; Settings > Manage data restore runs the same function. Tested by scripts/test-config-model.mjs.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -4277,7 +4280,7 @@
 			"name": "Settings backup and restore to a file",
 			"status": "native",
 			"what": "Settings > Backup & Restore: save Connectome-backup.json, optionally including credentials, optionally only chosen connections; drops file-type query tabs and session-only fields; restore: pick file, Apply backup, invalid-file error toast, success notice.",
-			"native": "Tab is live for runtime profiles (settings/index.tsx:83-88). This is app-settings backup, distinct from engine backups (rrd_backups / rrd_backup_create / rrd_backup_restore, which have no UI).",
+			"native": "Tab is live for runtime profiles (settings/Settings.tsx:83-88). This is app-settings backup, distinct from engine backups (rrd_backups / rrd_backup_create / rrd_backup_restore, which have no UI).",
 			"gap": "UI: redefine the sensitive strip for the new model (controlToken; credential path is a reference, not a secret) and the template strip; JSON.parse of a bad file throws uncaught before the validity check (ManageData.tsx:57): handle it. The tab name 'Backup & Restore' will collide with engine backup UI: name them apart. Engine: none.",
 			"dependsOn": "RRD-only connection model.",
 			"inheritedPaths": [
@@ -4298,16 +4301,16 @@
 			"inheritedPaths": [
 				"src/shared/util/config/feature-flags.tsx",
 				"src/shell/components/App/settings/tabs/FeatureFlags.tsx",
-				"src/shell/stores/config.ts (setFeatureFlag)"
+				"src/config/stores/config.ts (setFeatureFlag)"
 			],
-			"skeptic": "Capability gating does not replace the flag system. (1) VIEW_NEEDS (src/rrflow/views.ts:27-62) covers 11 of the ~36 native routes; the rest, including workbench/query, are ungated ('A view with no entry here is not gated'). (2) The non-view flags are still live shell behaviour with no capability equivalent: themes, syntax_themes and sidebar_customization gate preference rows (shared/util/config/preferences.tsx:95,138,152,342), changelog drives the toolbar (screens/toolbar.tsx:195-200), highlight_tool gates a command (providers/Commands/commands.tsx:695), feature_flags gates the settings tab (settings/index.tsx:94). (3) Nothing native gives per-environment defaults, VITE_FFLAG_* overrides, or a user/developer switch to turn a native view off; the engine decides, the operator cannot."
+			"skeptic": "Capability gating does not replace the flag system. (1) VIEW_NEEDS (src/rrflow/views.ts:27-62) covers 11 of the ~36 native routes; the rest, including workbench/query, are ungated ('A view with no entry here is not gated'). (2) The non-view flags are still live shell behaviour with no capability equivalent: themes, syntax_themes and sidebar_customization gate preference rows (shared/util/config/preferences.tsx:95,138,152,342), changelog drives the toolbar (screens/toolbar.tsx:195-200), highlight_tool gates a command (providers/Commands/commands.tsx:695), feature_flags gates the settings tab (settings/Settings.tsx:94). (3) Nothing native gives per-environment defaults, VITE_FFLAG_* overrides, or a user/developer switch to turn a native view off; the engine decides, the operator cannot."
 		},
 		{
 			"area": "config-model-constants",
 			"name": "View catalogue, sidebar and view routing",
 			"status": "partial",
 			"what": "VIEW_PAGES: nine views with name, icon, animation and a disabled rule; sidebar groups them in four blocks, hides disabled or user-hidden ones; /c/$connection/$view keeps every view mounted in a portal so switching keeps its state; unknown view redirects to overview; window title shows connection and view name; deep link host and NavigateViewEvent open a view; command palette 'Open <view> View' with bindable shortcuts.",
-			"native": "Native menu is generated from route files: src/app/router/project-menu.ts (projectAreas), src/app/router/menu.ts (AreaEntry, MenuEntry with hint and live count), rendered by src/project/frame/Shell.tsx:58-122 with tooltips; 36 route files under src/routes/runtime/$id; old addresses redirect (Layout.tsx:32-38, 146-158). Window title names the open view and project (shell/window/title.ts, windowTitle and viewAt in app/router/project-menu.ts). Every route-tree view has a bindable palette command 'Open <area>: <view>' (src/shell/commands/catalogue/project.ts viewCommands). connectome:// links and NavigateViewEvent open any project view by its path (linkedView; shell/window/location.ts; src-tauri/src/opened.rs passes the link path). Tests: scripts/test-view-routing.mjs, tests/smoke/view-routing.spec.ts.",
+			"native": "Native menu is generated from route files: src/navigation/project-menu.ts (projectAreas), src/navigation/menu.ts (AreaEntry, MenuEntry with hint and live count), rendered by src/project/frame/Shell.tsx:58-122 with tooltips; 36 route files under src/routes/runtime/$id; old addresses redirect (Layout.tsx:32-38, 146-158). Window title names the open view and project (shell/window/title.ts, windowTitle and viewAt in navigation/project-menu.ts). Every route-tree view has a bindable palette command 'Open <area>: <view>' (src/shell/commands/catalogue/project.ts viewCommands). connectome:// links and NavigateViewEvent open any project view by its path (linkedView; shell/window/location.ts; src-tauri/src/opened.rs passes the link path). Tests: scripts/test-view-routing.mjs, tests/smoke/view-routing.spec.ts.",
 			"gap": "UI regressions left before VIEW_PAGES goes: (1) native views unmount on tab change (Shell.tsx key={route}); the inherited portals kept state. (2) No view animations or illustrations. A link with no open project opens nothing. Closed 2026-12-09: window title, palette commands with shortcuts, deep links and NavigateViewEvent for project views. Engine: none.",
 			"dependsOn": "Commands/keybindings audit; removal of each inherited view.",
 			"inheritedPaths": [
@@ -4319,7 +4322,7 @@
 				"src/adapter/desktop.tsx:444-455",
 				"src/providers/Commands/commands.tsx"
 			],
-			"skeptic": "Menu generation from route files is real and better (app/router/project-menu.ts, Shell.tsx:58-122, unknown-path redirect in project/Layout.tsx:146-158). Four listed behaviours are lost on /runtime routes: (1) views are not kept mounted; the pane is keyed by route (Shell.tsx:137 `key={route}`), so switching tabs discards view state. (2) Window title: useTitleSync (shell/window/title.ts) reads useConnection/useView, and useConnectionAndView returns [null, null] for runtime targets (hooks/app/routing.ts:86-93), so the title is just 'Connectome' with no project or view name. (3) Command palette: the 'Open <view> View' commands with bindable shortcuts are built only inside `if (connection !== null)` from VIEW_PAGES (providers/Commands/commands.tsx:183-203); commands.tsx contains no runtime route or projectAreas reference, so no native view can be opened or bound from the palette. (4) Deep links and NavigateViewEvent: useViewSync (hooks/view.tsx) only navigates when the inherited connection is non-null, so they do nothing on a native project."
+			"skeptic": "Menu generation from route files is real and better (navigation/project-menu.ts, Shell.tsx:58-122, unknown-path redirect in project/Layout.tsx:146-158). Four listed behaviours are lost on /runtime routes: (1) views are not kept mounted; the pane is keyed by route (Shell.tsx:137 `key={route}`), so switching tabs discards view state. (2) Window title: useTitleSync (shell/window/title.ts) reads useConnection/useView, and useConnectionAndView returns [null, null] for runtime targets (hooks/app/routing.ts:86-93), so the title is just 'Connectome' with no project or view name. (3) Command palette: the 'Open <view> View' commands with bindable shortcuts are built only inside `if (connection !== null)` from VIEW_PAGES (providers/Commands/commands.tsx:183-203); commands.tsx contains no runtime route or projectAreas reference, so no native view can be opened or bound from the palette. (4) Deep links and NavigateViewEvent: useViewSync (hooks/view.tsx) only navigates when the inherited connection is non-null, so they do nothing on a native project."
 		},
 		{
 			"area": "config-model-constants",
@@ -4358,7 +4361,7 @@
 			"name": "Sidebar appearance and per-view hiding",
 			"status": "native",
 			"what": "Sidebar mode Expandable (hover to expand), Compact (tooltips), Wide; mobile drawer; 'Customise sidebar views' checklist to hide individual views (behind sidebar_customization).",
-			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/app/layout/WindowLayout.tsx, Sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/app/layout/ProjectNavigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (readConfig in src/shell/config/model/config.ts). Tested in scripts/test-config-model.mjs and tests/smoke/sidebar-areas.spec.ts.",
+			"native": "The sidebar modes Expandable, Compact, Wide and the mobile fill are the appearance setting sidebarMode (src/app/layout/WindowLayout.tsx, Sidebar.tsx). Each project area's menu on the sidebar has Hide from the sidebar; hidden areas gather under one 'N hidden areas' entry whose menu shows each again, or all. The list is the appearance setting hiddenSidebarAreas, by the area's folder name, so it follows the generated area paths (src/app/layout/ProjectNavigation.tsx). A hidden area stays reachable by address and from its tabs. Unlike the inherited checklist it is not behind a feature flag. The inherited sidebarViews setting is dropped on load (readConfig in src/config/model/config.ts). Tested in scripts/test-config-model.mjs and tests/smoke/sidebar-areas.spec.ts.",
 			"gap": "None. Engine: none.",
 			"dependsOn": "View catalogue replacement.",
 			"inheritedPaths": [
@@ -4374,7 +4377,7 @@
 			"name": "Window and appearance preferences",
 			"status": "native",
 			"what": "Always on top (title shows '(Pinned)'), window scale 75-125 % (webview zoom; intents to step 75-150), theme Automatic/Light/Dark, syntax theme Default/Vivid, editor scale, disable animations.",
-			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/shared/ui/editor/CodeEditor.tsx:52-61, 79-87; used by src/features/knowledge/records/QueryEditor.tsx:51).",
+			"native": "Native rrflowQL editor uses the shared CodeEditor, which reads colour scheme, syntaxTheme, editorScale and autoCollapseDepth (src/ui/editor/CodeEditor.tsx:52-61, 79-87; used by src/features/knowledge/records/QueryEditor.tsx:51).",
 			"gap": "UI: 'Disable animations' is honoured only by the migration view's sparkles; the native graph, live layout and guides ignore it: wire it or it becomes a dead switch. SCALE_STEPS lacks 150 although the type and clamp allow it. Engine: none.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4390,7 +4393,7 @@
 			"name": "Editor preferences",
 			"status": "native",
 			"what": "Suggest table names, suggest param names, auto-collapse depth, line numbers for query editor / record inspector / function editor, query validation (lint), execute selection (+ warning), query panel orientation, enter-to-confirm in confirmation dialogs.",
-			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/features/knowledge/records/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/shared/ui/editor/CodeEditor.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/shared/ui/confirm/ConfirmationProvider.tsx). The function-editor line-number preference was removed: there is no function editor.",
+			"native": "Every editor preference has a consumer: suggest families and kinds and suggest parameter names gate completion in both rrflowQL editors (src/editor/rrflowql/codemirror/complete.ts sourceCompletions, parameterCompletions; QueryPane.tsx, src/features/knowledge/records/QueryEditor.tsx); auto-collapse depth folds read-only JSON (src/ui/editor/CodeEditor.tsx); line numbers for the query editor and the record editor; query validation (src/editor/rrflowql/codemirror/lint.ts honours queryErrorChecker); run selection and its warning; query orientation (QueryView.tsx); enter-to-confirm (src/ui/confirm/ConfirmationProvider.tsx). The function-editor line-number preference was removed: there is no function editor.",
 			"gap": "None.",
 			"dependsOn": "Native query tabs; query variables.",
 			"inheritedPaths": [
@@ -4454,7 +4457,7 @@
 			"gap": "UI: openDesignerPanels and the sandbox onboarding keys go with their views. Engine: none.",
 			"dependsOn": "",
 			"inheritedPaths": [
-				"src/shell/stores/config.ts (pushCommand, completeOnboarding, resetOnboardings, setLastPromptedVersion, updateViewedNews, setPreviousVersion, setOpenDesignerPanels, setKeybinding, removeKeybinding)",
+				"src/config/stores/config.ts (pushCommand, completeOnboarding, resetOnboardings, setLastPromptedVersion, updateViewedNews, setPreviousVersion, setOpenDesignerPanels, setKeybinding, removeKeybinding)",
 				"src/hooks/connection/overview.ts",
 				"src/shared/util/config/storage.tsx"
 			],
@@ -4536,7 +4539,7 @@
 			"name": "Typed cell rendering: null / undefined / bool / number / string",
 			"status": "native",
 			"what": "In the inherited result and explorer tables each cell renders by runtime type: null shows 'null', undefined shows an em dash (monospace, dim), booleans show a green check or pink cross icon, numbers are locale-formatted (toLocaleString), strings truncate at 250px with the full text in the hover title.",
-			"native": "src/shared/ui/table/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.",
+			"native": "src/ui/table/ValueCell.tsx over the typed values (Connectome PR 125): null as 'null', a missing value as a dash, a bool as a check or a cross, whole numbers grouped and exact, strings with the full text on hover; used by the Explorer's grid, the Query view's table and the inspector.",
 			"gap": "None.",
 			"dependsOn": "Typed result cells in rrd_query/QueryView (session.ts RrdQueryRowView + src-tauri view.rs); the native query result table (nativeQueryTable, listed as absent).",
 			"inheritedPaths": ["src/components/DataTable/ValueCell.tsx"],
@@ -4558,7 +4561,7 @@
 			"name": "Date / DateTime cells with relative time",
 			"status": "engine cannot do it",
 			"what": "Datetime values show as local date-time text with a hover title of ISO timestamp plus relative time ('3 hours ago').",
-			"native": "Engine has no datetime value type; time is u64. The built-in valid_from and valid_to now render as local time with ISO, relative time and the number on hover in the Explorer, the Query view's table and the inspector (src/shared/ui/table/RowCell.tsx).",
+			"native": "Engine has no datetime value type; time is u64. The built-in valid_from and valid_to now render as local time with ISO, relative time and the number on hover in the Explorer, the Query view's table and the inspector (src/ui/table/RowCell.tsx).",
 			"gap": "Engine: no datetime property type, so a user property holding a time is an unsigned number to the schema; either a datetime DataValueType or a schema annotation is needed. observed_at and at are not yet rendered as times.",
 			"dependsOn": "Typed result cells; engine schema decision on a time value type or property annotation.",
 			"inheritedPaths": ["src/components/DataTable/ValueCell.tsx"],
@@ -4595,7 +4598,7 @@
 			"name": "Record-id cell as a clickable record link",
 			"status": "native",
 			"what": "Any RecordId value in a cell (including nested in arrays) renders as highlighted 'table:id' text with an arrow; clicking opens that record in the Inspector drawer. withOpen=false renders it as non-clickable text.",
-			"native": "RowCell shows the id column and relation ends as kind:id links (src/shared/ui/table/RecordLink.tsx), ValueCell links a string naming a record, and a row click opens the record inspector, which reads by identity, so a record outside the Graph view's sample is reachable.",
+			"native": "RowCell shows the id column and relation ends as kind:id links (src/ui/table/RecordLink.tsx), ValueCell links a string naming a record, and a row click opens the record inspector, which reads by identity, so a record outside the Graph view's sample is reachable.",
 			"gap": "None. Links inside property values are recognised by kind:id shape; the schema has no record-link type.",
 			"dependsOn": "Typed result cells; a by-identity record read path for the native inspector.",
 			"inheritedPaths": [
@@ -4632,7 +4635,7 @@
 			"name": "Geometry cells (point as DMS, line, polygon, multi*, collection)",
 			"status": "engine cannot do it",
 			"what": "A point cell shows coordinates converted to degrees-minutes-seconds (fallback '(lat, long)' or the Null Island label) and is clickable; LineString, Polygon, MultiPoint, MultiLineString, MultiPolygon and GeometryCollection cells show their type name as a clickable link that opens the geography drawer.",
-			"native": "Engine DataGeoValue has Point and BoundingBox only. A geo row's point or box shows in degrees with a marker and opens the map drawer (src/shared/ui/geography/shape.ts, GeographyLink).",
+			"native": "Engine DataGeoValue has Point and BoundingBox only. A geo row's point or box shows in degrees with a marker and opens the map drawer (src/ui/geography/shape.ts, GeographyLink).",
 			"gap": "Engine: no line, polygon, multi-geometry or collection; geometry is its own model keyed by subject and field, not a property value. Owner decision whether line and polygon geometry are an engine requirement.",
 			"dependsOn": "Engine geo model extension (if polygons/lines are required); native geography map.",
 			"inheritedPaths": [
@@ -4646,7 +4649,7 @@
 			"name": "Geography explorer drawer",
 			"status": "partial",
 			"what": "Clicking a geometry opens a right-hand drawer, resizable 500-1500px, titled 'Geography explorer', with a map on top and 'Contents' below: for a point, a 'Longitude: x, Latitude: y' label (4 decimals); for other shapes an editable code editor holding the value text. Editing the text live-updates the map. Close button; clicks do not propagate to the row.",
-			"native": "src/shared/ui/geography/GeographyLink.tsx: the resizable 'Geography explorer' drawer with the map, the point's or box's coordinates and its GeoJSON, titled with the record and field it locates, opened from any 'location' cell in the Explorer's and the Query view's tables (GeographyLink, RowCell.tsx; shape from the engine's longitude/latitude or southwest/northeast columns in geography/shape.ts).",
+			"native": "src/ui/geography/GeographyLink.tsx: the resizable 'Geography explorer' drawer with the map, the point's or box's coordinates and its GeoJSON, titled with the record and field it locates, opened from any 'location' cell in the Explorer's and the Query view's tables (GeographyLink, RowCell.tsx; shape from the engine's longitude/latitude or southwest/northeast columns in geography/shape.ts).",
 			"gap": "Read-only: the inherited scratchpad that redrew edited text has no native counterpart, and the record it locates is named as text, not a link. Engine: only points and boxes are storable.",
 			"dependsOn": "Native geography map; native inspector; rrd_query on geo source (exists).",
 			"inheritedPaths": [
@@ -4660,7 +4663,7 @@
 			"name": "Geography map rendering",
 			"status": "native",
 			"what": "Leaflet map with OpenStreetMap tiles renders the geometry as GeoJSON, auto-fits bounds to the shape, default centre London zoom 15, scroll-wheel zoom off, default marker icons, and a dark 'Failed to parse value' overlay when the text is not a geometry.",
-			"native": "src/shared/ui/geography/GeographyMap.tsx draws a GeoShape (point or box, src/shared/ui/geography/shape.ts geoJsonOf) with leaflet and react-leaflet; no query-language text is parsed and no WASM is loaded. The map credits its tiles ('Map tiles © OpenStreetMap contributors, loaded from openstreetmap.org'), so the third-party tile source is stated in the UI.",
+			"native": "src/ui/geography/GeographyMap.tsx draws a GeoShape (point or box, src/ui/geography/shape.ts geoJsonOf) with leaflet and react-leaflet; no query-language text is parsed and no WASM is loaded. The map credits its tiles ('Map tiles © OpenStreetMap contributors, loaded from openstreetmap.org'), so the third-party tile source is stated in the UI.",
 			"gap": "Plotting many geo rows on one map is not offered (it was not inherited either). Not rendered in a window here (no webkit).",
 			"dependsOn": "Native geo cell / geography panel.",
 			"inheritedPaths": ["src/components/GeographyMap/index.tsx"],
@@ -4671,7 +4674,7 @@
 			"name": "Data table: columns, ordering, sorting, index badge",
 			"status": "partial",
 			"what": "Columns are the union of keys across rows (or supplied headers), ordered alphabetically with id, in, out pinned first. Clicking a header cycles sort asc -> desc -> none with a chevron. Columns covered by an index show an icon with tooltip 'This column is indexed by <names>'. Sticky header, XY scroll.",
-			"native": "Header click sorts in both grids (src/shared/ui/table/DataTable.tsx): the Explorer through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts), proven on a live RRD (engine main a724c89): ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; the Query view's Table mode sorts the rows returned (src/features/query/editor/components/results/TablePreview.tsx). Columns put identity and the relation ends first. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).",
+			"native": "Header click sorts in both grids (src/ui/table/DataTable.tsx): the Explorer through the engine's ORDER BY for built-in fields and declared properties (src/rrflow/client/row-query.ts), proven on a live RRD (engine main a724c89): ORDER BY title, ORDER BY stars DESC, a WHERE filter with ORDER BY valid_from DESC, all in the right order; the Query view's Table mode sorts the rows returned (src/features/query/editor/components/results/TablePreview.tsx). Columns put identity and the relation ends first. The Explorer's headers carry an index marker for every column a query index covers (src/rrflow/client/query-indexes.ts, proven live in rrd-proof/index-markers).",
 			"gap": "Engine: ORDER BY on an undeclared property of a schemaless table is refused ('field is not present in the selected source'), so the Explorer sorts those columns over the rows read only, and says so under the grid.",
 			"dependsOn": "rrflowQL ORDER BY (engine); query-index-list client method; native query result table.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
@@ -4682,7 +4685,7 @@
 			"name": "Data table: row selection, select-all, context menu, active row, click to inspect",
 			"status": "native",
 			"what": "Optional checkbox per row and a header checkbox with indeterminate state (select all on page); right-click a row fires a context menu (explorer supplies copy id / copy as JSON / delete etc.); the active record's row is highlighted; clicking any cell of a row with an id opens that record in the Inspector.",
-			"native": "src/shared/ui/table/DataTable.tsx: a checkbox per row and a header checkbox with its indeterminate state, a context menu per row, and a click that opens the row's record in the inspector. The Explorer (src/features/knowledge/tables/components/ExplorerPane.tsx) uses all of them: inspect, edit, duplicate, copy record ID, copy as JSON, query this record and retire from the row menu, and retiring the selected records through a previewed change.",
+			"native": "src/ui/table/DataTable.tsx: a checkbox per row and a header checkbox with its indeterminate state, a context menu per row, and a click that opens the row's record in the inspector. The Explorer (src/features/knowledge/tables/components/ExplorerPane.tsx) uses all of them: inspect, edit, duplicate, copy record ID, copy as JSON, query this record and retire from the row menu, and retiring the selected records through a previewed change.",
 			"gap": "None. Hard delete does not exist: a retire at valid time replaces DELETE, and earlier versions stay in history.",
 			"dependsOn": "Native query result table; native record inspector by identity; change preview/commit UI.",
 			"inheritedPaths": ["src/components/DataTable/index.tsx"],
@@ -4758,7 +4761,7 @@
 			"name": "Validate a query without running it",
 			"status": "partial",
 			"what": "Function bodies are parse-checked before saving and before auto-format; returns the parser's error message or nothing.",
-			"native": "Both rrflowQL editors lint as you type (src/editor/rrflowql/codemirror/lint.ts, honouring queryErrorChecker) with the engine tokenizer's lexical refusals (src/editor/rrflowql/engine/scan.ts); the Query view dims its Run button while the text is invalid; the engine's parse refusal is placed on its token after a run (src/editor/rrflowql/codemirror/diagnostics.ts showRefusal).",
+			"native": "Both rrflowQL editors lint as you type (src/editor/rrflowql/codemirror/lint.ts, honouring queryErrorChecker) with the engine tokenizer's lexical refusals (src/rrflow/ql/scan.ts); the Query view dims its Run button while the text is invalid; the engine's parse refusal is placed on its token after a run (src/editor/rrflowql/codemirror/diagnostics.ts showRefusal).",
 			"gap": "Engine: no parse-only or plan-only operation, so full grammar validation needs a round trip that runs the query; refusals are located by matching the engine's message text (error.rs PARSE_REFUSAL), not a structured offset. Function bodies: no function editor (functions area).",
 			"dependsOn": "Structured query error in rrd-contract (engine); QueryEditor wiring.",
 			"inheritedPaths": [
@@ -4786,7 +4789,7 @@
 			"name": "Format / pretty-print a query",
 			"status": "native",
 			"what": "The query editor's Format action (whole document or selection), function-body auto-format on save/load, and the Highlight Tool's Format button reformat query text; pretty flag toggles multi-line layout.",
-			"native": "The Query view's Format action formats the whole script or the queries the selection touches (src/features/query/editor/services/format.ts, intent format-query), and the shared editor's formatQuery does the same (src/features/knowledge/records/QueryEditor.tsx), both over src/editor/rrflowql/engine/format.ts layout(), which never rewrites tokens and works on refused text too.",
+			"native": "The Query view's Format action formats the whole script or the queries the selection touches (src/features/query/editor/services/format.ts, intent format-query), and the shared editor's formatQuery does the same (src/features/knowledge/records/QueryEditor.tsx), both over src/rrflow/ql/format.ts layout(), which never rewrites tokens and works on refused text too.",
 			"gap": "None. layout does not normalise keyword case; the engine's canonical_query on a result is the canonical form.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4830,7 +4833,7 @@
 			"name": "Version-switched language engine",
 			"status": "native",
 			"what": "On connect, the server version is read and the matching the inherited query language WASM parser (v2 or v3) is loaded; the embed runner loads the one matching its embedded engine; a preview-version warning is shown for alpha/beta servers. getRRFlowQL() throws 'No RRFlowQL instance available' before connect.",
-			"native": "src/editor/rrflowql/engine/* imports nothing and works with no connection; scan.ts is held to the pinned engine by scripts/check-rrflowql.mjs against src/rrflow/fixtures/engine-queries.json; model.ts is held by scripts/check-value-model.mjs and tsc against @rrflow/rrd-client generated from the pinned engine OpenAPI; runtime.ts handshake rejects protocol != rrd v1.",
+			"native": "src/rrflow/ql/* imports nothing and works with no connection; scan.ts is held to the pinned engine by scripts/check-rrflowql.mjs against src/rrflow/fixtures/engine-queries.json; model.ts is held by scripts/check-value-model.mjs and tsc against @rrflow/rrd-client generated from the pinned engine OpenAPI; runtime.ts handshake rejects protocol != rrd v1.",
 			"gap": "The native tooling is pinned to one engine revision (the fixtures name engine 72630086, RRFlow main on 2026-12-08). If Connectome connects to an engine at another revision the local tokenizer and value rules may drift with no runtime check beyond protocol version. Add a grammar/contract revision to the handshake comparison and show a notice on mismatch (replaces the preview-version warning).",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4892,7 +4895,7 @@
 			"name": "Syntax highlighting of queries and code",
 			"status": "native",
 			"what": "rrflowQL text is highlighted in every editor, in inline HighlightedText (record link labels), and in rendered HTML for copy (Highlight Tool) alongside bash, C#, Rust, JS/TS, JSON, YAML, Java, Go, Python, HTML, PHP; light/dark and default/vivid syntax themes.",
-			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/shared/ui/code/CodeBlock.tsx). classify (src/editor/rrflowql/engine/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
+			"native": "src/editor/rrflowql/codemirror/language.ts (rrflowqlLanguage over classify(); keyword/family/kind/reference/field/parameter/string/number/bool/null/operator/punctuation roles, RecordId and Invalid nodes) in every rrflowQL editor and result view; code blocks highlight rrflowQL and the example languages (src/ui/code/CodeBlock.tsx). classify (src/rrflow/ql/classify.ts, words in keywords.ts) reads each word in the place RRFlow main's parser reads it: a script's statements start after each separator, so BEGIN, TABLE, DROP TABLE, MUTATE, COMMIT and CANCEL are keywords and a TABLE statement's kind, model, fields, value types and REQUIRED/UNIQUE/PAIR/MAX/OUT/IN/OPEN are drawn as such; SELECT, totals with AS, GROUP BY, NEAREST TO … METRIC … FUSE … RRF, MATCH ALL/ANY, traversal TO targets, pattern START EACH/STEP/EDGE WHERE and the vector and pattern families. A word in a field's place stays a field (PROJECT group, max). Checked by scripts/check-rrflowql.mjs.",
 			"gap": "None in the editor. Connectome now pins RRFlow main 72630086, which accepts NEAREST, GROUP BY, totals, patterns and TABLE statements.",
 			"dependsOn": "",
 			"inheritedPaths": [
@@ -4935,7 +4938,7 @@
 			"name": "Run selection / multi-cursor statements; select statement at cursor",
 			"status": "native",
 			"what": "Mod-Enter runs the selected text if there is a selection; with several cursors each cursor's statement (or selection) is joined with ';' and run as one batch; a command selects the statement the cursor is in.",
-			"native": "The editor holds a script of ';'-separated queries with '--' notes (src/editor/rrflowql/engine/script.ts); a selection runs only what is selected (QueryPane.tsx:122-123), and Mod-E selects the query the cursor is in (getScriptQueryRange, range.ts:17). The single-query editor this row described was removed.",
+			"native": "The editor holds a script of ';'-separated queries with '--' notes (src/rrflow/ql/script.ts); a selection runs only what is selected (QueryPane.tsx:122-123), and Mod-E selects the query the cursor is in (getScriptQueryRange, range.ts:17). The single-query editor this row described was removed.",
 			"gap": "Engine: each query is its own request at its own read (see Multi-statement execution). Multi-cursor running was not checked.",
 			"dependsOn": "Engine batch or UI multi-block document; owned jointly with the query studio audit.",
 			"inheritedPaths": [
@@ -4994,7 +4997,7 @@
 				"src/shared/util/rrflowql/v3.tsx",
 				"src/connection/rrflow.tsx"
 			],
-			"skeptic": "The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native engine/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale."
+			"skeptic": "The status label does not fit and two facts are wrong. The packages are still present (package.json:87-89,107,135; vite.config.ts:122-125,162,168-170), so this is pending removal, not an engine capability. The @rrflow/rrd-client pin is cc5ebe0f (package.json:84), not b099b5bc. Removal is also not free: the shell's Highlight Tool, which is not on the removal list, calls getRRFlowQL().formatQuery (src/shell/components/App/modals/highlight-tool.tsx:6,121), and src/adapter/mini.tsx:99, GeographyMap and GeographyDrawer call getRRFlowQL().parseValue. Those must be moved to the native ql/format.ts and model.ts first. Re-checked 2026-12-08: the packages and vendor module are gone; this text was stale."
 		},
 		{
 			"area": "monitor",
@@ -5172,7 +5175,7 @@
 		},
 		{
 			"name": "Routes not classified by the audit",
-			"where": "src/routes/control/$id.tsx, src/routes/diagnostics/$id.tsx, src/features/workspace/control-plane/index.tsx, src/features/workspace/diagnostics/index.tsx (653 lines), src/features/placeholder/index.tsx",
+			"where": "src/routes/control/$id.tsx, src/routes/diagnostics/$id.tsx, src/features/workspace/control-plane/ControlPlanePage.tsx, src/features/workspace/diagnostics/RuntimeDiagnosticsPage.tsx (653 lines), src/features/placeholder/index.tsx",
 			"why": "These were not read. They import nothing from the vendored client, so they look native, but the audit neither lists them as native nor checks whether they depend on inherited connection state. I did not read them in full either."
 		}
 	],

@@ -1,4 +1,4 @@
-import type { DiagramChoices, DiagramOptions } from "~/shell/config/model/diagram";
+import type { DiagramChoices, DiagramOptions } from "../../../config/model/diagram.ts";
 
 export type { DiagramChoices, DiagramOptions };
 

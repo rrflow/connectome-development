@@ -4,8 +4,6 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { scan } from "../src/editor/rrflowql/engine/scan.ts";
-import { readScript } from "../src/editor/rrflowql/engine/script.ts";
 import {
 	connectingQueries,
 	expansionQueries,
@@ -15,6 +13,8 @@ import {
 } from "../src/features/query/editor/services/graph.ts";
 import { starterTabs } from "../src/features/query/editor/services/starters.ts";
 import { parseReference, referenceQuery } from "../src/rrflow/client/references.ts";
+import { scan } from "../src/rrflow/ql/scan.ts";
+import { readScript } from "../src/rrflow/ql/script.ts";
 
 const row = (identity, values) => ({
 	identity,

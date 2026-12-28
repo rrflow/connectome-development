@@ -10,11 +10,11 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import { useState } from "react";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
-import { adapter } from "~/platform";
-import { Explained } from "~/shared/ui/Explained";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useIsServing, useServingStore } from "~/shell/stores/serving";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
+import { adapter } from "~/platform/current-adapter";
+import { useIsServing, useServingStore } from "~/rrflow/projects/serving";
+import { dispatchIntent } from "~/shared/intents/intents";
+import { Explained } from "~/ui/Explained";
 
 /** Whether an engine runs on this computer, and how to start or reach one. */
 export function LocalStart() {

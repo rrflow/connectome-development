@@ -1,4 +1,4 @@
-import type { RrdSchemaView } from "~/rrflow/session";
+import type { RrdSchemaView } from "../../../rrflow/session.ts";
 
 /**
  * The schema diagram, read from RRD's `data-schema-read` (the `rrd_schema`

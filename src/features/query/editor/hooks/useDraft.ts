@@ -1,10 +1,10 @@
 import { historyField } from "@codemirror/commands";
 import { EditorState } from "@codemirror/state";
 import { useEffect, useRef, useState } from "react";
+import type { QueryTab } from "~/config/model/queries";
 import { useEditorStore } from "~/features/query/editor/state/editors";
-import type { StateSnapshot } from "~/shared/ui/editor/useEditorView";
-import { useStable } from "~/shared/ui/hooks/useStable";
-import type { QueryTab } from "~/shell/config/model/queries";
+import { useStable } from "~/shared/hooks/useStable";
+import type { StateSnapshot } from "~/ui/editor/useEditorView";
 import { readQuery, writeQuery } from "../services/strategy";
 import { useQueryWorkspace } from "./useQueryWorkspace";
 

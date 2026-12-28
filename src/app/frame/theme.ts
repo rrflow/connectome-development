@@ -1,5 +1,5 @@
 import { createTheme, type MantineThemeComponents, rem } from "@mantine/core";
-import { ACCENT_GRADIENT, PALETTE } from "~/app/frame/palette";
+import { ACCENT_GRADIENT, PALETTE } from "./palette.ts";
 
 const FIELD = { variant: "filled" };
 /** A field that holds names and code, which no dictionary knows. */

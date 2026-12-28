@@ -2,8 +2,8 @@ import { Badge, Box, Group, Paper, Progress, SimpleGrid, Stack, Table, Text } fr
 import { useEffect, useMemo, useRef } from "react";
 import type { RrdMetricView, RrdPhysicalStorageView } from "~/rrflow/session";
 import { formatCount, formatSize } from "~/shared/lib/format";
-import statClasses from "~/shared/ui/Stat.module.scss";
-import { Label } from "~/shared/ui/text/Label";
+import statClasses from "~/ui/Stat.module.scss";
+import { Label } from "~/ui/text/Label";
 
 const COLD_TIER_GROUP = "rrflow_cld";
 

@@ -15,21 +15,21 @@ import {
 	iconQuery,
 	iconRefresh,
 } from "~/shared/assets/icons";
+import { useEventSubscription } from "~/shared/hooks/event-bus";
+import { RecordsChangedEvent } from "~/shared/intents/events";
 import { formatTime } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
-import { ChangeModal } from "~/shared/ui/change/ChangeModal";
-import { useChange } from "~/shared/ui/change/useChange";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
-import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { copyText } from "~/shared/ui/notices/copy";
-import { TIME_COLUMNS } from "~/shared/ui/table/columns";
-import { ValueCell } from "~/shared/ui/table/ValueCell";
-import { Label } from "~/shared/ui/text/Label";
-import { RecordsChangedEvent } from "~/shell/intents/events";
+import { ChangeModal } from "~/ui/change/ChangeModal";
+import { useChange } from "~/ui/change/useChange";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
+import { InspectorObject } from "~/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/ui/inspector/InspectorPanel";
+import { useInspector } from "~/ui/inspector/store";
+import { copyText } from "~/ui/notices/copy";
+import { TIME_COLUMNS } from "~/ui/table/columns";
+import { ValueCell } from "~/ui/table/ValueCell";
+import { Label } from "~/ui/text/Label";
 
 /** The address of the record on screen, where another can be typed. */
 function Address({ address, missing }: { address: string; missing: boolean }) {

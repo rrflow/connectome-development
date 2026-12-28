@@ -1,8 +1,8 @@
 import { Box, Center, Divider, Group, Paper, Stack, Text } from "@mantine/core";
 import type { PropsWithChildren } from "react";
 import { dedent } from "~/shared/lib/text";
-import { CodeBlock } from "~/shared/ui/code/CodeBlock";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { CodeBlock } from "~/ui/code/CodeBlock";
+import { Icon } from "~/ui/icon/Icon";
 
 export interface IntroductionProps {
 	title: string;

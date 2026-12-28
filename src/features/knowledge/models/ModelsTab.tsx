@@ -17,7 +17,7 @@ import { useState } from "react";
 import { type RuntimeLens } from "~/project/types";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 // Presentation examples for the engine's existing native query grammar.
 // Execution, type checking, authorization and budgets remain in RrdEngine.

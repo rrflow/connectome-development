@@ -1,8 +1,8 @@
 import { Button, Group, Text } from "@mantine/core";
 import { Introduction } from "~/features/knowledge/tables/components/Introduction";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import { iconExplorer, iconOpen, iconPlus, iconTable } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 import { useExplorerWorkspace } from "../hooks/useExplorerWorkspace";
 
 const SOURCE = "https://github.com/rrflow/connectome-development";

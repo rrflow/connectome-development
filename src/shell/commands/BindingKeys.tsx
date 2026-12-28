@@ -1,12 +1,12 @@
 import { Text } from "@mantine/core";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import {
 	iconCommand,
 	iconKeyboardControl,
 	iconKeyboardOption,
 	iconKeyboardShift,
 } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 import { labelOf } from "./keys";
 
 /** The keys with a picture of their own, by what is printed on them. */

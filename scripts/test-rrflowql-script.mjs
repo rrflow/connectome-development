@@ -15,8 +15,8 @@ import {
 	sourceCompletions,
 } from "../src/editor/rrflowql/codemirror/complete.ts";
 import { rrflowql } from "../src/editor/rrflowql/codemirror/language.ts";
-import { FUNCTIONS } from "../src/editor/rrflowql/engine/keywords.ts";
-import { queryAt, readScript } from "../src/editor/rrflowql/engine/script.ts";
+import { FUNCTIONS } from "../src/rrflow/ql/keywords.ts";
+import { queryAt, readScript } from "../src/rrflow/ql/script.ts";
 
 const A = "FROM record:document AT VALID 0 KNOWN HEAD PROJECT *";
 const B = 'FROM relation:depends_on AT VALID 0 KNOWN HEAD WHERE note = "a;b -- c" PROJECT *';

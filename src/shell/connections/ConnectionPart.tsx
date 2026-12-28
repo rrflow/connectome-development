@@ -1,6 +1,6 @@
 import { Stack, Text } from "@mantine/core";
 import type { PropsWithChildren } from "react";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 /** One part of a connection's form: its title, what it is for a step away, and its fields. */
 export const ConnectionPart = (props: PropsWithChildren<{ title: string; about: string }>) => (

@@ -5,7 +5,7 @@ import { busyRetry } from "~/project/queries";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 import {
 	describeJob,
 	FILE_STATE_TABLE,

@@ -1,4 +1,4 @@
-import type { RrdQueryView, RrdSessionClient } from "~/rrflow/session";
+import type { RrdQueryView, RrdSessionClient } from "../../rrflow/session.ts";
 
 /** A single accepted Inventory checkpoint, not a claim about the current source. */
 export interface InventoryCheckpoint {

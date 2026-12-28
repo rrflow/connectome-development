@@ -44,19 +44,19 @@ import {
 	iconSearch,
 	iconTarget,
 } from "~/shared/assets/icons";
+import { useStable } from "~/shared/hooks/useStable";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
 import { plural } from "~/shared/lib/text";
-import { Term } from "~/shared/ui/glossary/Term";
-import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/shared/ui/graph/GraphCanvas";
-import { colorOptions, degrees, grouping } from "~/shared/ui/graph/groups";
-import { useGuideSignal, useGuideState } from "~/shared/ui/guides/useGuideSignals";
-import { useStable } from "~/shared/ui/hooks/useStable";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { InspectorObject } from "~/shared/ui/inspector/InspectorObject";
-import { InspectorPanel } from "~/shared/ui/inspector/InspectorPanel";
-import { ReadNotice } from "~/shared/ui/ReadNotice";
-import { Section } from "~/shared/ui/Section";
-import { Label } from "~/shared/ui/text/Label";
+import { Term } from "~/ui/glossary/Term";
+import { type CanvasEdge, type CanvasNode, GraphCanvas } from "~/ui/graph/GraphCanvas";
+import { colorOptions, degrees, grouping } from "~/ui/graph/groups";
+import { useGuideSignal, useGuideState } from "~/ui/guides/useGuideSignals";
+import { Icon } from "~/ui/icon/Icon";
+import { InspectorObject } from "~/ui/inspector/InspectorObject";
+import { InspectorPanel } from "~/ui/inspector/InspectorPanel";
+import { ReadNotice } from "~/ui/ReadNotice";
+import { Section } from "~/ui/Section";
+import { Label } from "~/ui/text/Label";
 import { LinkedList, type LinkedRecord } from "./LinkedList";
 import { RecordRow } from "./RecordRow";
 import { defaultQuery, recordQuery, traversalQuery } from "./record-queries";

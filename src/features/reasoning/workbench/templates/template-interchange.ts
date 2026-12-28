@@ -2,7 +2,7 @@ import { type } from "arktype";
 import {
 	DatasetTemplate,
 	type WorkbenchDatasetTemplate,
-} from "../../../../shell/config/model/workbench.ts";
+} from "../../../../config/model/workbench.ts";
 
 /** The steps a template's checklist holds. */
 const MOST_STEPS = 5;

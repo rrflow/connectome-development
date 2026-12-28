@@ -2,7 +2,7 @@ import type {
 	ConnectionWorkbenchState,
 	WorkbenchDatasetTemplate,
 	WorkbenchLearningTrigger,
-} from "~/shell/config/model/workbench";
+} from "../../../../config/model/workbench.ts";
 import { parseTemplateImport } from "../templates/template-interchange.ts";
 
 /**

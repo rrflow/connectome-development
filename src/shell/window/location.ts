@@ -1,12 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-import { linkedView, projectAreas } from "~/app/router/project-menu";
-import { projectOfPath } from "~/app/router/project-path";
-import { useAbsoluteLocation, useSearchParams } from "~/app/router/useLocation";
-import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
-import { NavigateViewEvent } from "~/shell/intents/events";
-import { handleIntentRequest } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+import { useConfigStore } from "~/config/stores/config";
+import { linkedView, projectAreas } from "~/navigation/project-menu";
+import { useAbsoluteLocation, useSearchParams } from "~/navigation/useLocation";
+import { useEventSubscription } from "~/shared/hooks/event-bus";
+import { NavigateViewEvent } from "~/shared/intents/events";
+import { handleIntentRequest } from "~/shared/intents/intents";
+import { projectOfPath } from "~/shared/lib/project-path";
 
 const HOME = "/overview";
 

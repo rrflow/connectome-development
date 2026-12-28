@@ -8,9 +8,12 @@
 			"devkit",
 			"project",
 			"shell",
+			"navigation",
+			"ui",
 			"editor",
-			"rrflow",
 			"platform",
+			"rrflow",
+			"config",
 			"shared"
 		],
 		"routes": [
@@ -19,19 +22,55 @@
 			"devkit",
 			"project",
 			"shell",
+			"navigation",
+			"ui",
 			"editor",
-			"rrflow",
 			"platform",
+			"rrflow",
+			"config",
 			"shared"
 		],
-		"sections": ["features", "project", "shell", "editor", "rrflow", "platform", "shared"],
-		"features": ["project", "shell", "editor", "rrflow", "platform", "shared"],
-		"project": ["shell", "editor", "rrflow", "platform", "shared"],
-		"devkit": ["rrflow", "platform", "shared"],
-		"shell": ["editor", "rrflow", "platform", "shared"],
-		"editor": ["rrflow", "platform", "shared"],
-		"rrflow": ["platform", "shared"],
-		"platform": ["shared"],
+		"sections": [
+			"features",
+			"project",
+			"shell",
+			"navigation",
+			"ui",
+			"editor",
+			"platform",
+			"rrflow",
+			"config",
+			"shared"
+		],
+		"features": [
+			"project",
+			"shell",
+			"navigation",
+			"ui",
+			"editor",
+			"platform",
+			"rrflow",
+			"config",
+			"shared"
+		],
+		"devkit": ["ui", "editor", "platform", "rrflow", "config", "shared"],
+		"project": [
+			"shell",
+			"navigation",
+			"ui",
+			"editor",
+			"platform",
+			"rrflow",
+			"config",
+			"shared"
+		],
+		"shell": ["navigation", "ui", "editor", "platform", "rrflow", "config", "shared"],
+		"navigation": ["ui", "editor", "platform", "rrflow", "config", "shared"],
+		"ui": ["editor", "platform", "rrflow", "config", "shared"],
+		"editor": ["platform", "rrflow", "config", "shared"],
+		"platform": ["rrflow", "config", "shared"],
+		"rrflow": ["config", "shared"],
+		"config": ["shared"],
 		"shared": []
 	},
 	"features": {
@@ -40,7 +79,7 @@
 		"entry": "index.ts"
 	},
 	"crossCutting": {
-		"folder": "shared",
+		"folders": ["shared", "ui"],
 		"minimumBoundaries": 2
 	},
 	"naming": {

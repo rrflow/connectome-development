@@ -1,6 +1,7 @@
 import { Box, Button, Center, Group, Loader, Stack, Text, TextInput } from "@mantine/core";
 import { useContextMenu } from "mantine-contextmenu";
 import { useMemo } from "react";
+import { useConfigStore } from "~/config/stores/config";
 import { writeFamily } from "~/rrflow/client/mutations";
 import { indexedColumns } from "~/rrflow/client/query-indexes";
 import type { RrdSchemaView } from "~/rrflow/session";
@@ -11,14 +12,13 @@ import {
 	iconRefresh,
 	iconTable,
 } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Pagination } from "~/shared/ui/controls/Pagination";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { ContentPane } from "~/shared/ui/layout/ContentPane";
-import { LoadingContainer } from "~/shared/ui/layout/LoadingContainer";
-import { DataTable } from "~/shared/ui/table/DataTable";
-import { useConfigStore } from "~/shell/stores/config";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Pagination } from "~/ui/controls/Pagination";
+import { Icon } from "~/ui/icon/Icon";
+import { useInspector } from "~/ui/inspector/store";
+import { ContentPane } from "~/ui/layout/ContentPane";
+import { LoadingContainer } from "~/ui/layout/LoadingContainer";
+import { DataTable } from "~/ui/table/DataTable";
 import { useExplorerWorkspace, useQueryIndexes } from "../hooks/useExplorerWorkspace";
 import type { useRecordActions } from "../hooks/useRecordActions";
 import { type ExplorerTable, type RowPage, useRowPage } from "../hooks/useRowPage";

@@ -12,7 +12,8 @@ import {
 	Text,
 } from "@mantine/core";
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { adapter } from "~/platform";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter } from "~/platform/current-adapter";
 import {
 	type CallRecord,
 	callLog,
@@ -20,10 +21,9 @@ import {
 	summarizeCalls,
 } from "~/rrflow/connection/call-log";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { showInfo } from "~/shared/ui/notices/Notify";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { useConfigStore } from "~/shell/stores/config";
+import { Explained } from "~/ui/Explained";
+import { showInfo } from "~/ui/notices/Notify";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 const entries = () => callLog.entries();
 const subscribe = (listener: () => void) => callLog.subscribe(listener);

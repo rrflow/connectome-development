@@ -1,8 +1,8 @@
 import { Button, Popover, Select, Stack, Text } from "@mantine/core";
 import { useMemo } from "react";
-import { DIAGRAM_LINE_STYLES, DIAGRAM_LINKS } from "~/shell/config/options";
-import { useSetting } from "~/shell/config/useSetting";
-import { useConfigStore } from "~/shell/stores/config";
+import { DIAGRAM_LINE_STYLES, DIAGRAM_LINKS } from "~/config/options";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
 import {
 	chooseDiagram,
 	type DiagramOptions,

@@ -14,7 +14,9 @@ import {
 	type TreeFragment,
 } from "@lezer/common";
 import { styleTags, tags } from "@lezer/highlight";
-import { classify, type Role, readScript, recordIds } from "../engine/index.ts";
+import { classify, type Role } from "../../../rrflow/ql/classify.ts";
+import { recordIds } from "../../../rrflow/ql/record-id.ts";
+import { readScript } from "../../../rrflow/ql/script.ts";
 
 /*
  * The one rrflowQL language. Its syntax tree is the engine's own reading of a

@@ -1,8 +1,8 @@
 import { Alert, Badge, Box, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { readProjectBranches } from "./developer";
 import { headText, saysFeatureOff, shortCommit, standing } from "./words";
 

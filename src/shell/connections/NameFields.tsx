@@ -1,7 +1,7 @@
 import { ActionIcon, Group, Popover, SimpleGrid, TextInput, Tooltip } from "@mantine/core";
 import { useState } from "react";
 import { USER_ICONS } from "~/shared/assets/user-icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 import type { ConnectionFieldsProps } from "./fields";
 
 const WIDTH = 500;

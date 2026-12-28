@@ -16,7 +16,7 @@ import type {
 	RrdQueryIndexEnsureRequest,
 	RrdQueryIndexView,
 } from "~/rrflow/session";
-import { CodeBlock } from "~/shared/ui/code/CodeBlock";
+import { CodeBlock } from "~/ui/code/CodeBlock";
 import { draftFromTable, tableStatement } from "../designer/program";
 import { propertyRows, type SchemaTable, shapesOf, tableDefinition } from "./schema-graph";
 

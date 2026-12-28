@@ -1,6 +1,6 @@
-import { SCALE_STEPS } from "~/shell/config/options";
-import { useSetting } from "~/shell/config/useSetting";
-import { useIntent } from "~/shell/intents/useIntent";
+import { SCALE_STEPS } from "~/config/options";
+import { useSetting } from "~/config/useSetting";
+import { useIntent } from "~/shared/intents/useIntent";
 
 /** The zoom levels Settings offers, in percent, from the smallest. */
 const LEVELS = SCALE_STEPS.map(({ value }) => Number(value)).sort((a, b) => a - b);

@@ -1,6 +1,6 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import type { RrdDatabaseView } from "~/rrflow/session";
+import type { RrdDatabaseView } from "../../rrflow/session.ts";
 
 /** Table names of the open project's most recent database read, joined by newlines. */
 export function cachedTables(

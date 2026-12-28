@@ -10,10 +10,10 @@ import classes from "~/project/style.module.scss";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconBook, iconMemory, iconRelation, iconTarget } from "~/shared/assets/icons";
 import { formatCount } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Term } from "~/shared/ui/glossary/Term";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Term } from "~/ui/glossary/Term";
+import { Icon } from "~/ui/icon/Icon";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { ReadingPanel } from "./ReadingPanel";
 
 interface LensCardProps {

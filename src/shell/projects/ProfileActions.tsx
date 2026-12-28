@@ -1,17 +1,17 @@
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { isTauri } from "@tauri-apps/api/core";
+import type { Connection } from "~/config/model/connection";
+import { useConfigStore } from "~/config/stores/config";
 import { duplicateProfile } from "~/rrflow/client/runtime-profile";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { projectRows, rowControls } from "~/rrflow/projects/project-manager";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
 import { newId } from "~/shared/lib/values";
-import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
-import { showError } from "~/shared/ui/notices/Notify";
-import type { Connection } from "~/shell/config/model/connection";
-import { persistCurrentConfig } from "~/shell/config/sync";
-import { useConfigStore } from "~/shell/stores/config";
-import { useServingStore } from "~/shell/stores/serving";
+import { persistCurrentConfig } from "~/shell/sync/sync";
+import { useConfirmation } from "~/ui/confirm/ConfirmationProvider";
+import { showError } from "~/ui/notices/Notify";
 import { RemovalStatement, removalTitle } from "./ProjectRow";
 import { removeProject } from "./project-actions";
 

@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { connectionProject } from "~/rrflow/projects/instances";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { describeRrdError, RrdRuntimeClient } from "~/rrflow/runtime";
 import {
 	type InstanceOffer,
@@ -12,9 +13,8 @@ import {
 	viewState,
 } from "~/rrflow/views";
 import { iconErrorCircle } from "~/shared/assets/icons";
-import { Explained } from "~/shared/ui/Explained";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useServingStore } from "~/shell/stores/serving";
+import { Explained } from "~/ui/Explained";
+import { Icon } from "~/ui/icon/Icon";
 import { useProject } from "./context";
 import { useSessionAccess } from "./session-access";
 

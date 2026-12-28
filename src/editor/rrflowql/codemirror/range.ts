@@ -1,5 +1,5 @@
 import type { EditorView } from "@codemirror/view";
-import { queryAt, readScript } from "../engine/index.ts";
+import { queryAt, readScript } from "~/rrflow/ql/script";
 
 /**
  * The query the cursor is in. The engine takes one query per request, so that

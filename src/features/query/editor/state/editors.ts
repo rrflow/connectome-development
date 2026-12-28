@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { StateSnapshot } from "~/shared/ui/editor/useEditorView";
+import type { StateSnapshot } from "~/ui/editor/useEditorView";
 
 /** What the Query view's editors hold while the window is open. Nothing here is saved. */
 export interface QueryStore {

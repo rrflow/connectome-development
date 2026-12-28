@@ -1,12 +1,12 @@
 /**
  * Everything the window saves, held to one description
- * (src/shell/config/model/config.ts): what is missing has its default, what
+ * (src/config/model/config.ts): what is missing has its default, what
  * cannot be read costs only itself and is named, and what a person added to
  * their own workbench templates is theirs.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createBaseConfig, readConfig } from "../src/shell/config/model/config.ts";
+import { createBaseConfig, readConfig } from "../src/config/model/config.ts";
 
 const connection = (more = {}) => ({ id: "a", name: "Atlas", ...more });
 

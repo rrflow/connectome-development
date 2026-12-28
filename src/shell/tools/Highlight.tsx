@@ -1,21 +1,21 @@
 import { Box, Button, Group, Modal, SegmentedControl, Select, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useMemo, useState } from "react";
+import type { SyntaxTheme } from "~/config/model/settings";
+import { SYNTAX_THEMES } from "~/config/options";
+import type { ColorScheme } from "~/config/useColorScheme";
+import { useTheme } from "~/config/useColorScheme";
+import { useSetting } from "~/config/useSetting";
 import { highlightHtml } from "~/editor/core/highlight-html";
 import { colorNames } from "~/editor/core/theme";
 import { iconCopy } from "~/shared/assets/icons";
-import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { SLIDE_DOWN } from "~/shared/ui/interaction";
-import { showError, showInfo } from "~/shared/ui/notices/Notify";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import type { ColorScheme } from "~/shared/ui/theme/useColorScheme";
-import { useTheme } from "~/shared/ui/theme/useColorScheme";
-import type { SyntaxTheme } from "~/shell/config/model/settings";
-import { SYNTAX_THEMES } from "~/shell/config/options";
-import { useSetting } from "~/shell/config/useSetting";
-import { useIntent } from "~/shell/intents/useIntent";
+import { useIntent } from "~/shared/intents/useIntent";
+import { useLanguageExtension } from "~/ui/code/useLanguageExtension";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Icon } from "~/ui/icon/Icon";
+import { SLIDE_DOWN } from "~/ui/interaction";
+import { showError, showInfo } from "~/ui/notices/Notify";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** What the tool colours; each value is a name `useLanguageExtension` knows. */
 const LANGUAGES = [
@@ -85,7 +85,7 @@ export function HighlightModal() {
 	);
 
 	const format = async () => {
-		const { layoutScript } = await import("~/editor/rrflowql");
+		const { layoutScript } = await import("~/rrflow/ql/format");
 		setCode(layoutScript(code));
 	};
 
