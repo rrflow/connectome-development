@@ -34,6 +34,7 @@ import {
 } from "~/rrflow/tasks";
 import { Explained } from "~/ui/Explained";
 
+import { AssessmentQuestionForm, NEW_ASSESSMENT_QUESTION } from "./AssessmentQuestionForm";
 import { ControllerReview } from "./ControllerReview";
 import { TaskBudgetPanel } from "./TaskBudgetPanel";
 import { WorkerDraftView } from "./WorkerDraftView";
@@ -355,17 +356,18 @@ function TaskDetail({
 		TaskReply,
 		{ kind: "assessment_prepared" }
 	> | null>(null);
-	const [assessmentMode, setAssessmentMode] = useState("binary");
-	const [assessmentProposition, setAssessmentProposition] = useState("");
-	const [assessmentQuestion, setAssessmentQuestion] = useState("");
-	const [assessmentOptions, setAssessmentOptions] = useState("");
-	const [assessmentRubric, setAssessmentRubric] = useState("");
-	const [assessmentMinimum, setAssessmentMinimum] = useState("0");
-	const [assessmentMaximum, setAssessmentMaximum] = useState("1");
-	const [assessmentDirection, setAssessmentDirection] = useState<
-		"higher_is_better" | "lower_is_better"
-	>("higher_is_better");
-	const [practiceText, setPracticeText] = useState("");
+	const [question, setQuestion] = useState(NEW_ASSESSMENT_QUESTION);
+	const {
+		mode: assessmentMode,
+		proposition: assessmentProposition,
+		question: assessmentQuestion,
+		options: assessmentOptions,
+		rubric: assessmentRubric,
+		minimum: assessmentMinimum,
+		maximum: assessmentMaximum,
+		direction: assessmentDirection,
+		practiceText,
+	} = question;
 	const [assessmentExportApproved, setAssessmentExportApproved] = useState(false);
 	const [assessmentAttempt, setAssessmentAttempt] = useState("");
 	const [assessmentOutput, setAssessmentOutput] = useState<TaskAssessmentOutput | null>(null);
@@ -1293,127 +1295,13 @@ function TaskDetail({
 										)}
 									</>
 								)}
-								<Select
-									label="Assessment mode"
-									data={[
-										{ value: "binary", label: "Binary" },
-										{ value: "score", label: "Score" },
-										{ value: "choice", label: "Choice" },
-									]}
-									value={assessmentMode}
+								<AssessmentQuestionForm
+									question={question}
 									disabled={assessmentBusy}
-									onChange={(value) => {
+									onChange={(next) => {
 										invalidateAssessment();
-										setAssessmentMode(value ?? "binary");
+										setQuestion(next);
 									}}
-								/>
-								{assessmentMode === "binary" && (
-									<TextInput
-										label="Yes/no statement"
-										value={assessmentProposition}
-										maxLength={4096}
-										disabled={assessmentBusy}
-										onChange={(event) => {
-											invalidateAssessment();
-											setAssessmentProposition(event.currentTarget.value);
-										}}
-									/>
-								)}
-								{assessmentMode === "choice" && (
-									<>
-										<TextInput
-											label="Choice question"
-											value={assessmentQuestion}
-											maxLength={4096}
-											disabled={assessmentBusy}
-											onChange={(event) => {
-												invalidateAssessment();
-												setAssessmentQuestion(event.currentTarget.value);
-											}}
-										/>
-										<Textarea
-											label="Choices, one per line"
-											value={assessmentOptions}
-											maxLength={16_000}
-											disabled={assessmentBusy}
-											onChange={(event) => {
-												invalidateAssessment();
-												setAssessmentOptions(event.currentTarget.value);
-											}}
-											minRows={3}
-										/>
-									</>
-								)}
-								{assessmentMode === "score" && (
-									<>
-										<Textarea
-											label="Scoring criteria"
-											value={assessmentRubric}
-											maxLength={4096}
-											disabled={assessmentBusy}
-											onChange={(event) => {
-												invalidateAssessment();
-												setAssessmentRubric(event.currentTarget.value);
-											}}
-											minRows={3}
-										/>
-										<Group grow>
-											<TextInput
-												type="number"
-												label="Minimum"
-												value={assessmentMinimum}
-												disabled={assessmentBusy}
-												onChange={(event) => {
-													invalidateAssessment();
-													setAssessmentMinimum(event.currentTarget.value);
-												}}
-											/>
-											<TextInput
-												type="number"
-												label="Maximum"
-												value={assessmentMaximum}
-												disabled={assessmentBusy}
-												onChange={(event) => {
-													invalidateAssessment();
-													setAssessmentMaximum(event.currentTarget.value);
-												}}
-											/>
-											<Select
-												label="Direction"
-												data={[
-													{
-														value: "higher_is_better",
-														label: "Higher is better",
-													},
-													{
-														value: "lower_is_better",
-														label: "Lower is better",
-													},
-												]}
-												value={assessmentDirection}
-												disabled={assessmentBusy}
-												onChange={(value) => {
-													invalidateAssessment();
-													setAssessmentDirection(
-														value === "lower_is_better"
-															? value
-															: "higher_is_better",
-													);
-												}}
-											/>
-										</Group>
-									</>
-								)}
-								<Textarea
-									label="Guidance or development practice"
-									value={practiceText}
-									maxLength={65_536}
-									disabled={assessmentBusy}
-									onChange={(event) => {
-										invalidateAssessment();
-										setPracticeText(event.currentTarget.value);
-									}}
-									minRows={4}
 								/>
 								<Checkbox
 									checked={assessmentExportApproved}
