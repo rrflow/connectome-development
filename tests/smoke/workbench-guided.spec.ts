@@ -38,8 +38,17 @@ test("every guided step, skill lens and routine step opens a view the project ha
 	}
 	// At least the steps that lead away from the workbench were followed.
 	expect(moved).toBeGreaterThan(0);
+});
 
-	// A second route plan and a second routine are followed the same way.
+// Its own test, with its own time: walking every step of both plans in one test took
+// 13 seconds on a developer's machine and passed the 30-second limit on the gate's slower one.
+test("a second route plan and a second routine are followed the same way, and the outcome is recorded in the workbench", async ({
+	page,
+}) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	await expect(page).toHaveURL(WORKBENCH);
+
 	for (const label of ["Route plan", "Routine"]) {
 		const select = page.getByRole("textbox", { name: label, exact: true });
 		await select.click();
