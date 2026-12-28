@@ -65,8 +65,13 @@ jobs:
       fail-fast: false
       matrix:
         os:
+          # macOS is not in this gate since 2026-12-28. GitHub's hosted macOS
+          # runners gave three runs that day no machine ("The job was not
+          # acquired by Runner of type hosted"), each failing the gate with
+          # no step run, the second time after the automatic re-run. Owner,
+          # 2026-12-27: if a free Mac cannot be relied on, turn it off. The
+          # release workflow still builds for macOS.
           - ubuntu-22.04
-          - macos-15
           - windows-2025
     steps:
       - name: Checkout code
