@@ -35,6 +35,9 @@ import {
 import { Explained } from "~/ui/Explained";
 
 import { ControllerReview } from "./ControllerReview";
+import { TaskBudgetPanel } from "./TaskBudgetPanel";
+import { WorkerDraftView } from "./WorkerDraftView";
+import { WorkerReviewPanel } from "./WorkerReviewPanel";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 function supportsTaskAssessmentOperations(
@@ -1157,75 +1160,18 @@ function TaskDetail({
 						{error}
 					</Alert>
 				)}
-				{budget ? (
-					<>
-						<Text>
-							{budget.reserved_steps} / {budget.max_steps} steps reserved ·{" "}
-							{budget.charged_elapsed_ms} ms charged ·{" "}
-							{budget.stopped ?? "No persisted stop"}
-						</Text>
-						{budget.active_attempt && (
-							<Text>Active attempt: {budget.active_attempt}</Text>
-						)}
-						<Text size="sm">
-							Original deadline:{" "}
-							{new Date(Number(budget.deadline_unix_ms)).toLocaleString()}
-						</Text>
-						{budget.execution_may_continue && (
-							<Alert color="orange">
-								Remote execution may continue. Stop prevents acceptance; it does not
-								prove GPU work ended.
-							</Alert>
-						)}
-						{(budget.repetition_policy ||
-							Object.keys(budget.equivalent_attempts).length > 0) && (
-							<details>
-								<summary>Repeated-work history</summary>
-								<Text size="sm">
-									Equivalent-work limit:{" "}
-									{budget.repetition_policy?.max_equivalent_attempts ??
-										"not configured"}
-								</Text>
-								<Code block>
-									{JSON.stringify(budget.equivalent_attempts, null, 2)}
-								</Code>
-							</details>
-						)}
-					</>
-				) : (
-					<>
-						<Text>
-							{budgetRead
-								? "No task budget is configured."
-								: "Read the engine budget before configuring limits."}
-						</Text>
-						<Group grow>
-							<TextInput
-								label="Maximum steps"
-								value={steps}
-								onChange={(e) => setSteps(e.currentTarget.value)}
-							/>
-							<TextInput
-								label="Maximum step time (ms)"
-								value={stepMs}
-								onChange={(e) => setStepMs(e.currentTarget.value)}
-							/>
-							<TextInput
-								label="Maximum run time (ms)"
-								value={runMs}
-								onChange={(e) => setRunMs(e.currentTarget.value)}
-							/>
-						</Group>
-						<Button
-							disabled={
-								!budgetRead || busy || proposing || !steps || !stepMs || !runMs
-							}
-							onClick={() => void configure()}
-						>
-							Configure task budget
-						</Button>
-					</>
-				)}
+				<TaskBudgetPanel
+					budget={budget}
+					budgetRead={budgetRead}
+					limits={{ steps, stepMs, runMs }}
+					onLimits={(limits) => {
+						setSteps(limits.steps);
+						setStepMs(limits.stepMs);
+						setRunMs(limits.runMs);
+					}}
+					engaged={busy || proposing}
+					onConfigure={() => void configure()}
+				/>
 				<Paper
 					withBorder
 					p="md"
@@ -1739,108 +1685,17 @@ function TaskDetail({
 					</Paper>
 				)}
 				{workerReview && (
-					<Paper
-						withBorder
-						p="sm"
-					>
-						<Stack gap="xs">
-							<Text fw={650}>Selected worker: {workerReview.binding_id}</Text>
-							<Text>
-								Effort: {workerReview.effort ?? "Configured provider default"}
-							</Text>
-							<Text>
-								This sends the task text for one draft under the current worker
-								policy. The selected source is sent only when shown in this review.
-								Files are not changed.
-							</Text>
-							{workerReview.source && (
-								<>
-									<Text>
-										Selected file: {workerReview.source.path}. The request is
-										capped at {workerReview.source.request.maximum_input_bytes}{" "}
-										bytes; the observed file contains{" "}
-										{workerReview.source.bytes} bytes.
-									</Text>
-									<Text size="sm">
-										This typed inventory read is a stored observation at cursor{" "}
-										{workerReview.source.read_cursor}, not a claim about
-										current-head membership or permission. RRFlow rechecks
-										current eligibility at dispatch.
-									</Text>
-									<Checkbox
-										checked={sourceExportApproved}
-										disabled={busy || proposing || reading}
-										onChange={(event) =>
-											setSourceExportApproved(event.currentTarget.checked)
-										}
-										label="I approve sending this selected file as worker context under the current RRFlow source-export policy."
-									/>
-									<Code
-										block
-									>{`Entry: ${workerReview.source.request.entry_identity}\nContent SHA-256: ${workerReview.source.request.expected_content_sha256}\nQuery read manifest: ${workerReview.source.read_manifest_sha256}\nQuery identity version: ${workerReview.source.result_identity_version}`}</Code>
-								</>
-							)}
-							<Code
-								block
-							>{`Selection: ${workerReview.selection_attempt_id}\nTask: ${workerReview.task_sha256}\nConfiguration: ${workerReview.configuration_sha256}`}</Code>
-							<Button
-								disabled={
-									busy ||
-									proposing ||
-									reading ||
-									needsReadback ||
-									hasAssessmentRecovery ||
-									!budget ||
-									Boolean(
-										budget.stopped ||
-											budget.active_attempt ||
-											budget.execution_may_continue,
-									) ||
-									Boolean(workerReview.source && !sourceExportApproved)
-								}
-								onClick={() => void requestWorker()}
-							>
-								Request worker draft
-							</Button>
-						</Stack>
-					</Paper>
+					<WorkerReviewPanel
+						workerReview={workerReview}
+						budget={budget}
+						sourceExportApproved={sourceExportApproved}
+						onSourceExportApproved={setSourceExportApproved}
+						engaged={busy || proposing || reading}
+						held={needsReadback || hasAssessmentRecovery}
+						onRequestWorker={() => void requestWorker()}
+					/>
 				)}
-				{worker && (
-					<Paper
-						withBorder
-						p="sm"
-					>
-						<Stack gap="xs">
-							<Title order={5}>Worker draft</Title>
-							<Text>
-								Retained by RRFlow for review. This does not mark the task complete
-								or authorize training.
-							</Text>
-							<Text>
-								Binding: {worker.binding_id} · Observed service: {worker.service_id}
-							</Text>
-							<Code
-								block
-								style={{ maxHeight: 420, overflow: "auto", whiteSpace: "pre-wrap" }}
-							>
-								{worker.content}
-							</Code>
-							<Code
-								block
-							>{`Attempt: ${worker.attempt_id}\nSelection: ${worker.selection_attempt_id}\nContent: ${worker.content_sha256}\nResponse: ${worker.response_sha256}`}</Code>
-							{worker.source && (
-								<>
-									<Text size="sm">
-										Source provenance reports engine capture and completion
-										validation. The policy digest is historical snapshot
-										metadata, not current path authorization.
-									</Text>
-									<Code block>{JSON.stringify(worker.source, null, 2)}</Code>
-								</>
-							)}
-						</Stack>
-					</Paper>
-				)}
+				{worker && <WorkerDraftView worker={worker} />}
 			</Stack>
 		</Paper>
 	);
