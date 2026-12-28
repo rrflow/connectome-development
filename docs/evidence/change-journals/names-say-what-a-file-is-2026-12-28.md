@@ -36,6 +36,13 @@ No code changed except import paths.
 | `scripts/test-structure.mjs` | 10 passed |
 | `pnpm build`, then the whole browser suite | 107 passed |
 
+## Failed once in the gate
+
+The first run failed "Build frontend" on Linux: `index.html` loads `/src/app/start.tsx`, and the
+file had become `Start.tsx`. Windows ignores letter case, so the local build passed. The check of
+letter case had covered imports inside `src` only. It was widened to every file outside `src` that
+names a source path (503 paths): that one was the only mismatch, and it is corrected.
+
 ## Not done
 
 - **Not pushed.** Connectome's `main` is red (alarm 202): GitHub did not give the macOS job a
