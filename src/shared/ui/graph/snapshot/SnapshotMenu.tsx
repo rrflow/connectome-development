@@ -4,7 +4,7 @@ import { iconImage } from "~/shared/assets/icons";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { useStable } from "~/shared/ui/hooks/useStable";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import { type Snapshot, svgToPng } from "./snapshot";
 
 export interface SnapshotMenuProps {

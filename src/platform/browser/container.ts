@@ -1,5 +1,5 @@
 import { type } from "arktype";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import { createBaseConnection } from "~/shell/config/defaults";
 import type { ConnectomeConfig } from "~/shell/config/model/config";
 import { Endpoint } from "~/shell/config/model/connection";

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectHome } from "~/features/overview/home/project-home";
+import { ProjectHome } from "~/features/overview/home/ProjectHome";
 import { iconHome } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/overview/")({

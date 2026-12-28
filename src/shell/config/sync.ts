@@ -1,7 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { debounce } from "radash";
 import { adapter, desktop } from "~/platform";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import type { ConnectomeConfig } from "~/shell/config/model/config";
 import { useConfigStore } from "~/shell/stores/config";
 import { CONFIG_VERSION, readConfig } from "./model/config";

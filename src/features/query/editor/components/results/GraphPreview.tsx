@@ -9,7 +9,7 @@ import { grouping } from "~/shared/ui/graph/groups";
 import { useStable } from "~/shared/ui/hooks/useStable";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { useInspector } from "~/shared/ui/inspector/store";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useQueryWorkspace, useWorkspaceConnection } from "../../hooks/useQueryWorkspace";
 import { useToggleList } from "../../hooks/useToggleList";

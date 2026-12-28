@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { VectorsTab } from "~/features/knowledge/vectors/vectors-tab";
+import { VectorsTab } from "~/features/knowledge/vectors/VectorsTab";
 import { useLensProps, useProject } from "~/project/context";
 import { iconTarget } from "~/shared/assets/icons";
 

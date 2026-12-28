@@ -8,7 +8,7 @@ import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Explained } from "~/shared/ui/Explained";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import { useIntent } from "~/shell/intents/useIntent";
 import { AddProject } from "./AddProject";
 import { DeleteProject } from "./DeleteProject";

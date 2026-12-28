@@ -1,7 +1,7 @@
 import { NumberInput, Stack, Text, TextInput } from "@mantine/core";
 import type { ConnectomeServingSettings } from "~/shell/config/model/settings";
 import { useSetting } from "~/shell/config/useSetting";
-import { SettingsPage, SettingsSection } from "../layout";
+import { SettingsPage, SettingsSection } from "../Layout";
 
 type Of<T> = {
 	[K in keyof ConnectomeServingSettings]: ConnectomeServingSettings[K] extends T ? K : never;

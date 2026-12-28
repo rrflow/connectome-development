@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 

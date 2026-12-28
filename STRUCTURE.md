@@ -75,7 +75,7 @@ it through the other feature's entry file only.
 | the one component a route shows | `PascalCase.page.tsx` | `Branches.page.tsx` |
 | a section: a block that reads data | `PascalCase.section.tsx` | `BranchList.section.tsx` |
 | a component's style recipe | its component's name, `.recipe.ts` | `BranchRow.recipe.ts` |
-| a hook | `useThing.ts` | `useBranches.ts` |
+| a hook | `useThing.ts`, or `useThing.tsx` when it draws something | `useBranches.ts` |
 | the data reads for a subject | `kebab-case.queries.ts` | `branches.queries.ts` |
 | a schema | `kebab-case.schema.ts` | `branches.schema.ts` |
 | a store | `kebab-case.store.ts` | `branches.store.ts` |
@@ -97,11 +97,12 @@ own names.
 `rule | file | what is wrong`.
 
 `structure-baseline.json` is the list of what the tree still breaks. It held 205 entries on
-2026-12-28, when the gate was turned on, and 164 after the features were regrouped the same day:
-94 names, 62 upward imports, 8 index files, and no cross-cutting file with fewer than two users.
-The gate fails on any breakage that is not on the list. It also fails when an entry no longer
-holds, until `node scripts/check-structure.mjs --shrink` takes it off. So the list can only get
-shorter, and nothing new is ever added to it.
+2026-12-28, when the gate was turned on; 164 after the features were regrouped; and 70 after the
+files were renamed the same day: 62 upward imports and 8 index files. No file name breaks the
+rule, and no cross-cutting file has fewer than two users. The gate fails on any breakage that is
+not on the list. It also fails when an entry no longer holds, until
+`node scripts/check-structure.mjs --shrink` takes it off. So the list can only get shorter, and
+nothing new is ever added to it.
 
 A cross-cutting file that other cross-cutting code uses is that code's support and is not
 counted against the rule: it can live nowhere higher.

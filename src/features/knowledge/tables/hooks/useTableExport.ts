@@ -5,7 +5,7 @@ import { countTable, readTable } from "~/rrflow/client/read-table";
 import { rowSource } from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount } from "~/shared/lib/format";
-import { showError, showInfo, showWarning } from "~/shared/ui/notices/notify";
+import { showError, showInfo, showWarning } from "~/shared/ui/notices/Notify";
 import { EXPORT_FORMATS, type ExportFormat, exportRow, exportText } from "../services/table-export";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 

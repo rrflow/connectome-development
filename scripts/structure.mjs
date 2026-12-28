@@ -59,6 +59,9 @@ function nameProblem(declaration, file) {
 	if (isComponentFile) {
 		if (kind && !naming.componentKinds.includes(kind))
 			return `.${kind} is not a component kind (${naming.componentKinds.join(", ")})`;
+		// A hook that draws something is still a hook, and keeps a hook's name.
+		const drawingHook = new RegExp(`^${naming.hookPrefix}[A-Z][A-Za-z0-9]*$`);
+		if (!kind && drawingHook.test(base)) return null;
 		return PASCAL.test(base) ? null : `a component file is ${naming.component}: ${base}`;
 	}
 	if (stem === "index") return null;

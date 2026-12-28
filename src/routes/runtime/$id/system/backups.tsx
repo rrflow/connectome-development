@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BackupsView } from "~/features/system/backups/backups-view";
+import { BackupsView } from "~/features/system/backups/BackupsView";
 import { useProject } from "~/project/context";
 import { iconHistory } from "~/shared/assets/icons";
 

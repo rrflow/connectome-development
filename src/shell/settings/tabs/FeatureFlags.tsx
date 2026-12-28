@@ -6,7 +6,7 @@ import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Icon } from "~/shared/ui/icon/Icon";
 import { Spacer } from "~/shared/ui/layout/Spacer";
 import { featureFlags, schema, useFeatureFlags } from "~/shell/config/feature-flags";
-import { NoMatches, SettingsPage, SettingsSearch } from "../layout";
+import { NoMatches, SettingsPage, SettingsSearch } from "../Layout";
 
 type Flag = keyof typeof schema;
 

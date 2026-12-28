@@ -32,7 +32,7 @@ export const entries = [
 	"src/features/workspace/control-plane/index.tsx",
 	"src/features/workspace/create-connection/components/CreateConnectionPage.tsx",
 	"src/features/workspace/overview/components/OverviewPage.tsx",
-	"src/project/layout.tsx",
+	"src/project/Layout.tsx",
 	"src/features/workspace/diagnostics/index.tsx",
 ];
 

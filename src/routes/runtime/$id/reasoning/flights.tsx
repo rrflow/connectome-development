@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FlightsView } from "~/features/reasoning/flights/flights-view";
+import { FlightsView } from "~/features/reasoning/flights/FlightsView";
 import { iconPlay } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/reasoning/flights")({

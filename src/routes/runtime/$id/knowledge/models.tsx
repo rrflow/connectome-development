@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { isSchemaTab, type SchemaTab, SchemaView } from "~/features/knowledge/models/schema-view";
+import { isSchemaTab, type SchemaTab, SchemaView } from "~/features/knowledge/models/SchemaView";
 import { useProject } from "~/project/context";
 import { iconModel } from "~/shared/assets/icons";
 

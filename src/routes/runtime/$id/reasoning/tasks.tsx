@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TasksPanel } from "~/features/reasoning/tasks/tasks";
+import { TasksPanel } from "~/features/reasoning/tasks/Tasks";
 import { useProject } from "~/project/context";
 import { iconList } from "~/shared/assets/icons";
 

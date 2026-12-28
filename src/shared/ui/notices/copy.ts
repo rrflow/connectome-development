@@ -1,4 +1,4 @@
-import { showError, showInfo } from "./notify";
+import { showError, showInfo } from "./Notify";
 
 /** Puts text on the clipboard and says what was copied, or that it was not. */
 export async function copyText(text: string, what: string, which: string) {

@@ -11,7 +11,7 @@ import {
 } from "~/shared/assets/icons";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { showError, showInfo } from "~/shared/ui/notices/Notify";
 import type { QueryTab } from "~/shell/config/model/queries";
 import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shell/config/options";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";

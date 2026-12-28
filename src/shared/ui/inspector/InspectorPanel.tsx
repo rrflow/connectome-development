@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { iconClose } from "~/shared/assets/icons";
 import { ActionButton } from "~/shared/ui/controls/ActionButton";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { InspectorContext } from "./InspectorContext";
+import { InspectorContext } from "./inspector-context";
 
 /**
  * Puts a view's details in the window's inspector column (sprint 016). The view

@@ -13,7 +13,7 @@ import type { Command } from "~/shell/commands/model";
 import { Shortcut } from "~/shell/commands/Shortcut";
 import { useConfigStore } from "~/shell/stores/config";
 import { KeybindInput } from "../KeybindInput";
-import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../layout";
+import { NoMatches, SettingsPage, SettingsSearch, SettingsSection } from "../Layout";
 
 /** The binding a command has until a person gives it another. */
 const defaultBinding = ({ binding }: Command) => (Array.isArray(binding) ? binding : []);

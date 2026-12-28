@@ -21,7 +21,7 @@ import { LabelFields } from "~/shell/connections/LabelFields";
 import { NameFields } from "~/shell/connections/NameFields";
 import { applyTemplate, templateOf } from "~/shell/connections/templates";
 import { useConfigStore } from "~/shell/stores/config";
-import { SettingsPage } from "../layout";
+import { SettingsPage } from "../Layout";
 
 /** A template being edited has every field of a connection, to share its form. */
 function draftOf(template?: Template): Connection {

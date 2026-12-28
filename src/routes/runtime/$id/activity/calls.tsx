@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CallsView } from "~/features/activity/log/calls-view";
+import { CallsView } from "~/features/activity/log/CallsView";
 import { iconTransfer } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/activity/calls")({

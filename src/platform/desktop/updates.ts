@@ -1,7 +1,7 @@
 import { info } from "@tauri-apps/plugin-log";
 import { check } from "@tauri-apps/plugin-updater";
 import { compareVersions } from "compare-versions";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { showError, showInfo } from "~/shared/ui/notices/Notify";
 import { useConfigStore } from "~/shell/stores/config";
 import { useInterfaceStore } from "~/shell/stores/interface";
 

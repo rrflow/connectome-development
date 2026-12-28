@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { WorkbenchPanel } from "~/features/reasoning/workbench/workbench";
+import { WorkbenchPanel } from "~/features/reasoning/workbench/Workbench";
 import { useProject } from "~/project/context";
 import { iconHammer } from "~/shared/assets/icons";
 

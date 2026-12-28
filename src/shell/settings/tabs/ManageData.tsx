@@ -3,12 +3,12 @@ import { useState } from "react";
 import { adapter } from "~/platform";
 import { iconCheck, iconDownload, iconUpload } from "~/shared/assets/icons";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { showError, showInfo } from "~/shared/ui/notices/Notify";
 import { backupConfig } from "~/shell/config/backup";
 import { CONFIG_VERSION, readConfig } from "~/shell/config/model/config";
 import { useConnectionList } from "~/shell/connections/connections";
 import { useConfigStore } from "~/shell/stores/config";
-import { SettingsPage, SettingsSection } from "../layout";
+import { SettingsPage, SettingsSection } from "../Layout";
 
 const JSON_FILE = { name: "JSON File", extensions: ["json"] };
 

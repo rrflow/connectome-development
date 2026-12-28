@@ -117,6 +117,7 @@ test("a name says what a file is", () => {
 		"src/features/query/Plan.section.tsx": "",
 		"src/features/query/plan.schema.ts": "",
 		"src/features/query/usePlan.ts": "",
+		"src/features/query/usePlanMenu.tsx": "",
 		"src/routes/runtime/$id/query/editor.tsx": "",
 	});
 	assert.deepEqual(findViolations(declaration, files), [

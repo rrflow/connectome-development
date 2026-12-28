@@ -25,7 +25,7 @@ import {
 	iconTune,
 	iconWrench,
 } from "~/shared/assets/icons";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 
 /** Commands only a window of its own has. */

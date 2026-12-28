@@ -11,7 +11,7 @@ import {
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdLiveEventView, type RrdSessionClient } from "~/rrflow/session";
 import { newId } from "~/shared/lib/values";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 import type { QueryWorkspace } from "../hooks/useQueryWorkspace";

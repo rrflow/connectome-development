@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { projectOfPath } from "~/app/router/project-path";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
+import { showError, showInfo } from "~/shared/ui/notices/Notify";
 import { getConnectionById } from "~/shell/config/read";
 import { NavigateViewEvent } from "~/shell/intents/events";
 import { handleIntentRequest } from "~/shell/intents/intents";

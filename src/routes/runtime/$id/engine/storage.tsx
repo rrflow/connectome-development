@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StorageTab } from "~/features/engine/storage/storage-tab";
+import { StorageTab } from "~/features/engine/storage/StorageTab";
 import { useProject } from "~/project/context";
 import { iconMemory } from "~/shared/assets/icons";
 

@@ -1,6 +1,6 @@
 import { adapter, desktop } from "~/platform";
 import type { queryFiles } from "~/platform/desktop/query-files";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import type { QueryTab } from "~/shell/config/model/queries";
 import { useConfigStore } from "~/shell/stores/config";
 

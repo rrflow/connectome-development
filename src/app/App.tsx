@@ -6,7 +6,7 @@ import { useNativeMenuBar } from "~/shell/menu/native-menu";
 import { ServingConsole } from "~/shell/notices/ServingConsole";
 import { UpdateNotice } from "~/shell/notices/UpdateNotice";
 import { Settings } from "~/shell/settings";
-import { HighlightModal } from "~/shell/tools/highlight";
+import { HighlightModal } from "~/shell/tools/Highlight";
 import { useCommandKeys, useModifierMark } from "~/shell/window/keyboard";
 import { useLinkedViews, useRememberedLocation } from "~/shell/window/location";
 import { useWindowControls } from "~/shell/window/scale";

@@ -16,10 +16,10 @@ import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/asset
 import { USER_ICONS } from "~/shared/assets/user-icons";
 import { RowActions } from "~/shared/ui/controls/RowActions";
 import { Icon } from "~/shared/ui/icon/Icon";
-import { showError } from "~/shared/ui/notices/notify";
+import { showError } from "~/shared/ui/notices/Notify";
 import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
-import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/profile-actions";
+import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/ProfileActions";
 import { useServingStore } from "~/shell/stores/serving";
 
 /** In pixels. */

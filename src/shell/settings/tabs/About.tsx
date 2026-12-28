@@ -8,7 +8,7 @@ import { Icon } from "~/shared/ui/icon/Icon";
 import { isDevelopment, isPreview } from "~/shell/config/environment";
 import { LearnMore } from "~/shell/settings/tabs/Link";
 import { useVersionCopy } from "~/shell/settings/useVersionCopy";
-import { SettingsPage } from "../layout";
+import { SettingsPage } from "../Layout";
 import classes from "../style.module.scss";
 
 const build = import.meta.env;

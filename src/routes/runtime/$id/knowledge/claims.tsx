@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ClaimsView } from "~/features/knowledge/claims/claims-view";
+import { ClaimsView } from "~/features/knowledge/claims/ClaimsView";
 import { iconTag } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/knowledge/claims")({
