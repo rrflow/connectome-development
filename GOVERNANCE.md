@@ -100,11 +100,7 @@ The codebase starts entirely green for Phase 1.
 | Boundary | File | Scope |
 |----------|------|-------|
 | Root (this file) | `GOVERNANCE.md` | Project identity, agent protocol, biome overrides, global false positives |
-| Frontend | `src/GOVERNANCE.md` | Component naming, store patterns, import safety |
-| Backend | `src-tauri/GOVERNANCE.md` | Cargo deps, Tauri plugins, Rust lint exceptions |
-| Components | `src/components/GOVERNANCE.md` | Folder structure, props naming, re-exports |
-| Stores | `src/stores/GOVERNANCE.md` | Zustand patterns, state shape, cross-store deps |
-| Screens | `src/screens/GOVERNANCE.md` | View registration, routing, terminology |
+| Source structure | `STRUCTURE.md`, `structure.json` | Where a file goes, what may import what, what a name says; enforced by `scripts/check-structure.mjs` |
 
 ---
 

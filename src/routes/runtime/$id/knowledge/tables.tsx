@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ExplorerView } from "~/features/explorer";
-import { useProject } from "~/features/runtime/project/context";
+import { ExplorerView } from "~/features/knowledge/tables/components/ExplorerView";
+import { useProject } from "~/project/context";
 import { iconTable } from "~/shared/assets/icons";
 
 /** The Explorer over this project's engine session. */

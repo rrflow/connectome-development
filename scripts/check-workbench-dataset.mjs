@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
 	benchmarkWorkloadProfiles,
 	buildDatasetArtifacts,
-} from "../src/features/runtime/workbench/datasets/dataset.ts";
+} from "../src/features/reasoning/workbench/datasets/dataset.ts";
 
 const template = {
 	id: "project",

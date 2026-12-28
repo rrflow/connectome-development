@@ -4,7 +4,7 @@ import {
 	clusterOverview,
 	groupAnchor,
 	groupNodeId,
-} from "../src/features/runtime/graph/drill.ts";
+} from "../src/project/graph/drill.ts";
 
 const node = (id, cluster) => ({
 	id,

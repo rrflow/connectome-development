@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { DocumentationView } from "~/features/documentation";
-import { useProject } from "~/features/runtime/project/context";
+import { DocumentationView } from "~/features/system/api/components/DocumentationView";
+import { useProject } from "~/project/context";
 import { iconAPI } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/system/api")({

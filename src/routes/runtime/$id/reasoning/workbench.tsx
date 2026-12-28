@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useProject } from "~/features/runtime/project/context";
-import { WorkbenchPanel } from "~/features/runtime/workbench/workbench";
+import { WorkbenchPanel } from "~/features/reasoning/workbench/workbench";
+import { useProject } from "~/project/context";
 import { iconHammer } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/reasoning/workbench")({

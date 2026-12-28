@@ -13,7 +13,7 @@ import {
 	emptyDraft,
 	liveRowChecks,
 	tableStatement,
-} from "../src/features/runtime/designer/program.ts";
+} from "../src/features/knowledge/designer/program.ts";
 import { dropStatement, programText } from "../src/rrflow/client/schema-program.ts";
 
 /** `note` and `cites` as the live RRD served them after the definition program. */

@@ -1,6 +1,6 @@
 import { Box, ScrollArea, Table } from "@mantine/core";
 import licenses from "~/shared/assets/data/license-report.json";
-import { Link } from "~/shared/ui/text/Link";
+import { Link } from "~/shell/settings/tabs/Link";
 
 const COLUMNS = ["Package", "License", "Version", "Author", "Link"];
 

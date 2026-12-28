@@ -12,8 +12,8 @@ import {
 	documentedTables,
 	GUIDE_ARTICLES,
 	guideEntries,
-} from "../src/features/documentation/services/guide.ts";
-import { requestExamples } from "../src/features/documentation/services/request-examples.ts";
+} from "../src/features/system/api/services/guide.ts";
+import { requestExamples } from "../src/features/system/api/services/request-examples.ts";
 import { EXAMPLE_LANGUAGES } from "../src/rrflow/languages.ts";
 
 const calls = JSON.parse(

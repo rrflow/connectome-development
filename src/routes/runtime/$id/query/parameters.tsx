@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { useProject } from "~/features/runtime/project/context";
-import { ParametersView } from "~/features/schema";
+import { ParametersView } from "~/features/query/parameters/components/ParametersView";
+import { useProject } from "~/project/context";
 import { iconVariable } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/query/parameters")({

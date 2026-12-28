@@ -1,10 +1,10 @@
 import { Box, Drawer, Flex, Group, Stack } from "@mantine/core";
 import { Outlet } from "@tanstack/react-router";
 import { useLayoutEffect } from "react";
+import { TopGlow } from "~/app/layout/TopGlow";
 import { useAbsoluteLocation } from "~/app/router/useLocation";
 import { adapter, isDesktop } from "~/platform";
 import { Spacer } from "~/shared/ui/layout/Spacer";
-import { TopGlow } from "~/shared/ui/layout/TopGlow";
 import { useSetting } from "~/shell/config/useSetting";
 import { ProjectsWindow } from "~/shell/projects/ProjectsWindow";
 import { useInterfaceStore } from "~/shell/stores/interface";

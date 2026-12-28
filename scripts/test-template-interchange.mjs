@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
 	buildTemplateExport,
 	parseTemplateImport,
-} from "../src/features/runtime/workbench/templates/template-interchange.ts";
+} from "../src/features/reasoning/workbench/templates/template-interchange.ts";
 
 const templates = [
 	{

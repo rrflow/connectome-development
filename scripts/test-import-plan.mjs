@@ -13,8 +13,8 @@ import {
 	planImport,
 	propertyName,
 	suggestTypes,
-} from "../src/features/runtime/import/plan.ts";
-import { runImport } from "../src/features/runtime/import/run.ts";
+} from "../src/features/knowledge/import/plan.ts";
+import { runImport } from "../src/features/knowledge/import/run.ts";
 
 const mapping = {
 	kind: "note",

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TracesView } from "~/features/runtime/traces/traces-view";
+import { TracesView } from "~/features/reasoning/traces/traces-view";
 import { iconRoutes } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/reasoning/traces")({

@@ -1,6 +1,6 @@
 /**
  * How Home words the engine's reading of a project
- * (src/features/runtime/home/reading.ts): the newest pass, what it is doing,
+ * (src/features/overview/home/reading.ts): the newest pass, what it is doing,
  * and the totals of the engine's per-file records.
  */
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import {
 	newestJob,
 	readTotals,
 	totalsQuery,
-} from "../src/features/runtime/home/reading.ts";
+} from "../src/features/overview/home/reading.ts";
 
 const job = (fields) => ({
 	job_id: "job",

@@ -14,7 +14,7 @@ import {
 	readDump,
 	unchosenEnds,
 	writeValue,
-} from "../src/features/runtime/dump/database-dump.ts";
+} from "../src/features/knowledge/dump/database-dump.ts";
 
 const note = {
 	name: "note",

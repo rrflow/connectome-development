@@ -6,7 +6,7 @@ use super::*;
 use rrd_contract::QueryValue;
 use std::collections::BTreeMap;
 
-/// The Parameters view's list query (`src/features/schema/services/parameters.ts`).
+/// The Parameters view's list query (`src/features/query/parameters/services/parameters.ts`).
 const LIST: &str = "FROM schema:parameter AT VALID 0 KNOWN HEAD PROJECT parameter, value_type, value_text, description ORDER BY parameter";
 
 fn program(text: &str) -> RrdQueryProgramRequest {

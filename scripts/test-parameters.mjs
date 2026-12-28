@@ -18,7 +18,7 @@ import {
 	program,
 	quoted,
 	valueTextProblem,
-} from "../src/features/schema/services/parameters.ts";
+} from "../src/features/query/parameters/services/parameters.ts";
 
 const stored = [
 	{ name: "regions", valueType: "list", valueText: '("north", "south")', description: "" },

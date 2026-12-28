@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectLayout } from "~/features/runtime/project/layout";
+import { ProjectLayout } from "~/project/layout";
 
 export const Route = createFileRoute("/runtime/$id")({
 	component: () => {

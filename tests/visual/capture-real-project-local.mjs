@@ -35,7 +35,7 @@ const args = Object.fromEntries(
 		return pairs;
 	}, []),
 );
-const root = resolve(args.root ?? ".");
+const _root = resolve(args.root ?? ".");
 const exe = resolve(args.exe);
 const engineDir = resolve(args["engine-dir"]);
 const out = resolve(args.out ?? "visual-native");
@@ -76,7 +76,7 @@ const stopApp = () => {
 };
 
 let page;
-const slug = (s) => s.toLowerCase().replace(/\W+/g, "-").replace(/^-|-$/g, "");
+const _slug = (s) => s.toLowerCase().replace(/\W+/g, "-").replace(/^-|-$/g, "");
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Text that differs on every run: the engram's instance, project and engram
 // identities (each installation draws a new identity), its loopback port,

@@ -239,7 +239,7 @@ export function contentsProblem(
 		if (error instanceof ValueError) return error.message;
 		throw error;
 	}
-	if (!table || table.mode !== "strict") return null;
+	if (table?.mode !== "strict") return null;
 	const object = family === "relation" ? "relation" : "record";
 	for (const [name, rule] of Object.entries(declared)) {
 		if (rule.required && !(name in input)) {

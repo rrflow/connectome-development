@@ -4,7 +4,7 @@ import {
 	chooseDiagram,
 	hasOwnChoices,
 	resolveDiagram,
-} from "../src/features/runtime/models/diagram-choices.ts";
+} from "../src/features/knowledge/models/diagram-choices.ts";
 
 const defaults = {
 	layout: "right",
