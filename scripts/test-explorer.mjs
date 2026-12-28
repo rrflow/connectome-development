@@ -5,8 +5,8 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { exportRow, exportText } from "../src/features/explorer/services/table-export.ts";
-import { parseFile, planImport } from "../src/features/runtime/import/plan.ts";
+import { parseFile, planImport } from "../src/features/knowledge/import/plan.ts";
+import { exportRow, exportText } from "../src/features/knowledge/tables/services/table-export.ts";
 import {
 	declaredProperties,
 	editableProperties,

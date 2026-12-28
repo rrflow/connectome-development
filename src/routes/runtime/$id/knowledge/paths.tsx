@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { KnowledgeTab } from "~/features/runtime/knowledge-paths/knowledge-tab";
-import { useLensProps, useProject } from "~/features/runtime/project/context";
+import { KnowledgeTab } from "~/features/knowledge/paths/knowledge-tab";
+import { useLensProps, useProject } from "~/project/context";
 import { iconOpenFolder } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/knowledge/paths")({

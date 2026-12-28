@@ -16,14 +16,14 @@ import {
 	parseShape,
 	shapeText,
 	shapeTextChanged,
-} from "../src/features/functions/services/drafts.ts";
-import { formatSource } from "../src/features/functions/services/format.ts";
+} from "../src/features/query/functions/services/drafts.ts";
+import { formatSource } from "../src/features/query/functions/services/format.ts";
 import {
 	newShape,
 	propertiesOf,
 	propertyNameProblem,
 	withProperties,
-} from "../src/features/functions/services/shapes.ts";
+} from "../src/features/query/functions/services/shapes.ts";
 import {
 	bindingName,
 	bindingProblem,

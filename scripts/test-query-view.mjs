@@ -12,8 +12,8 @@ import {
 	MAX_CONNECTING_KINDS,
 	resultGraph,
 	rowsBetween,
-} from "../src/features/query/services/graph.ts";
-import { starterTabs } from "../src/features/query/services/starters.ts";
+} from "../src/features/query/editor/services/graph.ts";
+import { starterTabs } from "../src/features/query/editor/services/starters.ts";
 import { parseReference, referenceQuery } from "../src/rrflow/client/references.ts";
 
 const row = (identity, values) => ({
@@ -189,7 +189,7 @@ test("an engine with no kinds or relations gets notes, not queries it would refu
 
 test("a program's MUTATE bindings come from Variables, by name with or without $", async () => {
 	const { mutationNames, programBindings } = await import(
-		"../src/features/query/services/program.ts"
+		"../src/features/query/editor/services/program.ts"
 	);
 	const program = "BEGIN; MUTATE $a; MUTATE $b; MUTATE $a; COMMIT;";
 	assert.deepEqual(mutationNames(program), ["a", "b"]);

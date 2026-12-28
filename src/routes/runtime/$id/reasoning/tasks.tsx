@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useProject } from "~/features/runtime/project/context";
-import { TasksPanel } from "~/features/runtime/tasks/tasks";
+import { TasksPanel } from "~/features/reasoning/tasks/tasks";
+import { useProject } from "~/project/context";
 import { iconList } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/reasoning/tasks")({

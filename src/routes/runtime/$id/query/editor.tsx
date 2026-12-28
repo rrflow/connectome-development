@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { QueryView } from "~/features/query";
-import { databaseQuery } from "~/features/runtime/api/queries";
-import { useProject } from "~/features/runtime/project/context";
-import { databaseQueryKey } from "~/features/runtime/types";
+import { QueryView } from "~/features/query/editor/components/QueryView";
+import { useProject } from "~/project/context";
+import { databaseQuery } from "~/project/queries";
+import { databaseQueryKey } from "~/project/types";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { iconQuery } from "~/shared/assets/icons";
 

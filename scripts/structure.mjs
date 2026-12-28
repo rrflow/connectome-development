@@ -116,13 +116,14 @@ export function findViolations(declaration, files) {
 		}
 	}
 
-	// Cross-cutting code earns its place by having enough users outside itself;
-	// what only other cross-cutting files use is their own support.
+	// Cross-cutting code earns its place by having enough users outside itself.
+	// What other cross-cutting code uses is that code's support: it can live
+	// nowhere higher, and it goes when the file that needs it goes.
 	for (const file of sources) {
 		if (layerOf(root, file) !== crossCutting.folder) continue;
 		const by = users.get(withoutExtension(file)) ?? new Set();
 		const outside = [...by].filter((boundary) => boundary !== crossCutting.folder);
-		if (outside.length === 0 && by.size > 0) continue;
+		if (by.has(crossCutting.folder)) continue;
 		if (outside.length < crossCutting.minimumBoundaries) {
 			found.add(
 				`cross-cutting|${file}|used by ${outside.length} of the ${crossCutting.minimumBoundaries} boundaries it needs${outside.length ? ` (${outside.sort().join(", ")})` : ""}`,

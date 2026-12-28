@@ -5,9 +5,9 @@ import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-
 import { ContextMenuProvider } from "mantine-contextmenu";
 import type { PropsWithChildren } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { THEME } from "~/app/frame/theme";
 import { bindQueryFocus } from "~/platform/visibility";
 import { ConfirmationProvider } from "~/shared/ui/confirm/ConfirmationProvider";
-import { THEME } from "~/shared/ui/theme/theme";
 import { useChosenLook, useIsLight } from "~/shared/ui/theme/useColorScheme";
 import { CommandsProvider } from "~/shell/commands/CommandsProvider";
 import { CrashPage } from "./CrashPage";

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EngineTab } from "~/features/runtime/engine/engine-tab";
-import { useLensProps, useProject } from "~/features/runtime/project/context";
+import { EngineTab } from "~/features/engine/components/engine-tab";
+import { useLensProps, useProject } from "~/project/context";
 import { iconTarget } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/engine/cursor")({

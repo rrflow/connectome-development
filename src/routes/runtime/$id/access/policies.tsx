@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PolicyPanel } from "~/features/runtime/policies/panel";
-import { useProject } from "~/features/runtime/project/context";
+import { PolicyPanel } from "~/features/access/policies/panel";
+import { useProject } from "~/project/context";
 import { iconTune } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/access/policies")({

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useProject } from "~/features/runtime/project/context";
-import { StorageTab } from "~/features/runtime/storage/storage-tab";
+import { StorageTab } from "~/features/engine/storage/storage-tab";
+import { useProject } from "~/project/context";
 import { iconMemory } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/engine/storage")({

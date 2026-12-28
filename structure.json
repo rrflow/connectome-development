@@ -2,19 +2,31 @@
 	"about": "The one declaration of where source files go. scripts/check-structure.mjs enforces it in `pnpm check`; STRUCTURE.md explains it. Change the structure by changing this file.",
 	"root": "src",
 	"layers": {
-		"app": ["routes", "sections", "devkit", "shell", "editor", "rrflow", "platform", "shared"],
-		"routes": [
+		"app": [
+			"routes",
 			"sections",
-			"features",
 			"devkit",
+			"project",
 			"shell",
 			"editor",
 			"rrflow",
 			"platform",
 			"shared"
 		],
-		"sections": ["features", "shell", "editor", "rrflow", "platform", "shared"],
-		"features": ["shell", "editor", "rrflow", "platform", "shared"],
+		"routes": [
+			"sections",
+			"features",
+			"devkit",
+			"project",
+			"shell",
+			"editor",
+			"rrflow",
+			"platform",
+			"shared"
+		],
+		"sections": ["features", "project", "shell", "editor", "rrflow", "platform", "shared"],
+		"features": ["project", "shell", "editor", "rrflow", "platform", "shared"],
+		"project": ["shell", "editor", "rrflow", "platform", "shared"],
 		"devkit": ["rrflow", "platform", "shared"],
 		"shell": ["editor", "rrflow", "platform", "shared"],
 		"editor": ["rrflow", "platform", "shared"],

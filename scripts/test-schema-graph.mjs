@@ -14,7 +14,7 @@ import {
 	propertyRows,
 	schemaGraph,
 	tableDefinition,
-} from "../src/features/runtime/models/schema-graph.ts";
+} from "../src/features/knowledge/models/schema-graph.ts";
 
 const note = {
 	name: "note",

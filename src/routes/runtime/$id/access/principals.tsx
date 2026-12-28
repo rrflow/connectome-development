@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { AccessView } from "~/features/access";
-import { useProject } from "~/features/runtime/project/context";
-import { useMayChange } from "~/features/runtime/project/session-access";
+import { AccessView } from "~/features/access/principals/components/AccessView";
+import { useProject } from "~/project/context";
+import { useMayChange } from "~/project/session-access";
 import { iconAuth } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/access/principals")({

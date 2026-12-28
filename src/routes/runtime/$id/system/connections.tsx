@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ConnectionsView } from "~/features/runtime/connections/connections-view";
+import { ConnectionsView } from "~/features/system/connections/connections-view";
 import { iconServerSecure } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/system/connections")({

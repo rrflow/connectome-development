@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { runWorkbenchEventActions } from "../src/features/runtime/workbench/lanes/event-actions.ts";
+import { runWorkbenchEventActions } from "../src/features/reasoning/workbench/lanes/event-actions.ts";
 
 const action = (name, payload) => ({ id: name, name, label: name, payload });
 const calls = [];

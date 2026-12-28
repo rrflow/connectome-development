@@ -7,14 +7,36 @@ repository's framework record, section 1.5, owns these rules; this page is how t
 `structure.json` is the declaration. `scripts/check-structure.mjs` enforces it in `pnpm check`.
 To change the structure, change the declaration: nothing else names a folder or a rule.
 
+## Connectome mirrors the engine
+
+Connectome is the interface of the Rust engine and nothing else. Each feature folder is one area
+of a project, the same areas the routes and the rail use, and each is named for the part of the
+engine it shows. Inside an area, one folder for each view.
+
+| `src/features/` | The Rust it shows (engine repository) | Views inside |
+|---|---|---|
+| `access/` | `rrflow/security` | `principals`, `policies` |
+| `activity/` | the audit trail and the change feed in `rrd/engine` | `log`, `stream` |
+| `engine/` | `rrflow/lsm`, `rrflow/kv`, `rrflow/cld`, `rrflow/tx` | `components`, `storage` |
+| `knowledge/` | `rrflow/db`, `rrflow/vector` | `claims`, `models`, `designer`, `dump`, `import`, `paths`, `records`, `tables`, `vectors` |
+| `query/` | `rrflow/ql` | `editor`, `functions`, `parameters` |
+| `reasoning/` | prompt flights, tasks and indexing in `rrd/engine` | `flights`, `plan`, `routes`, `runs`, `tasks`, `traces`, `workbench` |
+| `system/` | `rrd/server`, `rrd/contract` | `api`, `backups`, `capabilities`, `cluster`, `connections`, `engines`, `instance` |
+| `overview/` | a project's home | `home` |
+| `workspace/` | not a project: the application's own start pages | `overview`, `create-connection`, `control-plane`, `diagnostics` |
+
+Below the features sits `src/project/`: the open project that every area stands on. Its session,
+its frame, the gate that decides whether a view may open, its guides, live changes, graph and
+record inspector. Each of those is there because two or more areas use it.
+
 ## The four questions
 
 Ask them in order. Each is answered by counting who imports the file, never by taste.
 
 1. **Does a URL show it?** It is a route file in `src/routes/`, named the way the router names
    them. A route file declares; it does not hold the screen's logic.
-2. **Is it about one subject of the engine?** It lives in that subject's feature,
-   `src/features/<feature>/`. A feature is self-contained: it never imports another feature.
+2. **Is it about one area of a project?** It lives in that area's feature,
+   `src/features/<area>/<view>/`. A feature is self-contained: it never imports another feature.
 3. **Do two or more features need it together?** It is composed above them, in `src/sections/`
    or in the route. That is what replaces one feature reaching into another.
 4. **Is it about no subject at all, and do two or more boundaries already use it?** Only then is
@@ -30,9 +52,10 @@ Imports run one way, downward. A layer imports only the layers listed for it.
 | Layer | What it is | May import |
 |---|---|---|
 | `app` | the composition root: providers, the router, the frame | everything below except `features` |
-| `routes` | one file for each URL | `sections`, `features`, `devkit`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
-| `sections` | a block of a page that needs two or more features | `features`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
-| `features` | one folder for each subject | `shell`, `editor`, `rrflow`, `platform`, `shared`; never another feature |
+| `routes` | one file for each URL | `sections`, `features`, `project`, `devkit`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
+| `sections` | a block of a page that needs two or more features | `features`, `project`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
+| `features` | one folder for each area of a project | `project`, `shell`, `editor`, `rrflow`, `platform`, `shared`; never another feature |
+| `project` | the open project every area stands on | `shell`, `editor`, `rrflow`, `platform`, `shared` |
 | `devkit` | developer panels | `rrflow`, `platform`, `shared` |
 | `shell` | the window's frame, settings and commands | `editor`, `rrflow`, `platform`, `shared` |
 | `editor` | the code editor | `rrflow`, `platform`, `shared` |
@@ -73,11 +96,15 @@ own names.
 `node scripts/check-structure.mjs` reads the tree and reports each breakage as
 `rule | file | what is wrong`.
 
-`structure-baseline.json` is the list of what the tree broke on 2026-12-28, when the gate was
-turned on: 205 entries (94 names, 80 upward imports, 23 cross-cutting files with fewer than two
-users, 8 index files). The gate fails on any breakage that is not on the list. It also fails when
-an entry no longer holds, until `node scripts/check-structure.mjs --shrink` takes it off. So the
-list can only get shorter, and nothing new is ever added to it.
+`structure-baseline.json` is the list of what the tree still breaks. It held 205 entries on
+2026-12-28, when the gate was turned on, and 164 after the features were regrouped the same day:
+94 names, 62 upward imports, 8 index files, and no cross-cutting file with fewer than two users.
+The gate fails on any breakage that is not on the list. It also fails when an entry no longer
+holds, until `node scripts/check-structure.mjs --shrink` takes it off. So the list can only get
+shorter, and nothing new is ever added to it.
+
+A cross-cutting file that other cross-cutting code uses is that code's support and is not
+counted against the rule: it can live nowhere higher.
 
 ## Not enforced yet
 

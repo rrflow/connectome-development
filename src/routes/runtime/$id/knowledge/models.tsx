@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { isSchemaTab, type SchemaTab, SchemaView } from "~/features/runtime/models/schema-view";
-import { useProject } from "~/features/runtime/project/context";
+import { isSchemaTab, type SchemaTab, SchemaView } from "~/features/knowledge/models/schema-view";
+import { useProject } from "~/project/context";
 import { iconModel } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/knowledge/models")({

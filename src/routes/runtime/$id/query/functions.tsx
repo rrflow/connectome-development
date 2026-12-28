@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { FunctionsView } from "~/features/functions";
-import { useProject } from "~/features/runtime/project/context";
+import { FunctionsView } from "~/features/query/functions/components/FunctionsView";
+import { useProject } from "~/project/context";
 import { iconFunction } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/query/functions")({

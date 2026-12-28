@@ -29,11 +29,11 @@ export const entries = [
 	"src/rrflow/session.ts",
 	"src/rrflow/diagnostics.ts",
 	"src/rrflow/control-plane.ts",
-	"src/features/control-plane/index.tsx",
-	"src/features/create-connection/components/CreateConnectionPage.tsx",
-	"src/features/overview/components/OverviewPage.tsx",
-	"src/features/runtime/project/layout.tsx",
-	"src/features/diagnostics/index.tsx",
+	"src/features/workspace/control-plane/index.tsx",
+	"src/features/workspace/create-connection/components/CreateConnectionPage.tsx",
+	"src/features/workspace/overview/components/OverviewPage.tsx",
+	"src/project/layout.tsx",
+	"src/features/workspace/diagnostics/index.tsx",
 ];
 
 /**

@@ -1,7 +1,7 @@
 /**
  * Checks the workbench profile's pure state: what a connection keeps, the
  * template file a person exports, and what an import accepts
- * (`src/features/runtime/workbench/lanes/workbench-state.ts`).
+ * (`src/features/reasoning/workbench/lanes/workbench-state.ts`).
  *
  *   node --experimental-strip-types scripts/check-workbench-state.mjs
  *
@@ -15,11 +15,11 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { finishTemplateImport, workbenchOf } = await import(
-	`file://${join(root, "src/features/runtime/workbench/lanes/workbench-state.ts").replaceAll("\\", "/")}`
+	`file://${join(root, "src/features/reasoning/workbench/lanes/workbench-state.ts").replaceAll("\\", "/")}`
 );
 
 const { buildTemplateExport } = await import(
-	`file://${join(root, "src/features/runtime/workbench/templates/template-interchange.ts").replaceAll("\\", "/")}`
+	`file://${join(root, "src/features/reasoning/workbench/templates/template-interchange.ts").replaceAll("\\", "/")}`
 );
 
 let checks = 0;

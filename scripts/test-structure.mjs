@@ -95,6 +95,17 @@ test("cross-cutting code needs two boundaries that use it", () => {
 	]);
 });
 
+test("what cross-cutting code itself uses stays beside it, however few others use it", () => {
+	const files = tree({
+		"src/shared/ui/Modal.tsx": 'import "./ModalPreview";',
+		"src/shared/ui/ModalPreview.tsx": "",
+		"src/features/query/Editor.tsx":
+			'import "~/shared/ui/Modal"; import "~/shared/ui/ModalPreview";',
+		"src/features/access/Roles.tsx": 'import "~/shared/ui/Modal";',
+	});
+	assert.deepEqual(findViolations(declaration, files), []);
+});
+
 test("a name says what a file is", () => {
 	const files = tree({
 		"src/features/query/query-editor.tsx": "",

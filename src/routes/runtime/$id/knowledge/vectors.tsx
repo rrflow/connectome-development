@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useLensProps, useProject } from "~/features/runtime/project/context";
-import { VectorsTab } from "~/features/runtime/vectors/vectors-tab";
+import { VectorsTab } from "~/features/knowledge/vectors/vectors-tab";
+import { useLensProps, useProject } from "~/project/context";
 import { iconTarget } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/knowledge/vectors")({

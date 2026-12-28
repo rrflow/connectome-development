@@ -1,7 +1,7 @@
 import { Box, Stack } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
-import { useProject } from "~/features/runtime/project/context";
-import { ProjectVisuals } from "~/features/runtime/workbench/visuals";
+import { ProjectVisuals } from "~/features/reasoning/workbench/visuals";
+import { useProject } from "~/project/context";
 import { iconChart } from "~/shared/assets/icons";
 import { Explained } from "~/shared/ui/Explained";
 import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";

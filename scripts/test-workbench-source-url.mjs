@@ -5,7 +5,7 @@ import {
 	googleDocsRelayUrl,
 	sourceUrl,
 	usableSourceUrl,
-} from "../src/features/runtime/workbench/linked-cloud/source-url.ts";
+} from "../src/features/reasoning/workbench/linked-cloud/source-url.ts";
 
 test("only an HTTPS address without credentials is a source", () => {
 	assert.equal(

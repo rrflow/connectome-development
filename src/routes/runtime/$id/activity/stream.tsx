@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StreamView } from "~/features/runtime/stream/stream-view";
+import { StreamView } from "~/features/activity/stream/stream-view";
 import { iconClock } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/activity/stream")({

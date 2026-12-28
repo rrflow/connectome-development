@@ -448,8 +448,8 @@ fn live_results_end_across_a_restart_and_resume_from_their_cursor() {
 /// the engine, which serves the same instance at a new address; and a new
 /// session for that instance resumes the stream after the last cursor read.
 /// The window reopens the session on its own when the instance is the same
-/// (src/features/runtime/session/session.tsx) and keeps reopening the stream
-/// until one attaches (src/features/runtime/live/use-live-changes.ts).
+/// (src/project/session/session.tsx) and keeps reopening the stream
+/// until one attaches (src/project/live/use-live-changes.ts).
 #[test]
 #[ignore = "drives a real RRD process: set RRFLOW_BIN and run with --ignored"]
 fn a_restarted_engine_keeps_its_instance_and_the_stream_resumes_on_a_new_session() {

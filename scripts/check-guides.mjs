@@ -11,8 +11,9 @@ import { fileURLToPath } from "node:url";
  */
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pages = join(root, "src/features/runtime");
-const folder = join(pages, "guides");
+// The views of an open project, and the layer every one of them stands on.
+const pages = [join(root, "src/features"), join(root, "src/project")];
+const folder = join(root, "src/project/guides");
 
 function sources(directory) {
 	return readdirSync(directory).flatMap((name) => {
@@ -23,7 +24,7 @@ function sources(directory) {
 }
 
 // The inspector and other shared controls carry anchors and signals too.
-const text = [...sources(pages), ...sources(join(root, "src/shared/ui"))]
+const text = [...pages.flatMap(sources), ...sources(join(root, "src/shared/ui"))]
 	.map((path) => readFileSync(path, "utf8"))
 	.join("\n");
 const anchors = new Set(

@@ -32,7 +32,7 @@ if (!literal) {
 }
 const endpoints = JSON.parse(literal[1]);
 const { operationExamples } = await import(
-	`file://${join(root, "src/features/documentation/services/operation-examples.ts").replaceAll("\\", "/")}`
+	`file://${join(root, "src/features/system/api/services/operation-examples.ts").replaceAll("\\", "/")}`
 );
 
 const target = { endpoint: "http://127.0.0.1:9477", instance: "local" };
@@ -67,7 +67,7 @@ const bodies = operations.map((operation, index) => {
 // The guide's examples carry their real payloads, so the SDK's request types
 // check every field of them.
 const { requestExamples } = await import(
-	`file://${join(root, "src/features/documentation/services/request-examples.ts").replaceAll("\\", "/")}`
+	`file://${join(root, "src/features/system/api/services/request-examples.ts").replaceAll("\\", "/")}`
 );
 const documented = JSON.parse(
 	readFileSync(join(root, "src/rrflow/fixtures/documented-calls.json"), "utf8"),

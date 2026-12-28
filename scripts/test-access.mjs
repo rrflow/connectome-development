@@ -12,7 +12,7 @@ import {
 	principalState,
 	resourceText,
 	rolesReached,
-} from "../src/features/access/services/snapshot.ts";
+} from "../src/features/access/principals/services/snapshot.ts";
 
 const instance = { segments: [{ kind: "instance", id: "default" }] };
 const grant = (action, data_policy) => ({ action, resource_prefix: instance, data_policy });
@@ -112,7 +112,7 @@ import {
 	roleIdError,
 	roleProblem,
 	roleRemovalProblem,
-} from "../src/features/access/services/changes.ts";
+} from "../src/features/access/principals/services/changes.ts";
 
 const access = {
 	enforced: true,

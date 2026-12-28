@@ -76,7 +76,7 @@ const stopApp = () => {
 };
 
 let page;
-const slug = (s) => s.toLowerCase().replace(/\W+/g, "-").replace(/^-|-$/g, "");
+const _slug = (s) => s.toLowerCase().replace(/\W+/g, "-").replace(/^-|-$/g, "");
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Text that differs on every run: the engram's instance, project and engram
 // identities (each installation draws a new identity), its loopback port,
