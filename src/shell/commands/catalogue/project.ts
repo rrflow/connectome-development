@@ -1,5 +1,6 @@
-import type { ProjectArea } from "~/app/router/project-menu";
-import { EXAMPLE_LANGUAGES } from "~/rrflow/languages";
+import { useConfigStore } from "../../../config/stores/config.ts";
+import type { ProjectArea } from "../../../navigation/project-menu.ts";
+import { EXAMPLE_LANGUAGES } from "../../../rrflow/languages.ts";
 import {
 	iconBook,
 	iconDownload,
@@ -8,8 +9,7 @@ import {
 	iconTable,
 	iconTransfer,
 	iconUpload,
-} from "~/shared/assets/icons";
-import { useConfigStore } from "~/shell/stores/config";
+} from "../../../shared/assets/icons.ts";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 
 /** Parts of the open project that are more than one of its views, or a tab inside one. */

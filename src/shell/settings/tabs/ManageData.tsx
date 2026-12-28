@@ -1,14 +1,14 @@
 import { Button, Checkbox, Group, MultiSelect, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { adapter } from "~/platform";
+import { backupConfig } from "~/config/backup";
+import { CONFIG_VERSION, readConfig } from "~/config/model/config";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter } from "~/platform/current-adapter";
 import { iconCheck, iconDownload, iconUpload } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
-import { backupConfig } from "~/shell/config/backup";
-import { CONFIG_VERSION, readConfig } from "~/shell/config/model/config";
 import { useConnectionList } from "~/shell/connections/connections";
-import { useConfigStore } from "~/shell/stores/config";
-import { SettingsPage, SettingsSection } from "../layout";
+import { Icon } from "~/ui/icon/Icon";
+import { showError, showInfo } from "~/ui/notices/Notify";
+import { SettingsPage, SettingsSection } from "../Layout";
 
 const JSON_FILE = { name: "JSON File", extensions: ["json"] };
 

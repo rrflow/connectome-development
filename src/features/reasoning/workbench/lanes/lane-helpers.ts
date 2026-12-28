@@ -1,11 +1,11 @@
-import { visibleInterval } from "~/platform/visibility";
 import type {
 	WorkbenchDatasetTemplate,
 	WorkbenchDefinition,
 	WorkbenchLearningEvent,
 	WorkbenchLinkedPath,
 	WorkbenchRemoteSource,
-} from "~/shell/config/model/workbench";
+} from "~/config/model/workbench";
+import { visibleInterval } from "~/platform/visibility";
 import {
 	type BenchmarkWorkloadProfile,
 	benchmarkWorkloadProfiles,

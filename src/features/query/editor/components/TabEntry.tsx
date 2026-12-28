@@ -1,6 +1,9 @@
 import { useContextMenu } from "mantine-contextmenu";
 import { type MouseEvent, useState } from "react";
-import { adapter, desktop } from "~/platform";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
+import { adapter, desktop } from "~/platform/current-adapter";
 import {
 	iconArrowUpRight,
 	iconClose,
@@ -11,12 +14,9 @@ import {
 	iconText,
 } from "~/shared/assets/icons";
 import { uniqueName } from "~/shared/lib/text";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Entry } from "~/shared/ui/controls/Entry";
-import { Icon } from "~/shared/ui/icon/Icon";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useSetting } from "~/shell/config/useSetting";
-import { useConfigStore } from "~/shell/stores/config";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Entry } from "~/ui/controls/Entry";
+import { Icon } from "~/ui/icon/Icon";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 import { readQuery } from "../services/strategy";
 import { EditableText } from "./controls/EditableText";

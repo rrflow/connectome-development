@@ -1,8 +1,8 @@
 import { Alert, Badge, Box, Stack, Switch, Table, Text, Tooltip } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import {
 	type DeveloperFeatureState,
 	readDeveloperFeatures,

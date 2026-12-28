@@ -11,8 +11,8 @@ import {
 	iconTable,
 	iconUpload,
 } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInspector } from "~/shared/ui/inspector/store";
+import { Icon } from "~/ui/icon/Icon";
+import { useInspector } from "~/ui/inspector/store";
 import { EXPORT_FORMATS } from "../services/table-export";
 import { useExplorerWorkspace } from "./useExplorerWorkspace";
 import type { useRecordActions } from "./useRecordActions";

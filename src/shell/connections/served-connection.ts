@@ -1,6 +1,6 @@
+import { createBaseConnection } from "~/config/defaults";
+import { useConfigStore } from "~/config/stores/config";
 import type { ServedEngram } from "~/rrflow/projects/served";
-import { createBaseConnection } from "~/shell/config/defaults";
-import { useConfigStore } from "~/shell/stores/config";
 
 /**
  * The runtime connection that reaches the served engram. One connection per

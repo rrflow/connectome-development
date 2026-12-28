@@ -3,7 +3,7 @@
  * really holds: its record kinds, relations and values, read from its schema.
  * Every query in them only reads.
  */
-import type { RrdDatabaseView, RrdNodeView } from "~/rrflow/session";
+import type { RrdDatabaseView, RrdNodeView } from "../../../../rrflow/session.ts";
 
 export interface StarterTab {
 	name: string;

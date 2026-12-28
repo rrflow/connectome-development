@@ -1,16 +1,16 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { adapter } from "~/platform";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter } from "~/platform/current-adapter";
 import { holdSession } from "~/rrflow/connection/closed-sessions";
 import { deleteProjectData, type ProjectDeletionPlan } from "~/rrflow/projects/deletion";
 import { connectionProject } from "~/rrflow/projects/instances";
 import { NAMESPACES_QUERY_KEY, releaseProject } from "~/rrflow/projects/namespaces";
 import { type ListedProject, rowControls } from "~/rrflow/projects/project-manager";
 import { discardScratchFolder } from "~/rrflow/projects/scratch";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { describeRrdError } from "~/rrflow/runtime";
 import { RrdSessionClient, sessionQueryKey } from "~/rrflow/session";
-import { persistCurrentConfig } from "~/shell/config/sync";
-import { useConfigStore } from "~/shell/stores/config";
-import { useServingStore } from "~/shell/stores/serving";
+import { persistCurrentConfig } from "~/shell/sync/sync";
 
 /** The query every screen that lists project instances shares. */
 export const INSTANCES_QUERY_KEY = ["project-instances"] as const;

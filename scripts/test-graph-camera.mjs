@@ -1,10 +1,10 @@
 /**
  * The canvas's dotted background follows the camera
- * (src/shared/ui/graph/camera.ts followDots).
+ * (src/ui/graph/camera.ts followDots).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { followDots } from "../src/shared/ui/graph/camera.ts";
+import { followDots } from "../src/ui/graph/camera.ts";
 
 /** A camera and renderer with only what followDots reads, moved by hand. */
 function fakeSigma() {

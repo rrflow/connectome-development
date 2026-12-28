@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useConfigStore } from "~/shell/stores/config";
+import { useConfigStore } from "~/config/stores/config";
 
 /** What a deleted path held, in the engine's words. */
 export type DeletedKind = "data" | "backups" | "restores" | "credentials" | "records";

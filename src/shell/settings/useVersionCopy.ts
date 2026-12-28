@@ -1,6 +1,6 @@
 import { useClipboard } from "@mantine/hooks";
-import { adapter } from "~/platform";
-import { useFeatureFlags } from "~/shell/config/feature-flags";
+import { useFeatureFlags } from "../../config/feature-flags.ts";
+import { adapter } from "../../platform/current-adapter.ts";
 
 /** Copies what a report of a fault should say about this Connectome. */
 export function useVersionCopy() {

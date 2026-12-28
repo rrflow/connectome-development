@@ -18,7 +18,7 @@ import { useMemo, useState } from "react";
 import { storedParameterNamesKey } from "~/rrflow/client/query-parameters";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount } from "~/shared/lib/format";
-import { Section } from "~/shared/ui/Section";
+import { Section } from "~/ui/Section";
 import {
 	copyName,
 	draftChanged,

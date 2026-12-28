@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { KnowledgeTab } from "~/features/knowledge/paths/knowledge-tab";
+import { KnowledgeTab } from "~/features/knowledge/paths/KnowledgeTab";
 import { useLensProps, useProject } from "~/project/context";
 import { iconOpenFolder } from "~/shared/assets/icons";
 

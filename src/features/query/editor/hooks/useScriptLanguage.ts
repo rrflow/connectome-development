@@ -2,16 +2,17 @@ import { Prec } from "@codemirror/state";
 import { type EditorView, keymap, scrollPastEnd } from "@codemirror/view";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { getSetting } from "~/config/read";
 import { recordLinks } from "~/editor/core/record-links";
 import {
-	getScriptQueryRange,
-	rrflowql,
 	rrflowqlFieldCompletion,
 	rrflowqlFunctionCompletion,
-	rrflowqlLinting,
 	rrflowqlParameterCompletion,
 	rrflowqlSourceCompletion,
-} from "~/editor/rrflowql";
+} from "~/editor/rrflowql/codemirror/complete";
+import { rrflowql } from "~/editor/rrflowql/codemirror/language";
+import { rrflowqlLinting } from "~/editor/rrflowql/codemirror/lint";
+import { getScriptQueryRange } from "~/editor/rrflowql/codemirror/range";
 import { useEditorStore } from "~/features/query/editor/state/editors";
 import { parseParameters, sourceKinds, sourceProperties } from "~/rrflow/client/query-parameters";
 import { parseReference } from "~/rrflow/client/references";
@@ -19,9 +20,8 @@ import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { functionsQueryKey, readFunctions } from "~/rrflow/functions/calls";
 import { callableFunctions } from "~/rrflow/functions/catalogue";
 import type { RrdSchemaView } from "~/rrflow/session";
-import { useStable } from "~/shared/ui/hooks/useStable";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { getSetting } from "~/shell/config/read";
+import { useStable } from "~/shared/hooks/useStable";
+import { useInspector } from "~/ui/inspector/store";
 import { useQueryWorkspace } from "./useQueryWorkspace";
 import { useStoredParameterNames } from "./useStoredParameterNames";
 

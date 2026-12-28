@@ -40,32 +40,44 @@ Ask them in order. Each is answered by counting who imports the file, never by t
 3. **Do two or more features need it together?** It is composed above them, in `src/sections/`
    or in the route. That is what replaces one feature reaching into another.
 4. **Is it about no subject at all, and do two or more boundaries already use it?** Only then is
-   it cross-cutting code, in `src/shared/`. One user is not enough: it stays with that user until
+   it cross-cutting code: a component in `src/ui/`, anything else in `src/shared/`. One user is not enough: it stays with that user until
    a second one asks for it.
 
 A boundary is a layer (`shell`, `routes`, ...) or, inside `features`, one feature.
 
 ## What may import what
 
-Imports run one way, downward. A layer imports only the layers listed for it.
+Imports run one way, downward. The order was measured from the code on 2026-12-28, not chosen:
+each layer imports only layers below it. `structure.json` holds the exact lists.
 
-| Layer | What it is | May import |
-|---|---|---|
-| `app` | the composition root: providers, the router, the frame | everything below except `features` |
-| `routes` | one file for each URL | `sections`, `features`, `project`, `devkit`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
-| `sections` | a block of a page that needs two or more features | `features`, `project`, `shell`, `editor`, `rrflow`, `platform`, `shared` |
-| `features` | one folder for each area of a project | `project`, `shell`, `editor`, `rrflow`, `platform`, `shared`; never another feature |
-| `project` | the open project every area stands on | `shell`, `editor`, `rrflow`, `platform`, `shared` |
-| `devkit` | developer panels | `rrflow`, `platform`, `shared` |
-| `shell` | the window's frame, settings and commands | `editor`, `rrflow`, `platform`, `shared` |
-| `editor` | the code editor | `rrflow`, `platform`, `shared` |
-| `rrflow` | the engine's client and its types | `platform`, `shared` |
-| `platform` | the desktop and browser adapters | `shared` |
-| `shared` | cross-cutting code with no subject | nothing |
+| Layer, top to bottom | What it is |
+|---|---|
+| `app` | the composition root: it starts the application and creates the router |
+| `routes` | one file for each URL |
+| `sections` | a block of a page that needs two or more features |
+| `features` | one folder for each area of a project; a feature never imports another |
+| `devkit` | developer panels, composed by routes |
+| `project` | the open project every area stands on |
+| `shell` | the window's frame, its commands, its notices and its settings screens |
+| `navigation` | where the application can go: the menu built from the routes, links, the current place |
+| `ui` | the component library: what the interface is built from |
+| `editor` | the code editor |
+| `platform` | the desktop and browser adapters |
+| `rrflow` | the engine's client, its types, and the query language as the engine reads it (`rrflow/ql`) |
+| `config` | settings: their schema, their store, and reading one |
+| `shared` | cross-cutting code with no subject: pure functions, hooks, assets, the notice channel |
+
+Two things keep the order true where it would otherwise bend. Code below the interface raises a
+notice through `shared/notices.ts` and the `ui` layer shows it, so an adapter never imports a
+component. And the root route is given the window it is shown in through the router's context,
+so no route imports the application.
 
 Whether a feature may import another is one value in the declaration
 (`features.importAnotherFeature`). It is `never`. The other value, `through-index`, would allow
 it through the other feature's entry file only.
+
+Cross-cutting code is `shared` and `ui`. A file is there only when two or more boundaries use
+it, or other cross-cutting code does.
 
 ## What a name says
 
@@ -75,7 +87,7 @@ it through the other feature's entry file only.
 | the one component a route shows | `PascalCase.page.tsx` | `Branches.page.tsx` |
 | a section: a block that reads data | `PascalCase.section.tsx` | `BranchList.section.tsx` |
 | a component's style recipe | its component's name, `.recipe.ts` | `BranchRow.recipe.ts` |
-| a hook | `useThing.ts` | `useBranches.ts` |
+| a hook | `useThing.ts`, or `useThing.tsx` when it draws something | `useBranches.ts` |
 | the data reads for a subject | `kebab-case.queries.ts` | `branches.queries.ts` |
 | a schema | `kebab-case.schema.ts` | `branches.schema.ts` |
 | a store | `kebab-case.store.ts` | `branches.store.ts` |
@@ -97,14 +109,11 @@ own names.
 `rule | file | what is wrong`.
 
 `structure-baseline.json` is the list of what the tree still breaks. It held 205 entries on
-2026-12-28, when the gate was turned on, and 164 after the features were regrouped the same day:
-94 names, 62 upward imports, 8 index files, and no cross-cutting file with fewer than two users.
-The gate fails on any breakage that is not on the list. It also fails when an entry no longer
-holds, until `node scripts/check-structure.mjs --shrink` takes it off. So the list can only get
-shorter, and nothing new is ever added to it.
-
-A cross-cutting file that other cross-cutting code uses is that code's support and is not
-counted against the rule: it can live nowhere higher.
+2026-12-28, when the gate was turned on, and it was empty by the end of that day: the features
+were regrouped (164 left), the files renamed (70), and the layers put in their measured order
+with the last upward imports removed (0). The gate fails on any breakage. Should an entry ever
+be recorded again, it fails when the entry no longer holds, until
+`node scripts/check-structure.mjs --shrink` takes it off, so the list can only get shorter.
 
 ## Not enforced yet
 

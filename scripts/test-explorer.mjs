@@ -26,9 +26,9 @@ import {
 	tableRowsQuery,
 } from "../src/rrflow/client/row-query.ts";
 import { isCanonicalId } from "../src/rrflow/model.ts";
-import { clampPage, pageCountOf } from "../src/shared/ui/controls/page.ts";
-import { degreesText, geoJsonOf, geoShapeOf } from "../src/shared/ui/geography/shape.ts";
-import { cellValue, sortRows, tableColumns, withLocation } from "../src/shared/ui/table/columns.ts";
+import { clampPage, pageCountOf } from "../src/ui/controls/page.ts";
+import { degreesText, geoJsonOf, geoShapeOf } from "../src/ui/geography/shape.ts";
+import { cellValue, sortRows, tableColumns, withLocation } from "../src/ui/table/columns.ts";
 
 const row = (identity, typed, values = {}) => ({ identity, typed, values });
 const text = (value) => ({ type: "string", value });

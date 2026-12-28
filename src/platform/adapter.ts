@@ -1,10 +1,10 @@
+import type { ConnectomeConfig } from "~/config/model/config";
 import type {
 	EngramPreview,
 	EngramSelection,
 	InstanceStatus,
 	ServedEngram,
 } from "~/rrflow/projects/served";
-import type { ConnectomeConfig } from "~/shell/config/model/config";
 
 /** The system this computer runs. */
 export type Platform = "darwin" | "windows" | "linux";

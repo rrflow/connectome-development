@@ -1,6 +1,6 @@
 import { Breadcrumbs, type BreadcrumbsProps } from "@mantine/core";
-import { AppLink } from "~/shared/ui/text/AppLink";
-import classes from "~/shared/ui/text/links.module.scss";
+import { AppLink } from "~/navigation/AppLink";
+import classes from "~/ui/text/links.module.scss";
 
 export interface PageBreadcrumbsProps extends Omit<BreadcrumbsProps, "children"> {
 	/** From the outermost place to this one, which has no address. */

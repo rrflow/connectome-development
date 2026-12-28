@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CapabilitiesView } from "~/features/system/capabilities/capabilities-view";
+import { CapabilitiesView } from "~/features/system/capabilities/CapabilitiesView";
 import { iconCheck } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/system/capabilities")({

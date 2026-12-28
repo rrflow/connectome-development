@@ -2,9 +2,9 @@ import { Alert } from "@mantine/core";
 import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { useState } from "react";
-import { useConfirmation } from "~/shared/ui/confirm/ConfirmationProvider";
-import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { useConfigStore } from "~/config/stores/config";
+import { useInterfaceStore } from "~/config/stores/interface";
+import { useConfirmation } from "~/ui/confirm/ConfirmationProvider";
 
 const majorOf = (version: string) => Number.parseInt(version, 10) || 0;
 

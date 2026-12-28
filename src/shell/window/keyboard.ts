@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
+import { isModKey } from "~/platform/mod-key";
 import { useCommands } from "~/shell/commands/CommandsProvider";
 import { bindingOf, signatureOf } from "~/shell/commands/keys";
-import { isModKey } from "~/shell/window/mod-key";
 
 /**
  * Runs the command bound to the keys a person presses, in fields as well. Of

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EngineTab } from "~/features/engine/components/engine-tab";
+import { EngineTab } from "~/features/engine/components/EngineTab";
 import { useLensProps, useProject } from "~/project/context";
 import { iconTarget } from "~/shared/assets/icons";
 

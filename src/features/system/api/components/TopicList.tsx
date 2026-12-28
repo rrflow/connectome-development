@@ -2,8 +2,8 @@ import { Box, Collapse, Group, Stack, Text, UnstyledButton } from "@mantine/core
 import { type RefObject, useState } from "react";
 import type { RrdOperation, RrdOperationFamily } from "~/rrflow/runtime";
 import { iconChevronDown, iconChevronRight } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Label } from "~/shared/ui/text/Label";
+import { Icon } from "~/ui/icon/Icon";
+import { Label } from "~/ui/text/Label";
 import classes from "./style.module.scss";
 
 /** One catalogue family and its operations, in the catalogue's order. */

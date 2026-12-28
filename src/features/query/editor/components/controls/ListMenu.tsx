@@ -1,7 +1,7 @@
 import { Button, Menu, ScrollArea, Text, ThemeIcon, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
-import type { Option } from "~/shared/ui/controls/option";
-import { Icon } from "~/shared/ui/icon/Icon";
+import type { Option } from "~/shared/lib/option";
+import { Icon } from "~/ui/icon/Icon";
 
 export interface ListMenuProps<T extends string> {
 	/** What is chosen here, said on hover and to a screen reader. */

@@ -1,5 +1,5 @@
 import type { EditorView } from "@codemirror/view";
-import { layoutChanges } from "~/editor/rrflowql";
+import { layoutChanges } from "~/rrflow/ql/format";
 
 /**
  * Lays out each query of the script, or each one the selection touches, one

@@ -2,8 +2,11 @@ import type { SelectionRange } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import { Alert, Button, Group, Paper, Text, Transition } from "@mantine/core";
 import { useState } from "react";
-import { readScript } from "~/editor/rrflowql";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
+import { useSetting } from "~/config/useSetting";
 import { inferParameters } from "~/rrflow/client/query-parameters";
+import { readScript } from "~/rrflow/ql/script";
 import {
 	iconAutoFix,
 	iconChevronRight,
@@ -13,16 +16,13 @@ import {
 	iconText,
 	iconWarning,
 } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ContentPane } from "~/shared/ui/layout/ContentPane";
-import { Spacer } from "~/shared/ui/layout/Spacer";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useSetting } from "~/shell/config/useSetting";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useIntent } from "~/shell/intents/useIntent";
-import { useConfigStore } from "~/shell/stores/config";
+import { dispatchIntent } from "~/shared/intents/intents";
+import { useIntent } from "~/shared/intents/useIntent";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Icon } from "~/ui/icon/Icon";
+import { ContentPane } from "~/ui/layout/ContentPane";
+import { Spacer } from "~/ui/layout/Spacer";
 import { KEPT, useDraft } from "../hooks/useDraft";
 import { useQueryWorkspace, useWorkspaceConnection } from "../hooks/useQueryWorkspace";
 import { useScriptLanguage } from "../hooks/useScriptLanguage";

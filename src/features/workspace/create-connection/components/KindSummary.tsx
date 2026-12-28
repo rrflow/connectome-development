@@ -1,6 +1,6 @@
 import { Badge, Box, Group, Paper, SimpleGrid, Text, ThemeIcon } from "@mantine/core";
 import { iconChart, iconDatabase, iconQuery, iconRelation } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 import type { ConnectionKind } from "../kinds";
 import classes from "./summary.module.scss";
 

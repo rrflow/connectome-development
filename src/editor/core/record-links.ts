@@ -7,7 +7,7 @@ import {
 	ViewPlugin,
 	type ViewUpdate,
 } from "@codemirror/view";
-import { isModKey } from "~/shell/window/mod-key";
+import { isModKey } from "~/platform/mod-key";
 
 const RECORD = "RecordId";
 const LINK = Decoration.mark({

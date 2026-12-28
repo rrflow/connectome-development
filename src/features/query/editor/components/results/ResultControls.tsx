@@ -1,5 +1,7 @@
 import { Button, Group, Tooltip } from "@mantine/core";
 import { useState } from "react";
+import type { QueryTab } from "~/config/model/queries";
+import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/config/options";
 import { useEditorStore } from "~/features/query/editor/state/editors";
 import { describeRrdError } from "~/rrflow/runtime";
 import {
@@ -9,11 +11,9 @@ import {
 	iconList,
 	iconUpload,
 } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { EMPTY_RESULT_MODES, RESULT_MODES } from "~/shell/config/options";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
+import { showError, showInfo } from "~/ui/notices/Notify";
 import { useQueryWorkspace } from "../../hooks/useQueryWorkspace";
 import { stopFollowing } from "../../services/execute";
 import { saveCsv, saveParquet } from "../../services/export";

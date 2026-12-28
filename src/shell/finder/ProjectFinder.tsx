@@ -1,13 +1,13 @@
 import { Button, Group, ScrollArea, Stack, Text } from "@mantine/core";
 import { useState } from "react";
-import { projectOfPath } from "~/app/router/project-path";
-import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
+import { useConnectionNavigator } from "~/navigation/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
 import { projectGroups } from "~/rrflow/projects/project-manager";
 import { iconServer } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
+import { useIntent } from "~/shared/intents/useIntent";
+import { projectOfPath } from "~/shared/lib/project-path";
 import { useConnectionLabels, useFoundConnections } from "~/shell/connections/connections";
-import { useIntent } from "~/shell/intents/useIntent";
 import { Finder, FinderRow, NothingFound } from "./Finder";
 import { useFinderSelection } from "./navigation";
 import classes from "./style.module.scss";

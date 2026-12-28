@@ -1,7 +1,5 @@
 import { Channel, type InvokeArgs, invoke, isTauri } from "@tauri-apps/api/core";
-import type { AttunementCommand, AttunementReply } from "~/rrflow/attunement";
-import type { ConfigurationCommand, ConfigurationReply } from "~/rrflow/configuration";
-import type { TaskCommand, TaskReply } from "~/rrflow/tasks";
+import type { AttunementCommand, AttunementReply } from "./attunement.ts";
 import type {
 	RrdQueryIndexEnsuredView,
 	RrdQueryIndexEnsureRequest,
@@ -10,8 +8,10 @@ import type {
 import type { QueryParameters } from "./client/query-parameters";
 import type { RrdQueryRowView, RrdQueryView } from "./client/query-views";
 import type { RrdSchemaView } from "./client/schema-views";
+import type { ConfigurationCommand, ConfigurationReply } from "./configuration.ts";
 import { callLog } from "./connection/call-log.ts";
 import type { TransactionMutation, VectorQuantizationMethod } from "./model";
+import type { TaskCommand, TaskReply } from "./tasks.ts";
 
 /*
  * Authenticated RRD session views.

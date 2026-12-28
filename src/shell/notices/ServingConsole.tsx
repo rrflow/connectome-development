@@ -1,14 +1,14 @@
 import { Badge, Center, Drawer, Group, Paper, ScrollArea, Text } from "@mantine/core";
 import AnsiToHtml from "ansi-to-html";
 import { useEffect, useRef, useState } from "react";
+import { useIsLight } from "~/config/useColorScheme";
+import { useIsServing, useServingStore } from "~/rrflow/projects/serving";
 import { iconClose, iconDelete } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Spacer } from "~/shared/ui/layout/Spacer";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
-import { useIsLight } from "~/shared/ui/theme/useColorScheme";
-import { useIntent } from "~/shell/intents/useIntent";
-import { useIsServing, useServingStore } from "~/shell/stores/serving";
+import { useIntent } from "~/shared/intents/useIntent";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
+import { Spacer } from "~/ui/layout/Spacer";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 /** How near the end, in pixels, still counts as reading the newest line. */
 const FOLLOWS_WITHIN = 100;

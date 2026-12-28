@@ -1,7 +1,7 @@
+import { useInterfaceStore } from "~/config/stores/interface";
 import { iconChevronRight } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
 
 /** Opens the sidebar over the page, in a window too narrow to have it beside. */
 export function SidebarToggle() {

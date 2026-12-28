@@ -9,8 +9,8 @@ import {
 } from "~/rrflow/functions/calls";
 import type { FunctionDraft, RrdFunctions } from "~/rrflow/functions/catalogue";
 import { describeRrdError } from "~/rrflow/runtime";
-import { Section } from "~/shared/ui/Section";
-import { WriteFunctions } from "~/shared/ui/writes/WriteFunctions";
+import { Section } from "~/ui/Section";
+import { WriteFunctions } from "~/ui/writes/WriteFunctions";
 import {
 	copyName,
 	definitionFile,

@@ -1,11 +1,11 @@
 /**
  * What hovering a node lights under each hover-focus mode, and which links
- * stay drawn (src/shared/ui/graph/focus.ts).
+ * stay drawn (src/ui/graph/focus.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import Graph from "graphology";
-import { edgeShown, hoverSet, litNodes } from "../src/shared/ui/graph/focus.ts";
+import { edgeShown, hoverSet, litNodes } from "../src/ui/graph/focus.ts";
 
 // a -> b -> c, d -> b, e -> f (a separate pair), g alone.
 function sample(directed) {

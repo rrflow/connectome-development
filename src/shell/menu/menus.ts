@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 
 /**
  * The application's menus, said once. The title bar draws them on Windows and

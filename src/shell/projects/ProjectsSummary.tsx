@@ -1,5 +1,5 @@
 import { Text } from "@mantine/core";
-import { Explained } from "~/shared/ui/Explained";
+import { Explained } from "~/ui/Explained";
 
 /** What runs now: the engines, and the projects each one holds. */
 export function ProjectsSummary(props: {

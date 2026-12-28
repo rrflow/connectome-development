@@ -4,7 +4,7 @@
  * `access-read`, `access-preview` and `access-apply` operations).
  */
 import type { SuccessPayload } from "@rrflow/rrd-client";
-import { call } from "~/rrflow/session";
+import { call } from "../../../../rrflow/session.ts";
 import type { AccessChange } from "./changes.ts";
 import type { RrdAccess } from "./snapshot.ts";
 

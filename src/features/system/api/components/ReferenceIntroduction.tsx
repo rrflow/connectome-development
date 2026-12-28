@@ -1,10 +1,10 @@
 import { Button, Group, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
-import { adapter } from "~/platform";
+import { useSetting } from "~/config/useSetting";
+import { adapter } from "~/platform/current-adapter";
 import { ENGINE_DOCS, ENGINE_REFERENCES, EXAMPLE_LANGUAGES } from "~/rrflow/languages";
 import { iconOpen } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { Section } from "~/shared/ui/Section";
-import { useSetting } from "~/shell/config/useSetting";
+import { Icon } from "~/ui/icon/Icon";
+import { Section } from "~/ui/Section";
 import classes from "./style.module.scss";
 
 const open = (docs: string) => adapter.openUrl(`${ENGINE_DOCS}/${docs}`);

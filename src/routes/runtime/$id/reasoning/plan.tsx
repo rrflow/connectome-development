@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectPlanPanel } from "~/features/reasoning/plan/plan";
+import { ProjectPlanPanel } from "~/features/reasoning/plan/Plan";
 import { useProject } from "~/project/context";
 import { iconRoutes } from "~/shared/assets/icons";
 

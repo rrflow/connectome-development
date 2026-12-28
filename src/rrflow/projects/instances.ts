@@ -1,5 +1,5 @@
-import type { InstanceStatus, ProjectInstance } from "~/rrflow/projects/served";
-import type { Connection } from "~/shell/config/model/connection";
+import type { Connection } from "../../config/model/connection.ts";
+import type { InstanceStatus, ProjectInstance } from "./served.ts";
 
 /**
  * Each project's RRFlow instance in the webview (sprint 009, decision 19).

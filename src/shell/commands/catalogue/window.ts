@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { desktop } from "~/platform";
+import { desktop } from "../../../platform/current-adapter.ts";
 import {
 	iconBalance,
 	iconCog,
@@ -24,8 +24,8 @@ import {
 	iconTransfer,
 	iconTune,
 	iconWrench,
-} from "~/shared/assets/icons";
-import { showError } from "~/shared/ui/notices/notify";
+} from "../../../shared/assets/icons.ts";
+import { showError } from "../../../ui/notices/Notify.tsx";
 import { ask, type Command, type CommandCategory, goTo, run } from "../model";
 
 /** Commands only a window of its own has. */

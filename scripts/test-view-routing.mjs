@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linkedView, viewAt, windowTitle } from "../src/app/router/project-menu.ts";
+import { linkedView, viewAt, windowTitle } from "../src/navigation/project-menu.ts";
 
 /** A small route tree in the shape projectAreas returns. */
 const areas = [

@@ -1,4 +1,4 @@
-import type { WorkbenchLearningAction } from "~/shell/config/model/workbench";
+import type { WorkbenchLearningAction } from "../../../../config/model/workbench.ts";
 
 export interface WorkbenchEventActionContext {
 	resolveRoute: (route: string) => string | undefined;

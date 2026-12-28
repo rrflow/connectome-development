@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { InstanceView } from "~/features/system/instance/instance";
+import { InstanceView } from "~/features/system/instance/Instance";
 import { iconServer } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/system/instance")({

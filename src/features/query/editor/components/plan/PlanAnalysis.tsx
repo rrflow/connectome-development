@@ -1,7 +1,7 @@
 import { Paper, SimpleGrid, Text } from "@mantine/core";
 import type { RrdQueryAnalysisView } from "~/rrflow/session";
 import { formatCount, formatSize } from "~/shared/lib/format";
-import { Stat } from "~/shared/ui/Stat";
+import { Stat } from "~/ui/Stat";
 
 /** The engine's physical account of the run, given when the query asked for EXPLAIN ANALYZE. */
 export function PlanAnalysis({ analysis }: { analysis: RrdQueryAnalysisView }) {

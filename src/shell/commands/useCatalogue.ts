@@ -1,15 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { projectAreas } from "~/app/router/project-menu";
-import { projectOfPath } from "~/app/router/project-path";
-import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
-import { iconPlus, iconSearch, iconServer, iconWrench } from "~/shared/assets/icons";
-import { slugify } from "~/shared/lib/text";
-import { useConnectionList } from "~/shell/connections/connections";
-import { usePreferences } from "~/shell/settings/preferences/usePreferences";
-import { useConfigStore } from "~/shell/stores/config";
-import { useIsServing } from "~/shell/stores/serving";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { projectAreas } from "../../navigation/project-menu.ts";
+import { useConnectionNavigator } from "../../navigation/useConnectionNavigator.ts";
+import { useAbsoluteLocation } from "../../navigation/useLocation.ts";
+import { useIsServing } from "../../rrflow/projects/serving.ts";
+import { iconPlus, iconSearch, iconServer, iconWrench } from "../../shared/assets/icons.ts";
+import { projectOfPath } from "../../shared/lib/project-path.ts";
+import { slugify } from "../../shared/lib/text.ts";
+import { useConnectionList } from "../connections/connections.ts";
+import { usePreferences } from "../settings/preferences/usePreferences.ts";
 import { projectCommands, referenceCommands } from "./catalogue/project";
 import { queryCommands } from "./catalogue/query";
 import {

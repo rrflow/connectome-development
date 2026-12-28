@@ -1,7 +1,9 @@
 import { linter } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
-import { getSetting } from "~/shell/config/read";
-import { readScript, refusalRange, scan } from "../engine/index.ts";
+import { getSetting } from "~/config/read";
+import { refusalRange } from "~/rrflow/ql/refusal";
+import { scan } from "~/rrflow/ql/scan";
+import { readScript } from "~/rrflow/ql/script";
 
 /**
  * Lexical checking as the engine's tokenizer does it, with the engine's own

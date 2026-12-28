@@ -5,7 +5,7 @@ import { createNamespace, dropNamespace, NAMESPACES_QUERY_KEY } from "~/rrflow/p
 import { type NamespaceGroup, nameProblem } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconDelete } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
+import { Icon } from "~/ui/icon/Icon";
 
 /** Runs one namespace change, then reads the engine's list again. */
 function useNamespaceChange() {

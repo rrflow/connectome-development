@@ -11,8 +11,8 @@ import {
 } from "@mantine/core";
 import { useMemo, useState } from "react";
 import type { FunctionShape } from "~/rrflow/functions/catalogue";
-import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
+import { useLanguageExtension } from "~/ui/code/useLanguageExtension";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
 import { parseShape, shapeText } from "../services/drafts";
 import {
 	newShape,

@@ -1,5 +1,5 @@
 import { Box, Drawer, Stack, Text } from "@mantine/core";
-import { GLOSSARY, GLOSSARY_SECTIONS } from "~/shared/ui/glossary/glossary";
+import { GLOSSARY, GLOSSARY_SECTIONS } from "~/ui/glossary/glossary";
 
 export interface GlossaryDrawerProps {
 	opened: boolean;

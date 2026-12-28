@@ -1,8 +1,8 @@
-import { adapter, desktop } from "~/platform";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
+import { adapter, desktop } from "~/platform/current-adapter";
 import type { queryFiles } from "~/platform/desktop/query-files";
-import { showError } from "~/shared/ui/notices/notify";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useConfigStore } from "~/shell/stores/config";
+import { showError } from "~/ui/notices/Notify";
 
 /** Runs one read or write of a query's file, and says what went wrong with it. */
 async function withFile<T>(

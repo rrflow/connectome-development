@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
-import { showError } from "~/shared/ui/notices/notify";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useConfigStore } from "~/shell/stores/config";
+import type { QueryTab } from "../../config/model/queries.ts";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { raiseNotice } from "../../shared/notices.ts";
 
 /**
  * Query tabs that are files on this computer. Such a tab keeps the file's path
@@ -16,7 +16,11 @@ export const queryFiles = {
 	/** Shows the file where it is kept. */
 	reveal: (tab: QueryTab) =>
 		invoke<void>("open_in_explorer", { path: tab.query }).catch((cause) =>
-			showError({ title: "The file cannot be shown", content: String(cause) }),
+			raiseNotice({
+				kind: "error",
+				title: "The file cannot be shown",
+				content: String(cause),
+			}),
 		),
 	/** Takes back the permission for every file no tab holds any more. */
 	prune() {

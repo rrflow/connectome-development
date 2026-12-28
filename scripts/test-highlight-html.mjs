@@ -58,7 +58,7 @@ test("a language that colours nothing copies plain escaped text", () => {
 });
 
 test("Format lays out each query of a pasted script and keeps a query with a note as written", async () => {
-	const { layoutScript } = await import("../src/editor/rrflowql/engine/index.ts");
+	const { layoutScript } = await import("../src/rrflow/ql/format.ts");
 	const laid = layoutScript("SELECT * FROM person WHERE age > 3;\nSELECT * FROM pet;");
 	assert.match(laid, /SELECT \*\s*\n\s*FROM person\s*\n\s*WHERE age > 3/);
 	const noted = "SELECT * -- keep\nFROM person WHERE age > 3;";

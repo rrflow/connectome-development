@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import { reconnectDelay } from "~/rrflow/connection/reconnect";
 import { isUnreachable } from "~/rrflow/runtime";
-import { useIntent } from "~/shell/intents/useIntent";
+import { useIntent } from "~/shared/intents/useIntent";
 import { databaseQueryKey } from "./types";
 
 export interface EngineReconnect {

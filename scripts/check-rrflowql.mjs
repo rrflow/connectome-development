@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks Connectome's rrflowQL language (`src/editor/rrflowql/engine`) against
+ * Checks Connectome's rrflowQL language (`src/rrflow/ql`) against
  * what the pinned engine said about RRFlow's own query vectors and a corpus
  * of queries (`src/rrflow/fixtures/engine-queries.json`, written and verified
  * by the RRD process test `rrd::client::process::language`).
@@ -13,8 +13,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const language = await import(
-	`file://${join(root, "src/editor/rrflowql/engine/index.ts").replaceAll("\\", "/")}`
+// Each part of the language model is its own file; there is no file that gathers them.
+const part = (name) =>
+	import(`file://${join(root, `src/rrflow/ql/${name}.ts`).replaceAll("\\", "/")}`);
+const language = Object.assign(
+	{},
+	...(await Promise.all(
+		["scan", "classify", "format", "record-id", "refusal", "keywords", "script"].map(part),
+	)),
 );
 const golden = JSON.parse(
 	readFileSync(join(root, "src/rrflow/fixtures/engine-queries.json"), "utf8"),

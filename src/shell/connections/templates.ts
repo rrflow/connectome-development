@@ -1,5 +1,5 @@
-import type { ServedEngram } from "~/rrflow/projects/served";
-import type { Connection, Template } from "~/shell/config/model/connection";
+import type { Connection, Template } from "../../config/model/connection.ts";
+import type { ServedEngram } from "../../rrflow/projects/served.ts";
 
 /**
  * Connection templates over the RRD profile: the engine's address, and the

@@ -10,10 +10,10 @@ import {
 } from "@mantine/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useId, useState } from "react";
+import { useConfigStore } from "~/config/stores/config";
 import { DEFAULT_NAMESPACE, nameProblem } from "~/rrflow/projects/project-manager";
 import { describeRrdError } from "~/rrflow/runtime";
-import { Explained } from "~/shared/ui/Explained";
-import { useConfigStore } from "~/shell/stores/config";
+import { Explained } from "~/ui/Explained";
 
 export interface AddProjectProps {
 	canServe: boolean;

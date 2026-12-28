@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RecordsTab } from "~/features/knowledge/records/records-tab";
+import { RecordsTab } from "~/features/knowledge/records/RecordsTab";
 import { useLensProps, useProject } from "~/project/context";
 import { iconRelation } from "~/shared/assets/icons";
 

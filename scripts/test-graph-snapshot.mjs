@@ -10,7 +10,7 @@ import {
 	graphSvg,
 	MAX_SNAPSHOT_LABELS,
 	SNAPSHOT_PADDING,
-} from "../src/shared/ui/graph/snapshot/snapshot.ts";
+} from "../src/ui/graph/snapshot/snapshot.ts";
 
 const colors = { background: "#fff", edge: "#ccc", label: "#111", muted: "#666" };
 const base = {

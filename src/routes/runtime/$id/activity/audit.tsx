@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ActivityView } from "~/features/activity/log/activity-view";
+import { ActivityView } from "~/features/activity/log/ActivityView";
 import { iconHistory } from "~/shared/assets/icons";
 
 export const Route = createFileRoute("/runtime/$id/activity/audit")({

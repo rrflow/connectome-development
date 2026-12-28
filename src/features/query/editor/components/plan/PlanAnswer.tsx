@@ -1,8 +1,8 @@
 import { Badge, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import type { RrdQueryView } from "~/rrflow/session";
 import { formatCount, formatSize, shortDigest } from "~/shared/lib/format";
-import { Section } from "~/shared/ui/Section";
-import { Stat } from "~/shared/ui/Stat";
+import { Section } from "~/ui/Section";
+import { Stat } from "~/ui/Stat";
 import { PlanAnalysis } from "./PlanAnalysis";
 import { PlanCandidates } from "./PlanCandidates";
 import { PlanReadPaths } from "./PlanReadPaths";

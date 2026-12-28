@@ -4,7 +4,7 @@ import {
 	DIAGRAM_LINE_STYLES,
 	DIAGRAM_LINKS,
 	DIAGRAM_NODE_CONTENT,
-} from "~/shell/config/options";
+} from "../../../config/options.ts";
 import type { PreferenceSection } from "./model";
 
 /** What the schema diagram draws until a project chooses otherwise. */

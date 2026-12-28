@@ -1,7 +1,7 @@
-import type { Platform, UrlTarget } from "~/platform/adapter";
-import type { EngramPreview, InstanceStatus, ServedEngram } from "~/rrflow/projects/served";
-import type { ConnectomeConfig } from "~/shell/config/model/config";
+import type { ConnectomeConfig } from "../../config/model/config.ts";
+import type { EngramPreview, InstanceStatus, ServedEngram } from "../../rrflow/projects/served.ts";
 import type { FileContent, FileFilter, PlatformAdapter } from "../adapter";
+import type { Platform, UrlTarget } from "../adapter.ts";
 import { fileOf, pickFiles, saveToPickedFile } from "../file-pickers";
 import { readBrowserConfig, setAsideBrowserConfig, writeBrowserConfig } from "./config";
 

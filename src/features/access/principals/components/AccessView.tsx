@@ -15,9 +15,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { describeRrdError } from "~/rrflow/runtime";
 import { formatCount, formatTime } from "~/shared/lib/format";
-import { Explained } from "~/shared/ui/Explained";
-import { Stat } from "~/shared/ui/Stat";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { Stat } from "~/ui/Stat";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { readAccess } from "../services/access";
 import {
 	type AccessPrincipal,

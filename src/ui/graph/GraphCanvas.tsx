@@ -1,0 +1,508 @@
+import { Box, type BoxProps, Paper, useMantineTheme } from "@mantine/core";
+import { createEdgeCurveProgram } from "@sigma/edge-curve";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import Sigma from "sigma";
+import type { EdgeDisplayData, NodeDisplayData } from "sigma/types";
+import { getIsLight, useIsLight } from "~/config/useColorScheme";
+import { iconMaximize, iconMinimize } from "~/shared/assets/icons";
+import { useStable } from "~/shared/hooks/useStable";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
+import { bringIntoView, followDots, followSize } from "./camera";
+import { edgeShown, type Focus, type HoverFocus, litNodes } from "./focus";
+import { GraphHeader } from "./GraphHeader";
+import { GraphLegend } from "./GraphLegend";
+import { GraphMenu, type MenuPoint, type ViewActions, ViewButtons } from "./GraphMenu";
+import type { ColorGroup } from "./groups";
+import { canvasLabel, coverage, createLabelLayer, MAX_CANVAS_LABEL } from "./labels";
+import {
+	type Arrangement,
+	type CanvasNode,
+	type EdgeAttributes,
+	type LayoutGraph,
+	layoutGraph,
+	type NodeAttributes,
+	reconcileGraph,
+} from "./live-layout";
+import { SnapshotMenu } from "./snapshot/SnapshotMenu";
+import { graphSvg, type Snapshot } from "./snapshot/snapshot";
+
+/** More lit nodes than this keep sigma's own label thinning instead of forced labels. */
+const MAX_FORCED_LABELS = 30;
+/** Ranks highlighted records' labels above every other label when they compete for space. */
+const HIGHLIGHT_LABEL_PRIORITY = 1000;
+const HOVER_OFFSET = 14;
+const HOVER_WIDTH = 300;
+/** Room kept below a hover card so it stays inside the canvas. */
+const HOVER_HEIGHT = 150;
+
+export type { CanvasNode, NodeCard } from "./live-layout";
+
+export interface CanvasEdge {
+	id: string;
+	from: string;
+	to: string;
+	/** Layout pull between the two nodes; 1 when omitted. */
+	weight?: number;
+}
+
+const EMPTY: ReadonlySet<string> = new Set();
+
+export interface GraphCanvasProps extends BoxProps {
+	nodes: CanvasNode[];
+	edges: CanvasEdge[];
+	/** Arrows on edges; undirected when left out. */
+	directed?: boolean;
+	/** Node id to color group id. */
+	groupOf: ReadonlyMap<string, string>;
+	groups: ColorGroup[];
+	/** Legend heading, such as "Color: Cluster". */
+	legendTitle: string;
+	selected: string | null;
+	/** Nodes to keep lit and labelled around the selection. */
+	highlighted?: ReadonlySet<string>;
+	/** Nodes that just changed: labelled and raised without dimming the rest. */
+	changed?: ReadonlySet<string>;
+	/**
+	 * What this drawing shows. While it stays the same, new data updates the
+	 * drawing in place and nothing already drawn moves. Without it, every change
+	 * of data is laid out afresh.
+	 */
+	layoutKey?: string;
+	/**
+	 * Dim nodes outside the selection's direct neighbourhood. A neighbourhood
+	 * subgraph is already the context, so it keeps every drawn node lit.
+	 */
+	dimUnselected: boolean;
+	onSelect: (id: string | null) => void;
+	/** Content of the card shown while the pointer rests on a node. */
+	renderHover: (id: string) => ReactNode;
+	/** One line telling a first-time reader how to use the canvas. */
+	hint: string;
+	/** Curved edges keep the two directions between two nodes apart. */
+	curved?: boolean;
+	/** What hovering a node lights; its direct links when left out. */
+	hoverFocus?: HoverFocus;
+	/** Title of a saved picture and the start of its file name, such as "Schema". */
+	snapshotName?: string;
+	/** Longest label drawn on the canvas, in characters; 40 when left out. */
+	labelLength?: number;
+	/** ForceAtlas2 ("spaced", the default) or layers along the links, laid out afresh on every change. */
+	arrangement?: Arrangement;
+}
+
+/**
+ * A ForceAtlas2 layout of nodes and edges drawn with sigma. Node size follows
+ * degree; color follows the caller's grouping. Hovering a node lights what
+ * `hoverFocus` names and shows a card; clicking selects it.
+ */
+export function GraphCanvas({
+	nodes,
+	edges,
+	directed = false,
+	groupOf,
+	groups,
+	legendTitle,
+	selected,
+	highlighted,
+	changed,
+	layoutKey,
+	curved = false,
+	hoverFocus = "neighbours",
+	snapshotName = "Graph",
+	labelLength = MAX_CANVAS_LABEL,
+	arrangement = "spaced",
+	dimUnselected,
+	onSelect,
+	renderHover,
+	hint,
+	...other
+}: GraphCanvasProps) {
+	const ref = useRef<HTMLDivElement>(null);
+	const sigmaRef = useRef<Sigma<NodeAttributes, EdgeAttributes> | null>(null);
+	// Overlays labels must stay clear of; they share the canvas's origin.
+	const hintRef = useRef<HTMLDivElement>(null);
+	const controlsRef = useRef<HTMLDivElement>(null);
+	const legendRef = useRef<HTMLDivElement>(null);
+	const theme = useMantineTheme();
+	const isLight = useIsLight();
+	const handleSelect = useStable(onSelect);
+	const [hover, setHover] = useState<{ id: string; left: number; top: number } | null>(null);
+	const [activeGroup, setActiveGroup] = useState<string | null>(null);
+	const [expanded, setExpanded] = useState(false);
+	const [menu, setMenu] = useState<MenuPoint | null>(null);
+	// Raised by "Lay out again": the next layout starts afresh instead of updating in place.
+	const [generation, setGeneration] = useState(0);
+	const view: ViewActions = {
+		onZoomIn: () => sigmaRef.current?.getCamera().animatedZoom(),
+		onZoomOut: () => sigmaRef.current?.getCamera().animatedUnzoom(),
+		onFit: () => sigmaRef.current?.getCamera().animatedReset(),
+		// Only a spaced drawing updated in place comes out differently laid out again.
+		canLayout: layoutKey !== undefined && arrangement === "spaced",
+		onLayout: () => setGeneration((value) => value + 1),
+	};
+
+	const colors = useMemo(
+		() =>
+			new Map(
+				groups.map((group) => [
+					group.id,
+					(group.palette && theme.colors[group.palette]?.[6]) || theme.colors.obsidian[4],
+				]),
+			),
+		[groups, theme.colors],
+	);
+
+	const focusRef = useRef<Focus>({
+		hovered: "",
+		hoverFocus,
+		selected,
+		highlighted: highlighted ?? EMPTY,
+		changed: changed ?? EMPTY,
+		dimUnselected,
+		activeGroup,
+		groupOf,
+		colors,
+		lit: null,
+	});
+
+	const drawing = useRef<{
+		key: string;
+		directed: boolean;
+		generation: number;
+		model: LayoutGraph;
+	} | null>(null);
+	const layout = useMemo(() => {
+		const label = (text: string) => canvasLabel(text, labelLength);
+		const previous = drawing.current;
+		if (
+			layoutKey !== undefined &&
+			previous?.key === layoutKey &&
+			previous.directed === directed &&
+			previous.generation === generation &&
+			arrangement === "spaced" &&
+			reconcileGraph(previous.model, nodes, edges, label)
+		) {
+			return previous.model;
+		}
+		const model = layoutGraph(nodes, edges, directed, label, arrangement);
+		drawing.current =
+			layoutKey === undefined ? null : { key: layoutKey, directed, generation, model };
+		return model;
+	}, [nodes, edges, directed, layoutKey, labelLength, generation, arrangement]);
+
+	const legend = useMemo(() => {
+		const drawn = new Map<string, number>();
+		for (const node of nodes) {
+			const group = groupOf.get(node.id);
+			if (group) drawn.set(group, (drawn.get(group) ?? 0) + 1);
+		}
+		return groups
+			.filter((group) => drawn.has(group.id))
+			.map((group) => ({ ...group, drawn: drawn.get(group.id) ?? 0 }));
+	}, [nodes, groupOf, groups]);
+
+	const edgeColor = isLight ? theme.colors.obsidian[2] : theme.colors.obsidian[6];
+	const labelColor = isLight ? theme.colors.obsidian[9] : theme.colors.obsidian[0];
+	const dotColor = isLight ? theme.colors.obsidian[2] : theme.colors.obsidian[7];
+
+	/** The whole graph as drawn by the layout, every node and edge, in the legend's colors. */
+	const takeSnapshot = useStable((): Snapshot => {
+		const fallback = theme.colors.obsidian[4];
+		const snapshotNodes = layout.mapNodes((node, attributes) => {
+			const group = groupOf.get(node);
+			return {
+				id: node,
+				label: attributes.label,
+				x: attributes.x,
+				y: attributes.y,
+				size: attributes.size,
+				color: (group && colors.get(group)) || fallback,
+			};
+		});
+		return graphSvg({
+			nodes: snapshotNodes,
+			edges: layout.mapEdges((_, __, from, to) => ({ from, to })),
+			directed,
+			curved,
+			title: `${snapshotName}: ${layout.order} nodes, ${layout.size} edges`,
+			legend: legend.map((group) => ({
+				label: group.label,
+				color: colors.get(group.id) ?? fallback,
+				count: group.drawn,
+			})),
+			colors: {
+				background: isLight ? theme.white : theme.colors.obsidian[9],
+				edge: edgeColor,
+				label: labelColor,
+				muted: isLight ? theme.colors.obsidian[6] : theme.colors.obsidian[2],
+			},
+			font: theme.fontFamily ?? "sans-serif",
+		});
+	});
+
+	// Selection, highlights, grouping, and legend focus repaint without relayout;
+	// a new selection is brought into view.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a live update keeps `layout` and changes it in place, so `nodes` and `edges` signal that the lit set must be recomputed.
+	useEffect(() => {
+		const focus = focusRef.current;
+		const nextHighlights = highlighted ?? EMPTY;
+		const moved =
+			focus.selected !== selected ||
+			(selected !== null && focus.highlighted !== nextHighlights);
+		focus.selected = selected;
+		focus.highlighted = nextHighlights;
+		focus.changed = changed ?? EMPTY;
+		focus.dimUnselected = dimUnselected;
+		focus.activeGroup = activeGroup;
+		focus.groupOf = groupOf;
+		focus.colors = colors;
+		focus.hoverFocus = hoverFocus;
+		focus.lit = litNodes(layout, focus, directed);
+		const instance = sigmaRef.current;
+		if (!instance) return;
+		instance.refresh({ skipIndexation: true });
+		if (moved && selected) bringIntoView(instance, focus.lit ?? [selected]);
+	}, [
+		layout,
+		nodes,
+		edges,
+		selected,
+		highlighted,
+		changed,
+		dimUnselected,
+		activeGroup,
+		groupOf,
+		colors,
+		hoverFocus,
+		directed,
+	]);
+
+	useEffect(() => {
+		if (!ref.current) return;
+		const dimmed = () => (getIsLight() ? theme.colors.obsidian[1] : theme.colors.obsidian[7]);
+		focusRef.current.lit = litNodes(layout, focusRef.current, directed);
+		// Highlighted records first, then the most linked; node size follows degree.
+		const labels = createLabelLayer(
+			(node) =>
+				(focusRef.current.highlighted.has(node) ? HIGHLIGHT_LABEL_PRIORITY : 0) +
+				(layout.hasNode(node) ? layout.getNodeAttribute(node, "size") : 0),
+			() => [hintRef, controlsRef, legendRef].flatMap((overlay) => coverage(overlay.current)),
+		);
+
+		const instance = new Sigma<NodeAttributes, EdgeAttributes>(layout, ref.current, {
+			allowInvalidContainer: true,
+			defaultEdgeType: curved ? "curved" : directed ? "arrow" : "line",
+			edgeProgramClasses: {
+				curved: createEdgeCurveProgram<NodeAttributes, EdgeAttributes>({
+					arrowHead: directed
+						? {
+								extremity: "target",
+								widenessToThicknessRatio: 4,
+								lengthToThicknessRatio: 5,
+							}
+						: null,
+				}),
+			},
+			defaultEdgeColor: edgeColor,
+			labelColor: { color: labelColor },
+			labelFont: theme.fontFamily ?? "sans-serif",
+			labelSize: 12,
+			labelWeight: "500",
+			labelDensity: 0.4,
+			labelGridCellSize: 160,
+			labelRenderedSizeThreshold: 9,
+			stagePadding: 32,
+			zIndex: true,
+			defaultDrawNodeHover: labels.drawHover,
+			defaultDrawNodeLabel: labels.drawLabel,
+			nodeReducer: (node, data) => {
+				const focus = focusRef.current;
+				const display: Partial<NodeDisplayData> = { ...data };
+				const group = focus.groupOf.get(node);
+				display.color = (group && focus.colors.get(group)) || theme.colors.obsidian[4];
+				const inGroup = !focus.activeGroup || group === focus.activeGroup;
+				const lit = focus.lit;
+				const isLit = (!lit || lit.has(node)) && (inGroup || node === focus.selected);
+				if (!isLit) {
+					display.label = "";
+					display.color = dimmed();
+					display.zIndex = 0;
+					return display;
+				}
+				display.zIndex = 1;
+				// graphology's `order` counts nodes (`size` counts edges).
+				if ((lit ? lit.size : layout.order) <= MAX_FORCED_LABELS) {
+					display.forceLabel = true;
+				}
+				if (node === focus.selected || node === focus.hovered || focus.changed.has(node)) {
+					display.highlighted = true;
+					display.forceLabel = true;
+					display.zIndex = 2;
+				}
+				return display;
+			},
+			edgeReducer: (edge, data) => {
+				const display: Partial<EdgeDisplayData> = { ...data };
+				const focus = focusRef.current;
+				const [from, to] = layout.extremities(edge);
+				const ends = [from, to].map((node) => focus.groupOf.get(node));
+				const inGroup =
+					!focus.activeGroup || ends.every((group) => group === focus.activeGroup);
+				if (!inGroup) {
+					display.hidden = true;
+				} else {
+					display.hidden = !edgeShown(focus, from, to);
+				}
+				return display;
+			},
+		});
+		instance.on("beforeRender", labels.beginFrame);
+		instance.on("afterRender", labels.endFrame);
+		// sigma drew its first frame while it was constructed, before these handlers existed.
+		labels.endFrame();
+		const repaint = () => {
+			focusRef.current.lit = litNodes(layout, focusRef.current, directed);
+			instance.refresh({ skipIndexation: true });
+		};
+
+		instance.on("enterNode", ({ node }) => {
+			focusRef.current.hovered = node;
+			repaint();
+			const display = instance.getNodeDisplayData(node);
+			if (display) {
+				const position = instance.framedGraphToViewport(display);
+				const width = ref.current?.offsetWidth ?? HOVER_WIDTH;
+				const height = ref.current?.offsetHeight ?? HOVER_HEIGHT;
+				setHover({
+					id: node,
+					left: Math.max(8, Math.min(position.x + HOVER_OFFSET, width - HOVER_WIDTH - 8)),
+					top: Math.max(8, Math.min(position.y + HOVER_OFFSET, height - HOVER_HEIGHT)),
+				});
+			}
+		});
+		instance.on("leaveNode", () => {
+			focusRef.current.hovered = "";
+			repaint();
+			setHover(null);
+		});
+		instance.on("clickNode", ({ node }) => handleSelect(node));
+		instance.on("clickStage", () => handleSelect(null));
+		// The canvas's own menu replaces the browser's.
+		instance.on("rightClickNode", ({ node, event }) => {
+			event.original.preventDefault();
+			setMenu({ x: event.x, y: event.y, node });
+		});
+		instance.on("rightClickStage", ({ event }) => {
+			event.original.preventDefault();
+			setMenu({ x: event.x, y: event.y, node: null });
+		});
+		instance.getCamera().on("updated", () => {
+			setHover(null);
+			setMenu(null);
+		});
+
+		sigmaRef.current = instance;
+		const stopDots = followDots(instance, ref.current);
+		const stopSize = followSize(instance, ref.current);
+		// A neighbourhood subgraph is already framed by the initial camera.
+		const { selected: selection, dimUnselected: dimming, lit } = focusRef.current;
+		if (selection && dimming) bringIntoView(instance, lit ?? [selection]);
+		return () => {
+			stopDots();
+			stopSize();
+			instance.kill();
+			sigmaRef.current = null;
+		};
+	}, [layout, directed, curved, edgeColor, labelColor, theme.colors.obsidian, theme.fontFamily]);
+
+	// The canvas fills the window while expanded; Escape restores it.
+	useEffect(() => {
+		sigmaRef.current?.refresh();
+		if (!expanded) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setExpanded(false);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [expanded]);
+
+	return (
+		<Box
+			pos={expanded ? "fixed" : "relative"}
+			{...other}
+			{...(expanded && {
+				inset: 16,
+				h: "auto",
+				style: {
+					zIndex: 250,
+					background: "var(--mantine-color-body)",
+					borderRadius: "var(--mantine-radius-md)",
+					boxShadow: "var(--mantine-shadow-xl)",
+				},
+			})}
+		>
+			<Box
+				ref={ref}
+				h="100%"
+				style={{ backgroundImage: `radial-gradient(${dotColor} 1px, transparent 1.5px)` }}
+			/>
+
+			<GraphHeader
+				hint={hint}
+				hintRef={hintRef}
+				controlsRef={controlsRef}
+			>
+				<ViewButtons {...view} />
+				<SnapshotMenu
+					name={snapshotName}
+					take={takeSnapshot}
+				/>
+				<ActionButton
+					label={expanded ? "Shrink (Esc)" : "Expand"}
+					variant="subtle"
+					onClick={() => setExpanded((value) => !value)}
+				>
+					<Icon path={expanded ? iconMinimize : iconMaximize} />
+				</ActionButton>
+			</GraphHeader>
+
+			{legend.length > 0 && (
+				<GraphLegend
+					legendRef={legendRef}
+					title={legendTitle}
+					groups={legend}
+					colors={colors}
+					active={activeGroup}
+					onActivate={setActiveGroup}
+					isLight={isLight}
+				/>
+			)}
+
+			<GraphMenu
+				at={menu}
+				nodeLabel={(node) =>
+					layout.hasNode(node) ? layout.getNodeAttribute(node, "label") : node
+				}
+				{...view}
+				onClose={() => setMenu(null)}
+				onSelect={handleSelect}
+			/>
+
+			{hover && (
+				<Paper
+					pos="absolute"
+					left={hover.left}
+					top={hover.top}
+					w={HOVER_WIDTH}
+					p="sm"
+					shadow="md"
+					withBorder
+					style={{ pointerEvents: "none", zIndex: 5 }}
+				>
+					{renderHover(hover.id)}
+				</Paper>
+			)}
+		</Box>
+	);
+}

@@ -10,17 +10,17 @@ import {
 	ThemeIcon,
 	UnstyledButton,
 } from "@mantine/core";
+import type { Connection } from "~/config/model/connection";
 import { connectionProject } from "~/rrflow/projects/instances";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { describeRrdError } from "~/rrflow/runtime";
 import { iconCopy, iconDelete, iconDotsVertical, iconEdit } from "~/shared/assets/icons";
 import { USER_ICONS } from "~/shared/assets/user-icons";
-import { RowActions } from "~/shared/ui/controls/RowActions";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { showError } from "~/shared/ui/notices/notify";
-import type { Connection } from "~/shell/config/model/connection";
 import { openConnectionEditor } from "~/shell/connections/ConnectionEditor";
-import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/profile-actions";
-import { useServingStore } from "~/shell/stores/serving";
+import { duplicateConnection, useConnectionRemoval } from "~/shell/projects/ProfileActions";
+import { RowActions } from "~/ui/controls/RowActions";
+import { Icon } from "~/ui/icon/Icon";
+import { showError } from "~/ui/notices/Notify";
 
 /** In pixels. */
 const MENU_WIDTH = 34;

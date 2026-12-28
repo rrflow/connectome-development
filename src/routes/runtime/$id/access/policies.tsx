@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PolicyPanel } from "~/features/access/policies/panel";
+import { PolicyPanel } from "~/features/access/policies/Panel";
 import { useProject } from "~/project/context";
 import { iconTune } from "~/shared/assets/icons";
 

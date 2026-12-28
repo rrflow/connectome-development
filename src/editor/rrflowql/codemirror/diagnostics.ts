@@ -1,7 +1,7 @@
 import { type Diagnostic, setDiagnostics } from "@codemirror/lint";
 import type { EditorView } from "@codemirror/view";
+import { refusalRange } from "~/rrflow/ql/refusal";
 import type { RrdQueryError } from "~/rrflow/session";
-import { refusalRange } from "../engine/index.ts";
 
 /** The engine's refusal of `query`, on the token it names. */
 export function refusalDiagnostic(query: string, refusal: RrdQueryError): Diagnostic {

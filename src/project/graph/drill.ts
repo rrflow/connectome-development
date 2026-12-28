@@ -1,4 +1,4 @@
-import type { RrdGraphView, RrdNodeView } from "~/rrflow/session";
+import type { RrdGraphView, RrdNodeView } from "../../rrflow/session.ts";
 
 /**
  * Most nodes drawn in detail at once. In a controlled study people struggled

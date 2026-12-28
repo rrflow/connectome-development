@@ -26,7 +26,7 @@ import type {
 	RrdQueryIndexEnsureRequest,
 	RrdSchemaView,
 } from "~/rrflow/session";
-import { CodeInput } from "~/shared/ui/editor/CodeInput";
+import { CodeInput } from "~/ui/editor/CodeInput";
 
 const KINDS: { value: DesignedIndexKind; label: string }[] = [
 	{ value: "scalar", label: "Lookup" },

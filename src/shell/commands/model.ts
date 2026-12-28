@@ -1,5 +1,5 @@
-import type { IntentPayload, IntentType } from "~/shell/intents/intents";
-import type { PreferenceControl } from "~/shell/settings/preferences/model";
+import type { IntentPayload, IntentType } from "../../shared/intents/intents.ts";
+import type { PreferenceControl } from "../settings/preferences/model.ts";
 
 /** What choosing a command does. */
 export type CommandAction =

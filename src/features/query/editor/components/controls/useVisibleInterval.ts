@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { visibleInterval } from "~/platform/visibility";
-import { useStable } from "~/shared/ui/hooks/useStable";
+import { useStable } from "~/shared/hooks/useStable";
 
 /**
  * Repeats `callback` every `intervalMs` while the app is visible and `enabled`.

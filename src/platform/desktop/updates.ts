@@ -1,9 +1,9 @@
 import { info } from "@tauri-apps/plugin-log";
 import { check } from "@tauri-apps/plugin-updater";
 import { compareVersions } from "compare-versions";
-import { showError, showInfo } from "~/shared/ui/notices/notify";
-import { useConfigStore } from "~/shell/stores/config";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { useConfigStore } from "../../config/stores/config.ts";
+import { useInterfaceStore } from "../../config/stores/interface.ts";
+import { raiseNotice } from "../../shared/notices.ts";
 
 const CURRENT: string = import.meta.env.VERSION;
 
@@ -21,7 +21,8 @@ export async function checkForUpdates(asked = false) {
 			useInterfaceStore.getState().setAvailableUpdate(found, offer);
 			setLastPromptedVersion(found.version);
 		} else if (asked) {
-			showInfo({
+			raiseNotice({
+				kind: "info",
 				title: "No newer version",
 				subtitle: `Connectome ${CURRENT} is the latest.`,
 			});
@@ -30,7 +31,7 @@ export async function checkForUpdates(asked = false) {
 		console.warn("Connectome could not check for updates", cause);
 		if (asked) {
 			const content = cause instanceof Error ? cause : new Error(String(cause));
-			showError({ title: "Updates could not be checked", content });
+			raiseNotice({ kind: "error", title: "Updates could not be checked", content });
 		}
 	}
 }

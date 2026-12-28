@@ -13,11 +13,11 @@ import {
 } from "~/rrflow/client/row-query";
 import { describeRrdError } from "~/rrflow/runtime";
 import { queryRefusal, type RrdQueryRowView } from "~/rrflow/session";
-import { usePagination } from "~/shared/ui/controls/usePagination";
-import { useEventSubscription } from "~/shared/ui/hooks/event-bus";
-import type { ColumnSort } from "~/shared/ui/table/columns";
-import { tableColumns } from "~/shared/ui/table/columns";
-import { RecordsChangedEvent } from "~/shell/intents/events";
+import { useEventSubscription } from "~/shared/hooks/event-bus";
+import { RecordsChangedEvent } from "~/shared/intents/events";
+import { usePagination } from "~/ui/controls/usePagination";
+import type { ColumnSort } from "~/ui/table/columns";
+import { tableColumns } from "~/ui/table/columns";
 import { useTableRows } from "./useTableRows";
 
 /** How long typing a filter has to pause before the engine is asked, in milliseconds. */

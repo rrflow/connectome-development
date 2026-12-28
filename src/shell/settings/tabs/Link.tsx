@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import type { AnchorHTMLAttributes } from "react";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import { iconHelp } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
-import classes from "~/shared/ui/text/links.module.scss";
+import { Icon } from "~/ui/icon/Icon";
+import classes from "~/ui/text/links.module.scss";
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 	href: string;

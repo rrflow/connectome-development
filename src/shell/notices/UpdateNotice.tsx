@@ -1,8 +1,8 @@
 import { ActionIcon, Box, Dialog, Group, Text } from "@mantine/core";
+import { useInterfaceStore } from "~/config/stores/interface";
 import { iconClose, iconDownload } from "~/shared/assets/icons";
-import { Icon } from "~/shared/ui/icon/Icon";
 import { type UpdateState, useUpdate } from "~/shell/notices/useUpdate";
-import { useInterfaceStore } from "~/shell/stores/interface";
+import { Icon } from "~/ui/icon/Icon";
 import classes from "./style.module.scss";
 
 /** Where an update is: offered, being installed, or failed. */

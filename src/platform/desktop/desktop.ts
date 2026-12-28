@@ -7,18 +7,18 @@ import { readFile, writeFile } from "@tauri-apps/plugin-fs";
 import { attachConsole, info, warn } from "@tauri-apps/plugin-log";
 import { arch, type } from "@tauri-apps/plugin-os";
 import { open as openInBrowser } from "@tauri-apps/plugin-shell";
-import type { Platform } from "~/platform/adapter";
+import type { ConnectomeConfig } from "../../config/model/config.ts";
+import { followConfig } from "../../config/read.ts";
+import { useConfigStore } from "../../config/stores/config.ts";
 import type {
 	EngramPreview,
 	EngramSelection,
 	InstanceStatus,
 	ServedEngram,
-} from "~/rrflow/projects/served";
-import type { ConnectomeConfig } from "~/shell/config/model/config";
-import { followConfig } from "~/shell/config/read";
-import { dispatchIntent } from "~/shell/intents/intents";
-import { useConfigStore } from "~/shell/stores/config";
+} from "../../rrflow/projects/served.ts";
+import { dispatchIntent } from "../../shared/intents/intents.ts";
 import type { FileContent, FileFilter, PlatformAdapter } from "../adapter";
+import type { Platform } from "../adapter.ts";
 import { pickFiles, saveToPickedFile } from "../file-pickers";
 import { followEngines } from "./engine-events";
 import { openRequestedResources } from "./opened-resources";

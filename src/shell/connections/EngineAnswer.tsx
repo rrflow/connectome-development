@@ -1,9 +1,9 @@
 import { Badge, Group, Loader, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
+import type { Connection } from "~/config/model/connection";
 import { endpointProblem, endpointUrl } from "~/rrflow/client/runtime-profile";
 import { describeRrdError, isUnreachable, RrdRuntimeClient } from "~/rrflow/runtime";
-import type { Connection } from "~/shell/config/model/connection";
 
 /** How long after the last keystroke the engine is asked, in milliseconds. */
 const ASK_AFTER = 500;

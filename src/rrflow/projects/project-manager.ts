@@ -1,4 +1,4 @@
-import type { Namespace, ProjectInstance } from "~/rrflow/projects/served";
+import type { Namespace, ProjectInstance } from "./served.ts";
 
 /**
  * The project manager's rules, without a screen: which projects it lists, what

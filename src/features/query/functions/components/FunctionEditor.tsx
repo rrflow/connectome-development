@@ -12,9 +12,9 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import type { FunctionDraft, FunctionLimits, RrdFunction } from "~/rrflow/functions/catalogue";
 import { formatSize, shortDigest } from "~/shared/lib/format";
-import { useLanguageExtension } from "~/shared/ui/code/useLanguageExtension";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Section } from "~/shared/ui/Section";
+import { useLanguageExtension } from "~/ui/code/useLanguageExtension";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Section } from "~/ui/Section";
 import { parseShape, RUNTIME_LABEL, shapeText } from "../services/drafts";
 import { formatSource } from "../services/format";
 import { ShapeEditor } from "./ShapeEditor";

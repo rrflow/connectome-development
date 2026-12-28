@@ -1,4 +1,4 @@
-import type { Platform } from "~/platform/adapter";
+import type { Platform } from "../../platform/adapter.ts";
 
 /**
  * The keys a command is bound to. A binding is a list: the keys held, then the

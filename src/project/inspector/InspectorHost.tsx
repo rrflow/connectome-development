@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { useConfigStore } from "~/config/stores/config";
 import { RecordEditor } from "~/project/inspector/RecordEditor";
 import { RecordInspector } from "~/project/inspector/RecordInspector";
 import { type RecordReference, referenceKey, referenceQuery } from "~/rrflow/client/references";
 import { schemaQueryKey } from "~/rrflow/client/schema-views";
 import type { RrdSessionClient } from "~/rrflow/session";
-import { useInspector } from "~/shared/ui/inspector/store";
-import { useConfigStore } from "~/shell/stores/config";
+import { useInspector } from "~/ui/inspector/store";
 
 export interface InspectorHostProps {
 	client: RrdSessionClient;

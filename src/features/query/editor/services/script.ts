@@ -1,4 +1,4 @@
-import { readScript, type ScriptQuery } from "~/editor/rrflowql";
+import { readScript, type ScriptQuery } from "~/rrflow/ql/script";
 
 /** A longer query is run, but not kept in the history. */
 const MAX_HISTORY_QUERY_LENGTH = 7500;

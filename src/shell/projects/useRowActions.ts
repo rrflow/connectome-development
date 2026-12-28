@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { useConnectionNavigator } from "~/app/router/useConnectionNavigator";
-import { useAbsoluteLocation } from "~/app/router/useLocation";
-import { adapter } from "~/platform";
+import { useConfigStore } from "~/config/stores/config";
+import { useConnectionNavigator } from "~/navigation/useConnectionNavigator";
+import { useAbsoluteLocation } from "~/navigation/useLocation";
+import { adapter } from "~/platform/current-adapter";
 import type { ProjectDeletionPlan } from "~/rrflow/projects/deletion";
 import { NAMESPACES_QUERY_KEY, placeProject } from "~/rrflow/projects/namespaces";
 import {
@@ -20,11 +21,10 @@ import {
 } from "~/rrflow/projects/project-manager";
 import { discardScratchFolder, openScratchFolder } from "~/rrflow/projects/scratch";
 import type { EngramSelection, ServedEngram } from "~/rrflow/projects/served";
+import { useServingStore } from "~/rrflow/projects/serving";
 import { describeRrdError } from "~/rrflow/runtime";
-import { persistCurrentConfig } from "~/shell/config/sync";
 import { resolveServedConnection } from "~/shell/connections/served-connection";
-import { useConfigStore } from "~/shell/stores/config";
-import { useServingStore } from "~/shell/stores/serving";
+import { persistCurrentConfig } from "~/shell/sync/sync";
 import type { Placement } from "./ProjectPlacement";
 import { type Review } from "./ProjectRow";
 import {

@@ -1,9 +1,9 @@
 import { Group, Indicator, Menu, Text } from "@mantine/core";
 import type { MouseEvent } from "react";
 import { iconCheck, iconReset, iconTune } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { Icon } from "~/shared/ui/icon/Icon";
 import { type FilterMode, useConnectionLabels } from "~/shell/connections/connections";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { Icon } from "~/ui/icon/Icon";
 
 export interface LabelSelection {
 	chosen: string[];

@@ -1,10 +1,10 @@
 import { Box, Stack } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectVisuals } from "~/features/reasoning/workbench/visuals";
+import { ProjectVisuals } from "~/features/reasoning/workbench/Visuals";
 import { useProject } from "~/project/context";
 import { iconChart } from "~/shared/assets/icons";
-import { Explained } from "~/shared/ui/Explained";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Explained } from "~/ui/Explained";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 export const Route = createFileRoute("/runtime/$id/overview/visuals")({
 	staticData: {

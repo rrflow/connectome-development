@@ -1,6 +1,6 @@
 import type { CompletionSource } from "@codemirror/autocomplete";
 import type { Extension } from "@codemirror/state";
-import { FAMILIES, FUNCTIONS } from "../engine/index.ts";
+import { FAMILIES, FUNCTIONS } from "../../../rrflow/ql/keywords.ts";
 import { rrflowqlLanguage } from "./language.ts";
 
 /** After `FROM` or `JOIN`: the family being typed. */

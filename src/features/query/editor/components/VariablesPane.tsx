@@ -3,14 +3,14 @@ import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 import { ActionIcon, Badge, Group, Text, Tooltip } from "@mantine/core";
 import { useMemo } from "react";
+import type { QueryTab } from "~/config/model/queries";
+import { useConfigStore } from "~/config/stores/config";
 import { parseParameters } from "~/rrflow/client/query-parameters";
 import { iconClose, iconDollar, iconHelp, iconReset } from "~/shared/assets/icons";
-import { ActionButton } from "~/shared/ui/controls/ActionButton";
-import { CodeEditor } from "~/shared/ui/editor/CodeEditor";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { ContentPane } from "~/shared/ui/layout/ContentPane";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { useConfigStore } from "~/shell/stores/config";
+import { ActionButton } from "~/ui/controls/ActionButton";
+import { CodeEditor } from "~/ui/editor/CodeEditor";
+import { Icon } from "~/ui/icon/Icon";
+import { ContentPane } from "~/ui/layout/ContentPane";
 import { useQueryWorkspace } from "../hooks/useQueryWorkspace";
 
 const LANGUAGE = [

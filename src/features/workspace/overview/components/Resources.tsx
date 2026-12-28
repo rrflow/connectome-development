@@ -1,9 +1,9 @@
 import { Anchor, Box, Group, Image, Paper, SimpleGrid, Text, UnstyledButton } from "@mantine/core";
-import { adapter } from "~/platform";
+import { adapter } from "~/platform/current-adapter";
 import { iconChevronRight } from "~/shared/assets/icons";
 import { pictoBrain, pictoHandsOn, pictoUniversity } from "~/shared/assets/pictograms";
-import { Icon } from "~/shared/ui/icon/Icon";
-import { PrimaryTitle } from "~/shared/ui/text/PrimaryTitle";
+import { Icon } from "~/ui/icon/Icon";
+import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 
 const ENGINE = "https://github.com/rrflow/rrflow-development";
 

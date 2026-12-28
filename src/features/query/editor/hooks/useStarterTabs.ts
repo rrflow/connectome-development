@@ -1,8 +1,8 @@
 import { useEffect } from "react";
+import type { QueryTab } from "~/config/model/queries";
+import { getConnectionById } from "~/config/read";
+import { useConfigStore } from "~/config/stores/config";
 import type { RrdDatabaseView } from "~/rrflow/session";
-import type { QueryTab } from "~/shell/config/model/queries";
-import { getConnectionById } from "~/shell/config/read";
-import { useConfigStore } from "~/shell/stores/config";
 import { starterTabs } from "../services/starters";
 import { useQueryWorkspace, useWorkspaceConnection } from "./useQueryWorkspace";
 
