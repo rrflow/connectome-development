@@ -7,12 +7,15 @@ import { rrflowqlLanguage } from "./language.ts";
 const FAMILY = /\b(?:from|join)\s+(\w*)$/i;
 /** After `family:`: the kind being typed. */
 const KIND = /\b(?:from|join)\s+(\w+):([\w.-]*)$/i;
+/** A PUT or RETIRE statement: its `FROM` and `TO` name records, not sources. */
+const WRITE = /^\s*(?:put|retire)\b/i;
 /** How far back a source can start; a source is one short word pair. */
 const LOOK_BEHIND = 256;
 
 /**
  * Completes what a query reads from: the source family after `FROM` or `JOIN`,
- * then the kinds the engine's schema lists for that family.
+ * then the kinds the engine's schema lists for that family. Nothing is offered
+ * inside a write statement.
  *
  * @param kinds The kinds per family, read when a completion is asked for.
  */
@@ -24,6 +27,7 @@ export function sourceCompletions(
 		if (!enabled()) return null;
 		const from = Math.max(0, context.pos - LOOK_BEHIND);
 		const before = context.state.sliceDoc(from, context.pos);
+		if (WRITE.test(before.slice(before.lastIndexOf(";") + 1))) return null;
 		const kind = KIND.exec(before);
 		if (kind) {
 			const names = kinds()[kind[1].toLowerCase()] ?? [];

@@ -2,10 +2,12 @@
  * The typed writes a transaction program's `MUTATE $name` statements stand
  * for, read from the tab's Variables.
  *
- * rrflowQL writes records through bindings, not query text: `MUTATE $row`
- * names a mutation, and the mutation itself is JSON in the contract's form,
- * such as `{ "mutation": "put_record", "reference": { "kind": "note", "id":
- * "n1" }, "valid_from": 1796690922422, "properties": { … } }`. Its shape is
+ * A program writes a record or a relation as text with `PUT` and `RETIRE`,
+ * which need nothing from here. Every other write goes through a binding:
+ * `MUTATE $row` names a mutation, and the mutation itself is JSON in the
+ * contract's form, such as `{ "mutation": "put_record", "reference": { "kind":
+ * "note", "id": "n1" }, "valid_from": 1796690922422, "properties": { … } }`.
+ * Its shape is
  * the engine's to check when the program runs. This module imports nothing
  * from the app, so Node runs it as written.
  */
@@ -13,10 +15,16 @@
 import type { TransactionMutation } from "../../../../rrflow/model.ts";
 
 const MUTATE = /\bMUTATE\s+\$([A-Za-z0-9_.]+)/gi;
+/** A string as the engine reads one: to the next `"` no backslash precedes. */
+const STRING = /"(?:[^"\\]|\\.)*"?/gs;
 
-/** The binding names a program's `MUTATE` statements use, each once, in order. */
+/**
+ * The binding names a program's `MUTATE` statements use, each once, in order.
+ * A string is a value a `PUT` writes: words inside one name nothing.
+ */
 export function mutationNames(program: string): string[] {
-	return [...new Set([...program.matchAll(MUTATE)].map((match) => match[1]))];
+	const statements = program.replace(STRING, '""');
+	return [...new Set([...statements.matchAll(MUTATE)].map((match) => match[1]))];
 }
 
 export type ProgramBindings =
