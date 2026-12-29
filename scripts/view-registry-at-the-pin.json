@@ -14,5 +14,6 @@
 	"query/functions": "ready",
 	"query/parameters": "ready",
 	"developer/features": "ready",
-	"developer/branches": "ready"
+	"developer/branches": "ready",
+	"developer/measurements": "ready"
 }

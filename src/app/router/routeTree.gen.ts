@@ -32,6 +32,7 @@ import { Route as RuntimeIdActivityCallsRouteImport } from './../../routes/runti
 import { Route as RuntimeIdActivityStreamRouteImport } from './../../routes/runtime/$id/activity/stream'
 import { Route as RuntimeIdDeveloperBranchesRouteImport } from './../../routes/runtime/$id/developer/branches'
 import { Route as RuntimeIdDeveloperFeaturesRouteImport } from './../../routes/runtime/$id/developer/features'
+import { Route as RuntimeIdDeveloperMeasurementsRouteImport } from './../../routes/runtime/$id/developer/measurements'
 import { Route as RuntimeIdEngineCldRouteImport } from './../../routes/runtime/$id/engine/cld'
 import { Route as RuntimeIdEngineCursorRouteImport } from './../../routes/runtime/$id/engine/cursor'
 import { Route as RuntimeIdEngineKvRouteImport } from './../../routes/runtime/$id/engine/kv'
@@ -179,6 +180,12 @@ const RuntimeIdDeveloperFeaturesRoute =
   RuntimeIdDeveloperFeaturesRouteImport.update({
     id: '/features',
     path: '/features',
+    getParentRoute: () => RuntimeIdDeveloperRouteRoute,
+  } as any)
+const RuntimeIdDeveloperMeasurementsRoute =
+  RuntimeIdDeveloperMeasurementsRouteImport.update({
+    id: '/measurements',
+    path: '/measurements',
     getParentRoute: () => RuntimeIdDeveloperRouteRoute,
   } as any)
 const RuntimeIdEngineCldRoute = RuntimeIdEngineCldRouteImport.update({
@@ -369,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/developer/branches': typeof RuntimeIdDeveloperBranchesRoute
   '/runtime/$id/developer/features': typeof RuntimeIdDeveloperFeaturesRoute
+  '/runtime/$id/developer/measurements': typeof RuntimeIdDeveloperMeasurementsRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
@@ -422,6 +430,7 @@ export interface FileRoutesByTo {
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/developer/branches': typeof RuntimeIdDeveloperBranchesRoute
   '/runtime/$id/developer/features': typeof RuntimeIdDeveloperFeaturesRoute
+  '/runtime/$id/developer/measurements': typeof RuntimeIdDeveloperMeasurementsRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
@@ -478,6 +487,7 @@ export interface FileRoutesById {
   '/runtime/$id/activity/stream': typeof RuntimeIdActivityStreamRoute
   '/runtime/$id/developer/branches': typeof RuntimeIdDeveloperBranchesRoute
   '/runtime/$id/developer/features': typeof RuntimeIdDeveloperFeaturesRoute
+  '/runtime/$id/developer/measurements': typeof RuntimeIdDeveloperMeasurementsRoute
   '/runtime/$id/engine/cld': typeof RuntimeIdEngineCldRoute
   '/runtime/$id/engine/cursor': typeof RuntimeIdEngineCursorRoute
   '/runtime/$id/engine/kv': typeof RuntimeIdEngineKvRoute
@@ -535,6 +545,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/developer/branches'
     | '/runtime/$id/developer/features'
+    | '/runtime/$id/developer/measurements'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
@@ -588,6 +599,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/developer/branches'
     | '/runtime/$id/developer/features'
+    | '/runtime/$id/developer/measurements'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
@@ -643,6 +655,7 @@ export interface FileRouteTypes {
     | '/runtime/$id/activity/stream'
     | '/runtime/$id/developer/branches'
     | '/runtime/$id/developer/features'
+    | '/runtime/$id/developer/measurements'
     | '/runtime/$id/engine/cld'
     | '/runtime/$id/engine/cursor'
     | '/runtime/$id/engine/kv'
@@ -845,6 +858,13 @@ declare module '@tanstack/react-router' {
       path: '/features'
       fullPath: '/runtime/$id/developer/features'
       preLoaderRoute: typeof RuntimeIdDeveloperFeaturesRouteImport
+      parentRoute: typeof RuntimeIdDeveloperRouteRoute
+    }
+    '/runtime/$id/developer/measurements': {
+      id: '/runtime/$id/developer/measurements'
+      path: '/measurements'
+      fullPath: '/runtime/$id/developer/measurements'
+      preLoaderRoute: typeof RuntimeIdDeveloperMeasurementsRouteImport
       parentRoute: typeof RuntimeIdDeveloperRouteRoute
     }
     '/runtime/$id/engine/cld': {
@@ -1094,12 +1114,14 @@ const RuntimeIdActivityRouteRouteWithChildren =
 interface RuntimeIdDeveloperRouteRouteChildren {
   RuntimeIdDeveloperBranchesRoute: typeof RuntimeIdDeveloperBranchesRoute
   RuntimeIdDeveloperFeaturesRoute: typeof RuntimeIdDeveloperFeaturesRoute
+  RuntimeIdDeveloperMeasurementsRoute: typeof RuntimeIdDeveloperMeasurementsRoute
 }
 
 const RuntimeIdDeveloperRouteRouteChildren: RuntimeIdDeveloperRouteRouteChildren =
   {
     RuntimeIdDeveloperBranchesRoute: RuntimeIdDeveloperBranchesRoute,
     RuntimeIdDeveloperFeaturesRoute: RuntimeIdDeveloperFeaturesRoute,
+    RuntimeIdDeveloperMeasurementsRoute: RuntimeIdDeveloperMeasurementsRoute,
   }
 
 const RuntimeIdDeveloperRouteRouteWithChildren =

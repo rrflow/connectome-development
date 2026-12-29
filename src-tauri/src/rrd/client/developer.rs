@@ -1,6 +1,7 @@
 //! The Developer area's calls: the features the engine holds a switch for
 //! (`developer-feature-list`, `developer-feature-set`) and the first of them,
-//! the project's Git branches (`project-branches-read`).
+//! the project's Git branches (`project-branches-read`); and what the engine
+//! has measured of its own work (`metrics-read`).
 //!
 //! The engine decides who may use and change a feature; nothing is decided
 //! here, and the answers reach the webview as the engine gave them.
@@ -8,7 +9,7 @@
 use super::*;
 use rrd_contract::{
     DeveloperFeature, DeveloperFeaturePage, DeveloperFeatureResult, ListDeveloperFeatures,
-    ProjectBranches, ReadProjectBranches, SetDeveloperFeature,
+    MetricSnapshot, ProjectBranches, ReadMetrics, ReadProjectBranches, SetDeveloperFeature,
 };
 use serde::Deserialize;
 
@@ -69,6 +70,18 @@ impl NativeRrdClient {
                     .read_project_branches(&session, request, options)
                     .await
             }
+        })
+        .await
+    }
+
+    /// What the engine process has measured of its own work since it started.
+    pub(crate) async fn metrics(&self) -> Result<MetricSnapshot, RrdError> {
+        let request = ReadMetrics {
+            scope: self.scope(),
+        };
+        self.send(false, |session, options| {
+            let request = request.clone();
+            async move { self.client.read_metrics(&session, request, options).await }
         })
         .await
     }

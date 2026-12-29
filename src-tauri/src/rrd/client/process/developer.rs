@@ -103,3 +103,39 @@ fn a_feature_refuses_while_off_and_reads_the_projects_branches_once_on() {
         });
     });
 }
+
+#[test]
+#[ignore = "drives a real RRD process: set RRFLOW_BIN and run with --ignored"]
+fn the_engine_counts_the_requests_this_window_sent() {
+    let engram = Engram::install_and_serve();
+    tauri::async_runtime::block_on(async {
+        let client = NativeRrdClient::connect(engram.connect_request())
+            .await
+            .expect("connection");
+        let answered = |snapshot: &rrd_contract::MetricSnapshot, name: &str| {
+            snapshot
+                .operations
+                .iter()
+                .find(|operation| operation.operation == name)
+                .map_or(0, |operation| operation.succeeded + operation.refused)
+        };
+
+        let before = client.metrics().await.expect("the measurements");
+        for _ in 0..3 {
+            client.developer_features().await.expect("the features");
+        }
+        let after = client.metrics().await.expect("the measurements");
+
+        assert_eq!(
+            answered(&after, "developer-feature-list"),
+            answered(&before, "developer-feature-list") + 3,
+            "the engine counted each request"
+        );
+        assert!(after.measured_since_unix_ms <= after.observed_at_unix_ms);
+        assert!(
+            after.process.resident_bytes.is_some_and(|bytes| bytes > 0),
+            "this platform reports the engine's memory"
+        );
+        assert_eq!(after.writer_slot.waiting, 0);
+    });
+}

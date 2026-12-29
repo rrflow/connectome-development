@@ -7,6 +7,7 @@ use tauri::{ipc::Channel, State};
 
 mod client;
 mod cluster;
+pub mod developer;
 pub mod engine;
 pub mod engram;
 mod error;
@@ -502,38 +503,6 @@ pub async fn rrd_changes_follow(
     state: State<'_, RrdClientState>,
 ) -> Result<ChangesFollowView, RrdError> {
     state.client(&profile).await?.follow_changes(request).await
-}
-
-/// Every developer feature the engine holds a switch for, as it stands.
-#[tauri::command]
-pub async fn rrd_developer_features(
-    profile: String,
-    state: State<'_, RrdClientState>,
-) -> Result<rrd_contract::DeveloperFeaturePage, RrdError> {
-    state.client(&profile).await?.developer_features().await
-}
-
-/// Turns one developer feature on or off in the engine.
-#[tauri::command]
-pub async fn rrd_developer_feature_set(
-    profile: String,
-    request: client::developer::RrdDeveloperFeatureRequest,
-    state: State<'_, RrdClientState>,
-) -> Result<rrd_contract::DeveloperFeatureResult, RrdError> {
-    state
-        .client(&profile)
-        .await?
-        .set_developer_feature(request)
-        .await
-}
-
-/// The project's Git branches, as the engine reads them from its folder.
-#[tauri::command]
-pub async fn rrd_project_branches(
-    profile: String,
-    state: State<'_, RrdClientState>,
-) -> Result<rrd_contract::ProjectBranches, RrdError> {
-    state.client(&profile).await?.project_branches().await
 }
 
 #[tauri::command]

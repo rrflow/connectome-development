@@ -42,8 +42,8 @@ tokio = { version = "1", features = ["net", "rt", "sync", "time"] }
 # RRFlow's Rust SDK and contract own every authenticated RRD request and
 # response type. Pinned to one rrflow-development revision so the native client
 # and the engine it targets share one OpenAPI digest.
-rrd-client = { git = "https://github.com/rrflow/rrflow-development", rev = "748fcff4ba7caf347f78cde256e1fcf669482f50" }
-rrd-contract = { git = "https://github.com/rrflow/rrflow-development", rev = "748fcff4ba7caf347f78cde256e1fcf669482f50" }
+rrd-client = { git = "https://github.com/rrflow/rrflow-development", rev = "0bcafb98a657fd0f8c6b8f0ea4b10b2dd8f31630" }
+rrd-contract = { git = "https://github.com/rrflow/rrflow-development", rev = "0bcafb98a657fd0f8c6b8f0ea4b10b2dd8f31630" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 cocoa = "0.26.1"
