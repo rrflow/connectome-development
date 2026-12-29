@@ -25,6 +25,23 @@ This directory holds the evidence for that rule:
 | `compare.mjs` | Pixel comparison of two capture sets, with diff images and a report |
 | `seed.surql` | The deterministic dataset the inherited engine is seeded with |
 
+## Before and after a structural change
+
+A change that moves, renames or splits code must leave every screen as it was. Prove it:
+
+```sh
+# on the code before the change (a second worktree), after `pnpm build`
+CAPTURE_OUT=<before dir> pnpm exec playwright test tests/smoke/every-view.capture.spec.ts
+# on the code after the change, after `pnpm build`
+CAPTURE_OUT=<after dir> pnpm exec playwright test tests/smoke/every-view.capture.spec.ts
+node tests/visual/compare.mjs --before <before dir> --after <after dir> --out <report dir>
+```
+
+It opens every tab of every area of a project on the smoke tests' made-up engine, with the clock
+held still, and takes one image of each: 37 on 2026-12-28. The comparison must report every pair
+identical and none on one side only. It shows each view as it first opens; what is behind a click
+(an opened task, a dialog) is covered by the smoke tests, not by this.
+
 ## Reproduce a capture
 
 From this checkout, with dependencies installed, against any Connectome
