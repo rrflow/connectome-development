@@ -10,9 +10,9 @@ import { formatTime } from "~/shared/lib/format";
 import { Icon } from "~/ui/icon/Icon";
 import { ReadNotice } from "~/ui/ReadNotice";
 import { Section } from "~/ui/Section";
-import type { BoardLink } from "./board";
+import type { BoardLink } from "../board/board";
+import { EngineBoard } from "../board/EngineBoard";
 import { CursorRail } from "./CursorRail";
-import { EngineBoard } from "./EngineBoard";
 import {
 	activity,
 	agreement,

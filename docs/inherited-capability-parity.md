@@ -1303,14 +1303,14 @@ Limits: 85 inherited files were read by no area and 26 capabilities were missed 
 ### Partial (1)
 
 - **Monitor: one view listing metric and log monitors.** A Monitor view for a hosted instance: a side pane lists its monitors, each a metrics monitor or a logs monitor with a name; choosing one opens its pane; the list can be hidden and revealed.
-  - Native: What the engine measures is shown on separate screens: System > Storage (src/features/engine/storage/StorageTab.tsx, read again every 5 seconds), the Engine tab (src/features/engine/components/EngineTab.tsx, storage and query observations with their own coordinates) and Activity (src/features/activity/log/ActivityView.tsx, the engine's audit log).
+  - Native: What the engine measures is shown on separate screens: System > Storage (src/features/engine/storage/StorageTab.tsx, read again every 5 seconds), the Engine tab (src/features/engine/cursor/EngineTab.tsx, storage and query observations with their own coordinates) and Activity (src/features/activity/log/ActivityView.tsx, the engine's audit log).
   - Gap: UI: no single Monitor entry that lists these as monitors of one project's engine. Engine: none for the list itself.
   - Second reader: Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented.
 
 ### Engine cannot do it (2)
 
 - **Monitor: metrics over time (system, network, connections).** A metrics pane with panels for system load, network traffic and connections, each a chart over a chosen time range and resolution, per node of the instance, with a control to change the range.
-  - Native: The current storage and query observations of diagnostics-read are shown and refreshed (src/features/engine/storage/StorageTab.tsx, src/features/engine/components/EngineTab.tsx). Nothing is kept over time.
+  - Native: The current storage and query observations of diagnostics-read are shown and refreshed (src/features/engine/storage/StorageTab.tsx, src/features/engine/cursor/EngineTab.tsx). Nothing is kept over time.
   - Gap: Engine: no operation returns processor, memory, network or connection measurements, and none returns any measurement over a time range. One is needed: a bounded read of the engine's own measurements over a window. UI: the charts, once it exists.
   - Second reader: Not read by any area of the 2026-11-18 audit: the view was deleted with the hosted-service code in pull request 7 (commit 1f34a3d4), and its last three type declarations (MonitorType, MonitorSeverity, Monitor) were removed in pull request 161. Added on 2026-12-11 from the deleted files' names and the MetricPane source at 1f34a3d4^; the owner asked that what was removed be represented.
 - **Monitor: logs with a severity filter and a volume chart.** A logs pane: the instance's log lines, newest first, filtered by severity (info, warning, error) and time range, with a chart of how many lines arrived over time.

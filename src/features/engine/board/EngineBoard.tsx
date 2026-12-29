@@ -5,6 +5,7 @@ import type { RuntimeLensProps } from "~/project/types";
 import { readMetrics } from "~/rrflow/metrics";
 import type { RrdStorageView } from "~/rrflow/session";
 import { Section } from "~/ui/Section";
+import type { Activity, EngineReading } from "../cursor/model";
 import {
 	type BoardLink,
 	type BoardPart,
@@ -13,8 +14,7 @@ import {
 	boardSummary,
 	STATE_LABEL,
 } from "./board";
-import classes from "./engine.module.scss";
-import type { Activity, EngineReading } from "./model";
+import classes from "./board.module.scss";
 
 const COLOR: Record<BoardState, string> = {
 	working: "teal",

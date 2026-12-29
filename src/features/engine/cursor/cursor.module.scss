@@ -83,29 +83,3 @@
 		animation: none;
 	}
 }
-
-.tile {
-	border: 1px solid var(--mantine-color-obsidian-6);
-	transition: border-color 150ms ease;
-
-	&[data-state="working"] {
-		border-color: var(--mantine-color-teal-6);
-	}
-
-	&[data-state="missing"] {
-		border-style: dashed;
-		border-color: var(--mantine-color-orange-7);
-	}
-
-	&[data-state="idle"],
-	&[data-state="off"],
-	&[data-state="unknown"] {
-		border-style: dashed;
-	}
-
-	button:hover > &,
-	button:focus-visible > & {
-		border-color: var(--mantine-color-teal-4);
-	}
-}
-

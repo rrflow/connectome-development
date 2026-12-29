@@ -1,18 +1,18 @@
 /**
- * The Developer area's words (src/devkit/words.ts): what a feature is
- * called, where a branch stands against the branch it follows, and what the
- * checkout points at.
+ * The Developer area's words, by subject: what a feature is called
+ * (src/devkit/features/feature-words.ts); where a branch stands against the
+ * branch it follows and what the checkout points at
+ * (src/devkit/branches/branch-words.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-	featureName,
 	headText,
-	phaseText,
 	saysFeatureOff,
 	shortCommit,
 	standing,
-} from "../src/devkit/words.ts";
+} from "../src/devkit/branches/branch-words.ts";
+import { featureName, phaseText } from "../src/devkit/features/feature-words.ts";
 
 const COMMIT = "0ca041617a3b69e7ea72feee98a60c35b7864495";
 

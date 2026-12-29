@@ -13,12 +13,12 @@ import {
 } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { adapter } from "~/platform/current-adapter";
+import { readMetrics } from "~/rrflow/metrics";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/ui/Explained";
 import { showError, showInfo } from "~/ui/notices/Notify";
 import { Stat } from "~/ui/Stat";
 import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
-import { readMetrics } from "./developer";
 import {
 	holderRows,
 	measurementFile,

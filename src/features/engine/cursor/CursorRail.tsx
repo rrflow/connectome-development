@@ -1,7 +1,7 @@
 import { Box, Group, Stack, Text } from "@mantine/core";
 import type { GlossaryTerm } from "~/ui/glossary/glossary";
 import { Term } from "~/ui/glossary/Term";
-import classes from "./engine.module.scss";
+import classes from "./cursor.module.scss";
 import type { PartId, PartPosition } from "./model";
 
 export const PARTS: { id: PartId; term: GlossaryTerm; name: string; role: string }[] = [

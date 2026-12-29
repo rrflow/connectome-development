@@ -1,4 +1,4 @@
-import type { DurationHistogram, MetricSnapshot } from "./developer";
+import type { DurationHistogram, MetricSnapshot } from "../../../rrflow/metrics.ts";
 
 /** A length of time as a person reads it: `180 µs`, `12 ms`, `1.4 s`, `2 min 5 s`. */
 export function spanText(micros: number): string {

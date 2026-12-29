@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProjectBranches } from "~/devkit/ProjectBranches";
+import { ProjectBranches } from "~/devkit/branches/ProjectBranches";
 import { useProject } from "~/project/context";
 import { iconBranch } from "~/shared/assets/icons";
 

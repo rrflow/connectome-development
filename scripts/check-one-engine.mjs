@@ -8,7 +8,7 @@ import {
 	probeQuery,
 	readEngine,
 	unsyncedMutations,
-} from "../src/features/engine/components/model.ts";
+} from "../src/features/engine/cursor/model.ts";
 
 const metric = (id, value) => ({
 	id,

@@ -153,19 +153,19 @@ test("the measurements open for a session that may read diagnostics and for no o
 		{ operation: "metrics-read", action: { source: "fixed", action: "diagnostics_read" } },
 	]);
 	const offers = { operations: new Set(["metrics-read"]), capabilities: [] };
-	const refused = viewState("developer/measurements", offers, {
+	const refused = viewState("engine/measurements", offers, {
 		actions,
 		permissions: signedIn("audit_read"),
 	});
 	assert.notEqual(refused.kind, "ready");
-	const allowed = viewState("developer/measurements", offers, {
+	const allowed = viewState("engine/measurements", offers, {
 		actions,
 		permissions: signedIn("diagnostics_read"),
 	});
 	assert.equal(allowed.kind, "ready");
 	// An engine from before the measurements does not offer the operation.
 	const older = viewState(
-		"developer/measurements",
+		"engine/measurements",
 		{ operations: new Set(), capabilities: [] },
 		{ actions, permissions: signedIn("diagnostics_read") },
 	);
