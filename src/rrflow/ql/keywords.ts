@@ -2,7 +2,8 @@
  * The words the engine's parser reads, for `classify`.
  *
  * Read from `rrflow/ql/src/syntax` at RRFlow main: `parser.rs`, `nearest.rs`,
- * `projection.rs`, `schema.rs` and `parse.rs`. This module imports nothing.
+ * `projection.rs`, `schema.rs`, `mutation/parse.rs` and `parse.rs`. This
+ * module imports nothing.
  */
 
 /**
@@ -75,6 +76,8 @@ export const STATEMENT_KEYWORDS = new Set([
 	"BEGIN",
 	"TABLE",
 	"DROP",
+	"PUT",
+	"RETIRE",
 	"MUTATE",
 	"COMMIT",
 	"CANCEL",
@@ -95,6 +98,14 @@ export const SCHEMA_KEYWORDS = new Set([
 	"IN",
 	"OPEN",
 ]);
+
+/**
+ * The words a PUT or RETIRE statement reads outside its field list, in any
+ * case (`rrflow/ql/src/syntax/mutation/parse.rs`).
+ */
+export const WRITE_KEYWORDS = new Set(["PUT", "RETIRE", "FROM", "TO", "AT", "VALID", "UNTIL"]);
+/** What a PUT or RETIRE statement writes: the word after the verb, in any case. */
+export const WRITE_FAMILIES = new Set(["record", "relation"]);
 
 /** The source families a query reads from as `family:name`, in any case. */
 export const FAMILIES = new Set([

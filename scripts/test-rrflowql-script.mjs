@@ -119,6 +119,34 @@ test("a BEGIN … COMMIT program is one query, its separators kept", () => {
 	assert.equal(queryAt(script, source.indexOf("$row")), joined);
 });
 
+test("a program that defines, writes and relates is one request; the read after it is another", () => {
+	const program = [
+		"BEGIN;",
+		"TABLE prompt document (title string REQUIRED);",
+		"TABLE caused graph_relation FROM prompt TO prompt;",
+		'PUT record prompt:p1 AT VALID 1100 (title "one; still one");',
+		'PUT record prompt:p2 AT VALID 1100 UNTIL 1900 (title "two");',
+		"PUT relation caused:c1 FROM prompt:p1 TO prompt:p2 AT VALID 1100; -- the link",
+		"RETIRE relation caused:c1 AT VALID 1300;",
+		"COMMIT;",
+	].join("\n");
+	const read = "FROM record:prompt AT VALID 1200 KNOWN HEAD PROJECT title";
+	const script = readScript(`${program}\n${read};`);
+	assert.deepEqual(
+		script.queries.map((query) => [Boolean(query.program), query.text]),
+		[
+			[true, program.replace("-- the link", " ".repeat("-- the link".length))],
+			[false, read],
+		],
+	);
+	// A write statement outside BEGIN is its own request, for the engine to refuse.
+	const loose = readScript('PUT record prompt:p1 AT VALID 1 (title "x"); COMMIT;').queries;
+	assert.deepEqual(
+		loose.map((query) => Boolean(query.program)),
+		[false, false],
+	);
+});
+
 test("CANCEL ends a program; one with no end runs to the end of the script", () => {
 	assert.equal(
 		readScript("begin; DROP TABLE note; cancel;").queries[0].text,
@@ -191,6 +219,12 @@ test("the Editors preferences turn kind and parameter suggestions off", () => {
 	const own = functionCompletions(() => ["double", "slug-it"]);
 	assert.deepEqual(offered(own, "PROJECT fn:d"), ["fn:double", "fn:slug-it"]);
 	assert.equal(own({ matchBefore: () => null }), null);
+	// A write statement's FROM and TO name a record, not a source to read.
+	assert.equal(offered(sourceCompletions(kinds), "PUT relation caused:c1 FROM rec"), null);
+	assert.equal(offered(sourceCompletions(kinds), "BEGIN; put relation a:b from record:d"), null);
+	assert.ok(
+		offered(sourceCompletions(kinds), "PUT record a:b AT VALID 1; FROM rec").includes("record"),
+	);
 	assert.equal(
 		offered(
 			sourceCompletions(kinds, () => false),

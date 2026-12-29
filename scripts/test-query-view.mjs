@@ -205,4 +205,11 @@ test("a program's MUTATE bindings come from Variables, by name with or without $
 		ok: true,
 		bindings: {},
 	});
+	// A program of write statements names no binding, so Variables are not
+	// read; MUTATE inside a string a statement writes is the string's.
+	const written =
+		'BEGIN; PUT record note:n1 AT VALID 1 (body "say \\"MUTATE $x\\" then MUTATE $y"); RETIRE record note:n0 AT VALID 1; COMMIT;';
+	assert.deepEqual(mutationNames(written), []);
+	assert.deepEqual(programBindings(written, "not json"), { ok: true, bindings: {} });
+	assert.deepEqual(mutationNames(`${written.slice(0, -8)} mutate $z; COMMIT;`), ["z"]);
 });
