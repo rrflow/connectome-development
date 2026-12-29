@@ -8,7 +8,6 @@
 	"src/features/workspace/diagnostics/RuntimeDiagnosticsPage.tsx": 651,
 	"src/features/reasoning/plan/Plan.tsx": 481,
 	"src/features/knowledge/records/RecordsTab.tsx": 1016,
-	"src/features/reasoning/tasks/Tasks.tsx": 1869,
 	"src/features/knowledge/vectors/QuantizationTab.tsx": 1253,
 	"src/features/knowledge/vectors/VectorsTab.tsx": 913,
 	"src/features/reasoning/workbench/lanes/Lanes.tsx": 1156,

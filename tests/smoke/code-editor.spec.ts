@@ -22,7 +22,9 @@ test("typing can still be undone after the language of the text is changed", asy
 	await text.click();
 	await page.keyboard.type("first");
 	await page.waitForTimeout(600);
-	await page.keyboard.type(" second");
+	// One input, so it is one step to undo however slowly the machine types: key by key, a
+	// loaded machine spread the letters over more than one undo step and the last one alone was undone.
+	await page.keyboard.insertText(" second");
 	await choose(page, "Language", "JSON");
 	await expect(text).toHaveText("first second");
 	await text.click();
