@@ -4,7 +4,6 @@
 	"layers": {
 		"app": [
 			"routes",
-			"sections",
 			"devkit",
 			"project",
 			"shell",
@@ -77,6 +76,159 @@
 		"folder": "features",
 		"importAnotherFeature": "never",
 		"entry": "index.ts"
+	},
+	"views": {
+		"about": "What is inside a view: src/features/<area>/<view>/. Declared here before any view is moved. The checker turns these rules on with the first view moved into the pattern, and on that day every view not yet in it is written once to structure-baseline.json, which only shrinks. No view is exempt.",
+		"enforced": false,
+		"folder": "<area>/<view>",
+		"declaration": "view.json",
+		"areaDeclaration": "area.json",
+		"entry": "ui/<View>.page.tsx",
+		"folders": {
+			"ui": {
+				"holds": "what renders: the page, sections, components and their recipes",
+				"layers": ["ui", "editor", "shared"],
+				"ofTheView": ["model"]
+			},
+			"model": {
+				"holds": "state and pure logic; reads the project context and the address",
+				"layers": [
+					"project",
+					"shell",
+					"navigation",
+					"ui",
+					"editor",
+					"platform",
+					"config",
+					"shared"
+				],
+				"ofTheView": ["api"]
+			},
+			"api": {
+				"holds": "this view's calls to the engine",
+				"layers": ["rrflow", "config", "shared"],
+				"ofTheView": []
+			}
+		},
+		"partFolderLevels": 0,
+		"outgrown": "split into two views",
+		"retiredFolderNames": ["components", "hooks", "services", "state"],
+		"page": {
+			"props": "none",
+			"readsAddressThrough": "model",
+			"addressForm": "navigation/useLocation.ts"
+		},
+		"tabSearchParam": "tab",
+		"opens": ["tab", "window", "overlay"],
+		"viewFields": {
+			"id": {
+				"type": "string",
+				"required": true,
+				"is": "<area>.<view>, the folder's own path"
+			},
+			"title": {
+				"type": "string",
+				"required": true,
+				"is": "the tab's label and the window's title"
+			},
+			"explanation": {
+				"type": "string",
+				"required": true,
+				"is": "one plain sentence, shown at the pointer"
+			},
+			"icon": { "type": "string", "required": true, "is": "an icon's name in shared/assets" },
+			"order": {
+				"type": "number",
+				"required": true,
+				"is": "position in its area, lowest first"
+			},
+			"needs": {
+				"type": {
+					"operations": "string[]",
+					"changes": "string[]",
+					"capabilities": "string[]"
+				},
+				"required": true,
+				"is": "what the view calls to show itself, what it calls only to change something, and the engine capabilities it depends on"
+			},
+			"count": {
+				"type": "string | null",
+				"required": false,
+				"is": "the live count shown beside the tab, named by its source"
+			},
+			"tabs": {
+				"type": [{ "id": "string", "title": "string", "explanation": "string" }],
+				"required": false,
+				"is": "the view's inner tabs; the open one is the search parameter named by tabSearchParam"
+			},
+			"params": {
+				"type": { "<name>": { "in": "path | search", "values": "string[] | null" } },
+				"required": false,
+				"is": "every value the page reads from the address, by name; the name in tabSearchParam is taken"
+			},
+			"aliases": {
+				"type": "string[]",
+				"required": false,
+				"is": "other addresses and link names that open the view"
+			},
+			"moved_from": {
+				"type": "string[]",
+				"required": false,
+				"is": "addresses the view had before"
+			},
+			"shown_by_default": {
+				"type": "boolean",
+				"required": true,
+				"is": "the default of the operator's setting, which the engine stores"
+			},
+			"opens": {
+				"type": "tab | window | overlay",
+				"required": true,
+				"is": "how the view opens"
+			},
+			"leads_to": {
+				"type": "string[]",
+				"required": true,
+				"is": "the ids of the views this one offers as avenues"
+			},
+			"section": {
+				"type": "string | null",
+				"required": false,
+				"is": "the folder in sections/ the route shows in place of the page, for a view composed from two areas"
+			}
+		},
+		"areaFields": {
+			"id": { "type": "string", "required": true, "is": "the area's folder name" },
+			"title": { "type": "string", "required": true, "is": "the name on the rail" },
+			"explanation": {
+				"type": "string",
+				"required": true,
+				"is": "one plain sentence, shown at the pointer"
+			},
+			"icon": { "type": "string", "required": true, "is": "an icon's name in shared/assets" },
+			"order": {
+				"type": "number",
+				"required": true,
+				"is": "position on the rail, lowest first"
+			}
+		},
+		"unknownFields": "refused"
+	},
+	"sections": {
+		"folder": "sections",
+		"holds": "<name>/<Name>.section.tsx: a block composed from two or more areas",
+		"minimumFeatures": 2,
+		"importedBy": ["routes"],
+		"createdWith": "its first section"
+	},
+	"navigation": {
+		"check": "scripts/check-navigation.mjs",
+		"enforced": false,
+		"wayBack": "generated: the view's area, and the view the reader came from when the window knows it",
+		"avenues": "leads_to",
+		"unknownTarget": "fails",
+		"orphanView": "fails",
+		"reportPointersFrom": 3
 	},
 	"crossCutting": {
 		"folders": ["shared", "ui"],

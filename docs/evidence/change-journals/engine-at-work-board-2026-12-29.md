@@ -5,11 +5,9 @@
 
 ## Why
 
-Owner, 2026-12-29, on seeing the preview build: "this ui is awful ... none of this is user friendly
-vibe coder friendly while offering drill down and none of this is clearing showing it running like a
-true DB and engine ... i should see this working as a true deconstuucted AI optimzied engine where i
-have lsm turboquant, bm25, hnsw, mtree all of that installed properly setup and truly working as
-one".
+Required by the owner on 2026-12-29, on seeing the preview build: the interface must be usable
+without engineering knowledge and offer drill-down, and must show the engine running as one database
+with each of its parts installed, set up and working.
 
 The Engine area had five tabs of counters in the engine's own vocabulary ("change cursor",
 "separate coordinate"). Nothing showed the parts together, nothing showed text or vector search, and
