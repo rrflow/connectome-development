@@ -42,6 +42,13 @@ held still, and takes one image of each: 37 on 2026-12-28. The comparison must r
 identical and none on one side only. It shows each view as it first opens; what is behind a click
 (an opened task, a dialog) is covered by the smoke tests, not by this.
 
+**What it does not compare (found 2026-12-29).** The capture runs in a browser with no desktop
+process behind it. A view that reads the engine through that process draws only the notice
+"Looking inside the engram needs the desktop app" there, so for such a view "identical" says the
+notice did not change and nothing about the view. The Engine area's five tabs are among them. Those
+views are shown with a stand-in engine by their own smoke tests (`engine-board.spec.ts`,
+`connectome.spec.ts`, `measurements.spec.ts`); giving the capture the same stand-in is not done.
+
 ## Reproduce a capture
 
 From this checkout, with dependencies installed, against any Connectome

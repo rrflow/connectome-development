@@ -10,7 +10,9 @@ import { formatTime } from "~/shared/lib/format";
 import { Icon } from "~/ui/icon/Icon";
 import { ReadNotice } from "~/ui/ReadNotice";
 import { Section } from "~/ui/Section";
+import type { BoardLink } from "./board";
 import { CursorRail } from "./CursorRail";
+import { EngineBoard } from "./EngineBoard";
 import {
 	activity,
 	agreement,
@@ -32,7 +34,12 @@ const PULSE_MS = 1_200;
  * Independent storage and query observations, retaining their own coordinates.
  * Each committed change on the live stream triggers a fresh reading.
  */
-export function EngineTab(props: RuntimeLensProps) {
+export interface EngineTabProps extends RuntimeLensProps {
+	/** Opens the view that shows one part of the engine in full. */
+	onOpen?: (link: BoardLink) => void;
+}
+
+export function EngineTab(props: EngineTabProps) {
 	// Never calculate activity or retain pulse state across project sessions.
 	return (
 		<EngineObservation
@@ -42,7 +49,7 @@ export function EngineTab(props: RuntimeLensProps) {
 	);
 }
 
-function EngineObservation({ client, sessionKey }: RuntimeLensProps) {
+function EngineObservation({ client, sessionKey, onOpen }: EngineTabProps) {
 	const queryClient = useQueryClient();
 	const storageKey = ["rrd-storage", sessionKey] as const;
 	const storage = useQuery({
@@ -128,6 +135,17 @@ function EngineObservation({ client, sessionKey }: RuntimeLensProps) {
 
 	return (
 		<Stack gap="xl">
+			<EngineBoard
+				client={client}
+				sessionKey={sessionKey}
+				storage={storage.data}
+				reading={reading}
+				activity={change}
+				records={database.data?.graph.records_total ?? null}
+				relations={database.data?.graph.relations_total ?? null}
+				queryMs={probe.data?.roundTripMs ?? null}
+				onOpen={onOpen}
+			/>
 			<Section
 				title="One engine"
 				description="Compare the database reading, query answer and published cold-history coverage. rrflowKV reports a separate physical sequence. These are independently timed observations, not one atomic snapshot or a trace of your prompt."

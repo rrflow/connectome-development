@@ -8,9 +8,6 @@ export type DeveloperFeatureResult = SuccessPayload<"developer-feature-set">;
 /** The project's Git branches, as the engine read them from its folder. */
 export type ProjectBranches = SuccessPayload<"project-branches-read">;
 export type ProjectBranch = ProjectBranches["branches"][number];
-/** What the engine process has measured of its own work since it started. */
-export type MetricSnapshot = SuccessPayload<"metrics-read">;
-export type DurationHistogram = MetricSnapshot["writer_slot"]["wait"];
 
 export const readDeveloperFeatures = (profile: string) =>
 	call<DeveloperFeaturePage>("rrd_developer_features", { profile });
@@ -24,4 +21,5 @@ export const setDeveloperFeature = (profile: string, feature: DeveloperFeatureSt
 export const readProjectBranches = (profile: string) =>
 	call<ProjectBranches>("rrd_project_branches", { profile });
 
-export const readMetrics = (profile: string) => call<MetricSnapshot>("rrd_metrics", { profile });
+// The engine's measurements are read by the Engine area too, so they live with the engine's client.
+export { type DurationHistogram, type MetricSnapshot, readMetrics } from "~/rrflow/metrics";
