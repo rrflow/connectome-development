@@ -20,6 +20,7 @@ import { Stat } from "~/ui/Stat";
 import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
 import { readMetrics } from "./developer";
 import {
+	holderRows,
 	measurementFile,
 	measurementFileName,
 	measurementText,
@@ -53,6 +54,7 @@ export function Measurements({ profile, sessionKey }: MeasurementsProps) {
 	const sum = totals(rows);
 	const notes = snapshot ? standsOut(snapshot) : [];
 	const slot = snapshot?.writer_slot;
+	const holders = snapshot ? holderRows(snapshot) : [];
 
 	const copy = async () => {
 		if (!snapshot) return;
@@ -293,6 +295,67 @@ export function Measurements({ profile, sessionKey }: MeasurementsProps) {
 								<Table.Td>{waited(typical(slot.refused_wait))}</Table.Td>
 								<Table.Td>{spanText(slot.refused_wait.max_micros)}</Table.Td>
 							</Table.Tr>
+						</Table.Tbody>
+					</Table>
+					<Table
+						aria-label="What kept the writer"
+						verticalSpacing="xs"
+					>
+						<Table.Caption>
+							While one kind of work keeps the writer, no other write of this project
+							can start. The work that kept it longest in all is first.
+						</Table.Caption>
+						<Table.Thead>
+							<Table.Tr>
+								<Table.Th>What kept the writer</Table.Th>
+								<Table.Th>Times</Table.Th>
+								<Table.Th>Usually up to</Table.Th>
+								<Table.Th>Longest</Table.Th>
+								<Table.Th>Time in all</Table.Th>
+								<Table.Th>Share of the time kept</Table.Th>
+							</Table.Tr>
+						</Table.Thead>
+						<Table.Tbody>
+							{holders.map((holder) => (
+								<Table.Tr key={holder.work}>
+									<Table.Td>
+										<Text
+											span
+											title={holder.work}
+										>
+											{holder.name}
+										</Text>
+									</Table.Td>
+									<Table.Td>{formatCount(holder.times)}</Table.Td>
+									<Table.Td>{waited(holder.typicalMicros)}</Table.Td>
+									<Table.Td>
+										{spanText(holder.longestMicros)}{" "}
+										{holder.longestMicros >= SLOW && (
+											<Badge
+												size="sm"
+												color="orange"
+												variant="light"
+											>
+												Long
+											</Badge>
+										)}
+									</Table.Td>
+									<Table.Td>{spanText(holder.totalMicros)}</Table.Td>
+									<Table.Td miw={140}>
+										<Group
+											gap="xs"
+											wrap="nowrap"
+										>
+											<Progress
+												value={holder.share * 100}
+												flex={1}
+												aria-label={`${holder.name}: share of the time the writer was kept`}
+											/>
+											<Text size="sm">{Math.round(holder.share * 100)}%</Text>
+										</Group>
+									</Table.Td>
+								</Table.Tr>
+							))}
 						</Table.Tbody>
 					</Table>
 				</>

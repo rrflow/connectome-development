@@ -77,6 +77,28 @@ there is no engine to ask. The screen with figures is shown by `tests/smoke/meas
   after this client sent three)
 - `cargo clippy --all-targets -- -D warnings` in `src-tauri`: clean
 
+## Added the same day: what kept the writer
+
+The engine now says how long each kind of work kept its one writer (engine pull request 703) and
+names each part of the reading that takes it (704). The pin moves from `0bcafb98` to `377c8b76`.
+With the earlier pin the Measurements view could not read a newer engine's answer at all: the
+answer has a field the pinned contract refuses.
+
+- A fourth table, **What kept the writer**: the kind of work in words ("Storing a batch of parsed
+  files"; the engine's own name on hover), how many times, the usual and the longest time, the time
+  in all and its share. A hold of a second or more is marked Long.
+- "What stands out" says the two longest holds of a second or more, each as "... kept the writer
+  for N at the longest; nothing else could be written meanwhile."
+- The copied text carries the same table.
+
+A kind of work the view has no sentence for is shown by its name spaced out, so a new one in the
+engine is still readable.
+
+Checks for this addition: `pnpm check` pass; `pnpm build` pass; Playwright 109 passed, 1 skipped;
+`test-measure` 8 passed; every view against the capture made before this addition: 38 of 38
+identical; native 117 passed; against the engine at the pin: offer, values, language, developer
+(6 passed); clippy with warnings denied: clean.
+
 ## Not done
 
 - The desktop application was not opened. The view was seen in the browser tests on made-up figures,

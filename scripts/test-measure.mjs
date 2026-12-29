@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+	holderRows,
 	measurementFile,
 	measurementFileName,
 	measurementText,
@@ -15,6 +16,7 @@ import {
 	standsOut,
 	totals,
 	typical,
+	workName,
 } from "../src/devkit/measure.ts";
 
 const BOUNDS = [
@@ -58,6 +60,7 @@ const quiet = {
 		refused: 0,
 		wait: histogram(200),
 		refused_wait: histogram(),
+		holders: [{ work: "SaveMemory", held: histogram(5_000) }],
 	},
 	process: { resident_bytes: 275_410_944, cpu_time_ms: 109_656 },
 };
@@ -77,6 +80,12 @@ const busy = {
 		refused: 1,
 		wait: histogram(200, 4_900_000),
 		refused_wait: histogram(33_000_000),
+		holders: [
+			{ work: "InventoryPublish", held: histogram(19_900_000, 7_600_000) },
+			{ work: "ParseCommit", held: histogram(400_000, 8_100_000, 900_000) },
+			{ work: "SaveMemory", held: histogram(5_000, 8_000) },
+			{ work: "[ControlTransition]", held: histogram(2_000) },
+		],
 	},
 };
 
@@ -123,12 +132,31 @@ test("waiting writes, refused writes, slow requests and refusals are each said i
 		"2 writes are waiting right now for the engine's one writer.",
 		"1 write was turned away before getting the writer; the longest had waited 33 s.",
 		"A write waited 4.9 s for the writer before it could start.",
+		"Storing the list of the project's files kept the writer for 20 s at the longest; nothing else could be written meanwhile.",
+		"Storing a batch of parsed files kept the writer for 8.1 s at the longest; nothing else could be written meanwhile.",
 		"Query execute took 85% of all the time the engine spent answering.",
 		"The slowest Query execute took 51 s.",
 		"The slowest Context assemble took 6.3 s.",
 		"The slowest Memory save took 5.1 s.",
 		"2 of 4 Query execute requests were refused.",
 	]);
+});
+
+test("a kind of work is said in words, and the rows lead with what kept the writer longest in all", () => {
+	assert.equal(workName("ParseCommit"), "Storing a batch of parsed files");
+	assert.equal(workName("CommitTransaction"), "Commit transaction");
+	assert.equal(workName("[ControlTransition]"), "Control transition (several at once)");
+	const rows = holderRows(busy);
+	assert.deepEqual(
+		rows.map((row) => row.work),
+		["InventoryPublish", "ParseCommit", "SaveMemory", "[ControlTransition]"],
+	);
+	assert.deepEqual(
+		[rows[0].times, rows[0].longestMicros, rows[0].totalMicros],
+		[2, 19_900_000, 27_500_000],
+	);
+	assert.equal(Math.round(rows[0].share * 100), 74);
+	assert.deepEqual(holderRows({ writer_slot: { holders: [] } }), []);
 });
 
 test("what is copied is plain text with the totals, what stands out and every row", () => {
@@ -142,6 +170,11 @@ test("what is copied is plain text with the totals, what stands out and every ro
 	assert.match(text, /Memory: 263 MiB\nProcessor time used: 1 min 50 s\n/);
 	assert.match(text, /- The slowest Query execute took 51 s\.\n/);
 	assert.match(text, /\nQuery execute \| 4 \| 2 \| 5\.0 s \| 51 s \| 1 min 2 s\n/);
+	assert.match(
+		text,
+		/\nWhat kept the writer \| Times \| Usually up to \| Longest \| Time in all\n/,
+	);
+	assert.match(text, /\nStoring the list of the project's files \| 2 \| 20 s \| 20 s \| 28 s\n/);
 	assert.doesNotMatch(measurementText(quiet), /What stands out/);
 	const bare = measurementText({ ...quiet, process: {} });
 	assert.doesNotMatch(bare, /Memory:|Processor time/);
@@ -152,7 +185,7 @@ test("the saved file holds the engine's answer whole, with when it was saved", (
 	assert.equal(saved.format, "connectome-engine-measurements-v1");
 	assert.equal(saved.saved_at_unix_ms, 1_800_000_061_000);
 	assert.deepEqual(saved.measurements, busy);
-	assert.equal(saved.stands_out.length, 8);
+	assert.equal(saved.stands_out.length, 10);
 	assert.equal(
 		measurementFileName(1_800_000_061_000),
 		"engine-measurements-2027-01-15T080101.json",

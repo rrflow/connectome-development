@@ -73,6 +73,59 @@ export function operationRows(snapshot: Pick<MetricSnapshot, "operations">): Ope
 		.sort((a, b) => b.totalMicros - a.totalMicros || a.operation.localeCompare(b.operation));
 }
 
+/** What the engine calls a kind of work that takes the writer, in words a person reads. */
+const WORK: Record<string, string> = {
+	AttunementCommand: "Starting or steering the reading of the project",
+	AttunementReplanPreview: "Planning the reading of the project again",
+	InventoryPublish: "Storing the list of the project's files",
+	ParsePrepare: "Preparing the tables for parsed files",
+	ParseCommit: "Storing a batch of parsed files",
+	SaveMemory: "Saving a memory",
+	CloseMemory: "Closing a memory",
+};
+
+/** A kind of work in words: a known one by its sentence, any other by its name spaced out. */
+export function workName(work: string): string {
+	const several = work.startsWith("[") && work.endsWith("]");
+	const bare = several ? work.slice(1, -1) : work;
+	const known = WORK[bare];
+	const words =
+		known ??
+		bare
+			.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+			.replace(/^./, (first) => first.toUpperCase())
+			.replace(/ ([A-Z])(?=[a-z])/g, (_, letter: string) => ` ${letter.toLowerCase()}`);
+	return several ? `${words} (several at once)` : words;
+}
+
+export interface HolderRow {
+	work: string;
+	name: string;
+	times: number;
+	typicalMicros: number | null;
+	longestMicros: number;
+	totalMicros: number;
+	/** This work's part of all the time the writer was held, 0 to 1. */
+	share: number;
+}
+
+/** One row for each kind of work that held the writer, the one that held it longest in all first. */
+export function holderRows(snapshot: Pick<MetricSnapshot, "writer_slot">): HolderRow[] {
+	const holders = snapshot.writer_slot.holders;
+	const all = holders.reduce((sum, entry) => sum + entry.held.sum_micros, 0);
+	return holders
+		.map((entry) => ({
+			work: entry.work,
+			name: workName(entry.work),
+			times: observed(entry.held),
+			typicalMicros: typical(entry.held),
+			longestMicros: entry.held.max_micros,
+			totalMicros: entry.held.sum_micros,
+			share: all === 0 ? 0 : entry.held.sum_micros / all,
+		}))
+		.sort((a, b) => b.totalMicros - a.totalMicros || a.work.localeCompare(b.work));
+}
+
 export interface Totals {
 	answered: number;
 	refused: number;
@@ -110,6 +163,13 @@ export function standsOut(snapshot: MetricSnapshot): string[] {
 		found.push(
 			`A write waited ${spanText(slot.wait.max_micros)} for the writer before it could start.`,
 		);
+	for (const holder of [...holderRows(snapshot)]
+		.sort((a, b) => b.longestMicros - a.longestMicros)
+		.slice(0, 2))
+		if (holder.longestMicros >= SLOW)
+			found.push(
+				`${holder.name} kept the writer for ${spanText(holder.longestMicros)} at the longest; nothing else could be written meanwhile.`,
+			);
 	const first = rows[0];
 	// A share of very little time is not a finding.
 	if (first && first.share >= 0.5 && rows.length > 1 && first.totalMicros >= SLOW)
@@ -155,6 +215,20 @@ export function measurementText(snapshot: MetricSnapshot): string {
 				spanText(row.totalMicros),
 			].join(" | "),
 		);
+	const holders = holderRows(snapshot);
+	if (holders.length) {
+		lines.push("", "What kept the writer | Times | Usually up to | Longest | Time in all");
+		for (const holder of holders)
+			lines.push(
+				[
+					holder.name,
+					holder.times,
+					holder.typicalMicros === null ? "none yet" : spanText(holder.typicalMicros),
+					spanText(holder.longestMicros),
+					spanText(holder.totalMicros),
+				].join(" | "),
+			);
+	}
 	return `${lines.join("\n")}\n`;
 }
 
