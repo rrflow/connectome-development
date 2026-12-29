@@ -68,6 +68,10 @@ test("the engine's measurements are shown in plain words, copied and saved", asy
 					refused: 1,
 					wait: histogram(200, 4_900_000),
 					refused_wait: histogram(33_000_000),
+					holders: [
+						{ work: "InventoryPublish", held: histogram(19_900_000, 7_600_000) },
+						{ work: "SaveMemory", held: histogram(5_000, 8_000) },
+					],
 				},
 				process: { resident_bytes: 275_410_944, cpu_time_ms: 109_656 },
 			};
@@ -105,6 +109,18 @@ test("the engine's measurements are shown in plain words, copied and saved", asy
 	await expect(writes.getByRole("row").nth(1)).toContainText("4.9 s");
 	await expect(writes.getByRole("row").nth(2)).toContainText("33 s");
 	await expect(page.getByText("263 MiB", { exact: true })).toBeVisible();
+	const kept = page.getByRole("table", { name: "What kept the writer" }).getByRole("row");
+	// The work that kept the writer longest in all leads, in words.
+	await expect(kept.nth(1)).toContainText("Storing the list of the project's files");
+	await expect(kept.nth(1)).toContainText("20 s");
+	await expect(kept.nth(1)).toContainText("Long");
+	await expect(kept.nth(2)).toContainText("Saving a memory");
+	await expect(
+		out.getByText(
+			"Storing the list of the project's files kept the writer for 20 s at the longest; nothing else could be written meanwhile.",
+			{ exact: true },
+		),
+	).toBeVisible();
 
 	await page.getByRole("button", { name: "Copy as text", exact: true }).click();
 	await expect(page.getByText("Measurements copied", { exact: true })).toBeVisible();
