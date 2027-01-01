@@ -398,6 +398,70 @@ check("a transaction program's statements are read in place", () => {
 	// Without its separators the same text is one query, and TABLE is no statement.
 	assert.equal(classify(read.masked).tokens[1].role, "word");
 });
+check("a program's write statements are read in place", () => {
+	const program = [
+		"BEGIN;",
+		"TABLE prompt document (title string REQUIRED, score decimal);",
+		'PUT record prompt:p1 AT VALID 1100 (title "one", score 0.5, tags ("a", true), at MAP ("low" -1, "to" null));',
+		"put RELATION caused:c1 from prompt:p1 to prompt:p2 at valid 1100 until 1900 (weight -0.25);",
+		"RETIRE relation caused:c1 AT VALID 1300;",
+		"COMMIT;",
+		"FROM record:prompt AT VALID 1200 KNOWN HEAD PROJECT title",
+	].join(NL);
+	const read = language.readScript(program);
+	assert.deepEqual(
+		read.queries.map((query) => Boolean(query.program)),
+		[true, false],
+	);
+	const tokens = classify(read.masked, read.separators).tokens;
+	const roleOf = (role) =>
+		tokens
+			.filter((token) => token.role === role)
+			.map((token) => program.slice(token.from, token.to));
+	assert.deepEqual(roleOf("keyword"), [
+		...["BEGIN", "TABLE", "REQUIRED", "PUT", "AT", "VALID", "MAP"],
+		...["put", "from", "to", "at", "valid", "until"],
+		...["RETIRE", "AT", "VALID", "COMMIT"],
+		...["FROM", "AT", "VALID", "KNOWN", "HEAD", "PROJECT"],
+	]);
+	assert.deepEqual(roleOf("family"), [
+		...["document", "string", "decimal", "record", "RELATION", "relation", "record"],
+	]);
+	assert.deepEqual(roleOf("reference"), [
+		...["prompt", "p1", "caused", "c1", "prompt", "p1", "prompt", "p2", "caused", "c1"],
+	]);
+	// A field is named where the list or a comma opens one; a keyword's name
+	// there is a field, and inside a list or a map nothing is.
+	assert.deepEqual(roleOf("field"), [
+		...["title", "score", "title", "score", "tags", "at", "weight", "title"],
+	]);
+	assert.deepEqual(roleOf("number"), [
+		...["1100", "0", ".5", "-1", "1100", "1900", "-0.25", "1300", "1200"],
+	]);
+	assert.deepEqual(roleOf("bool"), ["true"]);
+	assert.deepEqual(roleOf("null"), ["null"]);
+	assert.deepEqual(roleOf("kind"), ["prompt", "prompt"]);
+	assert.equal(scan(read.masked).refusal, null);
+	// Every address a statement writes or joins is one span, as a query's is.
+	assert.deepEqual(
+		recordIds(tokens).map((span) => program.slice(span.from, span.to)),
+		["prompt:p1", "caused:c1", "prompt:p1", "prompt:p2", "caused:c1"],
+	);
+	// A statement alone is read as one; in a query, a field named put is a field.
+	assert.equal(classify("PUT record a:b AT VALID 1").tokens[0].role, "keyword");
+	assert.equal(
+		classify("FROM record:a AT VALID 1 KNOWN HEAD WHERE put = 1").tokens.at(-3).role,
+		"field",
+	);
+	// What follows the verb is the engine's to refuse; it is drawn as a word.
+	assert.deepEqual(words("PUT vector a:b AT VALID 1 UNTIL 2", "keyword"), [
+		"PUT",
+		"AT",
+		"VALID",
+		"UNTIL",
+	]);
+	assert.deepEqual(words("PUT vector a:b AT VALID 1", "word"), ["vector", "a", "b"]);
+});
 check("layout breaks a SELECT's FROM and the newer clauses", () => {
 	assert.equal(
 		layout("SELECT a FROM record:x AT VALID 1 KNOWN HEAD NEAREST TO $q GROUP BY a"),

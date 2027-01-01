@@ -22,6 +22,7 @@ import {
 	VALUE_WORDS,
 } from "./keywords.ts";
 import { type LexicalRefusal, scan, type Token, type TokenKind } from "./scan.ts";
+import { type WriteStatement, writeStatement } from "./write-statement.ts";
 
 /** The place the engine's parser reads a token in. */
 export type Role =
@@ -53,15 +54,15 @@ const COMPARISONS = new Set<TokenKind>([
 	"greater_than_or_equal",
 ]);
 
-type Statement = "" | "query" | "schema" | "program";
+type Statement = "" | "query" | "schema" | "write" | "program";
 // What a schema statement reads next.
 type SchemaNext = "kind" | "model" | "kinds" | "field" | "type" | "";
 
 /**
  * @param separators Where each `;` that ends a statement stood in a script
  * (`readScript`), blanked in `source`. A statement starts after each one, so a
- * transaction program's BEGIN, TABLE, DROP, MUTATE, COMMIT and CANCEL are read
- * where the engine reads them.
+ * transaction program's BEGIN, TABLE, DROP, PUT, RETIRE, MUTATE, COMMIT and
+ * CANCEL are read where the engine reads them.
  */
 export function classify(
 	source: string,
@@ -81,6 +82,8 @@ export function classify(
 	let schemaNext: SchemaNext = "";
 	let dropping = false;
 	let depth = 0;
+	// A PUT or RETIRE statement, while one is being read.
+	let write: WriteStatement | null = null;
 	let separator = 0;
 	// The clause and list each open `(` stands in: a subquery has clauses of
 	// its own, and the outer query's clause resumes after its `)`.
@@ -107,6 +110,7 @@ export function classify(
 			clause = "";
 			inList = false;
 			schemaNext = "";
+			write = null;
 			dropping = false;
 			depth = 0;
 			outer.length = 0;
@@ -134,13 +138,18 @@ export function classify(
 					statement =
 						upper === "TABLE" || upper === "DROP"
 							? "schema"
-							: upper === "SELECT" || upper === "FROM"
-								? "query"
-								: "program";
+							: upper === "PUT" || upper === "RETIRE"
+								? "write"
+								: upper === "SELECT" || upper === "FROM"
+									? "query"
+									: "program";
 					dropping = upper === "DROP";
 					schemaNext = upper === "TABLE" ? "kind" : "";
+					write = statement === "write" ? writeStatement() : null;
 				} else if (statement === "schema") {
 					role = schemaWord(upper);
+				} else if (write) {
+					role = write.word(token, text, classified);
 				} else if (statement === "program") {
 					role = "word";
 				} else if (
@@ -284,14 +293,17 @@ export function classify(
 			} else if (token.kind === "comma" && depth > 0) {
 				schemaNext = "field";
 			}
+		} else if (write) {
+			write.mark(token);
 		} else if (role === "keyword" && CLAUSES.has(upper)) {
 			clause = upper;
 		}
-		if (statement !== "schema" && token.kind === "left_parenthesis") {
+		const lined = statement === "schema" || statement === "write";
+		if (!lined && token.kind === "left_parenthesis") {
 			outer.push({ clause, inList });
 			// `IN (` opens a list of values unless a subquery begins in it.
 			inList = after("keyword", "IN") && nextUpper !== "FROM" && nextUpper !== "SELECT";
-		} else if (statement !== "schema" && token.kind === "right_parenthesis") {
+		} else if (!lined && token.kind === "right_parenthesis") {
 			const resumed = outer.pop();
 			clause = resumed?.clause ?? clause;
 			inList = resumed?.inList ?? false;

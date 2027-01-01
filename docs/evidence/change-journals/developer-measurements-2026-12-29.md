@@ -5,9 +5,8 @@
 
 ## Why
 
-Owner, 2026-12-29: "but i need true dev UI for measurements, when things are runnigns our staff
-builds should let me see it all non technical views so we can easily absorb and copy and identify
-bottlenecks export to file".
+Required by the owner on 2026-12-29: a staff view of measurements while the engine runs, readable
+without engineering knowledge, that shows where time goes and can be copied and exported to a file.
 
 Until the engine's `metrics-read` (engine pull request 702) there was no measurement for a view to
 show. This is the first view of it.

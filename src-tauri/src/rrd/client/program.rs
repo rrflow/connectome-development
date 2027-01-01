@@ -1,9 +1,11 @@
 //! rrflowQL transaction programs: `BEGIN; ...; COMMIT;` or `...; CANCEL;`.
 //!
-//! A program declares or drops tables (`TABLE`, `DROP TABLE`) and applies
+//! A program declares or drops tables (`TABLE`, `DROP TABLE`), writes or
+//! retires a record or a relation as text (`PUT`, `RETIRE`), and applies
 //! typed mutations bound by name (`MUTATE $name`). The engine parses it,
 //! checks the new schema against the data it constrains, and commits or
-//! cancels it in one call, so nothing stays pending here.
+//! cancels it in one call, so nothing stays pending here. The text is sent as
+//! written: only the engine reads a statement.
 //!
 //! The program runs in the session's one transaction, so a pending previewed
 //! change is discarded first and the slot stays held until the program ends.
@@ -89,6 +91,17 @@ mod tests {
         )
         .expect("a schema-only program is a valid request");
         assert_eq!(execution.timeout_ms, PROGRAM_TIMEOUT_MS);
+        assert!(execution.mutation_bindings.is_empty());
+    }
+
+    #[test]
+    fn a_program_of_write_statements_is_sent_as_written_and_binds_no_mutation() {
+        let text = "BEGIN; PUT record prompt:p1 AT VALID 1100 (title \"one\"); \
+                    PUT relation caused:c1 FROM prompt:p1 TO prompt:p2 AT VALID 1100 UNTIL 1900; \
+                    RETIRE relation caused:c1 AT VALID 1300; COMMIT;";
+        let execution = query_program(request(text), "data".to_owned())
+            .expect("a program of write statements is a valid request");
+        assert_eq!(execution.program, text);
         assert!(execution.mutation_bindings.is_empty());
     }
 

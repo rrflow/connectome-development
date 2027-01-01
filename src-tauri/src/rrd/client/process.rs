@@ -43,6 +43,7 @@ mod record_rules;
 mod reply_dropper;
 mod scratch;
 mod startup;
+mod statements;
 mod tasks;
 mod values;
 
