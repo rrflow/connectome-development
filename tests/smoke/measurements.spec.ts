@@ -78,7 +78,7 @@ test("the engine's measurements are shown in plain words, copied and saved", asy
 		};
 	}, BOUNDS);
 
-	await page.getByRole("button", { name: "Developer", exact: true }).click();
+	await page.getByRole("button", { name: "Engine", exact: true }).click();
 	await page.getByRole("tab", { name: "Measurements", exact: true }).click();
 
 	const out = page.getByRole("list", { name: "What stands out" });

@@ -1,5 +1,5 @@
 /**
- * The Measurements view's words (src/devkit/measure.ts): how a length of time
+ * The Measurements view's words (src/features/engine/measurements/measure.ts): how a length of time
  * reads, what "usually up to" is, the order of the rows, what stands out, and
  * what is copied and saved.
  */
@@ -17,7 +17,7 @@ import {
 	totals,
 	typical,
 	workName,
-} from "../src/devkit/measure.ts";
+} from "../src/features/engine/measurements/measure.ts";
 
 const BOUNDS = [
 	100, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000,

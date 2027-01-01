@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { formatCount, formatTime } from "~/shared/lib/format";
 import { Explained } from "~/ui/Explained";
 import { PrimaryTitle } from "~/ui/text/PrimaryTitle";
-import { readProjectBranches } from "./developer";
-import { headText, saysFeatureOff, shortCommit, standing } from "./words";
+import { readProjectBranches } from "./branch-calls";
+import { headText, saysFeatureOff, shortCommit, standing } from "./branch-words";
 
 export interface ProjectBranchesProps {
 	/** The window's connection to this project's engine. */

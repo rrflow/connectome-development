@@ -1,10 +1,10 @@
 /**
- * The Engine board's words (src/features/engine/components/board.ts): each
+ * The Engine board's words (src/features/engine/board/board.ts): each
  * part of the engine said from the numbers it reported, and never more.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boardParts, boardSummary, STATE_LABEL } from "../src/features/engine/components/board.ts";
+import { boardParts, boardSummary, STATE_LABEL } from "../src/features/engine/board/board.ts";
 
 const BOUNDS = [
 	100, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000,

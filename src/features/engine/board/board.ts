@@ -1,6 +1,6 @@
-import type { MetricSnapshot } from "../../../rrflow/metrics.ts";
-import type { RrdCollectionView, RrdVectorArtifactView } from "../../../rrflow/session.ts";
-import type { Activity, EngineReading } from "./model.ts";
+import type { MetricSnapshot } from "~/rrflow/metrics.ts";
+import type { RrdCollectionView, RrdVectorArtifactView } from "~/rrflow/session.ts";
+import type { Activity, EngineReading } from "../cursor/model.ts";
 
 /*
  * The engine as its parts, each said in words a person who builds with it

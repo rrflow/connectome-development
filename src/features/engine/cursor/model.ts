@@ -5,7 +5,7 @@ import type {
 	RrdPhysicalStorageView,
 	RrdQueryView,
 	RrdStorageView,
-} from "../../../rrflow/session.ts";
+} from "~/rrflow/session.ts";
 
 /*
  * The engine view's model: rrflowDB, rrflowKV, rrflowQL and rrflowCLD read

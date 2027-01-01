@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { createDiagnosticProfiles, openDiagnosticWorkbench } from "./support/diagnostic";
+
+/** Longer than the sidebar waits before it shows an area's views. */
+const SHOWN_AFTER = 600;
 
 // UI only: hiding an area makes no engine call.
 test("a project area can be hidden from the sidebar and shown again", async ({ page }) => {
@@ -33,4 +37,29 @@ test("the menu of an area opening and closing leaves the focus where it was", as
 	await expect(search).toBeFocused();
 	await page.keyboard.type("notes");
 	await expect(search).toHaveValue("notes");
+});
+
+test("a chosen area's views leave the page it opened free, until the pointer comes back to it", async ({
+	page,
+}) => {
+	const { profileA, profileB } = await createDiagnosticProfiles(page);
+	await openDiagnosticWorkbench(page, profileA, profileB);
+	const engine = page
+		.getByRole("navigation", { name: "Project areas" })
+		.getByRole("button", { name: "Engine", exact: true });
+	const views = page.getByRole("menuitem", { name: /^One engine/ });
+
+	// Chosen at once, before its views would have been shown.
+	await engine.click();
+	await page.waitForTimeout(SHOWN_AFTER);
+	await expect(views).toBeHidden();
+	await page.getByRole("tab", { name: "One engine", exact: true }).click({ timeout: 2000 });
+
+	// Chosen from the sidebar while its views are shown.
+	await engine.hover();
+	await expect(views).toBeVisible();
+	await engine.click();
+	await expect(views).toBeHidden();
+	await page.waitForTimeout(SHOWN_AFTER);
+	await expect(views).toBeHidden();
 });

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { BoardLink } from "~/features/engine/components/board";
-import { EngineTab } from "~/features/engine/components/EngineTab";
+import type { BoardLink } from "~/features/engine/board/board";
+import { EngineTab } from "~/features/engine/cursor/EngineTab";
 import { useLensProps, useProject } from "~/project/context";
 import { iconTarget } from "~/shared/assets/icons";
 
@@ -25,7 +25,7 @@ function View() {
 	const open = (link: BoardLink) => {
 		switch (link) {
 			case "measurements":
-				return navigate({ to: "/runtime/$id/developer/measurements", params });
+				return navigate({ to: "/runtime/$id/engine/measurements", params });
 			case "storage":
 				return navigate({ to: "/runtime/$id/engine/storage", params });
 			case "lsm":

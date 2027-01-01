@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FeatureSwitches } from "~/devkit/FeatureSwitches";
+import { FeatureSwitches } from "~/devkit/features/FeatureSwitches";
 import { useProject } from "~/project/context";
 import { useMayChange } from "~/project/session-access";
 import { iconFlag } from "~/shared/assets/icons";

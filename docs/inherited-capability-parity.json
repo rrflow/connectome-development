@@ -5004,7 +5004,7 @@
 			"name": "Monitor: one view listing metric and log monitors",
 			"status": "partial",
 			"what": "A Monitor view for a hosted instance: a side pane lists its monitors, each a metrics monitor or a logs monitor with a name; choosing one opens its pane; the list can be hidden and revealed.",
-			"native": "What the engine measures is shown on separate screens: System > Storage (src/features/engine/storage/StorageTab.tsx, read again every 5 seconds), the Engine tab (src/features/engine/components/EngineTab.tsx, storage and query observations with their own coordinates) and Activity (src/features/activity/log/ActivityView.tsx, the engine's audit log).",
+			"native": "What the engine measures is shown on separate screens: System > Storage (src/features/engine/storage/StorageTab.tsx, read again every 5 seconds), the Engine tab (src/features/engine/cursor/EngineTab.tsx, storage and query observations with their own coordinates) and Activity (src/features/activity/log/ActivityView.tsx, the engine's audit log).",
 			"gap": "UI: no single Monitor entry that lists these as monitors of one project's engine. Engine: none for the list itself.",
 			"dependsOn": "The two monitor rows below",
 			"inheritedPaths": [
@@ -5019,7 +5019,7 @@
 			"name": "Monitor: metrics over time (system, network, connections)",
 			"status": "engine cannot do it",
 			"what": "A metrics pane with panels for system load, network traffic and connections, each a chart over a chosen time range and resolution, per node of the instance, with a control to change the range.",
-			"native": "The current storage and query observations of diagnostics-read are shown and refreshed (src/features/engine/storage/StorageTab.tsx, src/features/engine/components/EngineTab.tsx). Nothing is kept over time.",
+			"native": "The current storage and query observations of diagnostics-read are shown and refreshed (src/features/engine/storage/StorageTab.tsx, src/features/engine/cursor/EngineTab.tsx). Nothing is kept over time.",
 			"gap": "Engine: no operation returns processor, memory, network or connection measurements, and none returns any measurement over a time range. One is needed: a bounded read of the engine's own measurements over a window. UI: the charts, once it exists.",
 			"dependsOn": "Engine measurement-history operation",
 			"inheritedPaths": [

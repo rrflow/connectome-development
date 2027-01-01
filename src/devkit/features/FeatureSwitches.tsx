@@ -7,8 +7,8 @@ import {
 	type DeveloperFeatureState,
 	readDeveloperFeatures,
 	setDeveloperFeature,
-} from "./developer";
-import { featureName, phaseText } from "./words";
+} from "./feature-calls";
+import { featureName, phaseText } from "./feature-words";
 
 export interface FeatureSwitchesProps {
 	/** The window's connection to this project's engine. */

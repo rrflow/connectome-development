@@ -4,7 +4,7 @@ import type { RrdGraphView } from "~/rrflow/session";
 import { formatCount, formatSize, formatTime } from "~/shared/lib/format";
 import { Term } from "~/ui/glossary/Term";
 import { PARTS } from "./CursorRail";
-import classes from "./engine.module.scss";
+import classes from "./cursor.module.scss";
 import {
 	type Activity,
 	type EngineReading,
