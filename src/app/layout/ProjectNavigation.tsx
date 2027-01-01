@@ -1,6 +1,6 @@
 import { Box, Divider, Menu, Stack, Text } from "@mantine/core";
 import { useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useConfigStore } from "~/config/stores/config";
 import { useSetting } from "~/config/useSetting";
 import {
@@ -23,7 +23,9 @@ const anywhere = (path: string) => `/runtime/*/${path}`;
 
 /**
  * An area of the project. A click opens it where it was last left, and resting
- * on it shows its views, each with what it is for, to open one directly.
+ * on it shows its views, each with what it is for, to open one directly. Once
+ * it is chosen its views stay away until the pointer comes back to it: they
+ * would lie over the tabs of the page that was just opened.
  */
 function Area(props: {
 	area: ProjectArea;
@@ -32,9 +34,13 @@ function Area(props: {
 	onHide: () => void;
 }) {
 	const { area, compact, onOpen, onHide } = props;
+	const [shown, setShown] = useState(false);
+	const chosen = useRef(false);
 	return (
 		<Menu
 			trigger="hover"
+			opened={shown}
+			onChange={(next) => setShown(next && !chosen.current)}
 			// It opens under a passing pointer, so it never takes the focus from
 			// what the person is typing in, nor hands it to the sidebar on closing.
 			trapFocus={false}
@@ -46,7 +52,11 @@ function Area(props: {
 			withinPortal
 		>
 			<Menu.Target>
-				<Box>
+				<Box
+					onMouseEnter={() => {
+						chosen.current = false;
+					}}
+				>
 					<NavigationIcon
 						name={area.label}
 						icon={area.icon}
@@ -55,7 +65,11 @@ function Area(props: {
 							// A project's own address shows its Home.
 							...(area.id === HOME ? [PROJECT_ROUTE.replace("$id", ":id")] : []),
 						]}
-						onClick={() => onOpen(area.tabs[0])}
+						onClick={() => {
+							chosen.current = true;
+							setShown(false);
+							onOpen(area.tabs[0]);
+						}}
 					/>
 				</Box>
 			</Menu.Target>
